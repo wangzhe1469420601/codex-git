@@ -65,7 +65,7 @@ def control_issue(snapshot):
     deviations = []
     for motor in snapshot["servos"]:
         error = abs(motor["position_ticks"] - motor["goal_ticks"])
-        if error > (8 if snapshot.get('firmware')==startup_home.REAL_FEEDBACK_FIRMWARE else 4):
+        if error > (8 if snapshot.get('firmware') in startup_home.REAL_FEEDBACK_FIRMWARES else 4):
             index = 1 if motor["id"] == 13 else LEADERS.index(motor["id"])
             deviations.append({"id": motor["id"], "label": LABELS[index],
                                "position_ticks": motor["position_ticks"], "goal_ticks": motor["goal_ticks"],

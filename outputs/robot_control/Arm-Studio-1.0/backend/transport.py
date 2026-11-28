@@ -277,7 +277,7 @@ class FirmwareClient:
                     raise DeviceError('Manual range feedback does not match intersected bounds')
         if self.build in startup_home.FIRMWARES:
             try:
-                self.startup_home_status=startup_home.metadata(reply)
+                self.startup_home_status=startup_home.metadata(dict(reply, firmware=self.build))
             except ValueError as exc:
                 raise DeviceError(str(exc)) from exc
         self._token=reply["token"]
@@ -630,11 +630,11 @@ def assert_startup_hold_candidate(snapshot):
 
 
 def hold_tolerance(snapshot):
-    return 8 if snapshot.get('firmware') == startup_home.REAL_FEEDBACK_FIRMWARE else 4
+    return 8 if snapshot.get('firmware') in startup_home.REAL_FEEDBACK_FIRMWARES else 4
 
 
 def startup_fault_recovery(snapshot):
-    return (snapshot.get('firmware') == startup_home.REAL_FEEDBACK_FIRMWARE
+    return (snapshot.get('firmware') in startup_home.REAL_FEEDBACK_FIRMWARES
             and snapshot.get('startup_recovery_available') is True
             and snapshot.get('startup_home_phase') == 'fault'
             and snapshot.get('startup_home_failure') == snapshot.get('reason')

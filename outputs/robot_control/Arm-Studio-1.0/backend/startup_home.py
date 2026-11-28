@@ -4,7 +4,12 @@ from .kinematics import IDS, MANUAL_BOUNDS
 
 FIRMWARE = 'roarm-servo-console-0.3.9'
 REAL_FEEDBACK_FIRMWARE = 'roarm-servo-console-0.3.10'
-FIRMWARES = {FIRMWARE, REAL_FEEDBACK_FIRMWARE}
+GROUP_FIRMWARE = 'roarm-servo-console-0.3.11'
+REAL_FEEDBACK_FIRMWARES = {REAL_FEEDBACK_FIRMWARE, GROUP_FIRMWARE}
+FIRMWARES = {FIRMWARE, *REAL_FEEDBACK_FIRMWARES}
+GROUP_POLICY = dict(hold_tolerance_ticks=8, group_near_ticks=24, group_progress_ticks=4,
+                    axis_stall_ms=2500, near_stall_max_ms=8000)
+
 POLICY = 'voltage_cycle_full_target-v1'
 
 def metadata(reply):
@@ -13,6 +18,10 @@ def metadata(reply):
             or reply.get('startup_home_phase') not in {'waiting_power','checking_pose','verifying_hold_target',
                 'settling_hold','moving_to_saved_pose','complete','stopping','stopped','fault','emergency_released'}):
         raise ValueError('Invalid startup home capabilities or phase')
+    if reply.get('build', reply.get('firmware')) == GROUP_FIRMWARE:
+        diagnostic = reply.get('startup_diagnostic') or {}
+        if any(type(diagnostic.get(k)) is not int or diagnostic[k]!=v for k,v in GROUP_POLICY.items()):
+            raise ValueError('Invalid startup group progress thresholds')
     profile = reply.get('startup_home_profile')
     if (not isinstance(profile, dict) or profile.get('valid') is not True
             or profile.get('storage') != 'immutable_app_flash' or profile.get('ids') != list(IDS)

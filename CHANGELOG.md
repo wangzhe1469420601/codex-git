@@ -1,5 +1,9 @@
 # 版本记录
 
+## 2026-11-28　0.3.11 整组收敛离线交付
+
+Arm Studio 1.0.11 已安装，0.3.11 主板固件为离线候选。实际主板 0.3.10 上次接电时肘部剩余 20 tick 报无进展，12V 最近确认接通。候选继续一次下发六个保存目标，保留 ±8 tick 最终精度。当短程轴剩余 9–24 tick 且长程轴仍取得可量化进展时，允许有界观察。详见 releases/hardware-plan-group-progress-1.0.11.md、发布清单及 work/robot_control/startup-group-progress-1.0.11/verification.md。实机验收待办。
+
 ## 2026-11-28 22:56 最新：0.3.10 接电回位未通过，肘部无进展导致整组停止
 
 用户确认现场条件并接回12V，只读验收记录 startup_no_progress；故障轴ID14，阶段moving_to_saved_pose，故障位置2100/保存目标2080，最佳2099。肩部当时尚未到位。完整目标及停止保持各一次，无自动重试；三次新鲜反馈确认六只健康静止、全扭矩开启，startup_stop_verified和startup_recovery_available均true，串口关闭。用户确认“运动过程中没有碰撞或明显卡住，随后停下”。不能把停稳称为回位成功。

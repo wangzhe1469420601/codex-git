@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-当前源码标签 arm-studio/v1.0.10 与 servo-console/v0.3.10。Arm Studio 1.0.10 已本地安装并验证，servo-console 0.3.10 为离线候选；实际主板 0.3.9，12V 最近记录为接通。保存目标及原始文件 SHA256 已核对。回位一次下发六只完整目标，停止后连续三次核验实际静止，精度和接管使用 ±8 tick 候选范围。首次故障阶段、已知轴和位置以及起点/最佳进展可读。健康故障停稳后可明确恢复当前位置保持并接管。实机回位仍待验收，视觉任务继续排队。
+源码标签为 arm-studio/v1.0.11、servo-console/v0.3.11。Arm Studio 1.0.11 已安装，0.3.11 主板固件为离线候选。实际主板 0.3.10 上次接电时肘部剩余 20 tick 报无进展，12V 最近确认接通。候选继续一次下发六个保存目标，保留 ±8 tick 最终精度。当短程轴剩余 9–24 tick 且长程轴仍取得可量化进展时，允许有界观察。详见 releases/hardware-plan-group-progress-1.0.11.md、发布清单及 work/robot_control/startup-group-progress-1.0.11/verification.md。实机验收待办。
 
 ## 首次基线标签与发布记录
 
