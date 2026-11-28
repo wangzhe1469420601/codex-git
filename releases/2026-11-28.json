@@ -17,7 +17,7 @@
   "firmware": {
     "version": "0.3.10",
     "tag": "servo-console/v0.3.10",
-    "deployment": "deployed_usb_verified",
+    "deployment": "deployed_powered_arrival_failed",
     "currently_installed": "0.3.10",
     "source": "outputs/firmware/servo-console-0.3.10",
     "bytes": 351616,
@@ -25,7 +25,7 @@
     "manual_audit_policy": "session_boundaries-v1",
     "startup_home_policy": "voltage_cycle_full_target-v1",
     "manual_command_policy": "single_directional_endpoint_per_press",
-    "power_return_verification": "awaiting_user_power_return_confirmation",
+    "power_return_verification": "failed_startup_no_progress_id14_stationary_confirmed",
     "hold_arrival_tolerance_ticks": 8
   },
   "installed_firmware_evidence": "outputs/firmware/servo-console-0.3.10/evidence/deployment-usb-approved-20261128",
@@ -48,7 +48,10 @@
     "firmware_usb_boot": true,
     "firmware_usb_servo_writes": 0,
     "ina219_usb_voltage_mv": 52,
-    "coordinator_observer_native_tests": 6
+    "coordinator_observer_native_tests": 6,
+    "powered_arrival_verified": false,
+    "stopped_after_failure_verified": true,
+    "readonly_tuning_verified": true
   },
   "known_failures_preserved": [
     "startup_requirement_and_api_missing_before_implementation",
@@ -60,7 +63,8 @@
     "manual_rolling_goal_requirement_failed_then_full_endpoint_implemented",
     "finite_speed_fixture_time_and_failure_injection_adaptations",
     "0.3.9_real_stable_5_6_tick_stop_rejected",
-    "field_fixture_wrong_rate_and_old_test_thresholds_corrected"
+    "field_fixture_wrong_rate_and_old_test_thresholds_corrected",
+    "0.3.10_id14_no_progress_while_shoulder_still_approaching"
   ],
   "local_evidence": "work/robot_control/startup-real-feedback-1.0.10",
   "integration_source_directory": "releases/validation/real-feedback-1.0.10",
@@ -108,5 +112,20 @@
   },
   "deployment_record": "releases/deployment-real-feedback-0.3.10.md",
   "power_return_failure_evidence": "outputs/firmware/servo-console-0.3.9/evidence/deployment-usb-approved-20261128/post-power-feedback.json",
-  "post_failure_stationary_evidence": "work/robot_control/startup-home-review/post-failure-stationary.json"
+  "post_failure_stationary_evidence": "work/robot_control/startup-home-review/post-failure-stationary.json",
+  "powered_acceptance_0_3_10": {
+    "passed": false,
+    "failure": "startup_no_progress",
+    "axis_id": 14,
+    "fault_ticks": 2100,
+    "saved_target_ticks": 2080,
+    "stationary_verified": true,
+    "torque_all_enabled": true,
+    "target_writes": 1,
+    "stop_writes": 1,
+    "retry": false,
+    "user_observation": "No collision or obvious jam; then stopped",
+    "evidence": "outputs/firmware/servo-console-0.3.10/evidence/deployment-usb-approved-20261128/post-power-feedback.json",
+    "tuning_evidence": "work/robot_control/startup-home-review/stopped-tuning-0310.json"
+  }
 }

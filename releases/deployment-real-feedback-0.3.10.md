@@ -11,3 +11,11 @@ USB状态waiting_power、verified_12v_off，有效INA219低压已确认，startu
 新增停止证据与到位判定分离，8tick到位误差（约0.70度）加连续健康静止，精确目标寄存器仍不变；保留首次故障阶段、轴、位置、起点和最佳进展，健康停止故障后可显式T542恢复/手动接管。验证记录work/robot_control/startup-real-feedback-1.0.10/verification.md。主聊天的只读验收脚本read_after_power0310.py在最终C++模型通过6项测试，包括到位后故障不能报完成；失败仍只读采集三次新鲜停稳反馈，不自动动作。
 
 下一步等待用户确认现场条件并接回12V。接电会驱动六只舵机（包含夹爪）自动回原保存姿态，需要清空完整路径及独立停止能力。全总线失联时软件不能保证停止已接受的完整目标。当前没有实机到位成功证据，视觉抓取仍排队。
+
+## 2026-11-28 22:56 最新：0.3.10 接电回位未通过，肘部无进展导致整组停止
+
+用户确认现场条件并接回12V，只读验收记录 startup_no_progress；故障轴ID14，阶段moving_to_saved_pose，故障位置2100/保存目标2080，最佳2099。肩部当时尚未到位。完整目标及停止保持各一次，无自动重试；三次新鲜反馈确认六只健康静止、全扭矩开启，startup_stop_verified和startup_recovery_available均true，串口关闭。用户确认“运动过程中没有碰撞或明显卡住，随后停下”。不能把停稳称为回位成功。
+
+22:56一次只读参数核查ID14/12：P/D/I均32/32/0、双向死区均1tick、扭矩上限1000，电压12.0–12.1V、温度33–35℃，两轴静止；主机仅T510两次/T511两次，bus_writes前后4，串口关闭。此时速度寄存器20对应停止保持，原自动回位速度80不变。20tick未到位不能由1tick死区直接解释。没有改PID、死区、目标或扭矩，没有恢复、重试或重启。
+
+证据：outputs/firmware/servo-console-0.3.10/evidence/deployment-usb-approved-20261128/post-power-feedback.json；work/robot_control/startup-home-review/stopped-tuning-0310.json。当前实际0.3.10/1.0.10、12V接通、停稳扭矩开；原20:04:30初始位置不变。下一步离线复现短程轴近目标停顿、长程轴仍运动时的2.5秒每轴判断，具体任务书work/robot_control/startup-home-review/group-progress-task.md。0.3.11尚未实现、未刷写；视觉抓取仍排队。以下为此前记录。
