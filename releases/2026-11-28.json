@@ -14,15 +14,16 @@
   "firmware": {
     "version": "0.3.8",
     "tag": "servo-console/v0.3.8",
-    "deployment": "candidate_not_deployed",
-    "currently_installed": "0.3.7",
+    "deployment": "deployed_usb_verified",
+    "currently_installed": "0.3.8",
     "source": "outputs/firmware/servo-console-0.3.8",
     "bytes": 341824,
     "sha256": "7e9203ae3a16e5c55c68899837ac0c4e492cadfc365d557ad2430ebdd7027a51",
     "manual_audit_policy": "session_boundaries-v1",
-    "manual_hold_recovery_policy": "preserve_origins-v1"
+    "manual_hold_recovery_policy": "preserve_origins-v1",
+    "power_return_verification": "deferred_by_new_startup_home_request"
   },
-  "installed_firmware_evidence": "outputs/firmware/servo-console-0.3.7/evidence/deployment-usb-approved-20261128",
+  "installed_firmware_evidence": "outputs/firmware/servo-console-0.3.8/evidence/deployment-usb-approved-20261128",
   "verification": {
     "backend_tests": 222,
     "browser_checks": 70,
@@ -34,7 +35,12 @@
     "production_page_flows": 5,
     "package_acceptance": true,
     "hardware_motion_verified": false,
-    "actual_initial_pose_saved": true
+    "actual_initial_pose_saved": true,
+    "firmware_application_readback": true,
+    "firmware_outside_app_unchanged": true,
+    "firmware_usb_boot": true,
+    "firmware_usb_servo_writes": 0,
+    "firmware_post_power_verified": false
   },
   "known_failures_preserved": [
     "old_discrete_and_ownership_test_expectations",
@@ -42,7 +48,8 @@
     "test_adaptation_indent_snapshot_field_and_encoding",
     "windows_http_10053_once_final_full_222_passed",
     "old_browser_capability_message_assertion",
-    "offline_plan_missing_output_rejected_before_device_access"
+    "offline_plan_missing_output_rejected_before_device_access",
+    "deployment_esptool_import_failed_before_reset_or_flash_then_existing_toolchain_loaded"
   ],
   "local_evidence": "work/robot_control/stop-1.0.8",
   "integration_source_directory": "releases/validation/stop-1.0.8",
