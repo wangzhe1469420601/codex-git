@@ -30,8 +30,8 @@ class Fixture:
             self.events = []
             self.press = None
             self.reason = ""
-            self.fault = False
-            self.connected = True
+            self.fault = options.get("fault", False)
+            self.connected = options.get("connected", True)
             self.started = time.monotonic()
             self.mode = options.get("mode", "simulation")
             self.positions = list(options.get("positions", [2044, 2385, 1699, 2255, 2496, 3020]))
@@ -70,11 +70,11 @@ class Fixture:
             self.update()
             p = self.press
             supported = self.options.get("supported", True)
-            status = dict(version="1.0.7-fixture", jobs=[], closing=False,
+            status = dict(version="1.0.8-fixture", jobs=[], closing=False,
                         camera=dict(running=False, age_ms=None, mode="live", calibrated=False, message="Offline test fixture"),
                         control=dict(mode=self.mode, session_id=self.session if self.connected else None,
                                      owner="manual", connected=self.connected, busy=bool(p),
-                                     state="fault" if self.fault else "ready", control_issue=None,
+                                     state="fault" if self.fault else "ready", control_issue=self.options.get("control_issue"),
                                      torque_enabled=True, torque_verified=True,
                                      motion_ready=self.connected and not p and not self.fault and not self.options.get("outside_narrow", False),
                                      narrow_motion_available=not self.options.get("outside_narrow", False),
@@ -166,8 +166,14 @@ class Fixture:
                     self.connected = False
                 self.update()
             elif action == "begin":
+                if self.options.get("control_issue", {}).get("can_recover_manual_hold"):
+                    self.record("recovery_flags", recover_manual_hold=data.get("recover_manual_hold"), allow_hold=data.get("allow_hold"))
+                    if not all(data.get(k) is True for k in ("recover_manual_hold","allow_hold","workspace_clear","stop_ready")):
+                        raise ValueError("Recovery confirmations missing")
+                    self.options.pop("control_issue",None)
+                    self.fault=False
                 self.connected = True
-            elif action not in ("jog", "refresh", "plan", "diagnose"):
+            elif action not in ("refresh", "plan", "diagnose"):
                 raise ValueError("Unexpected control action")
             delay_key = {"jog_start": "start_ack_ms", "jog_keepalive": "keepalive_ack_ms", "jog_stop": "stop_ack_ms"}.get(action)
             return {"accepted": True}, self.options.get(delay_key, 0) / 1000

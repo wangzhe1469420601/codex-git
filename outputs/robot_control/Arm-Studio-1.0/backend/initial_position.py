@@ -25,7 +25,7 @@ def validate_record(record, mode, identity):
     if not isinstance(record['saved_at'],str) or datetime.fromisoformat(record['saved_at']).tzinfo is None:
         raise ValueError('Initial position timestamp is invalid')
     allowed = {'simulation'} if mode == 'simulation' else {
-        'roarm-servo-console-0.3.'+str(i) for i in range(2,8)}
+        'roarm-servo-console-0.3.'+str(i) for i in range(2,9)}
     if record['firmware'] not in allowed:
         raise ValueError('Initial position firmware is invalid')
     positions, angles = record['positions'], record['angles']

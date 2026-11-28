@@ -10,8 +10,11 @@ FIRMWARE = "roarm-servo-console-0.3.3"
 CONTINUOUS_FIRMWARE = "roarm-servo-console-0.3.5"
 MANUAL_FIRMWARE = "roarm-servo-console-0.3.6"
 MOTION_FIRMWARE = "roarm-servo-console-0.3.7"
-MANUAL_FIRMWARES = frozenset({MANUAL_FIRMWARE, MOTION_FIRMWARE})
+RECOVERY_FIRMWARE = "roarm-servo-console-0.3.8"
+SESSION_FIRMWARES = frozenset({MOTION_FIRMWARE, RECOVERY_FIRMWARE})
+MANUAL_FIRMWARES = frozenset({MANUAL_FIRMWARE, *SESSION_FIRMWARES})
 CONTINUOUS_TIMEOUT = .3
+STOP_ACK_TIMEOUT = .8  # Stop is sent immediately; only its acknowledgement gets more time.
 SUPPORTED_FIRMWARE = frozenset({"roarm-servo-console-0.3.2", FIRMWARE,
                                 "roarm-servo-console-0.3.4", CONTINUOUS_FIRMWARE, *MANUAL_FIRMWARES})
 
@@ -101,6 +104,7 @@ class FirmwareClient:
         self.command_counts={}
         self.continuous_supported=False
         self.manual_range_supported=False
+        self.manual_hold_recovery_supported=False
         self.manual_range_confirmed=False
         self._continuous_wide=False
         self._continuous_reference=None
@@ -110,9 +114,11 @@ class FirmwareClient:
     def _request(self,command,timeout=5,cancelled=None,**fields):
         allowed={510:set(),520:set(),521:{"confirm"},522:{"axis","delta","speed","expected","confirm"},523:set(),
                  530:{"axis","direction","speed","expected","confirm"},531:set(),532:set(),
-                 540:{"expected","confirm"},541:set()}
+                 540:{"expected","confirm"},541:set(),542:{"expected","confirm"}}
         if command not in allowed or set(fields)!=allowed[command]:
             raise DeviceError("Command is outside this client's allowlist")
+        if command == 542 and not self.manual_hold_recovery_supported:
+            raise DeviceError('Verified manual hold recovery capabilities are required')
         if self.closed or (command!=510 and self.build not in SUPPORTED_FIRMWARE):
             raise DeviceError("A live capability handshake is required")
         if command in (530,531,532) and not self.continuous_supported:
@@ -147,7 +153,7 @@ class FirmwareClient:
                               and reply.get('continuous_reason')=='continuous_boundary'
                               and reply.get('continuous_active') is False
                               and reply.get('state')=='ready' and reply.get('paused') is False)
-            final_audit_fault=(command==541 and self.build==MOTION_FIRMWARE
+            final_audit_fault=(command==541 and self.build in SESSION_FIRMWARES
                                and reply.get('T')==5411 and reply.get('ok') is False
                                and reply.get('error')=='manual_session_end_position_deviation'
                                and reply.get('reason')==reply.get('error') and reply.get('state')=='fault'
@@ -157,7 +163,7 @@ class FirmwareClient:
                 raise DeviceError("Device rejected operation: "+str(reply.get("error","unknown")))
             if reply.get("T")!=command*10+1:
                 raise DeviceError("Unexpected error response")
-            if command in (530,531,532,540,541) and reply.get("token") == message["token"]:
+            if command in (530,531,532,540,541,542) and reply.get("token") == message["token"]:
                 raise DeviceError("Device reused a consumed command token")
             self._board_session=reply["session"]
             return reply
@@ -171,6 +177,7 @@ class FirmwareClient:
         self.build=None
         self.continuous_supported=False
         self.manual_range_supported=False
+        self.manual_hold_recovery_supported=False
         self.manual_range_confirmed=False
         self._token=None
         self.snapshot=None
@@ -193,8 +200,12 @@ class FirmwareClient:
                     or not integer(reply.get("max_step_ticks"),10,10)
                     or not integer(reply.get("max_from_start_ticks"),32,32)):
                 raise DeviceError("Unsupported continuous firmware capabilities; controls remain disabled")
-        if reply["build"] == MOTION_FIRMWARE and reply.get("manual_audit_policy") != "session_boundaries-v1":
+        if reply["build"] in SESSION_FIRMWARES and reply.get("manual_audit_policy") != "session_boundaries-v1":
             raise DeviceError("Unsupported manual session audit policy")
+        if reply['build'] == RECOVERY_FIRMWARE and (reply.get('manual_hold_recovery') is not True
+                or reply.get('manual_hold_recovery_policy') != 'preserve_origins-v1'):
+            raise DeviceError('Unsupported manual hold recovery policy')
+        self.manual_hold_recovery_supported = reply['build'] == RECOVERY_FIRMWARE
         self.continuous_supported=reply['build'] in (CONTINUOUS_FIRMWARE, *MANUAL_FIRMWARES)
         self.manual_range_supported=reply['build'] in MANUAL_FIRMWARES
         self.build=reply["build"]
@@ -215,8 +226,10 @@ class FirmwareClient:
             raise DeviceError("Unknown firmware state")
         if type(reply.get("paused")) is not bool or not integer(reply.get("token"),1,4294967295):
             raise DeviceError("Invalid pause flag or command token")
-        if self.build == MOTION_FIRMWARE and reply.get("manual_audit_policy") != "session_boundaries-v1":
+        if self.build in SESSION_FIRMWARES and reply.get("manual_audit_policy") != "session_boundaries-v1":
             raise DeviceError("Invalid manual session audit policy")
+        if self.build == RECOVERY_FIRMWARE and reply.get('manual_hold_recovery_policy') != 'preserve_origins-v1':
+            raise DeviceError('Invalid manual hold recovery policy')
         if self.manual_range_supported:
             if type(reply.get('manual_range_enabled')) is not bool:
                 raise DeviceError('Invalid manual range grant feedback')
@@ -294,11 +307,11 @@ class FirmwareClient:
             raise DeviceError('Manual range disable requires idle control')
         if not current['manual_range_enabled']:
             return current
-        result=self._feedback(self._request(541,timeout=CONTINUOUS_TIMEOUT))
+        result=self._feedback(self._request(541,timeout=STOP_ACK_TIMEOUT))
         assert_unchanged_hold(current,result)
         if result['manual_range_enabled'] or result.get('continuous_active'):
             raise DeviceError('Manual range disable was not acknowledged')
-        if self.build == MOTION_FIRMWARE and current['state'] != 'fault':
+        if self.build in SESSION_FIRMWARES and current['state'] != 'fault':
             if not ((result['state']=='ready' and result.get('reason')=='manual_session_end_verified')
                     or (result['state']=='fault' and result.get('reason')=='manual_session_end_position_deviation')):
                 raise DeviceError('Manual session final audit was not verified')
@@ -406,7 +419,7 @@ class FirmwareClient:
                 if current['state'] == 'fault':
                     raise DeviceError("Continuous stop reported a firmware fault")
             return current
-        result=self._feedback(self._request(532,timeout=CONTINUOUS_TIMEOUT))
+        result=self._feedback(self._request(532,timeout=STOP_ACK_TIMEOUT))
         if self.manual_range_supported:
             assert_fresh(result)
         self._check_continuous(result)
@@ -459,6 +472,39 @@ class FirmwareClient:
                     or abs(motor["goal_ticks"] - positions[motor["id"]]) > 2
                     or motor["origin_ticks"] != motor["goal_ticks"]):
                 raise DeviceError("Startup hold position or origin verification failed")
+        return result
+
+    def recover_manual_hold(self, cancelled=lambda: False):
+        """One explicitly confirmed recovery, retaining the original hold origins."""
+        if not self.manual_hold_recovery_supported:
+            raise DeviceError('Firmware 0.3.8 manual hold recovery is required')
+        first = None
+        for index in range(3):
+            if cancelled():
+                raise DeviceError('Manual hold recovery was cancelled')
+            if index:
+                time.sleep(.15)
+            current = self.refresh()
+            assert_manual_hold_candidate(current)
+            positions = {m['id']: m['position_ticks'] for m in current['servos']}
+            if first is None:
+                first = positions
+            elif any(abs(positions[key]-first[key]) > 2 for key in first):
+                raise DeviceError('Servo position changed during manual hold recovery checks')
+        if cancelled():
+            raise DeviceError('Manual hold recovery cancelled immediately before write')
+        origins = {m['id']: m['origin_ticks'] for m in current['servos']}
+        result = self._feedback(self._request(542, expected=[positions[key] for key in IDS],
+                                             confirm='hold_current_after_manual_fault'))
+        assert_ready(result)
+        assert_fresh(result)
+        if result.get('reason') != 'manual_hold_recovered' or result.get('manual_range_enabled') or result.get('continuous_active'):
+            raise DeviceError('Manual hold recovery state was not verified')
+        for motor in result['servos']:
+            if (motor['origin_ticks'] != origins[motor['id']]
+                    or abs(motor['goal_ticks']-positions[motor['id']]) > 2
+                    or abs(motor['position_ticks']-positions[motor['id']]) > 4):
+                raise DeviceError('Manual recovery changed origin or reviewed hold position')
         return result
 
     def move(self,axis,delta,speed,expected,cancelled,progress):
@@ -540,8 +586,22 @@ def assert_startup_hold_candidate(snapshot):
         raise DeviceError("Shoulder pair alignment does not permit startup recovery")
 
 
+def assert_manual_hold_candidate(snapshot):
+    if (snapshot.get('firmware') != RECOVERY_FIRMWARE
+            or snapshot.get('manual_hold_recovery_policy') != 'preserve_origins-v1'
+            or snapshot['state'] != 'fault' or snapshot['paused'] is not True
+            or snapshot.get('reason') not in {'manual_session_end_position_deviation', 'position_changed_while_holding'}
+            or snapshot.get('manual_range_enabled') or snapshot.get('continuous_active') or snapshot.get('home_active')):
+        raise DeviceError('This state does not permit manual hold recovery')
+    assert_fresh(snapshot)
+    assert_held(snapshot, stationary=False)
+    assert_manual_pose(snapshot)
+    if any(m['moving_raw'] or abs(m['speed_steps_s']) > 2 for m in snapshot['servos']):
+        raise DeviceError('Manual hold recovery requires all joints stationary')
+
+
 def manual_motion_session(snapshot):
-    return (snapshot.get('firmware') == MOTION_FIRMWARE
+    return (snapshot.get('firmware') in SESSION_FIRMWARES
             and snapshot.get('manual_audit_policy') == 'session_boundaries-v1'
             and snapshot.get('manual_range_enabled') is True)
 

@@ -75,7 +75,8 @@ class ContinuousProtocolTests(unittest.TestCase):
         self.assertFalse(stopped['continuous_active'])
         self.assertEqual(stopped['servos'], original)
         self.assertEqual([c['T'] for c in self.link.calls], [510, 520, 530, 531, 532])
-        self.assertTrue(all(t <= .3 for t in self.link.timeouts[1:]))
+        self.assertTrue(all(t <= .3 for t in self.link.timeouts[1:-1]))
+        self.assertEqual(self.link.timeouts[-1], .8)
         tokens = [c['token'] for c in self.link.calls if c['T'] >= 530]
         self.assertEqual(len(set(tokens)), len(tokens))
 

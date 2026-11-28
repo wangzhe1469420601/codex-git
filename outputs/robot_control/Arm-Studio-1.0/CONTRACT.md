@@ -1,16 +1,12 @@
-## 2026-11-28 最新：1.0.7 / 0.3.7 候选
-
-电脑端1.0.7已安装，主板仍为0.3.6。0.3.7将整机位置检查放在T540启用前及T541退出/结束时；手动会话中保持扭矩、记录未选中关节偏差，松开只停止当前动作。失联、硬限位和硬件报警仍可停止。保存初始位置须所有关节静止，仿真与实机记录分开。串口释放后保留已验证能力显示，不自动恢复运动许可。具体变化与证据见项目CHANGELOG.md、releases/2026-11-28.json及work/robot_control/diagnostics-1.0.7。以下较早记录按其对应版本理解。
-
 # Internal integration contract
 
 This is a new independent implementation. Do not import, copy, or launch old controller code. Existing source files may only be consulted for verified device protocol, mechanical conventions, and SDK usage. No device motion, torque commands, firmware writes, or camera/serial ownership takeover during development.
 
-## 1.0.6 manual range and initial-position additions
+## 1.0.8 continuous-only control and explicit recovery
 
-Authoritative interface and factory source: D:/arms/collaboration/plans/initial-20261128.md. Hardware firmware0.3.6 remains pending deployment. Desktop1.0.6 installed in idle simulation.
+Authoritative interface and factory source: D:/arms/collaboration/plans/initial-20261128.md. Desktop1.0.8 is installed in idle simulation; hardware remains0.3.7. Candidate0.3.8 is built and tested, not deployed.
 
-Actions manual_range_enable(session_id,confirm_range,workspace_clear,stop_ready), manual_range_disable(session_id), initial_save(session_id,confirm_save,accept_actual) are serialized jobs. Five-axis wide range is explicitly granted per desktop session throughT540;T541 revokes without servo writes. Only continuous manual motion gains absolute fixed ranges. Discrete/path/home retain legacy restrictions; any session/stop race fails closed. New status manual_range, narrow_motion_available, initial_position, initial_position_message and initial_target are defined in the plan.
+Actions manual_range_enable(session_id,confirm_range,workspace_clear,stop_ready), manual_range_disable(session_id), initial_save(session_id,confirm_save,accept_actual) are serialized jobs. Five-axis wide range is explicitly granted per desktop session throughT540;T541 revokes without servo writes. Only continuous manual motion gains absolute fixed ranges. Path/home retain legacy restrictions; the public discrete jog action is removed; any session/stop race fails closed. New status manual_range, narrow_motion_available, initial_position, initial_position_message and initial_target are defined in the plan.
 
 Gripper alone adopts factory angle=ticks*360/4096-90 and endpoints2047/3150; convention identifier roarm-existing-gripper-a-factory-v1. Existing angle records must never be silently reinterpreted. The software bounds table and pair clipping are in the plan. Reboot/stop/save do not restore pose or rebase original hold origins.
 
@@ -28,7 +24,6 @@ Actions:
 - `begin`: `owner` = `manual` or `codex`, `workspace_clear` and `stop_ready` booleans for hardware. Acquires a session, opens hardware only now, verifies all six torque-on. No fault clearing, origin resetting, home, or repeated writes. If firmware reports released and user explicitly requested current hold via `allow_hold`, allow a single guarded hold followed by feedback verification. Error closes the acquired port. Returns `session_id`.
 - `end`: `session_id`. Cancel future steps, settle bounded work, read and record torque state, release port. No torque-off command, origin reset, or retry. Communication failure reports torque unverified, never false success.
 - `refresh`: `session_id`; explicit hardware feedback only. Otherwise status is cached.
-- `jog`: `session_id`, `axis` = base/shoulder/elbow/wrist/gripper, `delta_deg` finite signed, `speed_deg_s` finite. One click submits one bounded move; hardware must respect existing firmware <=10 ticks/step and +/-32 ticks from its original hold origin. Simulation supports the same discrete controls and wider configured operating envelope.
 - `jog_start`: `session_id`, fresh `press_id`, `axis`, `direction` (-1/+1 integer), `speed_deg_s` in 20..100 ticks/s converted to degrees. Synchronously reserve the press, then launch one worker. Return `{accepted, continuous}` immediately without a job_id. Use explicitly confirmed manual bounds only in wide mode; otherwise preserve the original +/-32 tick envelope in both simulation and hardware.
 - `jog_keepalive`: `session_id`, `press_id`. Fast lease renewal only; no serial request or queued heartbeat. An expired, released or replaced press can never resume. UI renews every 100 ms; desktop lease is 350 ms.
 - `jog_stop`: `session_id`, `press_id`. Cancel immediately, including release-before-worker and release-before-start arrival. Old stop cannot cancel a newer press. Worker requests measured-position hold at most once and never disables torque or resets origins.
@@ -39,7 +34,7 @@ Actions:
 
 Status JSON fields: `mode`, `connected`, `port`, `firmware`, `session_id`, `owner`, `torque_enabled` (true/false/null), `torque_verified`, `state`, `busy`, `message`, `axes` [{key,label,servo_ids,angle_deg,ticks,torque_enabled}], `position_mm` (array or null), `pitch_deg`, `arm_points_mm` (array of chain joints for drawing), `geometry_verified`, `limits`, `execution` {running,completed,total}, `diagnostics` (last result or null), `events` (bounded list). Sanitize native firmware tokens/session identities out of public/audit outputs.
 
-Continuous status adds `continuous_supported` and `continuous: {active, axis, direction, stopping, reason}`. Busy remains true through stop handling. `end_verified` must be false if final feedback still reports continuous activity. No idle serial polling. Exact 0.3.5/0.3.6 capabilities enable continuous mode; only exact0.3.6 enables manual range; 0.3.2/3/4 support discrete mode only. Firmware uses T530 start, T531 heartbeat, T532 measured stop and a 500 ms watchdog. Readback loss can permit one read-only token recovery before a single stop attempt, never an automatic start retry. Wire and OS timing, motor inertia and physical stopping remain unverified by offline tests.
+Continuous status adds `continuous_supported` and `continuous: {active, axis, direction, stopping, reason}`. Busy remains true through stop handling. `end_verified` must be false if final feedback still reports continuous activity. No idle serial polling. Exact0.3.5..0.3.8 capabilities enable continuous mode; exact0.3.6..0.3.8 enable manual range;0.3.7/0.3.8 implement session-boundary audits. Older firmware has no manual-motion fallback. Firmware uses T530 start, T531 heartbeat, T532 measured stop and a 500 ms watchdog. Readback loss can permit one read-only token recovery before a single stop attempt, never an automatic start retry. Wire and OS timing, motor inertia and physical stopping remain unverified by offline tests.
 
 ## Camera service (backend/camera.py)
 
@@ -56,3 +51,9 @@ Status: `running`, `mode` (off/demo/live), `message`, `fps`, `frame_id`, `width`
 Local stdlib HTTP server on 127.0.0.1, independent Chinese dashboard, 3D drawing with XY/XZ/YZ plane and adjustable depth, point editing, camera overlay paths. All mutation routes JSON POST only with same-origin/session protections; CLI access uses local session metadata. Port never implicitly opens on server/UI launch. Diagnostic, motion and other slow work uses bounded jobs so UI and camera remain responsive. Native device feedback calls are not background timers.
 
 Server endpoints: GET /api/status, GET /api/jobs/{id}, GET /api/camera.jpg?kind=color|depth|frozen, POST /api/control {action,...}, POST /api/camera {action,...}. Responses use {ok:true,result:...} or {ok:false,error:...}; long work returns a job_id. Additional profile/route persistence should remain within this program's data directory. No firmware deployment in this deliverable.
+
+## Fault ownership release and current-hold recovery
+
+A failed continuous start/heartbeat/stop triggers one bounded cleanup, closes serial and clears local session and wide permission. It never resends a movement or failed stop. Normal release retains the healthy session. Stop acknowledgements and final range audit use0.8s; continuous start/heartbeat remain0.3s. UI treats normal moving as active motion, not a fault. Specific DeviceError detail survives. A final positional audit failure may coexist with verified torque.
+
+begin(recover_manual_hold=true) requires allow_hold, workspace_clear and stop_ready. Startup and manual recovery are mutually exclusive. Only exact0.3.8 with manual_hold_recovery=true and preserve_origins-v1 supportsT542. Three fresh stationary healthy samples precede one reviewed expected-position write. Only the two positional hold faults are eligible; torque must already be enabled. Firmware preserves origins, limits and torque, checks settling, and retains a fault on failure. Recovery never restores a saved pose or automatically enables wide motion. Public status exposes can_recover_manual_hold without writing to hardware.

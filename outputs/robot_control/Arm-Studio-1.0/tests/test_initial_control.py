@@ -78,7 +78,9 @@ class InitialControlTests(unittest.TestCase):
 
     def test_wide_mode_blocks_discrete_and_automatic_actions(self):
         self.enable()
-        for action in ('jog','plan','execute'):
+        with self.assertRaisesRegex(ValueError,'Unknown control action'):
+            self.service.command('jog',dict(session_id=self.session,axis='base',delta_deg=1))
+        for action in ('plan','execute'):
             with self.assertRaisesRegex(ValueError,'大范围'):
                 self.service.command(action,dict(session_id=self.session,axis='base',delta_deg=1))
 
@@ -373,7 +375,9 @@ class InitialControlTests(unittest.TestCase):
         result=self.service.command('manual_range_disable',dict(session_id=self.session))
         self.assertFalse(result['motion_ready'])
         self.assertFalse(result['narrow_motion_available'])
-        for action in ('jog','plan','execute'):
+        with self.assertRaisesRegex(ValueError,'Unknown control action'):
+            self.service.command('jog',dict(session_id=self.session,axis='base',delta_deg=1))
+        for action in ('plan','execute'):
             with self.assertRaisesRegex(ValueError,'原保持范围'):
                 self.service.command(action,dict(session_id=self.session,axis='base',delta_deg=1))
 

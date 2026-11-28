@@ -4,58 +4,67 @@
   "repository": "D:/arms",
   "branch": "main",
   "desktop": {
-    "version": "1.0.7",
-    "tag": "arm-studio/v1.0.7",
+    "version": "1.0.8",
+    "tag": "arm-studio/v1.0.8",
     "deployment": "installed",
     "source": "outputs/robot_control/Arm-Studio-1.0",
-    "sha256": "7ddddbdf2ac046ffd775f319ab4f61740aba12224981ef7c5f2b580b8209713d",
+    "sha256": "de0552374994bebd73fd7d8b84d0b82e3dc7891aa41c608cc3bc9729204d18d6",
     "startup_verified": "idle_simulation_no_devices"
   },
   "firmware": {
-    "version": "0.3.7",
-    "tag": "servo-console/v0.3.7",
-    "deployment": "installed_usb_and_12v_verified",
+    "version": "0.3.8",
+    "tag": "servo-console/v0.3.8",
+    "deployment": "candidate_not_deployed",
     "currently_installed": "0.3.7",
-    "source": "outputs/firmware/servo-console-0.3.7",
-    "bytes": 340576,
-    "sha256": "c34d7615625c0f9849a40101c2da0f22f97a1450bd0d750ffe2688f2cea3914a",
-    "manual_audit_policy": "session_boundaries-v1"
+    "source": "outputs/firmware/servo-console-0.3.8",
+    "bytes": 341824,
+    "sha256": "7e9203ae3a16e5c55c68899837ac0c4e492cadfc365d557ad2430ebdd7027a51",
+    "manual_audit_policy": "session_boundaries-v1",
+    "manual_hold_recovery_policy": "preserve_origins-v1"
   },
   "installed_firmware_evidence": "outputs/firmware/servo-console-0.3.7/evidence/deployment-usb-approved-20261128",
   "verification": {
-    "backend_tests": 212,
-    "browser_checks": 69,
+    "backend_tests": 222,
+    "browser_checks": 70,
     "browser_javascript_errors": 0,
-    "firmware_native_programs": 8,
-    "firmware_native_runs": 10,
+    "firmware_native_programs": 9,
+    "firmware_native_runs": 11,
     "deployment_offline_tests": 13,
-    "cpp_python_integration_tests": 9,
+    "cpp_python_integration_tests": 12,
     "production_page_flows": 5,
     "package_acceptance": true,
     "hardware_motion_verified": false,
-    "actual_initial_pose_saved": false
+    "actual_initial_pose_saved": true
   },
   "known_failures_preserved": [
-    "reproduced_six_tick_stop",
-    "reproduced_oled_version_mismatch",
-    "capability_cache_and_fault_detail_regressions",
-    "missing_new_version_pose_record_support_fixed",
-    "windows_http_connection_aborted_once_then_http9_and_full212_passed"
+    "old_discrete_and_ownership_test_expectations",
+    "two_old_firmware_version_assertions",
+    "test_adaptation_indent_snapshot_field_and_encoding",
+    "windows_http_10053_once_final_full_222_passed",
+    "old_browser_capability_message_assertion",
+    "offline_plan_missing_output_rejected_before_device_access"
   ],
-  "local_evidence": "work/robot_control/diagnostics-1.0.7",
-  "integration_source_directory": "releases/validation/diagnostics-1.0.7",
+  "local_evidence": "work/robot_control/stop-1.0.8",
+  "integration_source_directory": "releases/validation/stop-1.0.8",
   "integration_source_sha256": {
-    "native_link.py": "b49aaa224a856df003158f081bcbde74fae368ca27b1398ed581e372a5c7e258",
+    "native_link.py": "2e552f7621426fbdaf0507fba34e4e99a6baefd1564700a829a8fce53d96e614",
     "native_protocol_fixture.cpp": "2a47e7f6c14c065b60c97a7835697ab44c1f16a5eafd96a20acc121774d944e8",
-    "build_native_fixture.py": "50f7b7ed6a352fb6f65015f9ebb3de9d4880aabc9932e5a871d3cc83b76b6ed7",
-    "test_native_integration.py": "180c80eed5c2715c3e8edaebcc61da3df2943f41bc41fce0dfac102369b7af84",
-    "check_product.mjs": "971b2f496cfb248529b8abae51a0255bf455ac6bb99faa8189d12db54b4412cf",
+    "build_native_fixture.py": "a2464910075f48f47c48c571b76810041016ad7fe9b0e79c79fbc2b1e8d5ce16",
+    "test_native_integration.py": "64d1754c78b66852f646de169a8517dff7ae1b3ce134e3e350373a3414fc0d16",
+    "check_product.mjs": "9e7273415e987b3f0282cf772ef7220e98f032b706165ce634336f958e891d09",
     "serve_product_fixture.py": "fd091d900e58f86cbea0b4c0707cb9573ca39656d21428c8176df5ee004dfa32",
-    "check_package.py": "4fe535fa33a2996f640ac5a110e2ee123e50670d5c76e2222e4a38066ecad98c"
+    "check_package.py": "0756540a3758e3e29b564038bec403fb0bbeb955185f28ce1f8a89e66005ee21"
   },
   "next_task": {
     "id": "vision-grasp-followup-20261128",
     "status": "queued_after_joint_motion_acceptance",
     "goal": "Live RGBD-guided Codex grasp planning using calibrated arm geometry and visual correction"
+  },
+  "initial_position": {
+    "saved_at": "2026-11-28T12:04:30.485345+00:00",
+    "status": "provisional_user_selected",
+    "sha256": "40768280a04ff4440a1bc20ae3fce03bb6149f9dc2e4ef2fe2923c88b7ebee2f",
+    "preserved_during_installation": true,
+    "host_motor_commands_at_reread": 0
   }
 }

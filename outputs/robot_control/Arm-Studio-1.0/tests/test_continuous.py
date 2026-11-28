@@ -170,13 +170,13 @@ class ContinuousTests(unittest.TestCase):
         self.service.command('stop', {})
         self.run_with_clock()
         with self.assertRaises(ValueError):
-            self.service.command('jog', dict(self.payload(), delta_deg=.5), expected_epoch=epoch)
+            self.service.command('refresh', self.payload(), expected_epoch=epoch)
         self.assertNotIn(530, [c['T'] for c in self.link.calls])
         self.assertNotIn(522, [c['T'] for c in self.link.calls])
 
     def test_other_controls_cannot_compete_with_reserved_press(self):
         self.start()
-        for action in ('refresh', 'jog', 'plan', 'execute'):
+        for action in ('refresh', 'plan', 'execute'):
             with self.assertRaises(ValueError):
                 self.service.command(action, self.payload())
 
@@ -188,17 +188,21 @@ class ContinuousTests(unittest.TestCase):
         self.assertEqual(commands.count(530), 1)
         self.assertEqual(commands.count(531), 1)
         self.assertEqual(commands.count(532), 1)
-        self.assertEqual(self.service.status()['state'], 'fault')
+        self.assertFalse(self.service.status()['connected'])
+        self.assertIsNone(self.service.status()['session_id'])
+        self.assertTrue(self.link.closed)
         with self.assertRaises(ValueError):
             self.start('test-press-b')
 
-    def test_stop_failure_is_not_retried_and_torque_is_unverified(self):
+    def test_lost_stop_reply_is_not_retried_and_final_read_verifies_torque(self):
         self.start()
         self.link.raise_on = 532
         self.run_with_clock(lambda: self.service.command('jog_stop', self.payload()))
         self.assertEqual(sum(c['T'] == 532 for c in self.link.calls), 1)
-        self.assertFalse(self.service.status()['torque_verified'])
-        self.assertEqual(self.service.status()['state'], 'fault')
+        self.assertTrue(self.service.status()['torque_verified'])
+        self.assertFalse(self.service.status()['connected'])
+        self.assertIsNone(self.service.status()['session_id'])
+        self.assertTrue(self.link.closed)
 
     def test_end_arrival_cancels_before_cleanup_worker(self):
         self.start()
@@ -339,7 +343,9 @@ class ContinuousTests(unittest.TestCase):
         self.assertEqual(commands.count(530), 1)
         self.assertEqual(commands.count(532), 1)
         self.assertNotIn(531, commands)
-        self.assertEqual(self.service.status()['state'], 'fault')
+        self.assertFalse(self.service.status()['connected'])
+        self.assertIsNone(self.service.status()['session_id'])
+        self.assertTrue(self.link.closed)
 
     def test_unavailable_stop_feedback_cannot_guess_token_or_retry(self):
         self.start()
@@ -352,7 +358,7 @@ class ContinuousTests(unittest.TestCase):
         commands = [c['T'] for c in self.link.calls]
         self.assertEqual(commands.count(530), 1)
         self.assertEqual(commands.count(531), 1)
-        self.assertEqual(commands.count(520), 3)  # Begin, start check, one stop recovery.
+        self.assertEqual(commands.count(520), 4)  # Begin, start, one stop read, final bounded ownership cleanup.
         self.assertNotIn(532, commands)
         self.assertFalse(self.service.status()['torque_verified'])
 
@@ -366,8 +372,11 @@ class ContinuousTests(unittest.TestCase):
             return original(request, timeout)
         self.link.exchange = drop_stop
         self.run_with_clock(lambda: self.service.command('jog_stop', self.payload()))
-        result = self.service.command('end', {'session_id': self.session})
-        self.assertFalse(result['end_verified'])
+        result = self.service.status()
+        self.assertFalse(result['torque_verified'])
+        self.assertFalse(result['connected'])
+        self.assertIsNone(result['session_id'])
+        self.assertTrue(self.service._snapshot['continuous_active'])
         self.assertTrue(self.link.closed)
 
 

@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-最新源码标签为arm-studio/v1.0.7和servo-console/v0.3.7；电脑端已安装；固件0.3.7已获批刷写并通过USB及接回12V后的只读核验。标签保留发布时的候选快照，部署状态由后续提交记录。当前记录见releases/2026-11-28.json。此前1.0.6/0.3.6标签及实际部署提交保留，标签不移动。
+最新源码标签为arm-studio/v1.0.8和servo-console/v0.3.8；电脑端1.0.8已安装，固件0.3.8仅为已验证候选，实际主板仍0.3.7。本次用户初定位置已保存并在安装时保留。标签记录源码快照，后续部署另作提交，已交付标签不移动。当前记录见releases/2026-11-28.json。
 
 ## 首次基线标签与发布记录
 
@@ -35,9 +35,8 @@ git -C D:\arms show servo-console/v0.3.6
 
 ## 构建与验证入口
 
-电脑端源码：outputs/robot_control/Arm-Studio-1.0。固件：outputs/firmware/servo-console-0.3.7/firmware。电脑端构建配方在releases/ArmStudio.spec；主聊天联合测试源代码在releases/validation/diagnostics-1.0.7。构建输出放入被忽略的work目录，避免覆盖正式安装程序。
+电脑端源码：outputs/robot_control/Arm-Studio-1.0。固件：outputs/firmware/servo-console-0.3.8/firmware。电脑端构建配方在releases/ArmStudio.spec；主聊天联合测试源代码在releases/validation/stop-1.0.8。构建输出放入被忽略的work目录，避免覆盖正式安装程序。
 
 本机使用Python D:/orbbec-gemini2/.venv/Scripts/python.exe；ESP32构建解释器D:/arms/references/calibration_project/work/firmware-venv/Scripts/python.exe。所需环境和私有升级备份不随Git复制。新环境应按项目依赖安装；缺少设备专属备份时，升级工具应拒绝执行。Git版本回退只改变代码，不刷写设备，也不恢复机械臂姿态。
 
 仓库建立在本机。远程地址和发布流程需另行确定。
-

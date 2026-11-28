@@ -24,7 +24,7 @@ def main():
     for name in ("status","diagnose","stop"):
         sub.add_parser(name)
     mode=sub.add_parser("mode"); mode.add_argument("name",choices=["simulation","hardware"]); mode.add_argument("--port",default="COM3")
-    begin=sub.add_parser("begin"); begin.add_argument("--owner",choices=["codex","manual"],default="codex"); begin.add_argument("--workspace-clear",action="store_true"); begin.add_argument("--stop-ready",action="store_true"); begin.add_argument("--allow-hold",action="store_true")
+    begin=sub.add_parser("begin"); begin.add_argument("--owner",choices=["codex","manual"],default="codex"); begin.add_argument("--workspace-clear",action="store_true"); begin.add_argument("--stop-ready",action="store_true"); begin.add_argument("--allow-hold",action="store_true");begin.add_argument("--recover-manual-hold",action="store_true")
     for name in ("end","refresh"):
         item=sub.add_parser(name);item.add_argument("--session",required=True)
     for name in ('manual_range_enable','manual_range_disable','initial_save'):
@@ -36,7 +36,6 @@ def main():
         if name=='initial_save':
             item.add_argument('--confirm-save',action='store_true')
             item.add_argument('--accept-actual',action='store_true')
-    jog=sub.add_parser("jog");jog.add_argument("axis",choices=["base","shoulder","elbow","wrist","gripper"]);jog.add_argument("delta_deg",type=float);jog.add_argument("--speed",type=float,default=3.515625);jog.add_argument("--session",required=True)
     for name in ("jog_start", "jog_keepalive", "jog_stop"):
         item = sub.add_parser(name)
         item.add_argument("--session", required=True)
@@ -76,7 +75,7 @@ def main():
     else:
         payload={'action':args.action};endpoint='/api/control'
         if args.action=='mode':payload.update(mode=args.name,port=args.port)
-        elif args.action=='begin':payload.update(owner=args.owner,workspace_clear=args.workspace_clear,stop_ready=args.stop_ready,allow_hold=args.allow_hold)
+        elif args.action=='begin':payload.update(owner=args.owner,workspace_clear=args.workspace_clear,stop_ready=args.stop_ready,allow_hold=args.allow_hold,recover_manual_hold=args.recover_manual_hold)
         elif args.action in ('end','refresh'):payload.update(session_id=args.session)
         elif args.action in ('manual_range_enable','manual_range_disable','initial_save'):
             payload.update(session_id=args.session)
@@ -84,7 +83,6 @@ def main():
                 payload.update(confirm_range=args.confirm_range,workspace_clear=args.workspace_clear,stop_ready=args.stop_ready)
             elif args.action=='initial_save':
                 payload.update(confirm_save=args.confirm_save,accept_actual=args.accept_actual)
-        elif args.action=='jog':payload.update(session_id=args.session,axis=args.axis,delta_deg=args.delta_deg,speed_deg_s=args.speed)
         elif args.action in ('jog_start', 'jog_keepalive', 'jog_stop'):
             payload.update(session_id=args.session, press_id=args.press)
             if args.action == 'jog_start':

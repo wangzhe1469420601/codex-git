@@ -17,7 +17,7 @@ from .kinematics import (AXES, LABELS, IDS, LEADERS, TICK_DEG, Geometry,
                          cartesian_plan, segment_distance, MANUAL_BOUNDS, MANUAL_PROFILE, ANGLE_CONVENTION)
 from .transport import (SerialLink, FirmwareClient, DeviceError, ContinuousCancelled,
                         assert_ready, assert_held, assert_startup_hold_candidate,
-                        validate_hardware_target, manual_bounds, assert_manual_pose, assert_fresh, manual_motion_session)
+                        validate_hardware_target, manual_bounds, assert_manual_pose, assert_fresh, manual_motion_session, assert_manual_hold_candidate)
 from . import initial_position
 
 
@@ -26,13 +26,19 @@ def utc_now():
 
 
 def control_issue(snapshot):
-    if not snapshot or (snapshot["state"] == "ready" and not snapshot["paused"]):
+    if not snapshot or (snapshot["state"] in {"ready", "moving"} and not snapshot["paused"]):
         return None
     code = snapshot.get("reason") or snapshot["state"]
     can_recover = False
     try:
         assert_startup_hold_candidate(snapshot)
         can_recover = True
+    except DeviceError:
+        pass
+    manual_recovery = False
+    try:
+        assert_manual_hold_candidate(snapshot)
+        manual_recovery = True
     except DeviceError:
         pass
     explanations = {
@@ -63,8 +69,10 @@ def control_issue(snapshot):
         detail += " 最近一次反馈中扭矩关闭的舵机 ID：" + "、".join(map(str, off)) + "。"
     if can_recover:
         detail += " 当前符合上电保持恢复的初步条件；确认后会重新连续检查静止状态，再在当前位置开启保持扭矩。"
+    if manual_recovery:
+        detail += ' 可以确认恢复当前位置保持并重新控制；原起点和已保存初始位置保持不变，不重放刚才的运动。'
     return {"code": code, "title": title, "detail": detail,
-            "can_recover_startup_hold": can_recover, "deviations": deviations}
+            "can_recover_startup_hold": can_recover, "can_recover_manual_hold": manual_recovery, "deviations": deviations}
 
 
 class ControlService:
@@ -95,6 +103,7 @@ class ControlService:
         self._owner = None
         self._client = None
         self._capabilities = None
+        self._continuous_error = None
         self._snapshot = None
         self._angles = validate_angles((0, 25, 65, 90, 150))
         self._busy = False
@@ -196,6 +205,10 @@ class ControlService:
                 position, pitch, chain = None, None, []
             if mode == "hardware" and (not by_id or not self._geometry_verified):
                 position, pitch, chain = None, None, []
+            issue = control_issue(snapshot) if mode == 'hardware' else None
+            if mode == 'hardware' and not issue and self._continuous_error:
+                issue = dict(code='control_session_released', title='控制会话已释放，可重新开始控制',
+                    detail=self._continuous_error, can_recover_startup_hold=False, can_recover_manual_hold=False, deviations=[])
             return {
                 "mode": mode, "connected": self._session_id is not None,
                 "port": self._port, "firmware": snapshot.get("firmware") if snapshot else (self._capabilities or {}).get("build"),
@@ -216,7 +229,7 @@ class ControlService:
                                      and (not manual_range['firmware_enabled'] or manual_range['enabled'])
                                      and (manual_range['enabled'] or self._inside_narrow_envelope())
                                      and (mode == "simulation" or snapshot and not snapshot["paused"])),
-                "control_issue": control_issue(snapshot) if mode == "hardware" else None,
+                "control_issue": issue,
                 "servo_feedback": deepcopy(snapshot["servos"]) if snapshot else [],
                 "axes": rows, "position_mm": list(position) if position else None,
                 "pitch_deg": pitch, "arm_points_mm": chain,
@@ -262,7 +275,7 @@ class ControlService:
                     "end": self._end, "disconnect": self._end, "refresh": self._refresh,
                     "manual_range_enable": self._manual_enable, "manual_range_disable": self._manual_disable,
                     "initial_save": self._initial_save,
-                    "jog": self._jog, "plan": self._plan, "execute": self._execute, "profile": self._set_profile}
+                    "plan": self._plan, "execute": self._execute, "profile": self._set_profile}
         if action not in handlers:
             raise ValueError("Unknown control action")
         if expected_epoch is not None and (type(expected_epoch) is not int or expected_epoch < 0):
@@ -291,7 +304,7 @@ class ControlService:
             # atomic with stop's generation increment and cancellation signal.
             if stale_request:
                 self._cancel.set()
-            elif action in ("begin", "jog", "execute", "manual_range_enable", "initial_save"):
+            elif action in ("begin", "execute", "manual_range_enable", "initial_save"):
                 self._cancel.clear()
         try:
             if self._closed:
@@ -429,6 +442,7 @@ class ControlService:
         client = self._client
         before_start = client.command_counts.get("530", 0) if client else 0
         failed = False
+        failure_detail = None
         try:
             if not self._press_live(press):
                 return
@@ -488,7 +502,8 @@ class ControlService:
             elif self._press_live(press):
                 failed = True
             if failed:
-                self._event("continuous_failed", type(exc).__name__ + "; no motion retry")
+                failure_detail = str(exc) if isinstance(exc, DeviceError) else type(exc).__name__
+                self._event("continuous_failed", failure_detail + "; no motion retry")
         finally:
             if client and client.command_counts.get("530", 0) > before_start:
                 try:
@@ -498,12 +513,18 @@ class ControlService:
                 except Exception as exc:
                     failed = True
                     self._torque_verified = False
-                    self._event("continuous_stop_unverified", type(exc).__name__ + "; firmware watchdog required")
+                    failure_detail = str(exc) if isinstance(exc, DeviceError) else type(exc).__name__
+                    self._event("continuous_stop_unverified", failure_detail + "; firmware watchdog required")
+            if failed and client:
+                # The worker owns the operation lock. Close once after bounded
+                # read-only/end-audit cleanup; never replay a motion or stop write.
+                self._end({'session_id': self._session_id})
             with self._state_lock:
                 if failed:
-                    self._state = "fault"
+                    self._state = self._snapshot["state"] if self._snapshot and self._torque_verified else "fault"
                     self._continuous["reason"] = "communication_or_firmware_fault"
-                    self._message = "持续控制未通过验证，已停止续期；不会自动重试，请核对反馈"
+                    self._continuous_error = "本次控制已结束并释放串口；不会重放运动。" + (failure_detail or "请核对停止结果")
+                    self._message = self._continuous_error
                 elif not client:
                     self._state = "ready"
                 self._continuous.update(active=False, stopping=False)
@@ -598,8 +619,11 @@ class ControlService:
             if payload.get("workspace_clear") is not True or payload.get("stop_ready") is not True:
                 raise ValueError("实机控制需要本次工作空间清空与可停止确认")
             recover = payload.get("recover_startup_hold") is True
-            if recover and payload.get("allow_hold") is not True:
-                raise ValueError("恢复上电保持需要明确允许在当前位置开启扭矩")
+            recover_manual = payload.get("recover_manual_hold") is True
+            if recover and recover_manual:
+                raise ValueError("请选择一种保持恢复方式")
+            if (recover or recover_manual) and payload.get("allow_hold") is not True:
+                raise ValueError("恢复保持需要明确允许以当前位置建立保持目标")
             candidate = None
             try:
                 candidate = self.client_factory(self._port, self._profile)
@@ -608,6 +632,9 @@ class ControlService:
                 self._accept_snapshot(snapshot)
                 if recover:
                     snapshot = candidate.recover_startup_hold(self._cancel.is_set)
+                    self._accept_snapshot(snapshot)
+                elif recover_manual:
+                    snapshot = candidate.recover_manual_hold(self._cancel.is_set)
                     self._accept_snapshot(snapshot)
                 elif snapshot["state"] == "released" and payload.get("allow_hold") is True:
                     snapshot = candidate.hold(self._cancel.is_set)
@@ -629,6 +656,7 @@ class ControlService:
             self._state = "ready"
             self._torque = self._torque_verified = True
         with self._state_lock:
+            self._continuous_error = None
             self._session_id = secrets.token_urlsafe(24)
             self._manual_range_enabled = False
             self._ending = False
@@ -647,7 +675,7 @@ class ControlService:
         error = None
         if self._client:
             try:
-                snapshot = self._client.refresh()
+                snapshot = self._client.refresh(timeout=1.0)
                 self._accept_snapshot(snapshot)
                 assert_held(snapshot, stationary=False)
                 if snapshot.get("continuous_active"):
@@ -655,7 +683,7 @@ class ControlService:
                 if snapshot.get('manual_range_enabled'):
                     self._accept_snapshot(self._client.manual_range_disable())
                     if self._snapshot["state"] == "fault":
-                        raise DeviceError("Final whole-arm audit failed: " + self._snapshot["reason"])
+                        error = "Final whole-arm audit failed: " + self._snapshot["reason"]
             except Exception as exc:
                 error = str(exc)
                 self._torque_verified = False
@@ -671,7 +699,8 @@ class ControlService:
             self._ending = False
             self._owner = None
             self._plans.clear()
-            self._message = "控制结束，已核验扭矩开启，串口已释放" if not error else "控制结束；扭矩最终状态未确认：" + error
+            self._message = "控制结束，已核验扭矩开启，串口已释放" if not error else (
+                "串口已释放；扭矩已核验，结束检查报告：" if self._torque_verified else "串口已释放；扭矩最终状态未确认：") + error
         self._event("control_ended", "No torque-release command sent" + ("; feedback unverified" if error else "; torque verified"))
         result = self.status()
         result["end_verified"] = not bool(error)
@@ -856,41 +885,6 @@ class ControlService:
         if not lower <= value <= upper:
             raise ValueError(f"速度需在 {lower:.3f}–{upper:.3f} °/s 之间")
         return value
-
-    def _jog(self, payload):
-        self._session(payload)
-        self._reject_wide_automatic()
-        axis = payload.get("axis")
-        if axis not in AXES:
-            raise ValueError("Unknown joint")
-        index = AXES.index(axis)
-        delta = finite(payload.get("delta_deg"), "step")
-        limit = 10 if self._mode == "simulation" else 10 * TICK_DEG
-        if abs(delta) < TICK_DEG / 2 or abs(delta) > limit + 1e-9:
-            raise ValueError(f"单次小步需为非零，且不超过 {limit:.6f}°")
-        speed = self._speed(payload)
-        self._plans.clear()
-        if self._client:
-            snapshot = self._client.refresh()
-            self._accept_snapshot(snapshot)
-            expected = next(m["position_ticks"] for m in snapshot["servos"] if m["id"] == LEADERS[index])
-            signed_ticks = round(delta / TICK_DEG)
-            try:
-                self._client.move(index, signed_ticks, round(speed / TICK_DEG), expected,
-                                  self._cancel.is_set, self._accept_snapshot)
-            except Exception:
-                self._cancel.set()
-                if self._client.snapshot is None:
-                    self._torque_verified = False
-                raise
-        else:
-            targets = list(self._angles)
-            targets[index] += delta
-            targets = validate_angles(targets)
-            self._model().check_pose(targets)
-            self._simulate_to(targets, speed)
-        self._event("jog_completed", f"{axis} {delta:+.6f} degrees")
-        return self.status()
 
     def _simulate_to(self, target, speed):
         start = self._angles

@@ -136,33 +136,24 @@ class ServiceTests(unittest.TestCase):
         self.assertFalse(self.service._cancel.is_set())
         self.assertEqual(self.service.status()['session_id'],session)
 
-    def test_all_five_discrete_controls_change_only_named_axis(self):
+    def test_removed_discrete_entry_rejects_all_axes_without_motion(self):
         session=self.begin()
+        before=self.service.status()['axes']
         for axis in ['base','shoulder','elbow','wrist','gripper']:
-            before={a['key']:a['angle_deg'] for a in self.service.status()['axes']}
-            self.service.command('jog',{'session_id':session,'axis':axis,'delta_deg':0.5,'speed_deg_s':45})
-            after={a['key']:a['angle_deg'] for a in self.service.status()['axes']}
-            self.assertGreater(after[axis],before[axis])
-            for key in before:
-                if key != axis:self.assertEqual(before[key],after[key])
+            with self.assertRaisesRegex(ValueError,'Unknown control action'):
+                self.service.command('jog',dict(session_id=session,axis=axis,delta_deg=.5))
+        self.assertEqual(self.service.status()['axes'],before)
         self.assertTrue(self.service.status()['torque_enabled'])
 
-    def test_stop_during_move_is_immediate_and_state_settles(self):
+    def test_global_stop_during_continuous_motion_is_immediate(self):
         session=self.begin()
-        errors=[]
-        def work():
-            try:self.service.command('jog',{'session_id':session,'axis':'base','delta_deg':5,'speed_deg_s':0.1})
-            except Exception as exc:errors.append(exc)
-        thread=threading.Thread(target=work)
-        thread.start()
-        deadline=time.monotonic()+2
-        while not self.service.status()['busy'] and time.monotonic()<deadline:time.sleep(.005)
+        self.service.command('jog_start',dict(session_id=session,press_id='global-stop',axis='base',direction=1,speed_deg_s=3.515625))
+        self.assertTrue(self.service.status()['busy'])
         started=time.monotonic()
         self.service.command('stop',{})
         self.assertLess(time.monotonic()-started,.1)
-        thread.join(2)
-        self.assertFalse(thread.is_alive())
-        self.assertTrue(errors)
+        self.service._continuous_thread.join(2)
+        self.assertFalse(self.service._continuous_thread.is_alive())
         self.assertFalse(self.service.status()['busy'])
         self.assertEqual(self.service.status()['state'],'ready')
         self.assertTrue(self.service.status()['torque_enabled'])
@@ -180,7 +171,7 @@ class ServiceTests(unittest.TestCase):
         with ThreadPoolExecutor(max_workers=1) as executor:
             blocker=executor.submit(occupy_worker)
             self.assertTrue(entered.wait(1))
-            future=executor.submit(self.service.command,'jog',
+            future=executor.submit(self.service.command,'refresh',
                 {'session_id':session,'axis':'base','delta_deg':.5,'speed_deg_s':5},
                 queued_epoch)
             before=len(self.links[0].calls)
@@ -222,33 +213,22 @@ class ServiceTests(unittest.TestCase):
         self.service.command('begin',{'owner':'manual'},new_epoch)
         self.assertIsNotNone(self.service.status()['session_id'])
 
-    def test_stop_after_epoch_check_remains_effective(self):
-        self.hardware()
+    def test_stop_after_epoch_check_cancels_route_before_first_motion(self):
         session=self.begin()
-        expected_epoch=self.service.capture_epoch()
-        original_speed=self.service._speed
-        def stop_in_prepare(payload):
+        state=self.service.status()
+        x,y,z=state['position_mm']
+        plan=self.service.command('plan',dict(points_mm=[[x-10,y,z]],pitch_deg=state['pitch_deg']))
+        original=self.service._reject_wide_automatic
+        def stop_in_prepare():
             self.service.command('stop',{})
-            return original_speed(payload)
-        self.service._speed=stop_in_prepare
-        before=len(self.links[0].calls)
-        with self.assertRaisesRegex(DeviceError,'Cancelled'):
-            self.service.command('jog',
-                {'session_id':session,'axis':'base','delta_deg':.5,'speed_deg_s':5},expected_epoch)
-        self.assertNotIn(522,[c['T'] for c in self.links[0].calls[before:]])
+            return original()
+        self.service._reject_wide_automatic=stop_in_prepare
+        with self.assertRaisesRegex(ValueError,'取消'):
+            self.service.command('execute',dict(session_id=session,plan_id=plan['plan_id']),self.service.capture_epoch())
+        self.assertEqual(self.service.status()['axes'],state['axes'])
         self.assertTrue(self.service._cancel.is_set())
 
-    def test_stop_during_preparation_is_not_cleared_by_jog(self):
-        session=self.begin()
-        original=self.service._speed
-        def stop_then_speed(payload):
-            self.service.command('stop',{})
-            return original(payload)
-        self.service._speed=stop_then_speed
-        before=self.service.status()['axes'][0]['angle_deg']
-        with self.assertRaises(ValueError):
-            self.service.command('jog',{'session_id':session,'axis':'base','delta_deg':1,'speed_deg_s':45})
-        self.assertEqual(self.service.status()['axes'][0]['angle_deg'],before)
+
 
     def test_xyz_plan_then_execute_and_gripper_unchanged(self):
         session=self.begin()
@@ -263,13 +243,15 @@ class ServiceTests(unittest.TestCase):
         self.assertFalse(after['execution']['running'])
         self.assertTrue(after['torque_enabled'])
 
-    def test_plan_invalidated_by_jog(self):
+    def test_plan_invalidated_by_continuous_press(self):
         session=self.begin()
-        s=self.service.status()
-        plan=self.service.command('plan',{'points_mm':[s['position_mm']],'pitch_deg':s['pitch_deg']})
-        self.service.command('jog',{'session_id':session,'axis':'base','delta_deg':.5,'speed_deg_s':45})
-        with self.assertRaises(ValueError):
-            self.service.command('execute',{'session_id':session,'plan_id':plan['plan_id']})
+        state=self.service.status()
+        plan=self.service.command('plan',dict(points_mm=[state['position_mm']],pitch_deg=state['pitch_deg']))
+        self.service.command('jog_start',dict(session_id=session,press_id='invalidate-plan',axis='base',direction=1,speed_deg_s=3.515625))
+        self.service.command('stop',{})
+        self.service._continuous_thread.join(2)
+        with self.assertRaisesRegex(ValueError,'失效'):
+            self.service.command('execute',dict(session_id=session,plan_id=plan['plan_id']))
 
     def test_missing_tool_blocks_hardware_xyz_without_writes(self):
         self.hardware()

@@ -31,7 +31,7 @@ async function post(path,payload){
 }
 const control=async(action,payload={})=>{
   if((hold.busy||app.pendingControl)&&!['stop','end'].includes(action))throw new Error('请先停止当前动作并等待反馈');
-  if(setup.active()&&['jog','plan','execute'].includes(action))throw new Error('请先退出大范围手动控制，再使用小步或路径功能');
+  if(setup.active()&&['plan','execute'].includes(action))throw new Error('请先退出大范围手动控制，再使用路径功能');
   app.pendingControl++;renderState();
   try{return await post('/api/control',{action,...payload});}
   finally{app.pendingControl--;renderState();}
@@ -52,8 +52,8 @@ function finite(value,name){const n=Number(value);if(!Number.isFinite(n))throw n
 function invalidate(message='路径已修改，请重新检查整条路径。'){app.plan=null;$('execute').disabled=true;$('plan-result').textContent=message;$('plan-result').className='plan-result';app.cameraObservation=null;}
 function selectPoint(i){app.selected=i;const p=app.points[i];if(p)['target-x','target-y','target-z'].forEach((id,n)=>$(id).value=p[n].toFixed(1));renderPath();}
 function renderPath(){scene.points=app.points;scene.selected=app.selected;scene.render();$('path-count').textContent=`${app.points.length} 个路径点`;$('route-table').replaceChildren();app.points.forEach((p,i)=>{const tr=document.createElement('tr');if(i===app.selected)tr.classList.add('selected');[String(i+1),...p.map(v=>v.toFixed(1))].forEach(v=>{const td=document.createElement('td');td.textContent=v;tr.append(td);});const td=document.createElement('td'),b=document.createElement('button');b.textContent='×';b.title='删除这个点';b.addEventListener('click',e=>{e.stopPropagation();app.points.splice(i,1);app.selected=Math.min(app.selected,app.points.length-1);invalidate();renderPath();});td.append(b);tr.append(td);tr.addEventListener('click',()=>selectPoint(i));$('route-table').append(tr);});$('route-empty').hidden=app.points.length>0;$('update-point').disabled=app.selected<0;}
-for(const key of Object.keys(axisNames)){const row=document.createElement('div');row.className='joint'+(key==='gripper'?' gripper-joint':'');row.innerHTML=`<div class="joint-top"><strong>${axisNames[key]}</strong><span>ID ${axisIds[key].join(' / ')}</span></div><div class="joint-controls"><button class="jog-button" data-axis="${key}" data-sign="-1" aria-label="${axisNames[key]}负向小步">${key==='gripper'?'张开':'−'}</button><div><div class="joint-angle" id="angle-${key}">—</div><div class="joint-ticks" id="ticks-${key}">等待状态</div></div><button class="jog-button" data-axis="${key}" data-sign="1" aria-label="${axisNames[key]}正向小步">${key==='gripper'?'闭合':'＋'}</button></div><p class="joint-effective-range" id="range-${key}">大范围尚未确认</p>`;$('joints').append(row);}
-const continuousMode=()=>$('jog-mode').value==='continuous'&&app.status?.control.continuous_supported===true;
+for(const key of Object.keys(axisNames)){const row=document.createElement('div');row.className='joint'+(key==='gripper'?' gripper-joint':'');row.innerHTML=`<div class="joint-top"><strong>${axisNames[key]}</strong><span>ID ${axisIds[key].join(' / ')}</span></div><div class="joint-controls"><button class="jog-button" data-axis="${key}" data-sign="-1" aria-label="${axisNames[key]}负向持续控制">${key==='gripper'?'张开':'−'}</button><div><div class="joint-angle" id="angle-${key}">—</div><div class="joint-ticks" id="ticks-${key}">等待状态</div></div><button class="jog-button" data-axis="${key}" data-sign="1" aria-label="${axisNames[key]}正向持续控制">${key==='gripper'?'闭合':'＋'}</button></div><p class="joint-effective-range" id="range-${key}">大范围尚未确认</p>`;$('joints').append(row);}
+const continuousMode=()=>app.status?.control.continuous_supported===true;
 const hold=new HoldControl({
   buttons:document.querySelectorAll('.jog-button'),enabled:continuousMode,
   canStart:()=>continuousMode()&&app.status?.control.motion_ready&&!setup.busy&&!setup.blocksMotion()&&!app.pendingControl&&!app.status.jobs.some(j=>j.group==='control')&&app.status.control,
@@ -66,31 +66,20 @@ const setup=new ManualSetup({
   isBusy:()=>hold.busy||app.pendingControl>0||Boolean(app.status?.control.busy)||Boolean(app.status?.control.continuous?.active)||Boolean(app.status?.control.continuous?.stopping)||app.status?.jobs.some(j=>j.group==='control'),
   revision:()=>hold.revision, command:control, notify, invalidate, changed:()=>renderState(),
 });
-document.querySelectorAll('.jog-button').forEach(button=>button.addEventListener('click',event=>{
-  event.preventDefault();
-  if(continuousMode()||hold.busy||setup.active()||setup.blocksMotion()||button.disabled)return;
-  safe(async()=>{const key=button.dataset.axis;if(!session())throw new Error('请先开始控制会话');const delta=Number($('step').value)*Number(button.dataset.sign);invalidate('关节位置已改变，请重新检查路径。');await control('jog',{session_id:session(),axis:key,delta_deg:delta,speed_deg_s:Number($('speed').value)});notify(`${axisNames[key]}完成一次 ${delta.toFixed(3)}° 小步`);})();
-}));
-$('jog-mode').addEventListener('change',()=>{hold.stop('mode_changed');if(setup.active())$('jog-mode').value='continuous';renderState();});
 function renderContinuous(c,busy){
   const supported=c.continuous_supported===true;
-  if(app.jogCapability!==supported){app.jogCapability=supported;$('jog-mode').value=supported?'continuous':'discrete';}
-  $('jog-mode').querySelector('[value="continuous"]').disabled=!supported;
-  if(setup.active(c))$('jog-mode').value='continuous';
-  $('jog-mode').querySelector('[value="discrete"]').disabled=setup.active(c);
-  $('jog-mode').disabled=busy||setup.active(c);
   const continuous=continuousMode(),state=c.continuous||{},p=hold.press;
-  $('step-setting').hidden=continuous;$('step').disabled=busy;$('speed').disabled=busy;
-  $('joint-mode-caption').textContent=continuous?'按住移动，松开停止':'点击一次，移动一步';
-  $('joint-instructions').textContent=continuous?'按住方向按钮，或聚焦后按住空格 / Enter；松开、移出按钮或切走页面会请求停止。':(supported?'单次小步模式：每次点击只移动所选角度。':(c.capabilities_known===false?'尚未识别固件能力；开始控制或只读检查后显示可用方式。':'当前固件未提供持续控制；使用单次小步，每次点击移动所选角度。'));
+  $('speed').disabled=busy;
+  $('joint-mode-caption').textContent='按住移动，松开停止';
+  $('joint-instructions').textContent=continuous?'按住方向按钮，或聚焦后按住空格 / Enter；松开、移出按钮或切走页面会请求停止。':(c.capabilities_known===false?'尚未识别固件能力；请开始控制或做一次只读检查。':'当前固件不支持持续控制，请更新配套固件。');
   for(const button of hold.buttons){
     const pressed=p?.button===button&&p.phase!=='stopping';
-    button.disabled=pressed?false:!c.motion_ready||busy||setup.blocksMotion(c)||(setup.active(c)&&!supported);
+    button.disabled=pressed?false:!supported||!c.motion_ready||busy||setup.blocksMotion(c);
     button.classList.toggle('held',pressed);button.setAttribute('aria-pressed',String(pressed));
     button.setAttribute('aria-describedby','joint-instructions continuous-state');
-    button.setAttribute('aria-label',axisNames[button.dataset.axis]+(button.dataset.axis==='gripper'?(button.dataset.sign==='1'?'闭合':'张开'):(button.dataset.sign==='1'?'正向':'负向'))+(continuous?'按住移动，松开停止':'单次小步'));
+    button.setAttribute('aria-label',axisNames[button.dataset.axis]+(button.dataset.axis==='gripper'?(button.dataset.sign==='1'?'闭合':'张开'):(button.dataset.sign==='1'?'正向':'负向'))+'按住移动，松开停止');
   }
-  let text=hold.notice||(continuous?'持续控制就绪；按住按钮开始。':'单次小步模式'),kind=hold.noticeKind||'idle';
+  let text=hold.notice||(continuous?'持续控制就绪；按住按钮开始。':'持续控制能力尚未就绪'),kind=hold.noticeKind||'idle';
   if(!c.session_id&&!p){text='请先开始控制会话';kind='idle';}
   if(['boundary_reached','boundary','continuous_boundary'].includes(state.reason)){text=setup.active(c)?'已到当前关节的有效范围边界；本次持续控制已结束。':'已到原保持起点的运动范围边界；本次持续控制已结束。';kind='boundary';}
   else if(['lease_expired','lease_timeout','watchdog_timeout','watchdog','heartbeat_timeout','continuous_watchdog'].includes(state.reason)){text='输入续期超时，持续控制已结束；请先核对状态，再重新按住。';kind='boundary';}
@@ -112,7 +101,7 @@ function renderState(){if(!app.status)return;const c=app.status.control,v=app.st
     $('issue-title').textContent=issue.title;
     $('issue-detail').textContent=issue.detail;
     $('issue-code').textContent='故障代码：'+issue.code;
-    $('recover-hold').hidden=!issue.can_recover_startup_hold;
+    $('recover-hold').hidden=!(issue.can_recover_startup_hold||issue.can_recover_manual_hold);
     $('recover-hold').disabled=active||busy;
     $('issue-check').disabled=busy;
     $('issue-age').textContent=c.feedback_age_ms==null?'尚无有效反馈':'最近一次反馈：'+Math.floor(c.feedback_age_ms/1000)+' 秒前；界面刷新不轮询串口';
@@ -120,23 +109,25 @@ function renderState(){if(!app.status)return;const c=app.status.control,v=app.st
   }
   if(hardware&&!active&&issue)$('connection-state').textContent='控制未就绪 · '+issue.title;
   for(const axis of c.axes||[]){if(!axisNames[axis.key])continue;const n=displayAngle(axis);$('angle-'+axis.key).textContent=typeof n==='number'?n.toFixed(2)+'°':'—';$('ticks-'+axis.key).textContent=typeof axis.ticks==='number'?`${axis.ticks} tick`:'等待读取';}
-  ['pos-x','pos-y','pos-z'].forEach((id,i)=>$(id).textContent=Array.isArray(c.position_mm)?c.position_mm[i].toFixed(1):'—');$('position-note').textContent=hardware?(c.geometry_verified?'采用已验证的末端工具模型':'工具尺寸未验证，实机末端坐标暂不可用'):'示例工具模型，仅用于仿真';scene.arm=Array.isArray(c.arm_points_mm)?c.arm_points_mm:[];scene.render();$('scene-label').textContent=hardware?(c.geometry_verified?'基座坐标系 · 单位 mm':'工具模型未验证 · 仅规划预览'):'仿真模型 · 单位 mm';const e=c.execution||{};$('progress').value=e.total?e.completed/e.total*100:0;$('progress-label').textContent=e.running?`执行中 ${e.completed||0} / ${e.total||0}`:(e.total?`已完成 ${e.completed||0} / ${e.total}`:'尚未执行');$('footer-status').textContent='版本 '+app.status.version+' · '+(c.message||'本机运行 · 状态刷新只读缓存');$('geometry-status').textContent=c.geometry_verified?'当前工具模型验证通过。':'实机夹爪安装尺寸仍未知；仿真使用明确标注的示例模型。';$('capability-text').textContent=hardware?`主板：${c.firmware||'尚未读取'}。${c.continuous_supported?'支持按住持续控制':'仅支持离散小步'}；${setup.active(c)?'大范围手动模式已启用':'小范围相对原起点 ±2.8125°'}，停止不重设起点。`:'离线仿真可验证关节、路径和程序交互；不会打开串口。';
+  ['pos-x','pos-y','pos-z'].forEach((id,i)=>$(id).textContent=Array.isArray(c.position_mm)?c.position_mm[i].toFixed(1):'—');$('position-note').textContent=hardware?(c.geometry_verified?'采用已验证的末端工具模型':'工具尺寸未验证，实机末端坐标暂不可用'):'示例工具模型，仅用于仿真';scene.arm=Array.isArray(c.arm_points_mm)?c.arm_points_mm:[];scene.render();$('scene-label').textContent=hardware?(c.geometry_verified?'基座坐标系 · 单位 mm':'工具模型未验证 · 仅规划预览'):'仿真模型 · 单位 mm';const e=c.execution||{};$('progress').value=e.total?e.completed/e.total*100:0;$('progress-label').textContent=e.running?`执行中 ${e.completed||0} / ${e.total||0}`:(e.total?`已完成 ${e.completed||0} / ${e.total}`:'尚未执行');$('footer-status').textContent='版本 '+app.status.version+' · '+(c.message||'本机运行 · 状态刷新只读缓存');$('geometry-status').textContent=c.geometry_verified?'当前工具模型验证通过。':'实机夹爪安装尺寸仍未知；仿真使用明确标注的示例模型。';$('capability-text').textContent=hardware?`主板：${c.firmware||'尚未读取'}。${c.continuous_supported?'支持按住持续控制':'持续控制能力尚未确认'}；${setup.active(c)?'大范围手动模式已启用':'小范围相对原起点 ±2.8125°'}，停止不重设起点。`:'离线仿真可验证关节、路径和程序交互；不会打开串口。';
   if(!app.frozen&&(!v.running||v.age_ms===null||v.age_ms>2000)){$('camera-image').hidden=true;$('camera-empty').hidden=false;$('camera-empty').querySelector('strong').textContent=v.running?'等待新的同步画面':'相机画面已停止';}
   $('camera-fps').textContent=v.running?`${Number(v.fps||0).toFixed(1)} 帧/秒`:'未开启';$('camera-status').textContent=v.message||'相机尚未开启';$('camera-mode').textContent=app.frozen?'冻结画面':v.mode==='demo'?'演示画面 · 非真实相机':'Gemini 2 实时画面';$('camera-mode').hidden=!v.running&&!app.frozen;$('calibration-status').textContent=v.calibrated?`${v.calibration_provenance==='synthetic'?'演示标定（仅仿真）':'实测标定通过'}；检查误差 ${Number(v.calibration_error_mm||0).toFixed(2)} mm`:'尚未具备可用于实机的相机到基座标定。';$('freeze').disabled=!v.running;$('camera-live').disabled=v.running;$('camera-demo').disabled=v.running;$('camera-stop').disabled=!v.running;$('sample-image').disabled=!app.frozen||app.pixels.length===0;
 }
 let fetching=false;async function refreshState(signal){if(fetching||app.closing)return;fetching=true;try{const revision=hold.revision;app.status=await read('/api/status',signal);hold.observe(app.status.control,revision);renderState();}finally{fetching=false;}}
-function confirmHardware(title,description,allowHold=false,requireHold=false){return new Promise(resolve=>{const d=$('confirm-dialog');$('confirm-title').textContent=title;$('confirm-description').textContent=description;$('workspace-clear').checked=false;$('stop-ready').checked=false;$('allow-hold').checked=false;$('allow-hold-row').hidden=!allowHold;$('allow-hold-label').textContent=requireHold?'允许将六只舵机的当前位置设为保持目标，并开启保持扭矩':'若舵机当前已释放，允许在当前位置开启保持扭矩';$('confirm-note').textContent=requireHold?'此操作不会回零或运行路径；会改写保持目标并开启扭矩，可能出现小幅姿态调整。请先让机械臂有支撑。':'故障锁定不会自动清除；不会自动回零或闭合夹爪。';const finish=value=>{d.close();$('confirm-ok').onclick=null;$('confirm-cancel').onclick=null;resolve(value);};$('confirm-ok').onclick=()=>{if(!$('workspace-clear').checked||!$('stop-ready').checked){notify('请确认工作区和停止条件',true);return;}if(requireHold&&!$('allow-hold').checked){notify('请明确确认允许当前位置保持',true);return;}finish({workspace_clear:true,stop_ready:true,allow_hold:$('allow-hold').checked});};$('confirm-cancel').onclick=()=>finish(null);d.oncancel=e=>{e.preventDefault();finish(null);};d.showModal();});}
+function confirmHardware(title,description,allowHold=false,requireHold=false,preserveTorque=false){return new Promise(resolve=>{const d=$('confirm-dialog');$('confirm-title').textContent=title;$('confirm-description').textContent=description;$('workspace-clear').checked=false;$('stop-ready').checked=false;$('allow-hold').checked=false;$('allow-hold-row').hidden=!allowHold;$('allow-hold-label').textContent=requireHold?'允许将六只舵机的当前位置设为保持目标，并开启保持扭矩':'若舵机当前已释放，允许在当前位置开启保持扭矩';$('confirm-note').textContent=requireHold?'此操作不会回零或运行路径；会改写保持目标并开启扭矩，可能出现小幅姿态调整。请先让机械臂有支撑。':'故障锁定不会自动清除；不会自动回零或闭合夹爪。';if(preserveTorque){$('allow-hold-label').textContent='允许把当前实测位置设为新的保持目标，保持扭矩开启';$('confirm-note').textContent='保留原保持起点和已存初始位置，不重放动作；保持目标调整可能使姿态小幅变化。';}const finish=value=>{d.close();$('confirm-ok').onclick=null;$('confirm-cancel').onclick=null;resolve(value);};$('confirm-ok').onclick=()=>{if(!$('workspace-clear').checked||!$('stop-ready').checked){notify('请确认工作区和停止条件',true);return;}if(requireHold&&!$('allow-hold').checked){notify('请明确确认允许当前位置保持',true);return;}finish({workspace_clear:true,stop_ready:true,allow_hold:$('allow-hold').checked});};$('confirm-cancel').onclick=()=>finish(null);d.oncancel=e=>{e.preventDefault();finish(null);};d.showModal();});}
 $('mode').addEventListener('change',safe(async()=>{invalidate();await control('mode',{mode:$('mode').value,port:$('port').value.trim()});notify('已切换工作模式，尚未打开设备');}));
 $('port').addEventListener('change',safe(async()=>{if(!session())await control('mode',{mode:$('mode').value,port:$('port').value.trim()});}));
-$('begin').addEventListener('click',safe(async()=>{if(app.status.control.control_issue?.can_recover_startup_hold)return recoverHold();let confirmation={};if(app.status.control.mode==='hardware'){confirmation=await confirmHardware('开始本次实机控制','连接当前主板，读取位置并核验六只舵机的保持扭矩。不会自动清除故障、回零或闭爪。',true);if(!confirmation)return;}await control('begin',{owner:$('owner').value,...confirmation});notify('控制会话已建立，扭矩开启状态已核验');}));
-$('end').addEventListener('click',safe(async()=>{hold.stop('session_end');const result=await control('end',{session_id:session()});invalidate('控制会话已结束，重新执行前请再次检查路径。');notify(result.end_verified===false?'控制已结束，但最终扭矩状态未确认：'+(result.error||'通信失败'):'控制已结束，已核验扭矩开启并释放连接',result.end_verified===false);}));
+$('begin').addEventListener('click',safe(async()=>{if(app.status.control.control_issue?.can_recover_startup_hold||app.status.control.control_issue?.can_recover_manual_hold)return recoverHold();let confirmation={};if(app.status.control.mode==='hardware'){confirmation=await confirmHardware('开始本次实机控制','连接当前主板，读取位置并核验六只舵机的保持扭矩。不会自动清除故障、回零或闭爪。',true);if(!confirmation)return;}await control('begin',{owner:$('owner').value,...confirmation});notify('控制会话已建立，扭矩开启状态已核验');}));
+$('end').addEventListener('click',safe(async()=>{hold.stop('session_end');const result=await control('end',{session_id:session()});invalidate('控制会话已结束，重新执行前请再次检查路径。');notify(result.end_verified===false?(result.torque_verified?'控制已结束并释放串口；扭矩已核验，结束检查报告：':'控制已结束并释放串口；最终扭矩状态未确认：')+(result.error||'通信失败'):'控制已结束，已核验扭矩开启并释放连接',result.end_verified===false);}));
 $('stop').addEventListener('click',safe(async()=>{hold.stop('global_stop');await control('stop');notify('停止请求已提交；保持扭矩，等待状态反馈。这不是硬件制动。');}));
 $('refresh').addEventListener('click',safe(async()=>{if(session()){await control('refresh',{session_id:session()});setup.refreshed();notify('已完成一次位置与扭矩读取');}else{await diagnose();}}));
 async function recoverHold(){
-  const confirmation=await confirmHardware('恢复当前位置保持并开始控制','仅处理上电保持尚未初始化的故障。程序会重新读取三次反馈，确认所有舵机稳定、健康且扭矩关闭，再用当前位置替换未初始化目标；核验六只扭矩开启后，才解锁手动小步。',true,true);
+  const manual=app.status.control.control_issue?.can_recover_manual_hold===true;
+  const description=manual?'重新读取三次反馈，确认机械臂静止、健康且扭矩开启，再将当前位置设为保持目标。保留原起点和已保存初始位置，不重放刚才的运动；核验通过后交还手动控制。':'处理尚未初始化的上电保持故障。重新读取三次反馈，确认舵机静止、健康且扭矩关闭，再以当前位置建立保持。';
+  const confirmation=await confirmHardware('恢复当前位置保持并重新控制',description,true,true,manual);
   if(!confirmation)return;
   invalidate('当前位置保持已重新建立；原路径需要重新检查。');
-  await control('begin',{owner:$('owner').value,...confirmation,recover_startup_hold:true});
+  await control('begin',{owner:$('owner').value,...confirmation,...(manual?{recover_manual_hold:true}:{recover_startup_hold:true})});
   notify('当前位置保持已核验，控制会话已建立；请查看当前关节操作方式');
 }
 $('recover-hold').addEventListener('click',safe(recoverHold));

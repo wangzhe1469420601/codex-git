@@ -50,11 +50,13 @@ class HttpTests(unittest.TestCase):
         job=self.wait(self.request('/api/control',{'action':'diagnose'}))
         self.assertEqual(job['state'],'completed')
         self.assertFalse(self.app.control.status()['connected'])
-    def test_begin_jog_end_preserves_torque(self):
+    def test_begin_continuous_end_preserves_torque(self):
         self.assertEqual(self.wait(self.request('/api/control',{'action':'begin','owner':'codex'}))['state'],'completed')
         sid=self.app.control.status()['session_id']
-        result=self.wait(self.request('/api/control',{'action':'jog','session_id':sid,'axis':'base','delta_deg':.439453125,'speed_deg_s':3.515625}))
-        self.assertEqual(result['state'],'completed')
+        payload=dict(session_id=sid,press_id='http-continuous',axis='base',direction=1,speed_deg_s=3.515625)
+        result=self.request('/api/control',dict(action='jog_start',**payload))
+        self.assertTrue(result['result']['accepted'])
+        self.request('/api/control',dict(action='jog_stop',**payload))
         self.assertEqual(self.wait(self.request('/api/control',{'action':'end','session_id':sid}))['state'],'completed')
         state=self.app.control.status();self.assertFalse(state['connected']);self.assertTrue(state['torque_enabled'])
     def test_wrong_end_request_does_not_cancel_current_session(self):
@@ -72,11 +74,14 @@ class HttpTests(unittest.TestCase):
         original=self.app.jobs.pool.submit
         self.app.jobs.pool.submit=lambda fn:pending.append(fn)
         try:
-            job=self.app.dispatch('control',{'action':'jog','session_id':sid,'axis':'base','delta_deg':.439453125,'speed_deg_s':3.515625})
+            state=self.app.control.status()
+            plan=self.app.control.command('plan',dict(points_mm=[state['position_mm']],pitch_deg=state['pitch_deg']))
+            job=self.app.dispatch('control',dict(action='execute',session_id=sid,plan_id=plan['plan_id']))
             self.app.dispatch('control',{'action':'stop'})
             pending.pop()()
             result=self.app.jobs.get(job['job_id'])
             self.assertEqual(result['state'],'failed')
+            self.assertIn('cancelled',result['error'])
             self.assertEqual(self.app.control.status()['axes'][0]['angle_deg'],before)
         finally:
             self.app.jobs.pool.submit=original

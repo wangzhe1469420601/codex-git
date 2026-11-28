@@ -5,7 +5,7 @@ import {spawn} from 'node:child_process';
 import assert from 'node:assert/strict';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const evidence=path.join(root,'evidence/motion-ui-1.0.7');
+const evidence=path.join(root,'evidence/motion-ui-1.0.8');
 const baseline=process.argv.includes('--baseline');
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 await fs.mkdir(evidence,{recursive:true});
@@ -27,7 +27,7 @@ async function configure(options={}){
   await fetch(base+'/fixture/config',{method:'POST',body:JSON.stringify(options)});
   const marker='?case='+Date.now()+'-'+sequence;
   await send('Page.navigate',{url:base+'/'+marker});
-  await waitFor(()=>evaluate(`location.search===${JSON.stringify(marker)} && document.getElementById('footer-status')?.textContent.includes('1.0.7-fixture')`),'UI ready');
+  await waitFor(()=>evaluate(`location.search===${JSON.stringify(marker)} && document.getElementById('footer-status')?.textContent.includes('1.0.8-fixture')`),'UI ready');
   await evaluate("sessionStorage.removeItem('continuous-input-events')");
 }
 async function center(selector){return evaluate(`(()=>{const b=document.querySelector(${JSON.stringify(selector)});b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()`);}
@@ -108,7 +108,7 @@ try{
       await waitFor(async()=>count(await events(),'range_enabled')===1,'explicit range enable');
       await waitFor(async()=>await textOf('#range-badge')==='已启用','enabled status');
       assert.equal(count(await events(),'jog_start'),0);
-      for(const id of ['jog-mode','check-path','execute','draw-tool','add-point'])assert.equal(await disabled('#'+id),true,id+' blocked in wide mode');
+      for(const id of ['check-path','execute','draw-tool','add-point'])assert.equal(await disabled('#'+id),true,id+' blocked in wide mode');
       assert.doesNotMatch(await textOf('#joint-range'),/±2.8125/);
       await screenshot('range-enabled-'+mode);
     });
@@ -201,7 +201,7 @@ try{
     });
     await check('legacy_backend_and_unsupported_firmware',async()=>{
       await configure({legacy_backend:true});assert.equal(await disabled('#range-enable'),true);assert.equal(await disabled('#initial-save'),true);assert.match(await textOf('#range-status'),/未提供/);
-      await configure({wide_supported:false});assert.equal(await disabled('#range-enable'),true);assert.match(await textOf('#range-status'),/0.3.6/);assert.equal(await disabled(positive),false);
+      await configure({wide_supported:false});assert.equal(await disabled('#range-enable'),true);assert.match(await textOf('#range-status'),/不支持大范围/);assert.equal(await disabled(positive),false);
     });
     await check('save_prompt_invalidated_by_session_change',async()=>{
       await configure();await click('#initial-save');await click('#accept-actual');await state({connected:false});
@@ -258,8 +258,8 @@ try{
     await screenshot('continuous-ready');
     await check('continuous_default_and_idle_cache_only',async()=>{
       await configure();await pause(750);
-      assert.equal(await evaluate("document.getElementById('jog-mode').value"),'continuous');
-      assert.equal(await evaluate("document.getElementById('step-setting').hidden"),true);
+      assert.equal(await evaluate("document.getElementById('jog-mode')"),null);
+      assert.equal(await evaluate("document.getElementById('step-setting')"),null);
       assert.match(await evaluate("document.querySelector('.joint-range').textContent"),/±2.8125°/);
       assert.equal((await events()).events.length,0,'Idle status polling never calls device actions');
     });
@@ -283,7 +283,7 @@ try{
     });
     await check('busy_gate_and_stopping_feedback',async()=>{
       await configure({stop_ms:450});const p=await mouseDown();await held();
-      assert.equal(await evaluate("['refresh','check-path','execute','speed','jog-mode','geometry-import'].every(id=>document.getElementById(id).disabled)"),true);
+      assert.equal(await evaluate("['refresh','check-path','execute','speed','geometry-import'].every(id=>document.getElementById(id).disabled)"),true);
       assert.equal(await evaluate("document.getElementById('stop').disabled"),false);
       assert.equal(await evaluate("document.querySelectorAll('.jog-button:not(:disabled)').length"),1);
       await screenshot('continuous-moving');await mouseUp(p);await pause(90);
@@ -394,13 +394,12 @@ try{
       await configure();await focus();await key('keyDown',' ','Space');await held();const p=await mouseDown('#end');await mouseUp(p);
       await stopped('session_end_cancels_renewal');assert.equal(count(await events(),'end'),1);await key('keyUp',' ','Space');
     });
-    await check('old_firmware_discrete_fallback',async()=>{
-      await configure({supported:false});assert.equal(await evaluate("document.getElementById('jog-mode').value"),'discrete');
-      assert.match(await evaluate("document.getElementById('joint-instructions').textContent"),/未提供持续控制/);
-      assert.equal(await evaluate("document.getElementById('step-setting').hidden"),false);
-      const p=await mouseDown();await pause(300);assert.equal(count(await events(),'jog'),0);await mouseUp(p);
-      await waitFor(async()=>count(await events(),'jog')===1,'one legacy discrete step');
-      await pause(300);assert.equal(count(await events(),'jog_start'),0);assert.equal(count(await events(),'jog'),1);await screenshot('legacy-discrete');
+    await check('unsupported_firmware_has_no_motion_fallback',async()=>{
+      await configure({supported:false});
+      assert.match(await textOf('#joint-instructions'),/不支持持续控制/);
+      assert.equal(await disabled(positive),true);
+      const p=await mouseDown();await mouseUp(p);await pause(300);
+      assert.equal(count(await events(),'jog'),0);assert.equal(count(await events(),'jog_start'),0);
     });
     await check('unknown_capability_is_not_reported_as_unsupported',async()=>{
       await configure({supported:false,wide_supported:false,capabilities_known:false});
@@ -415,17 +414,33 @@ try{
       assert.equal(await evaluate("document.querySelector('.jog-button').disabled"),false);
       await screenshot('session-offset-warning');
     });
-    await check('optional_discrete_mode',async()=>{
-      await configure();await focus('#jog-mode');await key('keyDown','ArrowDown','ArrowDown',{windowsVirtualKeyCode:40,nativeVirtualKeyCode:40});await key('keyUp','ArrowDown','ArrowDown',{windowsVirtualKeyCode:40,nativeVirtualKeyCode:40});
-      assert.equal(await evaluate("document.getElementById('jog-mode').value"),'discrete');const p=await mouseDown();await mouseUp(p);
-      await waitFor(async()=>count(await events(),'jog')===1,'chosen discrete step');assert.equal(count(await events(),'jog_start'),0);
+    await check('discrete_controls_are_absent',async()=>{
+      await configure();
+      assert.equal(await evaluate("document.querySelector('#jog-mode, #step, #step-setting')"),null);
+      assert.match(await textOf('#joint-mode-caption'),/按住移动/);
     });
     await check('capability_change_never_synthesizes_discrete_step',async()=>{
       await configure();await focus();await key('keyDown',' ','Space');await held();
       await fetch(base+'/fixture/capability',{method:'POST',body:JSON.stringify({supported:false})});
-      await stopped('capability_change_never_synthesizes_discrete_step');await inactiveUI();
-      assert.equal(await evaluate("document.getElementById('jog-mode').value"),'discrete');
+      await stopped('capability_change_never_synthesizes_discrete_step');
+      assert.equal(await disabled(positive),true);
       await key('keyUp',' ','Space');await pause(150);assert.equal(count(await events(),'jog'),0);
+    });
+    await check('manual_fault_recovery_requires_explicit_confirmation',async()=>{
+      const issue={code:'position_changed_while_holding',title:'当前位置保持偏差',detail:'Offline fixture',can_recover_manual_hold:true,can_recover_startup_hold:false,deviations:[]};
+      await configure({mode:'hardware',connected:false,fault:true,control_issue:issue,firmware:'roarm-servo-console-0.3.8'});
+      assert.equal(await disabled('#begin'),false);
+      assert.equal(await evaluate("document.getElementById('recover-hold').hidden"),false);
+      await click('#recover-hold');await click('#confirm-cancel');
+      assert.equal(count(await events(),'begin'),0);
+      await click('#recover-hold');await click('#confirm-ok');assert.equal(count(await events(),'begin'),0);
+      await click('#workspace-clear');await click('#stop-ready');await click('#confirm-ok');assert.equal(count(await events(),'begin'),0);
+      await click('#allow-hold');await click('#confirm-ok');
+      await waitFor(async()=>count(await events(),'begin')===1,'explicit recovery submitted');
+      const flags=(await events()).events.find(e=>e.action==='recovery_flags');
+      assert.equal(flags.recover_manual_hold,true);assert.equal(flags.allow_hold,true);
+      await waitFor(async()=>await disabled('#begin'),'new session established');
+      assert.equal(count(await events(),'jog_start'),0);await screenshot('manual-recovery-ready');
     });
     await check('all_axes_and_directions',async()=>{
       for(const axis of ['base','shoulder','elbow','wrist','gripper'])for(const direction of [-1,1]){
