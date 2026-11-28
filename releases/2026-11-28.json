@@ -14,7 +14,7 @@
   "firmware": {
     "version": "0.3.7",
     "tag": "servo-console/v0.3.7",
-    "deployment": "installed_usb_verified_pending_12v",
+    "deployment": "installed_usb_and_12v_verified",
     "currently_installed": "0.3.7",
     "source": "outputs/firmware/servo-console-0.3.7",
     "bytes": 340576,
