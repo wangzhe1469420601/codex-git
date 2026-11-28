@@ -101,7 +101,7 @@ export class ManualSetup {
     this.prompt.limits = limits;
     $('setup-title').textContent = range ? '启用大范围手动控制' : '将当前位置设为初始位置';
     $('setup-description').textContent = range
-      ? '以下为当前设备的有效范围。启用后，五个关节仍需按住按钮才移动；松开停止。'
+      ? '以下为当前设备的有效范围。启用后按住移动、松开停止。'+(c.firmware==='roarm-servo-console-0.3.7'?'整机位置在启用前和退出或结束控制时检查；中途保持扭矩，并显示其他关节的偏差。':'')
       : `保存${modeName(c.mode)}实际姿态，仅作初始位置记录。肩部、肘部目标均为 90°；保存不会移动、校零或修改角度定义。`;
     $('setup-value-heading').textContent = range ? '大范围有效限位' : '目标与偏差';
     $('setup-values').replaceChildren();
@@ -155,11 +155,11 @@ export class ManualSetup {
     $('range-badge').className = 'badge ' + (active || this.uncertain ? 'amber' : 'blue');
     $('range-status').textContent = this.uncertain ? '操作结果未确认，请读取一次位置与扭矩，再重新操作。'
       : !range ? '当前程序未提供大范围控制信息，请升级配套程序。'
-      : !available ? '当前固件不支持大范围手动控制，需配套 0.3.6 固件。'
+      : !available ? (c.capabilities_known===false?'尚未读取固件能力，请先开始控制或做一次只读检查。':'当前固件不支持大范围手动控制，需配套 0.3.6 或 0.3.7 固件。')
       : !this.hasLimits(c) ? '有效范围尚未完整读取，暂不能启用。'
       : range.requires_confirmation && active ? '设备范围许可尚未在本次会话确认，请重新查看并确认范围。'
       : c.narrow_motion_available === false && !active ? '当前位置超出原小范围，请明确启用大范围后再调节；不会重设起点。'
-      : active ? '五个关节按有效范围调节；退出后继续保持当前姿态。'
+      : active ? (c.firmware==='roarm-servo-console-0.3.7'?'手动操作中：保持扭矩；松开停止当前动作，退出或结束控制后核对整机位置。':'五个关节按有效范围调节；退出后继续保持当前姿态。')
       : '核对五个关节的有效范围后，可启用大范围长按调节。';
     const blocked = busy || this.busy || this.uncertain;
     $('range-enable').hidden = range?.enabled === true && !range.requires_confirmation;

@@ -5,7 +5,7 @@ import {spawn} from 'node:child_process';
 import assert from 'node:assert/strict';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const evidence=path.join(root,'evidence/initial-ui');
+const evidence=path.join(root,'evidence/motion-ui-1.0.7');
 const baseline=process.argv.includes('--baseline');
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 await fs.mkdir(evidence,{recursive:true});
@@ -27,7 +27,7 @@ async function configure(options={}){
   await fetch(base+'/fixture/config',{method:'POST',body:JSON.stringify(options)});
   const marker='?case='+Date.now()+'-'+sequence;
   await send('Page.navigate',{url:base+'/'+marker});
-  await waitFor(()=>evaluate(`location.search===${JSON.stringify(marker)} && document.getElementById('footer-status')?.textContent.includes('1.0.6-fixture')`),'UI ready');
+  await waitFor(()=>evaluate(`location.search===${JSON.stringify(marker)} && document.getElementById('footer-status')?.textContent.includes('1.0.7-fixture')`),'UI ready');
   await evaluate("sessionStorage.removeItem('continuous-input-events')");
 }
 async function center(selector){return evaluate(`(()=>{const b=document.querySelector(${JSON.stringify(selector)});b.scrollIntoView({block:'center'});const r=b.getBoundingClientRect();return {x:r.x+r.width/2,y:r.y+r.height/2};})()`);}
@@ -401,6 +401,19 @@ try{
       const p=await mouseDown();await pause(300);assert.equal(count(await events(),'jog'),0);await mouseUp(p);
       await waitFor(async()=>count(await events(),'jog')===1,'one legacy discrete step');
       await pause(300);assert.equal(count(await events(),'jog_start'),0);assert.equal(count(await events(),'jog'),1);await screenshot('legacy-discrete');
+    });
+    await check('unknown_capability_is_not_reported_as_unsupported',async()=>{
+      await configure({supported:false,wide_supported:false,capabilities_known:false});
+      assert.match(await evaluate("document.getElementById('range-status').textContent"),/尚未读取固件能力/);
+      assert.match(await evaluate("document.getElementById('joint-instructions').textContent"),/尚未识别固件能力/);
+      assert.equal(await evaluate("document.getElementById('range-enable').disabled"),true);
+    });
+    await check('manual_offset_warning_is_visible_without_disabling_controls',async()=>{
+      await configure({firmware:'roarm-servo-console-0.3.7',motion_warning:'手动操作中，位置偏差将在结束时统一核对：ID 14 偏差 -6 tick。'});
+      assert.equal(await evaluate("document.getElementById('motion-warning').hidden"),false);
+      assert.match(await evaluate("document.getElementById('motion-warning').textContent"),/ID 14/);
+      assert.equal(await evaluate("document.querySelector('.jog-button').disabled"),false);
+      await screenshot('session-offset-warning');
     });
     await check('optional_discrete_mode',async()=>{
       await configure();await focus('#jog-mode');await key('keyDown','ArrowDown','ArrowDown',{windowsVirtualKeyCode:40,nativeVirtualKeyCode:40});await key('keyUp','ArrowDown','ArrowDown',{windowsVirtualKeyCode:40,nativeVirtualKeyCode:40});

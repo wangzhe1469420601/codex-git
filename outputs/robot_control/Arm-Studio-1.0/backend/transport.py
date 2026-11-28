@@ -9,9 +9,11 @@ from .kinematics import IDS, LEADERS, MANUAL_BOUNDS, MANUAL_PROFILE
 FIRMWARE = "roarm-servo-console-0.3.3"
 CONTINUOUS_FIRMWARE = "roarm-servo-console-0.3.5"
 MANUAL_FIRMWARE = "roarm-servo-console-0.3.6"
+MOTION_FIRMWARE = "roarm-servo-console-0.3.7"
+MANUAL_FIRMWARES = frozenset({MANUAL_FIRMWARE, MOTION_FIRMWARE})
 CONTINUOUS_TIMEOUT = .3
 SUPPORTED_FIRMWARE = frozenset({"roarm-servo-console-0.3.2", FIRMWARE,
-                                "roarm-servo-console-0.3.4", CONTINUOUS_FIRMWARE, MANUAL_FIRMWARE})
+                                "roarm-servo-console-0.3.4", CONTINUOUS_FIRMWARE, *MANUAL_FIRMWARES})
 
 class DeviceError(RuntimeError):
     pass
@@ -145,7 +147,13 @@ class FirmwareClient:
                               and reply.get('continuous_reason')=='continuous_boundary'
                               and reply.get('continuous_active') is False
                               and reply.get('state')=='ready' and reply.get('paused') is False)
-            if reply.get("ok") is not True and not boundary_stopped:
+            final_audit_fault=(command==541 and self.build==MOTION_FIRMWARE
+                               and reply.get('T')==5411 and reply.get('ok') is False
+                               and reply.get('error')=='manual_session_end_position_deviation'
+                               and reply.get('reason')==reply.get('error') and reply.get('state')=='fault'
+                               and reply.get('manual_range_enabled') is False
+                               and reply.get('continuous_active') is False)
+            if reply.get("ok") is not True and not boundary_stopped and not final_audit_fault:
                 raise DeviceError("Device rejected operation: "+str(reply.get("error","unknown")))
             if reply.get("T")!=command*10+1:
                 raise DeviceError("Unexpected error response")
@@ -169,15 +177,15 @@ class FirmwareClient:
         reply=self._request(510)
         if (reply.get("build") not in SUPPORTED_FIRMWARE or reply.get("protocol")!=2
                 or reply.get("startup_hold") is not True or reply.get("homing") is not False
-                or (reply.get("build") in {"roarm-servo-console-0.3.4", CONTINUOUS_FIRMWARE, MANUAL_FIRMWARE}
+                or (reply.get("build") in {"roarm-servo-console-0.3.4", CONTINUOUS_FIRMWARE, *MANUAL_FIRMWARES}
                     and reply.get("readonly_servo_tuning") is not True)
                 or reply.get("max_step_ticks")!=10 or reply.get("max_from_start_ticks")!=32):
             raise DeviceError("Unsupported firmware capabilities; controls remain disabled")
-        if reply['build'] == MANUAL_FIRMWARE:
+        if reply['build'] in MANUAL_FIRMWARES:
             if (reply.get('manual_range_control') is not True
                     or reply.get('manual_range_profile') != MANUAL_PROFILE):
                 raise DeviceError('Unsupported manual range firmware capabilities; controls remain disabled')
-        if reply["build"] in (CONTINUOUS_FIRMWARE, MANUAL_FIRMWARE):
+        if reply["build"] in (CONTINUOUS_FIRMWARE, *MANUAL_FIRMWARES):
             if (reply.get("manual_continuous") is not True
                     or not integer(reply.get("continuous_watchdog_ms"),500,500)
                     or not integer(reply.get("continuous_max_speed_ticks_s"),100,100)
@@ -185,8 +193,10 @@ class FirmwareClient:
                     or not integer(reply.get("max_step_ticks"),10,10)
                     or not integer(reply.get("max_from_start_ticks"),32,32)):
                 raise DeviceError("Unsupported continuous firmware capabilities; controls remain disabled")
-            self.continuous_supported=True
-        self.manual_range_supported=reply['build'] == MANUAL_FIRMWARE
+        if reply["build"] == MOTION_FIRMWARE and reply.get("manual_audit_policy") != "session_boundaries-v1":
+            raise DeviceError("Unsupported manual session audit policy")
+        self.continuous_supported=reply['build'] in (CONTINUOUS_FIRMWARE, *MANUAL_FIRMWARES)
+        self.manual_range_supported=reply['build'] in MANUAL_FIRMWARES
         self.build=reply["build"]
         return {"build":self.build,"protocol":2,"max_step_ticks":10,"max_from_start_ticks":32,
                 "continuous_supported":self.continuous_supported,
@@ -205,6 +215,8 @@ class FirmwareClient:
             raise DeviceError("Unknown firmware state")
         if type(reply.get("paused")) is not bool or not integer(reply.get("token"),1,4294967295):
             raise DeviceError("Invalid pause flag or command token")
+        if self.build == MOTION_FIRMWARE and reply.get("manual_audit_policy") != "session_boundaries-v1":
+            raise DeviceError("Invalid manual session audit policy")
         if self.manual_range_supported:
             if type(reply.get('manual_range_enabled')) is not bool:
                 raise DeviceError('Invalid manual range grant feedback')
@@ -286,7 +298,11 @@ class FirmwareClient:
         assert_unchanged_hold(current,result)
         if result['manual_range_enabled'] or result.get('continuous_active'):
             raise DeviceError('Manual range disable was not acknowledged')
-        if result['state']!=current['state'] or result.get('reason')!=current.get('reason') or result['paused']!=current['paused']:
+        if self.build == MOTION_FIRMWARE and current['state'] != 'fault':
+            if not ((result['state']=='ready' and result.get('reason')=='manual_session_end_verified')
+                    or (result['state']=='fault' and result.get('reason')=='manual_session_end_position_deviation')):
+                raise DeviceError('Manual session final audit was not verified')
+        elif result['state']!=current['state'] or result.get('reason')!=current.get('reason') or result['paused']!=current['paused']:
             raise DeviceError('Manual range disable changed the controller state or fault')
         return result
 
@@ -343,6 +359,10 @@ class FirmwareClient:
         if wide and not self.manual_range_confirmed:
             raise DeviceError('Firmware manual range grant requires fresh local confirmation')
         motor=next(m for m in current['servos'] if m['id']==LEADERS[axis])
+        selected={12,13} if axis==1 else {LEADERS[axis]}
+        if any(m['id'] in selected and (m['moving_raw'] or abs(m['speed_steps_s'])>2)
+               for m in current['servos']):
+            raise DeviceError('Selected joint has not stopped')
         if abs(motor['position_ticks']-expected)>2:
             raise DeviceError("Actual start changed; review before continuous motion")
         validate_hardware_target(current,axis,motor['position_ticks'],wide=wide)
@@ -520,6 +540,12 @@ def assert_startup_hold_candidate(snapshot):
         raise DeviceError("Shoulder pair alignment does not permit startup recovery")
 
 
+def manual_motion_session(snapshot):
+    return (snapshot.get('firmware') == MOTION_FIRMWARE
+            and snapshot.get('manual_audit_policy') == 'session_boundaries-v1'
+            and snapshot.get('manual_range_enabled') is True)
+
+
 def assert_held(snapshot,stationary=True):
     for motor in snapshot["servos"]:
         if motor["torque_enabled_raw"]!=1:
@@ -527,8 +553,9 @@ def assert_held(snapshot,stationary=True):
         if (motor["status_error_bits"]!=0 or not 10<=motor["voltage_v"]<=13
                 or motor["temperature_c"]>=65 or motor["mode_raw"]!=0 or motor["torque_limit_raw"]<=0):
             raise DeviceError(f"Servo {motor['id']} failed health checks")
-        if stationary and (motor["moving_raw"]!=0 or abs(motor["speed_steps_s"])>2
-                           or abs(motor["goal_ticks"]-motor["position_ticks"])>4):
+        if stationary and not manual_motion_session(snapshot) and (
+                motor["moving_raw"]!=0 or abs(motor["speed_steps_s"])>2
+                or abs(motor["goal_ticks"]-motor["position_ticks"])>4):
             raise DeviceError(f"Servo {motor['id']} is not verified stationary at its target")
 
 def assert_ready(snapshot):

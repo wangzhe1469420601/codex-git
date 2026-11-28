@@ -17,7 +17,7 @@ from .kinematics import (AXES, LABELS, IDS, LEADERS, TICK_DEG, Geometry,
                          cartesian_plan, segment_distance, MANUAL_BOUNDS, MANUAL_PROFILE, ANGLE_CONVENTION)
 from .transport import (SerialLink, FirmwareClient, DeviceError, ContinuousCancelled,
                         assert_ready, assert_held, assert_startup_hold_candidate,
-                        validate_hardware_target, manual_bounds, assert_manual_pose, assert_fresh)
+                        validate_hardware_target, manual_bounds, assert_manual_pose, assert_fresh, manual_motion_session)
 from . import initial_position
 
 
@@ -38,12 +38,14 @@ def control_issue(snapshot):
     explanations = {
         "servos_not_stationary": ("上电静止检查未通过，控制尚未就绪", "主板保留了此前静止检查失败的状态；该原因不等于舵机此刻仍在运动。"),
         "position_unstable_before_hold": ("上电保持前的位置稳定检查未通过", "主板检测到位置变化，尚未完成保持初始化。"),
+        "inactive_joint_moved": ("未操作关节偏离目标，动作已停止", "请核对下面的关节和偏差；这与固件是否支持持续控制无关。"),
+        "manual_session_end_position_deviation": ("手动操作已结束，整机位置核对未通过", "操作过程中的位置偏差在结束时统一检查；扭矩保持开启，未自动回位或重试。"),
         "arrival_timeout_no_retry": ("上一次动作到位超时，主板已锁定", "需要核对目标与实际位置及负载；程序不会自动重试或清除这个故障。"),
         "position_changed_while_holding": ("保持期间位置偏离目标，主板已锁定", "实际位置超过保持容差，需要核对舵机参数与负载；程序不会自动清除故障或重设保持起点。"),
         "hold_settling_timeout_no_retry": ("当前位置保持未能通过稳定检查", "本次保持没有确认成功，已停止；请检查反馈，不会自动重试。"),
         "paused_torque_unchanged": ("主板处于暂停状态", "暂停不会自动释放扭矩；需要核对当前控制状态。"),
     }
-    title, detail = explanations.get(code, ("主板尚未就绪，关节小步已锁定", "请读取一次反馈并核对故障原因。"))
+    title, detail = explanations.get(code, ("主板尚未就绪，关节控制已锁定", "请读取一次反馈并核对故障原因。"))
     deviations = []
     for motor in snapshot["servos"]:
         error = abs(motor["position_ticks"] - motor["goal_ticks"])
@@ -52,7 +54,7 @@ def control_issue(snapshot):
             deviations.append({"id": motor["id"], "label": LABELS[index],
                                "position_ticks": motor["position_ticks"], "goal_ticks": motor["goal_ticks"],
                                "error_ticks": error, "error_deg": round(error * TICK_DEG, 4)})
-    if code in {"arrival_timeout_no_retry", "position_changed_while_holding"} and deviations:
+    if code in {"arrival_timeout_no_retry", "position_changed_while_holding", "inactive_joint_moved", "manual_session_end_position_deviation"} and deviations:
         detail += " " + "；".join(f"{item['label']} ID {item['id']}：目标 {item['goal_ticks']} tick，实际 {item['position_ticks']} tick，误差 {item['error_ticks']} tick（{item['error_deg']:.3f}°）" for item in deviations) + "。"
     off = [motor["id"] for motor in snapshot["servos"] if motor["torque_enabled_raw"] == 0]
     if len(off) == 6:
@@ -92,6 +94,7 @@ class ControlService:
         self._session_id = None
         self._owner = None
         self._client = None
+        self._capabilities = None
         self._snapshot = None
         self._angles = validate_angles((0, 25, 65, 90, 150))
         self._busy = False
@@ -127,6 +130,33 @@ class ControlService:
 
     def _model(self):
         return Geometry.from_profile(self._example if self._mode == "simulation" else self._profile)
+
+    def _handshake(self, client):
+        # Cache verified capabilities for display, independently of serial ownership.
+        with self._state_lock:
+            self._capabilities = None
+        capability = client.handshake()
+        with self._state_lock:
+            self._capabilities = dict(build=capability['build'],
+                continuous_supported=bool(getattr(client,'continuous_supported',False)),
+                manual_range_supported=bool(getattr(client,'manual_range_supported',False)))
+        return capability
+
+    def _supports(self, name):
+        return self._mode=='simulation' or bool(
+            getattr(self._client,name,False) if self._client else (self._capabilities or {}).get(name))
+
+    def _motion_warning(self, snapshot):
+        if not snapshot or not manual_motion_session(snapshot) or snapshot['state']=='fault':
+            return None
+        axis=snapshot.get('continuous_axis',-1)
+        active=({12,13} if axis==1 else {LEADERS[axis]}) if snapshot.get('continuous_active') and 0<=axis<5 else set()
+        offsets=[m for m in snapshot['servos'] if m['id'] not in active
+                 and abs(m['position_ticks']-m['goal_ticks'])>4]
+        if not offsets:
+            return None
+        return '手动操作中，位置偏差将在结束时统一核对：'+'；'.join(
+            f"ID {m['id']} 偏差 {m['position_ticks']-m['goal_ticks']} tick" for m in offsets)+'。'
 
     def _accept_snapshot(self, snapshot):
         by_id = {m["id"]: m for m in snapshot["servos"]}
@@ -168,11 +198,13 @@ class ControlService:
                 position, pitch, chain = None, None, []
             return {
                 "mode": mode, "connected": self._session_id is not None,
-                "port": self._port, "firmware": snapshot.get("firmware") if snapshot else None,
+                "port": self._port, "firmware": snapshot.get("firmware") if snapshot else (self._capabilities or {}).get("build"),
                 "session_id": self._session_id, "owner": self._owner,
                 "torque_enabled": self._torque, "torque_verified": self._torque_verified,
                 "state": self._state, "busy": self._busy, "message": self._message,
-                "continuous_supported": mode == "simulation" or bool(self._client and self._client.continuous_supported),
+                "capabilities_known": mode == "simulation" or self._capabilities is not None,
+                "continuous_supported": self._supports("continuous_supported"),
+                "motion_warning": self._motion_warning(snapshot),
                 "continuous": dict(self._continuous),
                 "manual_range": manual_range,
                 "initial_position": deepcopy(self._initial_position),
@@ -494,6 +526,7 @@ class ControlService:
             self._initial_position,self._initial_position_message = initial_position.load_record(
                 self.root,mode,self._device_identity)
             self._snapshot = None
+            self._capabilities = None
             self._plans.clear()
             self._feedback_at = None
             self._torque = True if mode == "simulation" else None
@@ -523,7 +556,7 @@ class ControlService:
             try:
                 client = self.client_factory(self._port, self._profile)
                 report["transport_closed"] = False
-                report["firmware"] = client.handshake()["build"]
+                report["firmware"] = self._handshake(client)["build"]
                 snapshot = client.refresh()
                 self._accept_snapshot(snapshot)
                 report["controller_state"] = snapshot["state"]
@@ -570,7 +603,7 @@ class ControlService:
             candidate = None
             try:
                 candidate = self.client_factory(self._port, self._profile)
-                candidate.handshake()
+                self._handshake(candidate)
                 snapshot = candidate.refresh()
                 self._accept_snapshot(snapshot)
                 if recover:
@@ -621,6 +654,8 @@ class ControlService:
                     raise DeviceError("Continuous stop is not verified; firmware watchdog required")
                 if snapshot.get('manual_range_enabled'):
                     self._accept_snapshot(self._client.manual_range_disable())
+                    if self._snapshot["state"] == "fault":
+                        raise DeviceError("Final whole-arm audit failed: " + self._snapshot["reason"])
             except Exception as exc:
                 error = str(exc)
                 self._torque_verified = False
@@ -670,11 +705,11 @@ class ControlService:
                                  speed_steps_s=0,sample_ms=stamp) for key in IDS])
 
     def _manual_status(self):
-        supported=self._mode=='simulation' or bool(self._client and self._client.manual_range_supported)
+        supported=self._supports('manual_range_supported')
         snapshot=self._simulation_snapshot() if self._mode=='simulation' else self._snapshot
         firmware_enabled=bool(snapshot and snapshot.get('manual_range_enabled'))
         enabled=bool(supported and self._manual_range_enabled and firmware_enabled
-                     and (self._mode=='simulation' or self._client.manual_range_confirmed))
+                     and (self._mode=='simulation' or self._client and self._client.manual_range_confirmed))
         limits={}
         if snapshot:
             try:
@@ -772,6 +807,8 @@ class ControlService:
             assert_ready(current)
             assert_fresh(current)
             assert_manual_pose(current)
+            if any(m['moving_raw'] or abs(m['speed_steps_s'])>2 for m in current['servos']):
+                raise DeviceError('Initial position save requires all joints stationary')
             if current.get('continuous_active') or current.get('home_active'):
                 raise ValueError('Initial position save requires idle control')
             if self._client:

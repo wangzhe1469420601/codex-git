@@ -15,6 +15,7 @@
     <span class="torque-indicator" id="torque"><i></i><span>扭矩状态待确认</span></span>
     <div class="session-actions"><select id="owner" aria-label="控制者"><option value="manual">手动操作</option><option value="codex">Codex 控制</option></select><button id="begin" class="primary">开始控制</button><button id="end" class="secondary" disabled>结束控制</button><button id="stop" class="stop-button">停止动作 · 保持扭矩</button></div>
   </section>
+  <p id="motion-warning" class="helper" role="status" hidden></p>
   <section id="control-issue" class="control-issue" hidden role="status">
     <div class="issue-heading"><h2 id="issue-title"></h2><span id="issue-code" class="small-note"></span></div>
     <p id="issue-detail"></p><p id="issue-servos" class="helper"></p>

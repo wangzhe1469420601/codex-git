@@ -19,7 +19,7 @@ import urllib.request
 from backend.control import ControlService
 from backend.camera import CameraService
 
-VERSION = "1.0.6"
+VERSION = "1.0.7"
 ROOT = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
 RESOURCES = Path(getattr(sys, "_MEIPASS", ROOT))
 

@@ -11,7 +11,12 @@ app=root/record['desktop']['source']
 fw=root/record['firmware']['source']
 version=re.search(r'^VERSION = "([^"]+)"', (app/'app.py').read_text(encoding='utf-8'),re.M).group(1)
 assert version==record['desktop']['version']
-build=re.search(r'BUILD="([^"]+)"', (fw/'firmware/include/control_api.h').read_text(encoding='utf-8')).group(1)
+version_header=fw/'firmware/include/firmware_version.h'
+if version_header.exists():
+    firmware_version=re.search(r'#define ROARM_SERVO_VERSION "([^"]+)"', version_header.read_text(encoding='utf-8')).group(1)
+    build='roarm-servo-console-'+firmware_version
+else:
+    build=re.search(r'BUILD="([^"]+)"', (fw/'firmware/include/control_api.h').read_text(encoding='utf-8')).group(1)
 assert build=='roarm-servo-console-'+record['firmware']['version']
 manifest=json.loads((fw/'artifacts/manifest.json').read_text(encoding='utf-8'))
 assert manifest['image_sha256']==record['firmware']['sha256']
@@ -19,7 +24,7 @@ assert manifest['image_bytes']==record['firmware']['bytes']
 for relative, expected in manifest['source_hashes'].items():
     assert hashlib.sha256((fw/relative).read_bytes()).hexdigest()==expected, relative
 for relative, expected in record['integration_source_sha256'].items():
-    source=root/'releases/validation/initial-1.0.6'/relative
+    source=root/record.get('integration_source_directory','releases/validation/initial-1.0.6')/relative
     assert hashlib.sha256(source.read_bytes()).hexdigest()==expected, relative
 image=fw/'artifacts'/('roarm-servo-console-'+record['firmware']['version']+'.bin')
 if image.exists():

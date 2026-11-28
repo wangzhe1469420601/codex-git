@@ -70,7 +70,7 @@ class Fixture:
             self.update()
             p = self.press
             supported = self.options.get("supported", True)
-            status = dict(version="1.0.6-fixture", jobs=[], closing=False,
+            status = dict(version="1.0.7-fixture", jobs=[], closing=False,
                         camera=dict(running=False, age_ms=None, mode="live", calibrated=False, message="Offline test fixture"),
                         control=dict(mode=self.mode, session_id=self.session if self.connected else None,
                                      owner="manual", connected=self.connected, busy=bool(p),
@@ -79,10 +79,12 @@ class Fixture:
                                      motion_ready=self.connected and not p and not self.fault and not self.options.get("outside_narrow", False),
                                      narrow_motion_available=not self.options.get("outside_narrow", False),
                                      continuous_supported=supported,
+                                     capabilities_known=self.options.get("capabilities_known", True),
+                                     motion_warning=self.options.get("motion_warning"),
                                      continuous=dict(active=bool(p and p["active"]), stopping=bool(p and p["stopping"]),
                                                      axis=p["axis"] if p else None,
                                                      direction=p["direction"] if p else 0, reason=self.reason),
-                                     firmware="roarm-servo-console-0.3.5" if supported else "roarm-servo-console-0.3.4",
+                                     firmware=self.options.get("firmware", "roarm-servo-console-0.3.5" if supported else "roarm-servo-console-0.3.4"),
                                      axes=[dict(key=k, angle_deg=self.angles()[k], ticks=self.positions[i]) for k,i in zip(AXES,(0,1,3,4,5))],
                                      position_mm=[250, 0, 250], arm_points_mm=[], geometry_verified=False,
                                      message="Offline fixture; no hardware access", execution={}))

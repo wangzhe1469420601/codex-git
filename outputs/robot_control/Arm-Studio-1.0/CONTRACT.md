@@ -1,3 +1,7 @@
+## 2026-11-28 最新：1.0.7 / 0.3.7 候选
+
+电脑端1.0.7已安装，主板仍为0.3.6。0.3.7将整机位置检查放在T540启用前及T541退出/结束时；手动会话中保持扭矩、记录未选中关节偏差，松开只停止当前动作。失联、硬限位和硬件报警仍可停止。保存初始位置须所有关节静止，仿真与实机记录分开。串口释放后保留已验证能力显示，不自动恢复运动许可。具体变化与证据见项目CHANGELOG.md、releases/2026-11-28.json及work/robot_control/diagnostics-1.0.7。以下较早记录按其对应版本理解。
+
 # Internal integration contract
 
 This is a new independent implementation. Do not import, copy, or launch old controller code. Existing source files may only be consulted for verified device protocol, mechanical conventions, and SDK usage. No device motion, torque commands, firmware writes, or camera/serial ownership takeover during development.

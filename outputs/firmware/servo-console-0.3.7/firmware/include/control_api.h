@@ -1,0 +1,180 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+#pragma once
+#include <ArduinoJson.h>
+#include "controller.h"
+#include "firmware_version.h"
+
+namespace roarm_control {
+
+class DeviceServices {
+ public:
+  virtual bool light(int value)=0;
+  virtual bool storage(JsonDocument& out)=0;
+  virtual void displayStatus(JsonDocument&){}
+  virtual ~DeviceServices()=default;
+};
+class Api {
+ public:
+  Controller& control;uint32_t session;
+  DeviceServices* services;
+  Api(Controller& c,uint32_t s,DeviceServices* d=nullptr):control(c),session(s),services(d){}
+  void status(JsonDocument& out){
+    if(services)services->displayStatus(out);
+    out["state"]=control.state;out["reason"]=control.reason;
+    out["paused"]=control.paused;out["feedback_valid"]=control.valid;
+    out["token"]=control.token;out["bus_writes"]=control.bus.writes;
+    out["home_active"]=control.home_active;out["home_segments"]=control.home.segments;
+    out["continuous_active"]=control.continuous_active;
+    out["manual_range_enabled"]=control.manual_range_enabled;
+    out["manual_audit_policy"]="session_boundaries-v1";
+    out["continuous_axis"]=control.continuous_axis;out["continuous_direction"]=control.continuous_direction;
+    out["continuous_reason"]=control.continuous_reason;
+    out["sample_ms"]=control.bus.now();
+    JsonArray motors=out.createNestedArray("servos");
+    if(!control.valid)return;
+    for(int i=0;i<COUNT;++i){
+      const auto& s=control.samples[i];auto m=motors.createNestedObject();
+      m["id"]=s.id;m["position_ticks"]=s.position;m["goal_ticks"]=s.goal;
+      m["speed_steps_s"]=s.speed;m["load_raw_signed"]=s.load;m["current_raw_signed"]=s.current;
+      m["voltage_v"]=s.voltage/10.0;m["temperature_c"]=s.temperature;
+      m["torque_enabled_raw"]=s.torque;m["torque_limit_raw"]=s.torque_limit;
+      m["status_error_bits"]=s.flags;m["mode_raw"]=s.mode;m["moving_raw"]=s.moving;
+      m["sample_ms"]=s.at;m["min_ticks"]=s.min_position;m["max_ticks"]=s.max_position;
+      m["origin_ticks"]=control.origin[i];
+      int lower,upper;
+      if(control.manualBounds(i,lower,upper)){
+        m["manual_min_ticks"]=lower;m["manual_max_ticks"]=upper;
+      }else{
+        m["manual_min_ticks"]=nullptr;m["manual_max_ticks"]=nullptr;
+        m["manual_bounds_error"]="manual_range_limits_do_not_intersect";
+      }
+    }
+  }
+  void handle(const char* line,size_t length,JsonDocument& out){
+    control.expireContinuous(); // Input traffic cannot starve the watchdog or revive an expired press.
+    out.clear();out["T"]=5299;out["req"]=nullptr;out["session"]=session;out["ok"]=false;
+    StaticJsonDocument<768> in;
+    if(deserializeJson(in,line,length)||!in.is<JsonObject>()){out["error"]="invalid_json";return;}
+    if(!in["req"].is<uint32_t>()||in["req"].as<uint32_t>()>2147483647U){out["error"]="invalid_request_id";return;}
+    out["req"]=in["req"];
+    if(!in["T"].is<int>()){out["error"]="invalid_command";return;}
+    int command=in["T"];
+    if(command!=510&&command!=511&&command!=540&&command!=541&&(command<520||command>532)){out["error"]="unsupported_command";return;}
+    out["T"]=command*10+1;
+    const bool mutation=command>=521&&command!=527;
+    for(JsonPairConst entry:in.as<JsonObjectConst>()){
+      const char* k=entry.key().c_str();
+      bool allowed=eq(k,"T")||eq(k,"req")||(command==511&&eq(k,"id"))||
+        (mutation&&(eq(k,"session")||eq(k,"token")))||
+        ((command==521||command==522||command==524||command==525||command==526||command==528||command==529||command==530||command==540)&&eq(k,"confirm"))||
+        ((command==522||command==524||command==530)&&eq(k,"axis"))||
+        (command==522&&eq(k,"delta"))||
+        ((command==522||command==530)&&(eq(k,"speed")||eq(k,"expected")))||
+        (command==530&&eq(k,"direction"))||
+        (command==540&&eq(k,"expected"))||
+        (command==525&&(eq(k,"b")||eq(k,"s")||eq(k,"e")||eq(k,"w")||eq(k,"g")))||
+        (command==526&&eq(k,"led"))||
+        (command==529&&(eq(k,"b")||eq(k,"s")||eq(k,"sp")||eq(k,"e")||eq(k,"w")||eq(k,"g")));
+      if(!allowed){out["error"]="unexpected_field";return;}
+    }
+    if(command==511){
+      if(!validInt(in["id"],0,253)){out["error"]="invalid_servo_id";return;}
+      int id=in["id"],index=-1;
+      for(int i=0;i<COUNT;++i)if(IDS[i]==id)index=i;
+      if(index<0){out["error"]="unregistered_servo_id";return;}
+      if(control.is("moving")||control.home_active){out["error"]="diagnostics_require_idle";return;}
+      Sample sample;
+      if(!control.bus.read(index,sample)){out["error"]=control.bus.error;return;}
+      if(sample.flags){out["error"]="servo_status_error";return;}
+      auto tuning=control.bus.reader.read(id,21,10);
+      if(!tuning.ok||tuning.status){out["error"]=tuning.ok?"servo_status_error":tuning.error;return;}
+      auto trajectory=control.bus.reader.read(id,41,7);
+      if(!trajectory.ok||trajectory.status){out["error"]=trajectory.ok?"servo_status_error":trajectory.error;return;}
+      out["id"]=id;out["model_raw"]=777;out["readonly"]=true;
+      out["p_raw"]=tuning.data[0];out["d_raw"]=tuning.data[1];out["i_raw"]=tuning.data[2];
+      out["deadband_cw_ticks"]=tuning.data[5];out["deadband_ccw_ticks"]=tuning.data[6];
+      auto raw=out.createNestedArray("registers_21_30");for(int i=0;i<10;++i)raw.add(tuning.data[i]);
+      out["acceleration_raw"]=trajectory.data[0];
+      out["goal_speed_ticks_s"]=roarm_ro::word(trajectory.data+5);
+      out["position_ticks"]=sample.position;out["goal_ticks"]=sample.goal;
+      out["torque_enabled_raw"]=sample.torque;out["torque_limit_raw"]=sample.torque_limit;
+      out["load_raw_signed"]=sample.load;out["current_raw_signed"]=sample.current;
+      out["status_error_bits"]=sample.flags;out["voltage_v"]=sample.voltage/10.0;
+      out["temperature_c"]=sample.temperature;out["mode_raw"]=sample.mode;
+      out["speed_steps_s"]=sample.speed;out["moving_raw"]=sample.moving;
+      out["bus_writes"]=control.bus.writes;out["controller_state"]=control.state;
+      out["controller_reason"]=control.reason;out["ok"]=true;return;
+    }
+    if(command==510){
+      control.homeHeartbeat();
+      out["build"]=BUILD;out["protocol"]=2;out["mode"]="independent_arm_commissioning";
+      out["startup_hold"]=true;out["homing"]=false;out["grasp_enabled"]=false;
+      out["max_step_ticks"]=MAX_STEP;out["max_from_start_ticks"]=MAX_FROM_START;
+      out["device_services"]=services!=nullptr;out["readonly_servo_tuning"]=true;
+      out["torque_limit_control"]=true;out["emergency_release"]=true;
+      out["reviewed_original_home"]=true;out["hold_settle_timeout_ms"]=3000;
+      out["manual_continuous"]=true;out["continuous_watchdog_ms"]=CONTINUOUS_WATCHDOG_MS;
+      out["manual_range_control"]=true;out["manual_range_profile"]="roarm-gripper-a-factory-v1";
+      out["continuous_max_speed_ticks_s"]=CONTINUOUS_MAX_SPEED;
+      out["ok"]=true;status(out);return;
+    }
+    if(command==520){control.homeHeartbeat();out["ok"]=control.refresh();if(!out["ok"].as<bool>())out["error"]=control.reason;status(out);return;}
+    if(command==527){
+      if(control.continuous_active){out["error"]="continuous_requires_idle";return;}
+      out["ok"]=services&&services->storage(out);
+      if(!out["ok"].as<bool>())out["error"]="filesystem_read_unavailable";
+      return;
+    }
+    if(!in["session"].is<uint32_t>()||in["session"].as<uint32_t>()!=session||
+       !in["token"].is<uint32_t>()||in["token"].as<uint32_t>()!=control.token){
+      out["error"]="stale_session_or_token";return;
+    }
+    if(command==521&&!eq(in["confirm"]|"","hold_current")){out["error"]="hold_confirmation_required";return;}
+    int manual_expected[COUNT]={};
+    if(command==540){
+      if(!eq(in["confirm"]|"","manual_range_reviewed")||!in["expected"].is<JsonArrayConst>()||in["expected"].size()!=COUNT){
+        out["error"]="invalid_manual_range_enable";return;
+      }
+      for(int i=0;i<COUNT;++i){
+        if(!validInt(in["expected"][i],0,4095)){out["error"]="invalid_manual_range_enable";return;}
+        manual_expected[i]=in["expected"][i];
+      }
+    }
+    if(command==522&&(!eq(in["confirm"]|"","workspace_clear")||!validInt(in["axis"],0,4)||
+       !validInt(in["delta"],-MAX_STEP,MAX_STEP)||in["delta"].as<int>()==0||
+       !validInt(in["speed"],20,100)||!validInt(in["expected"],0,4095))){out["error"]="invalid_move";return;}
+    if(command==530&&(!eq(in["confirm"]|"","workspace_clear")||!validInt(in["axis"],0,4)||
+       !validInt(in["direction"],-1,1)||in["direction"].as<int>()==0||
+       !validInt(in["speed"],20,CONTINUOUS_MAX_SPEED)||!validInt(in["expected"],0,4095))){out["error"]="invalid_continuous_move";return;}
+    if(command==524&&(!eq(in["confirm"]|"","supported_release")||!validInt(in["axis"],0,4))){out["error"]="supported_release_required";return;}
+    if(command==525&&(!eq(in["confirm"]|"","supported_force_change")||
+       !validInt(in["b"],1,1000)||!validInt(in["s"],1,1000)||!validInt(in["e"],1,1000)||
+       !validInt(in["w"],1,1000)||!validInt(in["g"],1,1000))){out["error"]="invalid_force_limits";return;}
+    if(command==526&&(!eq(in["confirm"]|"","light_change")||!validInt(in["led"],0,255))){out["error"]="invalid_light_command";return;}
+    if(command==528&&!eq(in["confirm"]|"","emergency_release")){out["error"]="emergency_confirmation_required";return;}
+    if(command==529&&(!eq(in["confirm"]|"","reviewed_original_home_keep_tool")||
+       !validInt(in["b"],0,4095)||!validInt(in["s"],1024,3072)||!validInt(in["sp"],1024,3072)||
+       !validInt(in["e"],1024,3071)||!validInt(in["w"],0,4095)||!validInt(in["g"],0,4095))){out["error"]="invalid_reviewed_home";return;}
+    ++control.token; // Consume before any write, including failed partial writes.
+    bool success=false;
+    if(control.continuous_active&&command==526){out["error"]="continuous_requires_idle";status(out);return;}
+    if(command==521)success=control.hold();
+    if(command==522)success=control.move(in["axis"],in["delta"],in["speed"],in["expected"]);
+    if(command==523)success=control.pause();
+    if(command==524)success=control.release(in["axis"]);
+    if(command==525){int limits[5]={in["b"],in["s"],in["e"],in["w"],in["g"]};success=control.torqueLimits(limits);}
+    if(command==526){success=services&&services->light(in["led"]);if(!success)control.reason="light_update_failed";}
+    if(command==528)success=control.emergencyRelease();
+    if(command==529){int expected[COUNT]={in["b"],in["s"],in["sp"],in["e"],in["w"],in["g"]};success=control.beginHome(expected);}
+    if(command==530)success=control.startContinuous(in["axis"],in["direction"],in["speed"],in["expected"]);
+    if(command==531)success=control.continuousHeartbeat();
+    if(command==532)success=control.stopContinuous();
+    if(command==540)success=control.enableManualRange(manual_expected);
+    if(command==541)success=control.disableManualRange();
+    out["ok"]=success;if(!success)out["error"]=control.reason;status(out);
+  }
+ private:
+  static bool eq(const char* a,const char* b){return strcmp(a,b)==0;}
+  static bool validInt(JsonVariantConst v,int lo,int hi){return v.is<int>()&&v.as<int>()>=lo&&v.as<int>()<=hi;}
+};
+}
