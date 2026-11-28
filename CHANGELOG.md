@@ -1,5 +1,12 @@
 # 版本记录
 
+## 2026-11-28 23:18 最新：0.3.11 实际USB升级成功，等待接电回位验收
+
+用户确认本次支撑、断12V、保留USB后，主聊天执行一次0.3.10到0.3.11应用区写入，进程60710正常退出。原16MiB闪存匹配，应用读回、区外不变、OLED/USB核验通过；主机舵机动作命令0，USB阶段bus_writes0，目标/停止写入均0，INA21956mV、verified_12v_off、waiting_power，串口关闭。实际回读策略8/24/4tick及2500/8000ms均正确。镜像352224字节，SHA256 3b561a6164b2f9fc92c91c27f73e8644a57a82f514aa6d59b4f1f68b1fc9503d，源码及两个标签固定79ec9e0。电脑端1.0.11已安装，两份原初定姿态保持。
+
+证据outputs/firmware/servo-console-0.3.11/evidence/deployment-usb-approved-20261128/deployment-report.json；日志work/robot_control/startup-home-review/deployment-0311-console.log；说明releases/deployment-group-progress-0.3.11.md。实机尚未接回12V，旧0.3.10的ID14无进展失败不改称通过。本次接电会自动六轴回原保存姿态，速度80tick/s、加速度raw5；通知用户路径清空/支撑/独立停止后再接电，然后用已通过7项原生测试的read_after_power0311.py只读验收，失败不重试。视觉继续排队。以下为此前记录。
+
+
 ## 2026-11-28　0.3.11 整组收敛离线交付
 
 Arm Studio 1.0.11 已安装，0.3.11 主板固件为离线候选。实际主板 0.3.10 上次接电时肘部剩余 20 tick 报无进展，12V 最近确认接通。候选继续一次下发六个保存目标，保留 ±8 tick 最终精度。当短程轴剩余 9–24 tick 且长程轴仍取得可量化进展时，允许有界观察。详见 releases/hardware-plan-group-progress-1.0.11.md、发布清单及 work/robot_control/startup-group-progress-1.0.11/verification.md。实机验收待办。
