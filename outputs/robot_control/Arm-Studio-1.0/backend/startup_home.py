@@ -3,6 +3,8 @@ import re
 from .kinematics import IDS, MANUAL_BOUNDS
 
 FIRMWARE = 'roarm-servo-console-0.3.9'
+REAL_FEEDBACK_FIRMWARE = 'roarm-servo-console-0.3.10'
+FIRMWARES = {FIRMWARE, REAL_FEEDBACK_FIRMWARE}
 POLICY = 'voltage_cycle_full_target-v1'
 
 def metadata(reply):
@@ -29,8 +31,12 @@ def metadata(reply):
             raise ValueError('Startup home profile exceeds joint bounds')
     if abs(positions[1]+positions[2]-4096)>24:
         raise ValueError('Invalid startup home shoulder pair')
-    return dict(supported=True,active=reply['startup_home_active'],phase=reply['startup_home_phase'],
-                profile=dict(profile),failure=reply.get('startup_home_failure','none'),
+    measured = {m.get('id'): m.get('position_ticks') for m in reply.get('servos', []) if isinstance(m, dict)}
+    residuals = None
+    if reply.get('feedback_valid') is True and all(type(measured.get(i)) is int for i in IDS):
+        residuals = [measured[i]-goal for i,goal in zip(IDS,positions)]
+    return dict(supported=True,residuals=residuals,active=reply['startup_home_active'],phase=reply['startup_home_phase'],
+                profile=dict(profile),diagnostic=reply.get('startup_diagnostic'),failure=reply.get('startup_home_failure','none'),
                 power_mv=reply.get('startup_power_mv'),attempts=reply.get('startup_home_attempts'),
                 target_writes=reply.get('startup_target_writes'),stop_writes=reply.get('startup_stop_writes'),
                 stop_verified=reply.get('startup_stop_verified') is True)
@@ -49,4 +55,8 @@ def display_status(mode, board, reference, known):
     match='与电脑端参考记录一致。' if result['matches_reference'] is True else (
           '与电脑端参考记录不同；下次上电使用下列板端目标。' if reference else '电脑端尚无参考记录。')
     result['message']='板端目标已固化，断电保留；保存电脑端参考不会更新板端目标。'+match
+    if board.get('phase')=='fault' and board.get('stop_verified'):
+        result['message'] += ' 本次回位未完成。'
+        if board.get('stop_writes')==1:
+            result['message'] += ' 停止后的连续反馈已确认静止。'
     return result

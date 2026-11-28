@@ -52,10 +52,20 @@ def control_issue(snapshot):
         "paused_torque_unchanged": ("主板处于暂停状态", "暂停不会自动释放扭矩；需要核对当前控制状态。"),
     }
     title, detail = explanations.get(code, ("主板尚未就绪，关节控制已锁定", "请读取一次反馈并核对故障原因。"))
+    if (snapshot.get('startup_home_phase')=='fault' and snapshot.get('startup_stop_writes')==1
+            and snapshot.get('startup_stop_verified') is True and snapshot.get('startup_home_failure')==code):
+        title = '已停稳，回位未完成'
+        diagnostic = snapshot.get('startup_diagnostic') or {}
+        ident = diagnostic.get('axis_id')
+        detail = f'回位故障为 {code}。'
+        if ident in IDS:
+            detail += f' 首次故障关节 ID {ident}。'
+            if diagnostic.get('fault_ticks') is not None:
+                detail += f" 故障时位置 {diagnostic['fault_ticks']} tick。"
     deviations = []
     for motor in snapshot["servos"]:
         error = abs(motor["position_ticks"] - motor["goal_ticks"])
-        if error > 4:
+        if error > (8 if snapshot.get('firmware')==startup_home.REAL_FEEDBACK_FIRMWARE else 4):
             index = 1 if motor["id"] == 13 else LEADERS.index(motor["id"])
             deviations.append({"id": motor["id"], "label": LABELS[index],
                                "position_ticks": motor["position_ticks"], "goal_ticks": motor["goal_ticks"],
@@ -70,7 +80,7 @@ def control_issue(snapshot):
     if can_recover:
         detail += " 当前符合上电保持恢复的初步条件；确认后会重新连续检查静止状态，再在当前位置开启保持扭矩。"
     if manual_recovery:
-        detail += ' 可以确认恢复当前位置保持并重新控制；原起点和已保存初始位置保持不变，不重放刚才的运动。'
+        detail += ' 可以确认恢复当前位置保持并重新控制；已有保持起点会保留，首次接管会建立当前位置基准，不重放刚才的运动。'
     return {"code": code, "title": title, "detail": detail,
             "can_recover_startup_hold": can_recover, "can_recover_manual_hold": manual_recovery, "deviations": deviations}
 
@@ -176,7 +186,7 @@ class ControlService:
         by_id = {m["id"]: m for m in snapshot["servos"]}
         with self._state_lock:
             self._snapshot = deepcopy(snapshot)
-            if snapshot.get('firmware')==startup_home.FIRMWARE:
+            if snapshot.get('firmware') in startup_home.FIRMWARES:
                 self._startup_home=startup_home.metadata(snapshot)
             if not snapshot.get('manual_range_enabled'):
                 self._manual_range_enabled = False

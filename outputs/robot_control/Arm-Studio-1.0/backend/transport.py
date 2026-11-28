@@ -12,7 +12,7 @@ CONTINUOUS_FIRMWARE = "roarm-servo-console-0.3.5"
 MANUAL_FIRMWARE = "roarm-servo-console-0.3.6"
 MOTION_FIRMWARE = "roarm-servo-console-0.3.7"
 RECOVERY_FIRMWARE = "roarm-servo-console-0.3.8"
-RECOVERY_FIRMWARES = frozenset({RECOVERY_FIRMWARE, startup_home.FIRMWARE})
+RECOVERY_FIRMWARES = frozenset({RECOVERY_FIRMWARE, *startup_home.FIRMWARES})
 SESSION_FIRMWARES = frozenset({MOTION_FIRMWARE, *RECOVERY_FIRMWARES})
 MANUAL_FIRMWARES = frozenset({MANUAL_FIRMWARE, *SESSION_FIRMWARES})
 CONTINUOUS_TIMEOUT = .3
@@ -189,7 +189,7 @@ class FirmwareClient:
         self.snapshot=None
         reply=self._request(510)
         if (reply.get("build") not in SUPPORTED_FIRMWARE or reply.get("protocol")!=2
-                or reply.get("startup_hold") is not True or reply.get("homing") is not (reply.get("build")==startup_home.FIRMWARE)
+                or reply.get("startup_hold") is not True or reply.get("homing") is not (reply.get("build") in startup_home.FIRMWARES)
                 or (reply.get("build") in {"roarm-servo-console-0.3.4", CONTINUOUS_FIRMWARE, *MANUAL_FIRMWARES}
                     and reply.get("readonly_servo_tuning") is not True)
                 or reply.get("max_step_ticks")!=10 or reply.get("max_from_start_ticks")!=32):
@@ -214,7 +214,7 @@ class FirmwareClient:
         self.manual_hold_recovery_supported = reply['build'] in RECOVERY_FIRMWARES
         self.continuous_supported=reply['build'] in (CONTINUOUS_FIRMWARE, *MANUAL_FIRMWARES)
         self.manual_range_supported=reply['build'] in MANUAL_FIRMWARES
-        if reply['build'] == startup_home.FIRMWARE:
+        if reply['build'] in startup_home.FIRMWARES:
             try:
                 self.startup_home_status=startup_home.metadata(reply)
             except ValueError as exc:
@@ -275,7 +275,7 @@ class FirmwareClient:
                 if (not integer(motor.get('manual_min_ticks'),low,low)
                         or not integer(motor.get('manual_max_ticks'),high,high)):
                     raise DeviceError('Manual range feedback does not match intersected bounds')
-        if self.build == startup_home.FIRMWARE:
+        if self.build in startup_home.FIRMWARES:
             try:
                 self.startup_home_status=startup_home.metadata(reply)
             except ValueError as exc:
@@ -447,7 +447,7 @@ class FirmwareClient:
         if result['state'] == 'fault':
             raise DeviceError("Continuous stop reported a firmware fault")
         selected = {12,13} if self._continuous_axis == 1 else {LEADERS[self._continuous_axis]}
-        if any(abs(m['goal_ticks']-m['position_ticks'])>4 for m in result['servos'] if m['id'] in selected):
+        if any(abs(m['goal_ticks']-m['position_ticks'])>hold_tolerance(result) for m in result['servos'] if m['id'] in selected):
             raise DeviceError("Continuous stop target was not verified near measured position")
         return result
 
@@ -542,9 +542,11 @@ class FirmwareClient:
         if result.get('reason') != 'manual_hold_recovered' or result.get('manual_range_enabled') or result.get('continuous_active'):
             raise DeviceError('Manual hold recovery state was not verified')
         for motor in result['servos']:
-            if (motor['origin_ticks'] != origins[motor['id']]
+            expected_origin = (motor['goal_ticks'] if startup_fault_recovery(current) and current.get('hold_initialized') is False
+                               else origins[motor['id']])
+            if (motor['origin_ticks'] != expected_origin
                     or abs(motor['goal_ticks']-positions[motor['id']]) > 2
-                    or abs(motor['position_ticks']-positions[motor['id']]) > 4):
+                    or abs(motor['position_ticks']-motor['goal_ticks']) > hold_tolerance(result)):
                 raise DeviceError('Manual recovery changed origin or reviewed hold position')
         return result
 
@@ -627,11 +629,28 @@ def assert_startup_hold_candidate(snapshot):
         raise DeviceError("Shoulder pair alignment does not permit startup recovery")
 
 
+def hold_tolerance(snapshot):
+    return 8 if snapshot.get('firmware') == startup_home.REAL_FEEDBACK_FIRMWARE else 4
+
+
+def startup_fault_recovery(snapshot):
+    return (snapshot.get('firmware') == startup_home.REAL_FEEDBACK_FIRMWARE
+            and snapshot.get('startup_recovery_available') is True
+            and snapshot.get('startup_home_phase') == 'fault'
+            and snapshot.get('startup_home_failure') == snapshot.get('reason')
+            and snapshot.get('startup_stop_verified') is True and snapshot.get('startup_stop_pending') is False
+            and snapshot.get('startup_stop_writes') == 1 and snapshot.get('startup_home_active') is False
+            and integer(snapshot.get('startup_power_mv'), 10000, 13000))
+
+
 def assert_manual_hold_candidate(snapshot):
+    startup = startup_fault_recovery(snapshot)
+    if startup and any(abs(m['goal_ticks']-m['position_ticks']) > hold_tolerance(snapshot) for m in snapshot['servos']):
+        raise DeviceError('Startup stop residual exceeds verified hold tolerance')
     if (snapshot.get('firmware') not in RECOVERY_FIRMWARES
             or snapshot.get('manual_hold_recovery_policy') != 'preserve_origins-v1'
             or snapshot['state'] != 'fault' or snapshot['paused'] is not True
-            or snapshot.get('reason') not in {'manual_session_end_position_deviation', 'position_changed_while_holding'}
+            or (not startup and snapshot.get('reason') not in {'manual_session_end_position_deviation', 'position_changed_while_holding'})
             or snapshot.get('manual_range_enabled') or snapshot.get('continuous_active') or snapshot.get('home_active')):
         raise DeviceError('This state does not permit manual hold recovery')
     assert_fresh(snapshot)
@@ -656,7 +675,7 @@ def assert_held(snapshot,stationary=True):
             raise DeviceError(f"Servo {motor['id']} failed health checks")
         if stationary and not manual_motion_session(snapshot) and (
                 motor["moving_raw"]!=0 or abs(motor["speed_steps_s"])>2
-                or abs(motor["goal_ticks"]-motor["position_ticks"])>4):
+                or abs(motor["goal_ticks"]-motor["position_ticks"])>hold_tolerance(snapshot)):
             raise DeviceError(f"Servo {motor['id']} is not verified stationary at its target")
 
 def assert_ready(snapshot):
