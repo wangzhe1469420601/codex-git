@@ -17,18 +17,18 @@
   "firmware": {
     "version": "0.3.10",
     "tag": "servo-console/v0.3.10",
-    "deployment": "candidate_not_flashed",
-    "currently_installed": "0.3.9",
+    "deployment": "deployed_usb_verified",
+    "currently_installed": "0.3.10",
     "source": "outputs/firmware/servo-console-0.3.10",
     "bytes": 351616,
     "sha256": "cbba4fd2881eb096a9db9d5985882854631c4e5174229f21f0e2e497ed593a2d",
     "manual_audit_policy": "session_boundaries-v1",
     "startup_home_policy": "voltage_cycle_full_target-v1",
     "manual_command_policy": "single_directional_endpoint_per_press",
-    "power_return_verification": "pending_for_0.3.10",
+    "power_return_verification": "awaiting_user_power_return_confirmation",
     "hold_arrival_tolerance_ticks": 8
   },
-  "installed_firmware_evidence": "outputs/firmware/servo-console-0.3.9/evidence/deployment-usb-approved-20261128",
+  "installed_firmware_evidence": "outputs/firmware/servo-console-0.3.10/evidence/deployment-usb-approved-20261128",
   "verification": {
     "backend_tests": 231,
     "firmware_native_programs": 15,
@@ -39,10 +39,16 @@
     "production_fault_page_checks": 5,
     "package_acceptance": true,
     "desktop_installed": true,
-    "firmware_deployed": false,
+    "firmware_deployed": true,
     "hardware_motion_verified": false,
     "initial_pose_preserved": true,
-    "production_arrival_page_checks": 3
+    "production_arrival_page_checks": 3,
+    "firmware_application_readback": true,
+    "firmware_outside_app_unchanged": true,
+    "firmware_usb_boot": true,
+    "firmware_usb_servo_writes": 0,
+    "ina219_usb_voltage_mv": 52,
+    "coordinator_observer_native_tests": 6
   },
   "known_failures_preserved": [
     "startup_requirement_and_api_missing_before_implementation",
@@ -100,7 +106,7 @@
     "static/styles.css": "3a84280a0087961e46f3c3cc8840c07eb04a61cd69263700d4920694bd1a1354",
     "app.py": "84c7b4abf71239824b971953c9333919adb3f953ba5d3ee0483ac07a60117b4d"
   },
-  "deployment_record": "releases/deployment-startup-home-0.3.9.md",
+  "deployment_record": "releases/deployment-real-feedback-0.3.10.md",
   "power_return_failure_evidence": "outputs/firmware/servo-console-0.3.9/evidence/deployment-usb-approved-20261128/post-power-feedback.json",
   "post_failure_stationary_evidence": "work/robot_control/startup-home-review/post-failure-stationary.json"
 }
