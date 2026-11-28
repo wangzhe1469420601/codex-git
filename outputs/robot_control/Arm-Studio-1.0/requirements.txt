@@ -1,0 +1,5 @@
+numpy==2.5.5
+opencv-python==5.1.0.95
+Pillow==12.3.0
+pyserial==3.5
+pyorbbecsdk2==2.1.3

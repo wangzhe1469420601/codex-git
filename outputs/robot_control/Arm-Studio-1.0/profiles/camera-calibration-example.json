@@ -1,0 +1,189 @@
+{
+  "schema": "arm-studio-camera-calibration/v1",
+  "units": "mm",
+  "provenance": "synthetic",
+  "reference_note": "Synthetic virtual camera only. Not a physical calibration. The camera looks down at a virtual surface; do not relabel this file as measured.",
+  "identity": {
+    "serial": "SIMULATED-GEMINI2",
+    "frame": "aligned_color_optical_Xright_Ydown_Zforward_mm",
+    "resolution": [
+      640,
+      360
+    ],
+    "intrinsic": [
+      600,
+      600,
+      320,
+      180
+    ],
+    "distortion_model": "none",
+    "distortion": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  },
+  "rotation": [
+    [
+      1,
+      0,
+      0
+    ],
+    [
+      0,
+      -1,
+      0
+    ],
+    [
+      0,
+      0,
+      -1
+    ]
+  ],
+  "translation_mm": [
+    280,
+    0,
+    750
+  ],
+  "pairs": [
+    {
+      "camera_mm": [
+        -80,
+        -60,
+        500
+      ],
+      "base_mm": [
+        200,
+        60,
+        250
+      ]
+    },
+    {
+      "camera_mm": [
+        -80,
+        -60,
+        700
+      ],
+      "base_mm": [
+        200,
+        60,
+        50
+      ]
+    },
+    {
+      "camera_mm": [
+        -80,
+        60,
+        500
+      ],
+      "base_mm": [
+        200,
+        -60,
+        250
+      ]
+    },
+    {
+      "camera_mm": [
+        -80,
+        60,
+        700
+      ],
+      "base_mm": [
+        200,
+        -60,
+        50
+      ]
+    },
+    {
+      "camera_mm": [
+        80,
+        -60,
+        500
+      ],
+      "base_mm": [
+        360,
+        60,
+        250
+      ]
+    },
+    {
+      "camera_mm": [
+        80,
+        -60,
+        700
+      ],
+      "base_mm": [
+        360,
+        60,
+        50
+      ]
+    },
+    {
+      "camera_mm": [
+        80,
+        60,
+        500
+      ],
+      "base_mm": [
+        360,
+        -60,
+        250
+      ]
+    },
+    {
+      "camera_mm": [
+        80,
+        60,
+        700
+      ],
+      "base_mm": [
+        360,
+        -60,
+        50
+      ]
+    }
+  ],
+  "checks": [
+    {
+      "camera_mm": [
+        0,
+        0,
+        600
+      ],
+      "base_mm": [
+        280,
+        0,
+        150
+      ]
+    },
+    {
+      "camera_mm": [
+        35,
+        -25,
+        545
+      ],
+      "base_mm": [
+        315,
+        25,
+        205
+      ]
+    },
+    {
+      "camera_mm": [
+        -35,
+        25,
+        655
+      ],
+      "base_mm": [
+        245,
+        -25,
+        95
+      ]
+    }
+  ]
+}

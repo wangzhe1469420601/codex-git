@@ -1,0 +1,8 @@
+# Preserve exact source bytes: firmware manifests pin their SHA256 values.
+* -text
+*.png -diff
+*.jpg -diff
+*.jpeg -diff
+*.gif -diff
+*.ico -diff
+

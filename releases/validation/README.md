@@ -1,0 +1,7 @@
+# 联合验证源代码
+
+initial-1.0.6保存本次主聊天实际使用的联合测试与打包验收脚本。原始运行结果留在被忽略的work/robot_control/initial-1.0.6；Git发布记录保存结果摘要和制品哈希。
+
+复跑时，把所需脚本复制到一个明确的work子目录后运行。build_native_fixture.py构建正式固件API的内存总线替身；test_native_integration.py默认禁止真实serial.Serial。serve_product_fixture.py/check_product.mjs只启动独立随机端口和临时浏览器，不连接设备。check_package.py要求该工作目录已有release/ArmStudio构建产物，并只运行仿真。
+
+audit_delivery.py需要已生成的测试/安装报告以及本机证据清单，不能在缺少这些报告的新检出中凭空验收。测试代码不是实机授权，也不应改为访问真实串口。Git不包含私有设备备份、测试生成的会话元数据或环境依赖。

@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "name": "Installed RoArm-M2 with separate wrist and Gripper-A",
+  "source": "saved device evidence 2026-11-27; not a current hardware reading",
+  "adapter_vid": 4292,
+  "adapter_pid": 60000,
+  "adapter_serial": "28304EDC926CEF11B738A3ADC169B110",
+  "servo_ids": [11, 12, 13, 14, 15, 1],
+  "upper_a_mm": 236.82,
+  "upper_b_mm": 30.0,
+  "forearm_a_mm": 215.99,
+  "forearm_b_mm": 0.0,
+  "tool_a_mm": null,
+  "tool_b_mm": null,
+  "floor_z_mm": 0,
+  "geometry_verified": false,
+  "bottle_dimensions_mm": null,
+  "verification": null
+}

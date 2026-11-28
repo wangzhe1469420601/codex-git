@@ -1,0 +1,18 @@
+{
+  "build": "roarm-servo-console-0.3.4",
+  "previous_build": "roarm-servo-console-0.3.3",
+  "image_bytes": 334944,
+  "image_sha256": "58354e324fa5ecf39500714d18de0252246dcf171e4f4c027d875c2142f2127f",
+  "unchanged_control_headers": {
+    "controller.h": true,
+    "control_bus.h": true,
+    "readonly_bus.h": true,
+    "hold_settle.h": true,
+    "home_route.h": true
+  },
+  "unchanged_startup_and_main": true,
+  "oled_preserved": true,
+  "hardware_deployed": true,
+  "hardware_motion_verified": false,
+  "hardware_verification_scope": "application readback, outside-app integrity, OLED USB boot, current-position hold and readonly tuning; motion unresolved"
+}

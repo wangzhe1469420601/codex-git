@@ -1,0 +1,27 @@
+{
+  "build": "roarm-servo-console-0.3.3",
+  "previous_build": "roarm-servo-console-0.3.2",
+  "image_sha256": "ce5ea2f5815729fb1199035036df9c37710456061f28f6bea718461816edeab3",
+  "image_bytes": 333504,
+  "unchanged_control_headers": [
+    "controller.h",
+    "control_bus.h",
+    "readonly_bus.h",
+    "hold_settle.h",
+    "home_route.h"
+  ],
+  "screen": {
+    "controller": "SSD1306",
+    "width": 128,
+    "height": 32,
+    "address": "0x3c",
+    "sda": 32,
+    "scl": 33,
+    "i2c_hz": 400000,
+    "timeout_ms": 5,
+    "data_bytes_per_tick": 16
+  },
+  "font_source": "https://github.com/adafruit/Adafruit-GFX-Library/blob/e4df4cc64f6542744fbc95aa0aa909aa1b94de16/glcdfont.c",
+  "hardware_verified": true,
+  "hardware_verification_scope": "Application readback, OLED acknowledged frames and user-confirmed visible text; not motion accuracy."
+}

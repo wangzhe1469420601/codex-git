@@ -1,0 +1,54 @@
+{
+  "schema": 1,
+  "recorded_date": "2026-11-28",
+  "repository": "D:/arms",
+  "branch": "main",
+  "desktop": {
+    "version": "1.0.6",
+    "tag": "arm-studio/v1.0.6",
+    "deployment": "installed",
+    "source": "outputs/robot_control/Arm-Studio-1.0",
+    "sha256": "d05ce9f1473867fe10ee6476412dae9a40bbc066cac49f5ca1697a52a2b5b679",
+    "startup_verified": "idle_simulation_no_devices"
+  },
+  "firmware": {
+    "version": "0.3.6",
+    "tag": "servo-console/v0.3.6",
+    "deployment": "candidate_not_flashed",
+    "currently_installed": "0.3.5",
+    "source": "outputs/firmware/servo-console-0.3.6",
+    "bytes": 340112,
+    "sha256": "5b5f7db4ed5590f8206f524aeee737bad2a809a0017d7f12af56ec693cc6b1cd"
+  },
+  "verification": {
+    "backend_tests": 204,
+    "browser_checks": 67,
+    "browser_javascript_errors": 0,
+    "firmware_native_programs": 7,
+    "firmware_native_runs": 9,
+    "deployment_offline_tests": 13,
+    "cpp_python_integration_tests": 8,
+    "production_page_flows": 5,
+    "package_acceptance": true,
+    "hardware_motion_verified": false,
+    "actual_initial_pose_saved": false
+  },
+  "factory_gripper": {
+    "source_url": "https://www.waveshare.net/w/upload/1/11/Gripper_ST.zip",
+    "source_sha256": "8be5dfe304fa4a4951d0dbabf517cea653abf4fe78864e80be4a5cd7705427b1",
+    "angle_convention": "roarm-existing-gripper-a-factory-v1",
+    "open_ticks": 2047,
+    "close_ticks": 3150
+  },
+  "local_evidence": "work/robot_control/initial-1.0.6/delivery-audit.json",
+  "integration_source_sha256": {
+    "native_protocol_fixture.cpp": "0d99591639ce72770b184ea39bc02aadaa690d18844cfe506521dc2de852e075",
+    "build_native_fixture.py": "eb9c1c48fba5b7bc40faa49e25284fbac4ea92bdda521b83d41de50a0d715d84",
+    "native_link.py": "695ca4efe366aa7d9b965984e513e30021cefc2535b011671f762c112cfb79d6",
+    "test_native_integration.py": "ec408122191ea1f6e17385c9ecc5faa5573d6d196a3d86563bb543b5723fb330",
+    "serve_product_fixture.py": "fd091d900e58f86cbea0b4c0707cb9573ca39656d21428c8176df5ee004dfa32",
+    "check_product.mjs": "b6a34bcda0597526888e03f00d7dab65e419987084484e23cf261de79a08e2f3",
+    "check_package.py": "b5bfec33d6eab96600ddb71c14e8fa59a77320ec24100675b2b98d038447c4d2",
+    "audit_delivery.py": "6b0f2829605a9e70ba05503cf01d5f63b95bbe40fb224dd1b679edf6bb69c986"
+  }
+}

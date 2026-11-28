@@ -1,0 +1,596 @@
+"""Independent, bounded client for the installed firmware; no release/home API."""
+import json
+import math
+import secrets
+import threading
+import time
+from .kinematics import IDS, LEADERS, MANUAL_BOUNDS, MANUAL_PROFILE
+
+FIRMWARE = "roarm-servo-console-0.3.3"
+CONTINUOUS_FIRMWARE = "roarm-servo-console-0.3.5"
+MANUAL_FIRMWARE = "roarm-servo-console-0.3.6"
+CONTINUOUS_TIMEOUT = .3
+SUPPORTED_FIRMWARE = frozenset({"roarm-servo-console-0.3.2", FIRMWARE,
+                                "roarm-servo-console-0.3.4", CONTINUOUS_FIRMWARE, MANUAL_FIRMWARE})
+
+class DeviceError(RuntimeError):
+    pass
+
+
+class ContinuousCancelled(DeviceError):
+    """Cancellation before a serial mutation; it is not a device fault."""
+
+def integer(value,low,high):
+    return type(value) is int and low <= value <= high
+
+class SerialLink:
+    def __init__(self,port,profile):
+        try:
+            import serial
+            from serial.tools import list_ports
+        except ImportError as exc:
+            raise DeviceError("Install pyserial before using hardware") from exc
+        found = [p for p in list_ports.comports() if p.device.casefold() == port.casefold()]
+        if len(found) != 1:
+            raise DeviceError("Requested serial device was not found")
+        device = found[0]
+        if ((device.vid,device.pid) != (profile["adapter_vid"],profile["adapter_pid"])
+                or device.serial_number != profile["adapter_serial"]):
+            raise DeviceError("USB adapter identity does not match the arm profile")
+        self.serial = serial.Serial(baudrate=115200,timeout=.08,write_timeout=.5,rtscts=False,dsrdtr=False)
+        self.serial.dtr = self.serial.rts = False
+        self.serial.port = device.device
+        try:
+            self.serial.open()
+            self.serial.reset_input_buffer()
+        except Exception as exc:
+            self.serial.close()
+            raise DeviceError("Cannot open port; another program may own it. No owner was stopped.") from exc
+        self._lock = threading.Lock()
+        self.closed = False
+
+    def exchange(self,message,timeout=5):
+        payload = json.dumps(message,separators=(",",":"),allow_nan=False).encode("ascii")+b"\n"
+        with self._lock:
+            if self.closed:
+                raise DeviceError("Serial port is closed")
+            deadline = time.monotonic()+timeout
+            previous_timeout = self.serial.write_timeout
+            try:
+                self.serial.write_timeout = min(.5, timeout)
+                if self.serial.write(payload) != len(payload):
+                    raise DeviceError("Incomplete serial write; no retry")
+            finally:
+                self.serial.write_timeout = previous_timeout
+            pending = bytearray()
+            while time.monotonic()<deadline:
+                pending.extend(self.serial.read(max(1,min(self.serial.in_waiting,4096))))
+                if len(pending)>20000:
+                    raise DeviceError("Serial reply exceeded its bounded size")
+                while b"\n" in pending:
+                    line,_,remaining = pending.partition(b"\n")
+                    pending=bytearray(remaining)
+                    try:
+                        reply=json.loads(line)
+                    except (ValueError,UnicodeError):
+                        continue
+                    if not isinstance(reply,dict) or reply.get("req") != message["req"]:
+                        continue
+                    if reply.get("T") == message["T"]:
+                        continue
+                    return reply
+            raise DeviceError("Device response timed out; no retry, reset or torque release")
+
+    def close(self):
+        with self._lock:
+            if not self.closed:
+                self.serial.close()
+                self.closed=True
+
+class FirmwareClient:
+    def __init__(self,link):
+        self.link=link
+        self._sequence=secrets.randbelow(1000000000)
+        self._board_session=None
+        self._token=None
+        self.build=None
+        self.snapshot=None
+        self.closed=False
+        self.command_counts={}
+        self.continuous_supported=False
+        self.manual_range_supported=False
+        self.manual_range_confirmed=False
+        self._continuous_wide=False
+        self._continuous_reference=None
+        self._continuous_axis=None
+        self._continuous_direction=None
+
+    def _request(self,command,timeout=5,cancelled=None,**fields):
+        allowed={510:set(),520:set(),521:{"confirm"},522:{"axis","delta","speed","expected","confirm"},523:set(),
+                 530:{"axis","direction","speed","expected","confirm"},531:set(),532:set(),
+                 540:{"expected","confirm"},541:set()}
+        if command not in allowed or set(fields)!=allowed[command]:
+            raise DeviceError("Command is outside this client's allowlist")
+        if self.closed or (command!=510 and self.build not in SUPPORTED_FIRMWARE):
+            raise DeviceError("A live capability handshake is required")
+        if command in (530,531,532) and not self.continuous_supported:
+            raise DeviceError("Verified continuous firmware capabilities are required")
+        if command in (540,541) and not self.manual_range_supported:
+            raise DeviceError("Verified manual range firmware capabilities are required")
+        if cancelled is not None and cancelled():
+            raise ContinuousCancelled("Continuous operation cancelled immediately before command write")
+        self._sequence=(self._sequence+1)%2147483648
+        message=dict(T=command,req=self._sequence,**fields)
+        if command>=521:
+            if self._board_session is None or self._token is None:
+                raise DeviceError("Fresh feedback is required before a device command")
+            message.update(session=self._board_session,token=self._token)
+            self._token=None
+        self.command_counts[str(command)]=self.command_counts.get(str(command),0)+1
+        try:
+            reply=self.link.exchange(message,timeout)
+            if (not isinstance(reply,dict) or reply.get("req")!=message["req"]
+                    or not integer(reply.get("req"),0,2147483647)
+                    or not integer(reply.get("session"),0,4294967295)):
+                raise DeviceError("Device response identity is invalid")
+            if self._board_session is not None and reply["session"]!=self._board_session:
+                raise DeviceError("Board restarted; the control session is invalid")
+            if reply.get("T") not in (command*10+1,5299):
+                raise DeviceError("Unexpected device response type")
+            # The board can reach a boundary while a T531 is in flight. This
+            # exact rejection carries the stopped status, still checked below
+            # and by continuous_keepalive; all other rejections remain errors.
+            boundary_stopped=(command==531 and reply.get('T')==5311 and reply.get('ok') is False
+                              and reply.get('error')=='continuous_not_active'
+                              and reply.get('continuous_reason')=='continuous_boundary'
+                              and reply.get('continuous_active') is False
+                              and reply.get('state')=='ready' and reply.get('paused') is False)
+            if reply.get("ok") is not True and not boundary_stopped:
+                raise DeviceError("Device rejected operation: "+str(reply.get("error","unknown")))
+            if reply.get("T")!=command*10+1:
+                raise DeviceError("Unexpected error response")
+            if command in (530,531,532,540,541) and reply.get("token") == message["token"]:
+                raise DeviceError("Device reused a consumed command token")
+            self._board_session=reply["session"]
+            return reply
+        except Exception:
+            self._token=None
+            self.snapshot=None
+            self.manual_range_confirmed=False
+            raise
+
+    def handshake(self):
+        self.build=None
+        self.continuous_supported=False
+        self.manual_range_supported=False
+        self.manual_range_confirmed=False
+        self._token=None
+        self.snapshot=None
+        reply=self._request(510)
+        if (reply.get("build") not in SUPPORTED_FIRMWARE or reply.get("protocol")!=2
+                or reply.get("startup_hold") is not True or reply.get("homing") is not False
+                or (reply.get("build") in {"roarm-servo-console-0.3.4", CONTINUOUS_FIRMWARE, MANUAL_FIRMWARE}
+                    and reply.get("readonly_servo_tuning") is not True)
+                or reply.get("max_step_ticks")!=10 or reply.get("max_from_start_ticks")!=32):
+            raise DeviceError("Unsupported firmware capabilities; controls remain disabled")
+        if reply['build'] == MANUAL_FIRMWARE:
+            if (reply.get('manual_range_control') is not True
+                    or reply.get('manual_range_profile') != MANUAL_PROFILE):
+                raise DeviceError('Unsupported manual range firmware capabilities; controls remain disabled')
+        if reply["build"] in (CONTINUOUS_FIRMWARE, MANUAL_FIRMWARE):
+            if (reply.get("manual_continuous") is not True
+                    or not integer(reply.get("continuous_watchdog_ms"),500,500)
+                    or not integer(reply.get("continuous_max_speed_ticks_s"),100,100)
+                    or not integer(reply.get("protocol"),2,2)
+                    or not integer(reply.get("max_step_ticks"),10,10)
+                    or not integer(reply.get("max_from_start_ticks"),32,32)):
+                raise DeviceError("Unsupported continuous firmware capabilities; controls remain disabled")
+            self.continuous_supported=True
+        self.manual_range_supported=reply['build'] == MANUAL_FIRMWARE
+        self.build=reply["build"]
+        return {"build":self.build,"protocol":2,"max_step_ticks":10,"max_from_start_ticks":32,
+                "continuous_supported":self.continuous_supported,
+                "manual_range_supported":self.manual_range_supported}
+
+    def _feedback(self,reply):
+        self._token = None
+        self.snapshot = None
+        if reply.get("feedback_valid") is not True:
+            raise DeviceError("Firmware did not provide complete servo feedback")
+        motors=reply.get("servos")
+        if (not isinstance(motors,list) or len(motors)!=6 or any(not isinstance(m,dict) for m in motors)
+                or {m.get("id") for m in motors}!=set(IDS)):
+            raise DeviceError("Expected six unique servo identities")
+        if reply.get("state") not in {"ready","moving","fault","released","waiting_power"}:
+            raise DeviceError("Unknown firmware state")
+        if type(reply.get("paused")) is not bool or not integer(reply.get("token"),1,4294967295):
+            raise DeviceError("Invalid pause flag or command token")
+        if self.manual_range_supported:
+            if type(reply.get('manual_range_enabled')) is not bool:
+                raise DeviceError('Invalid manual range grant feedback')
+            if not reply['manual_range_enabled']:
+                self.manual_range_confirmed=False
+        if self.continuous_supported:
+            active = reply.get("continuous_active")
+            axis, direction = reply.get("continuous_axis"), reply.get("continuous_direction")
+            if (type(active) is not bool or not isinstance(reply.get("continuous_reason"),str)
+                    or len(reply["continuous_reason"]) > 128
+                    or (active and not integer(axis,0,4))
+                    or not integer(direction,-1,1) or (active and direction == 0)
+                    or (not active and (not integer(axis,-1,-1) or direction != 0))):
+                raise DeviceError("Invalid continuous feedback")
+        for motor in motors:
+            fields=(("position_ticks",0,4095),("goal_ticks",0,4095),("torque_enabled_raw",0,1),
+                    ("status_error_bits",0,255),("temperature_c",0,255),("mode_raw",0,255),
+                    ("moving_raw",0,1),("speed_steps_s",-32767,32767),("min_ticks",0,4095),
+                    ("max_ticks",0,4095),("origin_ticks",0,4095),("torque_limit_raw",0,1000),
+                    ("sample_ms",0,4294967295))
+            for key,low,high in fields:
+                if not integer(motor.get(key),low,high):
+                    raise DeviceError("Invalid servo feedback: "+key)
+            voltage=motor.get("voltage_v")
+            if type(voltage) not in (float,int) or not math.isfinite(voltage) or not 0<=voltage<=25.5:
+                raise DeviceError("Invalid servo voltage")
+            if self.manual_range_supported:
+                low,high = manual_bounds(motor)
+                if (not integer(motor.get('manual_min_ticks'),low,low)
+                        or not integer(motor.get('manual_max_ticks'),high,high)):
+                    raise DeviceError('Manual range feedback does not match intersected bounds')
+        self._token=reply["token"]
+        self.snapshot={key:value for key,value in reply.items() if key not in {"T","req","session","token"}}
+        self.snapshot["firmware"] = self.build
+        return self.snapshot
+
+    def refresh(self,timeout=5):
+        try:
+            return self._feedback(self._request(520,timeout=timeout))
+        except Exception:
+            self._token=None
+            self.snapshot=None
+            self.manual_range_confirmed=False
+            raise
+
+    def manual_range_enable(self,cancelled=lambda: False):
+        if not self.manual_range_supported:
+            raise DeviceError('Verified firmware 0.3.6 manual range capabilities are required')
+        self.manual_range_confirmed=False
+        current=self.refresh(timeout=CONTINUOUS_TIMEOUT)
+        assert_ready(current)
+        assert_fresh(current)
+        if current.get('continuous_active') or current.get('home_active'):
+            raise DeviceError('Manual range grant requires idle control')
+        assert_manual_pose(current)
+        by_id={m['id']:m for m in current['servos']}
+        result=self._feedback(self._request(540,timeout=CONTINUOUS_TIMEOUT,cancelled=cancelled,
+            expected=[by_id[i]['position_ticks'] for i in IDS],confirm='manual_range_reviewed'))
+        assert_ready(result)
+        assert_fresh(result)
+        assert_unchanged_hold(current,result)
+        if result['manual_range_enabled'] is not True or result.get('continuous_active'):
+            raise DeviceError('Manual range enable was not acknowledged')
+        self.manual_range_confirmed=not cancelled()
+        if not self.manual_range_confirmed:
+            raise ContinuousCancelled('Manual range confirmation cancelled after acknowledgement; explicit confirmation required')
+        return result
+
+    def manual_range_disable(self):
+        if not self.manual_range_supported:
+            raise DeviceError('Verified firmware 0.3.6 manual range capabilities are required')
+        self.manual_range_confirmed=False
+        current=self.refresh(timeout=CONTINUOUS_TIMEOUT)
+        if current.get('continuous_active') or current.get('home_active') or current['state']=='moving':
+            raise DeviceError('Manual range disable requires idle control')
+        if not current['manual_range_enabled']:
+            return current
+        result=self._feedback(self._request(541,timeout=CONTINUOUS_TIMEOUT))
+        assert_unchanged_hold(current,result)
+        if result['manual_range_enabled'] or result.get('continuous_active'):
+            raise DeviceError('Manual range disable was not acknowledged')
+        if result['state']!=current['state'] or result.get('reason')!=current.get('reason') or result['paused']!=current['paused']:
+            raise DeviceError('Manual range disable changed the controller state or fault')
+        return result
+
+    def _check_continuous(self, current):
+        """Verify the selected axis, original envelope and unchanged other goals."""
+        assert_held(current,stationary=False)
+        if self._continuous_wide:
+            assert_manual_pose(current)
+        if self._continuous_reference is None:
+            return current
+        selected = {12,13} if self._continuous_axis == 1 else {LEADERS[self._continuous_axis]}
+        reference = {m['id']:m for m in self._continuous_reference['servos']}
+        for motor in current['servos']:
+            before = reference[motor['id']]
+            if motor['origin_ticks'] != before['origin_ticks']:
+                raise DeviceError("Continuous operation changed an original hold origin")
+            if motor['id'] not in selected and motor['goal_ticks'] != before['goal_ticks']:
+                raise DeviceError("Continuous operation changed an unrelated servo target")
+            if motor['id'] in selected:
+                lower,upper = manual_bounds(motor) if self._continuous_wide else legacy_bounds(motor)
+                if (not lower <= motor['goal_ticks'] <= upper
+                        or not self._continuous_wide and abs(motor['goal_ticks']-before['origin_ticks']) > 32):
+                    raise DeviceError("Continuous target exceeds original envelope or joint limits")
+        if current['continuous_active']:
+            if bool(current.get('manual_range_enabled')) != self._continuous_wide:
+                raise DeviceError('Continuous manual range grant changed during movement')
+            if self._continuous_axis == 1:
+                pair={m['id']:m for m in current['servos']}
+                unchanged=all(pair[key]['goal_ticks']==reference[key]['goal_ticks'] for key in (12,13))
+                if not unchanged and pair[12]['goal_ticks']+pair[13]['goal_ticks'] != reference[12]['position_ticks']+reference[13]['position_ticks']:
+                    raise DeviceError('Continuous shoulder targets changed the measured pair offset')
+            if (current['continuous_axis'] != self._continuous_axis
+                    or current['continuous_direction'] != self._continuous_direction):
+                raise DeviceError("Continuous reply selected a different axis or direction")
+            if current['state'] != 'moving' or current['paused']:
+                raise DeviceError("Active continuous feedback is not a live moving state")
+        return current
+
+    def continuous_start(self,axis,direction,speed,expected,cancelled=lambda: False):
+        if not self.continuous_supported:
+            raise DeviceError("Verified continuous firmware capabilities are required")
+        if not (integer(axis,0,4) and integer(direction,-1,1) and direction != 0
+                and integer(speed,20,100) and integer(expected,0,4095)):
+            raise DeviceError("Invalid continuous motion parameters")
+        if cancelled():
+            raise ContinuousCancelled("Continuous start cancelled before feedback")
+        current=self.refresh(timeout=CONTINUOUS_TIMEOUT)
+        assert_ready(current)
+        if self.manual_range_supported:
+            assert_fresh(current)
+        if current['continuous_active']:
+            raise DeviceError("A continuous operation is already active")
+        wide=current.get('manual_range_enabled',False)
+        if wide and not self.manual_range_confirmed:
+            raise DeviceError('Firmware manual range grant requires fresh local confirmation')
+        motor=next(m for m in current['servos'] if m['id']==LEADERS[axis])
+        if abs(motor['position_ticks']-expected)>2:
+            raise DeviceError("Actual start changed; review before continuous motion")
+        validate_hardware_target(current,axis,motor['position_ticks'],wide=wide)
+        self._continuous_reference=current
+        self._continuous_axis=axis
+        self._continuous_direction=direction
+        self._continuous_wide=wide
+        result=self._feedback(self._request(530,timeout=CONTINUOUS_TIMEOUT,cancelled=cancelled,
+            axis=axis,direction=direction,speed=speed,expected=expected,confirm='workspace_clear'))
+        return self._check_continuous(result)
+
+    def continuous_keepalive(self,cancelled=lambda: False):
+        if not self.snapshot or not self.snapshot.get('continuous_active'):
+            raise DeviceError("No active continuous operation to renew")
+        reply=self._request(531,timeout=CONTINUOUS_TIMEOUT,cancelled=cancelled)
+        result=self._feedback(reply)
+        if reply.get('ok') is False:
+            # _request permits only the exact normal-boundary rejection here.
+            # Its cached samples can predate this heartbeat; validate their
+            # identity/hold, then obtain one fresh read without another write.
+            assert_ready(result)
+            self._check_continuous(result)
+            stopped=result
+            result=self.refresh(timeout=CONTINUOUS_TIMEOUT)
+            if (result.get('continuous_active') or result.get('continuous_reason')!='continuous_boundary'
+                    or result.get('manual_range_enabled')!=stopped.get('manual_range_enabled')):
+                raise DeviceError('Boundary verification changed stopped state or manual grant')
+            assert_unchanged_hold(stopped,result)
+        if not result['continuous_active']:
+            assert_ready(result)
+            assert_fresh(result)
+        return self._check_continuous(result)
+
+    def continuous_stop(self):
+        # One read can reacquire a lost token after a transport failure. It must
+        # match the same board session; no write is retried or guessed.
+        current=self.snapshot if self._token is not None else self.refresh(timeout=CONTINUOUS_TIMEOUT)
+        if not current or not current.get('continuous_active'):
+            if current:
+                self._check_continuous(current)
+                if current['state'] == 'fault':
+                    raise DeviceError("Continuous stop reported a firmware fault")
+            return current
+        result=self._feedback(self._request(532,timeout=CONTINUOUS_TIMEOUT))
+        if self.manual_range_supported:
+            assert_fresh(result)
+        self._check_continuous(result)
+        if result['continuous_active']:
+            raise DeviceError("Continuous stop was not acknowledged")
+        if result['state'] == 'fault':
+            raise DeviceError("Continuous stop reported a firmware fault")
+        selected = {12,13} if self._continuous_axis == 1 else {LEADERS[self._continuous_axis]}
+        if any(abs(m['goal_ticks']-m['position_ticks'])>4 for m in result['servos'] if m['id'] in selected):
+            raise DeviceError("Continuous stop target was not verified near measured position")
+        return result
+
+    def hold(self, cancelled=lambda: False):
+        if cancelled():
+            raise DeviceError("Current-position hold cancelled before feedback")
+        current=self.refresh()
+        if current.get('manual_range_enabled'):
+            raise DeviceError('Current-position hold is disabled during manual range mode')
+        if current["state"]!="released":
+            raise DeviceError("Explicit hold is permitted only in released state")
+        if cancelled():
+            raise DeviceError("Current-position hold cancelled immediately before write")
+        return self._feedback(self._request(521,confirm="hold_current"))
+
+    def recover_startup_hold(self, cancelled=lambda: False):
+        """One explicit hold attempt for an uninitialized, torque-off boot fault."""
+        first = None
+        for index in range(3):
+            if cancelled():
+                raise DeviceError("Startup hold recovery was cancelled")
+            if index:
+                time.sleep(.15)
+            current = self.refresh()
+            if current.get('manual_range_enabled'):
+                raise DeviceError('Startup hold recovery is disabled during manual range mode')
+            assert_startup_hold_candidate(current)
+            positions = {motor["id"]: motor["position_ticks"] for motor in current["servos"]}
+            if first is None:
+                first = positions
+            elif any(abs(positions[key] - first[key]) > 2 for key in first):
+                raise DeviceError("Servo position changed during startup recovery checks")
+        if cancelled():
+            raise DeviceError("Startup hold recovery cancelled immediately before write")
+        # Firmware replaces stale goals before enabling torque, then verifies
+        # settling. Never retry this write, reset the board or send a movement.
+        result = self._feedback(self._request(521, confirm="hold_current"))
+        assert_ready(result)
+        for motor in result["servos"]:
+            if (abs(motor["position_ticks"] - positions[motor["id"]]) > 4
+                    or abs(motor["goal_ticks"] - positions[motor["id"]]) > 2
+                    or motor["origin_ticks"] != motor["goal_ticks"]):
+                raise DeviceError("Startup hold position or origin verification failed")
+        return result
+
+    def move(self,axis,delta,speed,expected,cancelled,progress):
+        if not (integer(axis,0,4) and integer(delta,-10,10) and delta and integer(speed,20,100) and integer(expected,0,4095)):
+            raise DeviceError("Move exceeds bounded commissioning limits")
+        if cancelled():
+            raise DeviceError("Cancelled before feedback acquisition")
+        current=self.refresh()
+        assert_ready(current)
+        if current.get('manual_range_enabled'):
+            raise DeviceError('Discrete movement is disabled during manual range mode')
+        motor=next(m for m in current["servos"] if m["id"]==LEADERS[axis])
+        if abs(motor["position_ticks"]-expected)>2:
+            raise DeviceError("Actual start changed; replan before moving")
+        raw_delta = -delta if axis == 0 else delta
+        target_tick = motor["position_ticks"] + raw_delta
+        validate_hardware_target(current, axis, target_tick)
+        expected_goals = {m["id"]: m["goal_ticks"] for m in current["servos"]}
+        expected_goals[LEADERS[axis]] = target_tick
+        if axis == 1:
+            peer = next(m for m in current["servos"] if m["id"] == 13)
+            expected_goals[13] = peer["position_ticks"] - raw_delta
+        if cancelled():
+            raise DeviceError("Cancelled immediately before command write")
+        current=self._feedback(self._request(522,axis=axis,delta=delta,speed=speed,expected=expected,confirm="workspace_clear"))
+        progress(current)
+        deadline=time.monotonic()+7
+        pause_sent=False
+        while current["state"]=="moving":
+            if cancelled() and not pause_sent:
+                current=self._feedback(self._request(523))
+                pause_sent=True
+                progress(current)
+            if time.monotonic()>=deadline:
+                raise DeviceError("Move feedback timeout; no retry or torque release")
+            time.sleep(.1)
+            current=self.refresh()
+            progress(current)
+        if current["state"]!="ready":
+            raise DeviceError("Movement failed verification: "+str(current.get("reason",current["state"])))
+        if cancelled():
+            raise DeviceError("Later motion segments cancelled; torque preserved")
+        assert_ready(current)
+        if any(m["goal_ticks"] != expected_goals[m["id"]] for m in current["servos"]):
+            raise DeviceError("Final servo target identity does not match the requested bounded step")
+        return current
+
+    def close(self):
+        if not self.closed:
+            try:
+                self.link.close()
+            finally:
+                self.closed=True
+                self._token=None
+                self.manual_range_confirmed=False
+
+def assert_startup_hold_candidate(snapshot):
+    """Do not use recovery to reset an established commissioning envelope."""
+    if (snapshot["state"] != "fault" or snapshot["paused"] is not True
+            or snapshot.get("reason") not in {"servos_not_stationary", "position_unstable_before_hold"}):
+        raise DeviceError("This fault is not an uninitialized startup hold failure")
+    by_id = {motor["id"]: motor for motor in snapshot["servos"]}
+    for motor in snapshot["servos"]:
+        if motor["torque_enabled_raw"] != 0 or motor["origin_ticks"] != 0 or motor["goal_ticks"] != 0:
+            raise DeviceError("Startup recovery requires all torque off and no initialized hold")
+        lower, upper = motor["min_ticks"], motor["max_ticks"]
+        if motor["id"] in (12, 13):
+            lower, upper = max(lower, 1024), min(upper, 3072)
+        elif motor["id"] == 14:
+            lower, upper = max(lower, 1024), min(upper, 3071)
+        if (motor["status_error_bits"] != 0 or motor["mode_raw"] != 0
+                or not 10 <= motor["voltage_v"] <= 13 or motor["temperature_c"] >= 65
+                or not 1 <= motor["torque_limit_raw"] <= 1000
+                or lower >= upper or not lower <= motor["position_ticks"] <= upper):
+            raise DeviceError(f"Servo {motor['id']} failed startup recovery health checks")
+        if motor["moving_raw"] != 0 or abs(motor["speed_steps_s"]) > 2:
+            raise DeviceError(f"Servo {motor['id']} is not stationary for startup recovery")
+    if abs(by_id[12]["position_ticks"] + by_id[13]["position_ticks"] - 4096) > 24:
+        raise DeviceError("Shoulder pair alignment does not permit startup recovery")
+
+
+def assert_held(snapshot,stationary=True):
+    for motor in snapshot["servos"]:
+        if motor["torque_enabled_raw"]!=1:
+            raise DeviceError(f"Servo {motor['id']} torque is disabled")
+        if (motor["status_error_bits"]!=0 or not 10<=motor["voltage_v"]<=13
+                or motor["temperature_c"]>=65 or motor["mode_raw"]!=0 or motor["torque_limit_raw"]<=0):
+            raise DeviceError(f"Servo {motor['id']} failed health checks")
+        if stationary and (motor["moving_raw"]!=0 or abs(motor["speed_steps_s"])>2
+                           or abs(motor["goal_ticks"]-motor["position_ticks"])>4):
+            raise DeviceError(f"Servo {motor['id']} is not verified stationary at its target")
+
+def assert_ready(snapshot):
+    if snapshot["state"]!="ready" or snapshot["paused"]:
+        raise DeviceError("Controller is not ready: "+str(snapshot.get("reason",snapshot["state"])))
+    assert_held(snapshot)
+
+def legacy_bounds(motor):
+    low,high = (1024,3072) if motor['id'] in (12,13) else (1024,3071) if motor['id']==14 else (0,4095)
+    return max(motor['min_ticks'],low),min(motor['max_ticks'],high)
+
+
+def manual_bounds(motor):
+    low,high = MANUAL_BOUNDS[motor['id']]
+    low,high = max(low,motor['min_ticks']),min(high,motor['max_ticks'])
+    if low > high:
+        raise DeviceError('Invalid manual bounds: EEPROM has no intersection with factory software travel')
+    return low,high
+
+
+def assert_fresh(snapshot, maximum_age=100):
+    sampled=snapshot.get('sample_ms')
+    if not integer(sampled,0,4294967295):
+        raise DeviceError('Fresh feedback timestamp is required')
+    for motor in snapshot['servos']:
+        if not integer(motor.get('sample_ms'),0,4294967295) or (sampled-motor['sample_ms'])%4294967296 > maximum_age:
+            raise DeviceError('Servo feedback is stale')
+
+
+def assert_manual_pose(snapshot):
+    by_id={m['id']:m for m in snapshot['servos']}
+    for motor in by_id.values():
+        low,high=manual_bounds(motor)
+        if not low <= motor['position_ticks'] <= high or not low <= motor['goal_ticks'] <= high:
+            raise DeviceError('Current position or goal exceeds manual bounds')
+    if abs(by_id[12]['position_ticks']+by_id[13]['position_ticks']-4096)>24:
+        raise DeviceError('Shoulder measured pair offset exceeds the existing alignment limit')
+
+
+def assert_unchanged_hold(before,after):
+    if (not integer(before.get('bus_writes'),0,4294967295)
+            or not integer(after.get('bus_writes'),0,4294967295)
+            or before['bus_writes']!=after['bus_writes']):
+        raise DeviceError('Manual grant unexpectedly changed servo bus write count')
+    previous={m['id']:m for m in before['servos']}
+    for motor in after['servos']:
+        old=previous[motor['id']]
+        if any(motor[key]!=old[key] for key in ('goal_ticks','origin_ticks','torque_enabled_raw','min_ticks','max_ticks','torque_limit_raw')):
+            raise DeviceError('Manual grant unexpectedly changed goals, origins or servo configuration')
+        if abs(motor['position_ticks']-old['position_ticks'])>2:
+            raise DeviceError('Servo moved during manual grant verification')
+
+
+def validate_hardware_target(snapshot,axis,target,wide=False):
+    by_id={m["id"]:m for m in snapshot["servos"]}
+    motor=by_id[LEADERS[axis]]
+    lower,upper=manual_bounds(motor) if wide else legacy_bounds(motor)
+    if not lower<=target<=upper or not wide and abs(target-motor["origin_ticks"])>32:
+        raise DeviceError("Target exceeds native joint limits or the original +/-32 tick envelope")
+    if axis==1:
+        peer=by_id[13]
+        peer_target=peer["position_ticks"]-(target-motor["position_ticks"])
+        low,high=manual_bounds(peer) if wide else legacy_bounds(peer)
+        if (not low<=peer_target<=high or not wide and abs(peer_target-peer["origin_ticks"])>32):
+            raise DeviceError("Shoulder follower exceeds its allowed envelope")

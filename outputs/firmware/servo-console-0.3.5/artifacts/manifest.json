@@ -1,0 +1,30 @@
+{
+  "build": "roarm-servo-console-0.3.5",
+  "previous_build": "roarm-servo-console-0.3.4",
+  "image_bytes": 338128,
+  "image_sha256": "7617177fb561001816b3b71ccca1de683e325879a15ffc2dbb680535b2b75b7b",
+  "oled_preserved": true,
+  "hardware_deployed": false,
+  "hardware_motion_verified": false,
+  "manual_continuous": true,
+  "continuous_watchdog_ms": 500,
+  "continuous_max_speed_ticks_s": 100,
+  "legacy_max_step_ticks": 10,
+  "max_from_start_ticks": 32,
+  "arrival_tolerance_ticks": 4,
+  "source_hashes": {
+    "firmware/include/continuous_control.h": "e8925dbf0764790fd8ae8f24490ed43d763073fad198522a6203069f68685eef",
+    "firmware/include/control_api.h": "3846c3e3d0aedbd55e7144e2e81ecf9e53d021ac4da3f440df8c8adbcb2ff47b",
+    "firmware/include/control_bus.h": "f357916b9c0b105857a4f3a094a6f95e8f5d1919d1a7e88ec0d7f9c07a03d216",
+    "firmware/include/controller.h": "63ac1a42b612668981d207ecb4ac9f5f8f33a6d197449516b9bedf89331c94d2",
+    "firmware/include/glcdfont.h": "5a9ea9bc102a7c17a23b924e3163fa27c59b304d07df57d52b2d25a04e55a20d",
+    "firmware/include/hold_settle.h": "30714ddebd9add35110fb0982e59d6434527697021a65f5ba3980cf604a510bc",
+    "firmware/include/home_route.h": "e9dc40ed64c4ef6cf2f8b59eb5fdf03a349869f6d33337e0211ee98399f0684a",
+    "firmware/include/oled_status.h": "e7957c717ff562fce4f21100f356528393952bcd1ed1e3bd44f8bb6e27ed7cb1",
+    "firmware/include/readonly_bus.h": "8d0e50e293ab3febbbfa896b955fd7f0bd594a31f8c12318abc494ae453f5f5f",
+    "firmware/platformio.ini": "545efb4c2d08a6a9681cbfbacc088316c9403b8e009c296a0f3875594416df79",
+    "firmware/src/main.cpp": "5a89f3ebaa0369c453614be5a4321ee7e0a4a18d7c8078b2562c5451d153cead",
+    "firmware/src/storage_guard.cpp": "d93a10224a61af331931ca789b46bb69a357e5dceb9e626ae56dd47c324e95c3"
+  },
+  "unchanged_startup_and_main": true
+}

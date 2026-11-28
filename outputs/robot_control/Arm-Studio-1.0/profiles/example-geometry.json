@@ -1,0 +1,14 @@
+{
+  "schema": 1,
+  "name": "Simulation example only",
+  "provenance": "synthetic",
+  "upper_a_mm": 236.82,
+  "upper_b_mm": 30.0,
+  "forearm_a_mm": 215.99,
+  "forearm_b_mm": 0.0,
+  "tool_a_mm": 100.0,
+  "tool_b_mm": 0.0,
+  "floor_z_mm": 0,
+  "geometry_verified": false,
+  "bottle_dimensions_mm": null
+}
