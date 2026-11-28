@@ -42,9 +42,11 @@
         <h3 id="initial-title">初始位置</h3>
         <p id="initial-target" class="helper">肩部与肘部目标均为 90°</p>
         <p id="initial-current" class="initial-current">等待读取当前角度</p>
-        <button id="initial-save" class="wide secondary" disabled>将当前位置设为初始位置</button>
+        <button id="initial-save" class="wide secondary" disabled>保存当前电脑端参考姿态</button>
         <p class="helper">仅保存实际姿态，保存和下次启动均不移动机械臂。</p>
         <div id="initial-saved" class="initial-saved" role="status"></div>
+        <h3>主板上电回位目标</h3>
+        <p id="startup-home-status" class="helper" style="white-space:pre-line" role="status">尚未读取主板上电回位配置。</p>
       </section>
       <div class="position-block"><h3>末端位置 <span>mm</span></h3><div class="xyz-readout"><span>X <b id="pos-x">—</b></span><span>Y <b id="pos-y">—</b></span><span>Z <b id="pos-z">—</b></span></div><p id="position-note" class="helper">仿真使用示例工具尺寸</p></div>
       <div class="session-note"><span class="lock-icon">●</span><div><strong>保持扭矩开启</strong><p>接管和结束时核验六只舵机。普通停止、断开及退出均不发送释放扭矩指令。</p></div></div>
@@ -73,7 +75,7 @@
   <footer><span id="footer-status">本机运行 · 启动程序不会自动连接设备</span><button id="shutdown" class="text-button">结束并退出程序</button></footer>
   <div id="toast" class="toast" hidden role="status"></div>
 
-  <dialog id="diagnostic-dialog"><div class="dialog-heading"><div><h2>舵机连通检测</h2><p>一次性读取，完成后自动释放串口。检测不改变舵机扭矩或位置。</p></div><button class="dialog-close" data-close="diagnostic-dialog" aria-label="关闭">×</button></div><div id="diagnostic-state" class="diagnostic-state">等待检测</div><table class="diagnostic-table"><thead><tr><th>部位</th><th>ID</th><th>连通状态</th><th>扭矩</th><th>电压</th><th>温度</th></tr></thead><tbody id="diagnostic-results"></tbody></table><p class="helper">未知表示没有足够反馈，不能据此认定舵机损坏。控制会话占用串口时，请先结束控制。</p><div class="dialog-footer"><button id="diagnose-again" class="primary">重新检测一次</button><button class="secondary" data-close="diagnostic-dialog">关闭结果</button></div></dialog>
+  <dialog id="diagnostic-dialog"><div class="dialog-heading"><div><h2>舵机连通检测</h2><p>一次性读取，完成后自动释放串口。检测不改变舵机扭矩或位置。</p></div><button class="dialog-close" data-close="diagnostic-dialog" aria-label="关闭">×</button></div><div id="diagnostic-state" class="diagnostic-state">等待检测</div><table class="diagnostic-table"><thead><tr><th>部位</th><th>ID</th><th>连通状态</th><th>扭矩</th><th>电压</th><th>温度</th></tr></thead><tbody id="diagnostic-results"></tbody></table><p class="helper">未知表示没有足够反馈，不能据此认定舵机损坏。控制会话占用串口时，请先结束控制。</p><div class="dialog-footer"><button id="diagnostic-stop" class="stop-button">停止动作 · 保持扭矩</button><button id="diagnose-again" class="primary">重新检测一次</button><button class="secondary" data-close="diagnostic-dialog">关闭结果</button></div></dialog>
 
   <dialog id="settings-dialog"><div class="dialog-heading"><div><h2>工具与标定</h2><p>实际夹爪长度、安装方向和相机外参需独立核实。</p></div><button class="dialog-close" data-close="settings-dialog" aria-label="关闭">×</button></div><div class="settings-section"><h3>机械臂工具模型</h3><p id="geometry-status">改装后工具尺寸尚未验证。</p><button id="geometry-import" class="secondary">导入工具参数文件</button><p class="helper">实机 XYZ 功能不会使用仿真尺寸。五个关节的持续控制独立于工具长度。</p></div><div class="settings-section"><h3>相机到基座标定</h3><p id="calibration-status">尚未导入已验证的标定数据。</p><button id="calibration-import" class="secondary">导入标定与检查点</button><button id="demo-calibration" class="text-button">加载演示标定</button><p class="helper">程序会重新计算配对点和独立检查点误差。演示标定只能用于仿真。</p></div><div class="settings-section"><h3>当前控制能力</h3><p id="capability-text">正在读取</p></div><div class="dialog-footer"><button class="primary" data-close="settings-dialog">完成</button></div></dialog>
 

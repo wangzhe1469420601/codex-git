@@ -4,7 +4,7 @@
 
 ## 当前版本
 
-最新源码标签为arm-studio/v1.0.8和servo-console/v0.3.8；电脑端1.0.8已安装，主板0.3.8已完成应用区写入、读回、区外不变及OLED/USB零舵机写入核验。12V接回核验因用户新增上电回初始位置需求而暂缓；该新增功能尚未实现。本次初定位置文件原样保留。标签记录源码快照，后续部署另作提交，已交付标签不移动。当前记录见releases/2026-11-28.json。
+最新源码标签为 arm-studio/v1.0.9 和 servo-console/v0.3.9。电脑端 1.0.9 已安装，固件 0.3.9 为已构建和离线验证、未刷写候选；实际主板仍 0.3.8，12V 断开。已交付旧标签固定不移动。来源、制品、验证及安装状态见 releases/2026-11-28.json；实机计划见 releases/hardware-plan-startup-home-1.0.9.md。
 
 ## 首次基线标签与发布记录
 
@@ -35,7 +35,7 @@ git -C D:\arms show servo-console/v0.3.6
 
 ## 构建与验证入口
 
-电脑端源码：outputs/robot_control/Arm-Studio-1.0。固件：outputs/firmware/servo-console-0.3.8/firmware。电脑端构建配方在releases/ArmStudio.spec；主聊天联合测试源代码在releases/validation/stop-1.0.8。构建输出放入被忽略的work目录，避免覆盖正式安装程序。
+电脑端源码：outputs/robot_control/Arm-Studio-1.0。固件：outputs/firmware/servo-console-0.3.9/firmware。电脑端构建配方在releases/ArmStudio.spec；主聊天联合测试源代码在releases/validation/startup-home-1.0.9。构建输出放入被忽略的work目录，避免覆盖正式安装程序。
 
 本机使用Python D:/orbbec-gemini2/.venv/Scripts/python.exe；ESP32构建解释器D:/arms/references/calibration_project/work/firmware-venv/Scripts/python.exe。所需环境和私有升级备份不随Git复制。新环境应按项目依赖安装；缺少设备专属备份时，升级工具应拒绝执行。Git版本回退只改变代码，不刷写设备，也不恢复机械臂姿态。
 

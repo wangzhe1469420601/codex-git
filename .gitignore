@@ -23,6 +23,7 @@
 !/outputs/firmware/servo-console-0.3.6/
 !/outputs/firmware/servo-console-0.3.7/
 !/outputs/firmware/servo-console-0.3.8/
+!/outputs/firmware/servo-console-0.3.9/
 
 /collaboration/*
 !/collaboration/coord.py
@@ -85,3 +86,8 @@
 /releases/validation/**/product-integration.*
 /releases/validation/**/release-acceptance.json
 
+
+/releases/validation/**/startup-*-integration.*
+/releases/validation/**/startup-*-commands.json
+/releases/validation/**/startup-before-stop.png
+/releases/validation/**/native-deployment.json

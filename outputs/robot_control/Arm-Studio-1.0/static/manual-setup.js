@@ -99,10 +99,10 @@ export class ManualSetup {
     }
     this.prompt.pose = pose;
     this.prompt.limits = limits;
-    $('setup-title').textContent = range ? '启用大范围手动控制' : '将当前位置设为初始位置';
+    $('setup-title').textContent = range ? '启用大范围手动控制' : '保存当前电脑端参考姿态';
     $('setup-description').textContent = range
-      ? '以下为当前设备的有效范围。启用后按住移动、松开停止。'+(['roarm-servo-console-0.3.7','roarm-servo-console-0.3.8'].includes(c.firmware)?'整机位置在启用前和退出或结束控制时检查；中途保持扭矩，并显示其他关节的偏差。':'')
-      : `保存${modeName(c.mode)}实际姿态，仅作初始位置记录。肩部、肘部目标均为 90°；保存不会移动、校零或修改角度定义。`;
+      ? '以下为当前设备的有效范围。启用后按住移动、松开停止。'+(['roarm-servo-console-0.3.7','roarm-servo-console-0.3.8','roarm-servo-console-0.3.9'].includes(c.firmware)?'整机位置在启用前和退出或结束控制时检查；中途保持扭矩，并显示其他关节的偏差。':'')
+      : `保存${modeName(c.mode)}实际姿态，仅作初始位置记录。肩部、肘部目标均为 90°；保存不会移动、校零或修改角度定义，也不会更新板端上电目标。`;
     $('setup-value-heading').textContent = range ? '大范围有效限位' : '目标与偏差';
     $('setup-values').replaceChildren();
     for (const [key, name] of Object.entries(names)) {
@@ -140,7 +140,7 @@ export class ManualSetup {
     try {
       await this.command(action, {session_id:context.session, ...payload});
       if (action !== 'initial_save') this.invalidate('手动范围已改变，请在退出大范围后重新检查路径。');
-      this.notify(({manual_range_enable:'已启用大范围手动控制；按住移动，松开停止。', manual_range_disable:'已退出大范围；保持当前位置。', initial_save:'初始位置已保存；记录实际姿态，机械臂未因保存而移动。'})[action]);
+      this.notify(({manual_range_enable:'已启用大范围手动控制；按住移动，松开停止。', manual_range_disable:'已退出大范围；保持当前位置。', initial_save:'电脑端参考姿态已保存；未更新板端上电目标，机械臂未因保存而移动。'})[action]);
     } catch (error) {
       if (error.uncertain) this.uncertain = true;
       this.notify(error.message || String(error), true);
@@ -159,7 +159,7 @@ export class ManualSetup {
       : !this.hasLimits(c) ? '有效范围尚未完整读取，暂不能启用。'
       : range.requires_confirmation && active ? '设备范围许可尚未在本次会话确认，请重新查看并确认范围。'
       : c.narrow_motion_available === false && !active ? '当前位置超出原小范围，请明确启用大范围后再调节；不会重设起点。'
-      : active ? (['roarm-servo-console-0.3.7','roarm-servo-console-0.3.8'].includes(c.firmware)?'手动操作中：保持扭矩；松开停止当前动作，退出或结束控制后核对整机位置。':'五个关节按有效范围调节；退出后继续保持当前姿态。')
+      : active ? (['roarm-servo-console-0.3.7','roarm-servo-console-0.3.8','roarm-servo-console-0.3.9'].includes(c.firmware)?'手动操作中：保持扭矩；松开停止当前动作，退出或结束控制后核对整机位置。':'五个关节按有效范围调节；退出后继续保持当前姿态。')
       : '核对五个关节的有效范围后，可启用大范围长按调节。';
     const blocked = busy || this.busy || this.uncertain;
     $('range-enable').hidden = range?.enabled === true && !range.requires_confirmation;
@@ -193,6 +193,16 @@ export class ManualSetup {
     if (c.initial_position_message) savedText += '\n' + c.initial_position_message;
     if (!Object.hasOwn(c, 'initial_position')) savedText = '当前程序未提供初始位置保存功能，请升级配套程序。';
     $('initial-saved').textContent = savedText;
+    const boot=c.startup_home, node=$('startup-home-status');
+    if(node){
+      let text=boot?.message || '尚未读取主板上电回位配置。';
+      if(boot?.profile){
+        text+='\n板端目标 tick：'+boot.profile.ids.map((id,i)=>`ID ${id} = ${boot.profile.positions[i]}`).join('；');
+        const phases={waiting_power:'等待有效供电',checking_pose:'检查起始姿态',verifying_hold_target:'核对保持目标',settling_hold:'确认保持稳定',moving_to_saved_pose:'正在回到保存姿态',complete:'回位已核验',stopped:'本次回位已停止',fault:'回位故障，未重试',emergency_released:'已明确释放扭矩'};
+        text+='\n最近读取状态：'+(phases[boot.phase]||boot.phase)+'。实际状态以新反馈为准。';
+      }
+      node.textContent=text;
+    }
     this.renderPrompt();
   }
 }

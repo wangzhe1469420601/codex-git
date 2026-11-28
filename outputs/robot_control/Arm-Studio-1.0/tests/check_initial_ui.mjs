@@ -5,7 +5,7 @@ import {spawn} from 'node:child_process';
 import assert from 'node:assert/strict';
 
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const evidence=path.join(root,'evidence/motion-ui-1.0.8');
+const evidence=path.join(root,'evidence/startup-ui-1.0.9');
 const baseline=process.argv.includes('--baseline');
 const pause=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 await fs.mkdir(evidence,{recursive:true});

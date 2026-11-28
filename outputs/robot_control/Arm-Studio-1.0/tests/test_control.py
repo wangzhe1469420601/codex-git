@@ -200,7 +200,9 @@ class ServiceTests(unittest.TestCase):
         self.service.command('stop',{})
         with self.assertRaisesRegex(ValueError,'cancelled'):
             self.service.command('begin',{'owner':'codex','workspace_clear':True,'stop_ready':True},captured)
-        self.assertEqual(self.links,[])
+        self.assertEqual(len(self.links),1)
+        self.assertEqual([request['T'] for request in self.links[0].calls],[510])
+        self.assertTrue(self.links[0].closed)
 
     def test_end_invalidates_old_submissions_but_new_jobs_can_start(self):
         session=self.begin()

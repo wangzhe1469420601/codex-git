@@ -11,6 +11,8 @@ app=root/record['desktop']['source']
 fw=root/record['firmware']['source']
 version=re.search(r'^VERSION = "([^"]+)"', (app/'app.py').read_text(encoding='utf-8'),re.M).group(1)
 assert version==record['desktop']['version']
+for relative, expected in record.get('desktop_source_sha256',{}).items():
+    assert hashlib.sha256((app/relative).read_bytes()).hexdigest()==expected, relative
 version_header=fw/'firmware/include/firmware_version.h'
 if version_header.exists():
     firmware_version=re.search(r'#define ROARM_SERVO_VERSION "([^"]+)"', version_header.read_text(encoding='utf-8')).group(1)
@@ -29,7 +31,7 @@ for relative, expected in record['integration_source_sha256'].items():
 image=fw/'artifacts'/('roarm-servo-console-'+record['firmware']['version']+'.bin')
 if image.exists():
     assert hashlib.sha256(image.read_bytes()).hexdigest()==record['firmware']['sha256']
-executable=app/'dist/ArmStudio/ArmStudio.exe'
+executable=root/record['desktop'].get('artifact',record['desktop']['source']+'/dist/ArmStudio/ArmStudio.exe')
 if executable.exists():
     assert hashlib.sha256(executable.read_bytes()).hexdigest()==record['desktop']['sha256']
 for part in ('desktop','firmware'):

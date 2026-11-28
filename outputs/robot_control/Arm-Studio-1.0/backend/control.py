@@ -18,7 +18,7 @@ from .kinematics import (AXES, LABELS, IDS, LEADERS, TICK_DEG, Geometry,
 from .transport import (SerialLink, FirmwareClient, DeviceError, ContinuousCancelled,
                         assert_ready, assert_held, assert_startup_hold_candidate,
                         validate_hardware_target, manual_bounds, assert_manual_pose, assert_fresh, manual_motion_session, assert_manual_hold_candidate)
-from . import initial_position
+from . import initial_position, startup_home
 
 
 def utc_now():
@@ -103,6 +103,7 @@ class ControlService:
         self._owner = None
         self._client = None
         self._capabilities = None
+        self._startup_home = None
         self._continuous_error = None
         self._snapshot = None
         self._angles = validate_angles((0, 25, 65, 90, 150))
@@ -145,6 +146,10 @@ class ControlService:
         with self._state_lock:
             self._capabilities = None
         capability = client.handshake()
+        board=getattr(client,'startup_home_status',None)
+        if board and board['profile']['device_profile']!=self._device_identity:
+            raise DeviceError('Startup home device profile does not match this arm')
+        self._startup_home=deepcopy(board)
         with self._state_lock:
             self._capabilities = dict(build=capability['build'],
                 continuous_supported=bool(getattr(client,'continuous_supported',False)),
@@ -171,6 +176,8 @@ class ControlService:
         by_id = {m["id"]: m for m in snapshot["servos"]}
         with self._state_lock:
             self._snapshot = deepcopy(snapshot)
+            if snapshot.get('firmware')==startup_home.FIRMWARE:
+                self._startup_home=startup_home.metadata(snapshot)
             if not snapshot.get('manual_range_enabled'):
                 self._manual_range_enabled = False
             self._angles = tuple(from_ticks(i, by_id[servo_id]["position_ticks"]) for i, servo_id in enumerate(LEADERS))
@@ -220,6 +227,8 @@ class ControlService:
                 "motion_warning": self._motion_warning(snapshot),
                 "continuous": dict(self._continuous),
                 "manual_range": manual_range,
+                "startup_home": startup_home.display_status(mode, self._startup_home,
+                    self._initial_position, self._capabilities is not None),
                 "initial_position": deepcopy(self._initial_position),
                 "initial_position_message": self._initial_position_message,
                 "initial_target": {"shoulder": 90, "elbow": 90},
@@ -270,6 +279,9 @@ class ControlService:
                 self._cancel_press("global_stop")
                 self._message = "已取消后续路径段；保持扭矩，不自动返回"
             self._event("stop_requested", "Future steps cancelled; no torque release requested")
+            if (self._mode=='hardware' and not self._continuous['active'] and not self._execution['running']
+                    and (not self._session_id or self._startup_home)):
+                self._stop_autonomous_home()
             return self.status()
         handlers = {"mode": self._set_mode, "diagnose": self._diagnose, "begin": self._begin,
                     "end": self._end, "disconnect": self._end, "refresh": self._refresh,
@@ -548,6 +560,7 @@ class ControlService:
                 self.root,mode,self._device_identity)
             self._snapshot = None
             self._capabilities = None
+            self._startup_home = None
             self._plans.clear()
             self._feedback_at = None
             self._torque = True if mode == "simulation" else None
@@ -561,6 +574,43 @@ class ControlService:
             self._message = "离线模拟已就绪" if mode == "simulation" else "实机模式；串口尚未打开"
         self._event("mode_changed", mode)
         return self.status()
+
+    def _stop_autonomous_home(self):
+        if not self._operation.acquire(timeout=1.5):
+            raise DeviceError('Stop not verified: another bounded serial operation is still active')
+        client=None
+        borrowed=False
+        release_session=False
+        try:
+            client=self._client
+            borrowed=client is not None
+            if client is None:client=self.client_factory(self._port,self._profile)
+            self._handshake(client)
+            if getattr(client,'startup_home_status',None):
+                release_session=client.startup_home_status['active'] or client.startup_home_status['phase']=='waiting_power'
+                result=client.cancel_startup_home()
+                self._startup_home=deepcopy(client.startup_home_status)
+                if result is not None:self._accept_snapshot(result)
+                else:
+                    self._torque_verified=False
+                    self._state='fault'
+                self._message='主板已接受停止；本次上电回位不再继续，扭矩不主动释放'
+            else:
+                self._message='当前固件没有自主上电回位；未发送新协议停止命令'
+        except Exception:
+            release_session=True
+            self._torque_verified=False
+            self._message='上电回位停止未确认；未自动重试，请使用现场停止手段'
+            raise
+        finally:
+            try:
+                if client and (not borrowed or release_session):client.close()
+                if borrowed and release_session:
+                    self._client=None
+                    self._session_id=None
+                    self._owner=None
+                    self._manual_range_enabled=False
+            finally:self._operation.release()
 
     def _diagnose(self, payload):
         if self._session_id:
@@ -873,7 +923,7 @@ class ControlService:
                     raise ValueError('Initial position save cancelled before persistence')
                 initial_position.commit_record(temporary,path)
                 self._initial_position=record
-                self._initial_position_message='已保存当前实际姿态；记录只供参考，不自动运动'
+                self._initial_position_message='已保存电脑端实际姿态参考；保存不移动，也不会更新板端上电目标'
         finally:
             temporary.unlink(missing_ok=True)
         self._event('initial_position_saved','Three stable read-only samples persisted without motion or rebase')

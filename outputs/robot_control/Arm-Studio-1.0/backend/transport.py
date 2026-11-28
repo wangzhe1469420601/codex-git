@@ -5,13 +5,15 @@ import secrets
 import threading
 import time
 from .kinematics import IDS, LEADERS, MANUAL_BOUNDS, MANUAL_PROFILE
+from . import startup_home
 
 FIRMWARE = "roarm-servo-console-0.3.3"
 CONTINUOUS_FIRMWARE = "roarm-servo-console-0.3.5"
 MANUAL_FIRMWARE = "roarm-servo-console-0.3.6"
 MOTION_FIRMWARE = "roarm-servo-console-0.3.7"
 RECOVERY_FIRMWARE = "roarm-servo-console-0.3.8"
-SESSION_FIRMWARES = frozenset({MOTION_FIRMWARE, RECOVERY_FIRMWARE})
+RECOVERY_FIRMWARES = frozenset({RECOVERY_FIRMWARE, startup_home.FIRMWARE})
+SESSION_FIRMWARES = frozenset({MOTION_FIRMWARE, *RECOVERY_FIRMWARES})
 MANUAL_FIRMWARES = frozenset({MANUAL_FIRMWARE, *SESSION_FIRMWARES})
 CONTINUOUS_TIMEOUT = .3
 STOP_ACK_TIMEOUT = .8  # Stop is sent immediately; only its acknowledgement gets more time.
@@ -105,6 +107,7 @@ class FirmwareClient:
         self.continuous_supported=False
         self.manual_range_supported=False
         self.manual_hold_recovery_supported=False
+        self.startup_home_status=None
         self.manual_range_confirmed=False
         self._continuous_wide=False
         self._continuous_reference=None
@@ -114,9 +117,11 @@ class FirmwareClient:
     def _request(self,command,timeout=5,cancelled=None,**fields):
         allowed={510:set(),520:set(),521:{"confirm"},522:{"axis","delta","speed","expected","confirm"},523:set(),
                  530:{"axis","direction","speed","expected","confirm"},531:set(),532:set(),
-                 540:{"expected","confirm"},541:set(),542:{"expected","confirm"}}
+                 540:{"expected","confirm"},541:set(),542:{"expected","confirm"},545:set()}
         if command not in allowed or set(fields)!=allowed[command]:
             raise DeviceError("Command is outside this client's allowlist")
+        if command == 545 and not self.startup_home_status:
+            raise DeviceError('Verified startup home capabilities are required')
         if command == 542 and not self.manual_hold_recovery_supported:
             raise DeviceError('Verified manual hold recovery capabilities are required')
         if self.closed or (command!=510 and self.build not in SUPPORTED_FIRMWARE):
@@ -163,7 +168,7 @@ class FirmwareClient:
                 raise DeviceError("Device rejected operation: "+str(reply.get("error","unknown")))
             if reply.get("T")!=command*10+1:
                 raise DeviceError("Unexpected error response")
-            if command in (530,531,532,540,541,542) and reply.get("token") == message["token"]:
+            if command in (530,531,532,540,541,542,545) and reply.get("token") == message["token"]:
                 raise DeviceError("Device reused a consumed command token")
             self._board_session=reply["session"]
             return reply
@@ -178,12 +183,13 @@ class FirmwareClient:
         self.continuous_supported=False
         self.manual_range_supported=False
         self.manual_hold_recovery_supported=False
+        self.startup_home_status=None
         self.manual_range_confirmed=False
         self._token=None
         self.snapshot=None
         reply=self._request(510)
         if (reply.get("build") not in SUPPORTED_FIRMWARE or reply.get("protocol")!=2
-                or reply.get("startup_hold") is not True or reply.get("homing") is not False
+                or reply.get("startup_hold") is not True or reply.get("homing") is not (reply.get("build")==startup_home.FIRMWARE)
                 or (reply.get("build") in {"roarm-servo-console-0.3.4", CONTINUOUS_FIRMWARE, *MANUAL_FIRMWARES}
                     and reply.get("readonly_servo_tuning") is not True)
                 or reply.get("max_step_ticks")!=10 or reply.get("max_from_start_ticks")!=32):
@@ -202,12 +208,20 @@ class FirmwareClient:
                 raise DeviceError("Unsupported continuous firmware capabilities; controls remain disabled")
         if reply["build"] in SESSION_FIRMWARES and reply.get("manual_audit_policy") != "session_boundaries-v1":
             raise DeviceError("Unsupported manual session audit policy")
-        if reply['build'] == RECOVERY_FIRMWARE and (reply.get('manual_hold_recovery') is not True
+        if reply['build'] in RECOVERY_FIRMWARES and (reply.get('manual_hold_recovery') is not True
                 or reply.get('manual_hold_recovery_policy') != 'preserve_origins-v1'):
             raise DeviceError('Unsupported manual hold recovery policy')
-        self.manual_hold_recovery_supported = reply['build'] == RECOVERY_FIRMWARE
+        self.manual_hold_recovery_supported = reply['build'] in RECOVERY_FIRMWARES
         self.continuous_supported=reply['build'] in (CONTINUOUS_FIRMWARE, *MANUAL_FIRMWARES)
         self.manual_range_supported=reply['build'] in MANUAL_FIRMWARES
+        if reply['build'] == startup_home.FIRMWARE:
+            try:
+                self.startup_home_status=startup_home.metadata(reply)
+            except ValueError as exc:
+                raise DeviceError(str(exc)) from exc
+            if not integer(reply.get('token'),1,4294967295):
+                raise DeviceError('Invalid startup stop command token')
+            self._token=reply['token']
         self.build=reply["build"]
         return {"build":self.build,"protocol":2,"max_step_ticks":10,"max_from_start_ticks":32,
                 "continuous_supported":self.continuous_supported,
@@ -228,7 +242,7 @@ class FirmwareClient:
             raise DeviceError("Invalid pause flag or command token")
         if self.build in SESSION_FIRMWARES and reply.get("manual_audit_policy") != "session_boundaries-v1":
             raise DeviceError("Invalid manual session audit policy")
-        if self.build == RECOVERY_FIRMWARE and reply.get('manual_hold_recovery_policy') != 'preserve_origins-v1':
+        if self.build in RECOVERY_FIRMWARES and reply.get('manual_hold_recovery_policy') != 'preserve_origins-v1':
             raise DeviceError('Invalid manual hold recovery policy')
         if self.manual_range_supported:
             if type(reply.get('manual_range_enabled')) is not bool:
@@ -261,6 +275,11 @@ class FirmwareClient:
                 if (not integer(motor.get('manual_min_ticks'),low,low)
                         or not integer(motor.get('manual_max_ticks'),high,high)):
                     raise DeviceError('Manual range feedback does not match intersected bounds')
+        if self.build == startup_home.FIRMWARE:
+            try:
+                self.startup_home_status=startup_home.metadata(reply)
+            except ValueError as exc:
+                raise DeviceError(str(exc)) from exc
         self._token=reply["token"]
         self.snapshot={key:value for key,value in reply.items() if key not in {"T","req","session","token"}}
         self.snapshot["firmware"] = self.build
@@ -432,6 +451,28 @@ class FirmwareClient:
             raise DeviceError("Continuous stop target was not verified near measured position")
         return result
 
+    def cancel_startup_home(self):
+        """One stop request, usable after handshake without a manual session."""
+        reply=self._request(545,timeout=STOP_ACK_TIMEOUT)
+        deadline=time.monotonic()+2.0
+        while reply.get('startup_stop_pending') is True:
+            remaining=deadline-time.monotonic()
+            if remaining<=0:raise DeviceError('Startup home stop settling timed out; no retry')
+            time.sleep(min(.05,remaining))
+            reply=self._request(520,timeout=min(.5,remaining))
+        try:
+            self.startup_home_status=startup_home.metadata(reply)
+        except ValueError as exc:
+            raise DeviceError(str(exc)) from exc
+        if reply.get('startup_home_active') or reply.get('reason')=='startup_stop_unverified':
+            raise DeviceError('Startup home stop was not verified')
+        if reply.get('startup_home_phase')=='stopped' and reply.get('startup_stop_verified') is not True:
+            raise DeviceError('Startup home stillness was not verified')
+        if reply.get('feedback_valid') is True:
+            return self._feedback(reply)
+        self._token=reply.get('token')
+        return None
+
     def hold(self, cancelled=lambda: False):
         if cancelled():
             raise DeviceError("Current-position hold cancelled before feedback")
@@ -587,7 +628,7 @@ def assert_startup_hold_candidate(snapshot):
 
 
 def assert_manual_hold_candidate(snapshot):
-    if (snapshot.get('firmware') != RECOVERY_FIRMWARE
+    if (snapshot.get('firmware') not in RECOVERY_FIRMWARES
             or snapshot.get('manual_hold_recovery_policy') != 'preserve_origins-v1'
             or snapshot['state'] != 'fault' or snapshot['paused'] is not True
             or snapshot.get('reason') not in {'manual_session_end_position_deviation', 'position_changed_while_holding'}

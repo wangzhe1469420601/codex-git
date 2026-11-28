@@ -119,7 +119,7 @@ $('mode').addEventListener('change',safe(async()=>{invalidate();await control('m
 $('port').addEventListener('change',safe(async()=>{if(!session())await control('mode',{mode:$('mode').value,port:$('port').value.trim()});}));
 $('begin').addEventListener('click',safe(async()=>{if(app.status.control.control_issue?.can_recover_startup_hold||app.status.control.control_issue?.can_recover_manual_hold)return recoverHold();let confirmation={};if(app.status.control.mode==='hardware'){confirmation=await confirmHardware('开始本次实机控制','连接当前主板，读取位置并核验六只舵机的保持扭矩。不会自动清除故障、回零或闭爪。',true);if(!confirmation)return;}await control('begin',{owner:$('owner').value,...confirmation});notify('控制会话已建立，扭矩开启状态已核验');}));
 $('end').addEventListener('click',safe(async()=>{hold.stop('session_end');const result=await control('end',{session_id:session()});invalidate('控制会话已结束，重新执行前请再次检查路径。');notify(result.end_verified===false?(result.torque_verified?'控制已结束并释放串口；扭矩已核验，结束检查报告：':'控制已结束并释放串口；最终扭矩状态未确认：')+(result.error||'通信失败'):'控制已结束，已核验扭矩开启并释放连接',result.end_verified===false);}));
-$('stop').addEventListener('click',safe(async()=>{hold.stop('global_stop');await control('stop');notify('停止请求已提交；保持扭矩，等待状态反馈。这不是硬件制动。');}));
+for(const id of ['stop','diagnostic-stop'])$(id).addEventListener('click',safe(async()=>{hold.stop('global_stop');await control('stop');notify('停止请求已提交；保持扭矩，等待状态反馈。这不是硬件制动。');}));
 $('refresh').addEventListener('click',safe(async()=>{if(session()){await control('refresh',{session_id:session()});setup.refreshed();notify('已完成一次位置与扭矩读取');}else{await diagnose();}}));
 async function recoverHold(){
   const manual=app.status.control.control_issue?.can_recover_manual_hold===true;
