@@ -14,14 +14,14 @@
   "firmware": {
     "version": "0.3.7",
     "tag": "servo-console/v0.3.7",
-    "deployment": "candidate_not_flashed",
-    "currently_installed": "0.3.6",
+    "deployment": "installed_usb_verified_pending_12v",
+    "currently_installed": "0.3.7",
     "source": "outputs/firmware/servo-console-0.3.7",
     "bytes": 340576,
     "sha256": "c34d7615625c0f9849a40101c2da0f22f97a1450bd0d750ffe2688f2cea3914a",
     "manual_audit_policy": "session_boundaries-v1"
   },
-  "installed_firmware_evidence": "outputs/firmware/servo-console-0.3.6/evidence/deployment-usb-approved-20261128",
+  "installed_firmware_evidence": "outputs/firmware/servo-console-0.3.7/evidence/deployment-usb-approved-20261128",
   "verification": {
     "backend_tests": 212,
     "browser_checks": 69,

@@ -12,7 +12,7 @@ Retain the 4-tick pre/post position threshold, hard joint limits, servo health, 
 
 ## Delivery and acceptance
 
-Desktop 1.0.7 is installed at the existing shortcut target. Firmware 0.3.7 is built but not flashed; installed hardware remains 0.3.6. Offline verification passed: 212 backend tests, 69 browser checks, 8 C++ programs/10 runs, 13 deployment tests, 9 production Python/C++ fake-bus integrations and 5 production page flows. Package startup and assets were verified. Failure reproductions and final evidence are in work/robot_control/diagnostics-1.0.7 and the firmware evidence directory.
+Desktop 1.0.7 is installed at the existing shortcut target. Firmware 0.3.7 was flashed once after current user approval. App readback, unchanged outside-app bytes and OLED/USB zero-write startup passed; transport closed. Power-return read-only verification and visible motion acceptance remain pending. Offline verification passed: 212 backend tests, 69 browser checks, 8 C++ programs/10 runs, 13 deployment tests, 9 production Python/C++ fake-bus integrations and 5 production page flows. Package startup and assets were verified. Failure reproductions and final evidence are in work/robot_control/diagnostics-1.0.7 and the firmware evidence directory.
 
 Complete local Git review, commit and annotated component tags; then perform the prepared app-only firmware update only after current physical preparation confirmation. After USB verification, obtain power-return confirmation and perform bounded read-only checks. Real visible joint motion remains the final acceptance condition. No new active-motion probe has been authorized or executed.
 
