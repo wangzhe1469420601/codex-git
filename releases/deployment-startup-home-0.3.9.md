@@ -1,3 +1,9 @@
+# 首次接电结果补充：未完成回位
+
+用户确认现场条件并接回12V后，主板完整目标下发一次，触发startup_wrong_direction_or_overshoot，保持停止下发一次，停止确认失败。用户现场确认有明显运动、已停止且无碰撞。进一步只读三次新鲜反馈证实六只健康、静止、全扭矩开启，bus_writes稳定4；肩部停止目标残差5tick，肘部6tick，使原4tick停止判断过严。触发方向/越界的具体舵机没有被旧诊断保存，不能凭末次反馈认定原因。自动回初始位置实机验收未通过，不自动重试。后续修复维持完整目标控制。
+
+证据：同部署目录post-power-feedback.json；work/robot_control/startup-home-review/post-failure-stationary.json。当前12V已接通，源代码标签和已部署镜像保持不变。以下保留此前USB部署及计划。
+
 # 2026-11-28：0.3.9 实际 USB 部署核验
 
 执行者 hold_coord_20261128，任务 startup-home-20261128-usb-deploy。实现和离线交付任务由 resume_coord_20261128 完成并释放后，主聊天核验源码、制品、安装与测试，并认领本次部署资源。
