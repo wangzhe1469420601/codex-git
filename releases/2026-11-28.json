@@ -14,11 +14,12 @@
   "firmware": {
     "version": "0.3.6",
     "tag": "servo-console/v0.3.6",
-    "deployment": "candidate_not_flashed",
-    "currently_installed": "0.3.5",
+    "deployment": "installed_usb_and_12v_verified",
+    "currently_installed": "0.3.6",
     "source": "outputs/firmware/servo-console-0.3.6",
     "bytes": 340112,
-    "sha256": "5b5f7db4ed5590f8206f524aeee737bad2a809a0017d7f12af56ec693cc6b1cd"
+    "sha256": "5b5f7db4ed5590f8206f524aeee737bad2a809a0017d7f12af56ec693cc6b1cd",
+    "deployment_evidence": "outputs/firmware/servo-console-0.3.6/evidence/deployment-usb-approved-20261128"
   },
   "verification": {
     "backend_tests": 204,
@@ -31,7 +32,19 @@
     "production_page_flows": 5,
     "package_acceptance": true,
     "hardware_motion_verified": false,
-    "actual_initial_pose_saved": false
+    "actual_initial_pose_saved": false,
+    "hardware_upgrade_verified": true,
+    "usb_oled_boot_verified": true,
+    "post_power_readonly_verified": true,
+    "post_power_readonly_queries": {
+      "510": 1,
+      "520": 3
+    },
+    "post_power_bus_writes": 2,
+    "post_power_all_torque_enabled": true,
+    "post_power_stationary": true,
+    "manual_range_default_enabled": false,
+    "post_power_checker_offline_tests": 4
   },
   "factory_gripper": {
     "source_url": "https://www.waveshare.net/w/upload/1/11/Gripper_ST.zip",
@@ -50,5 +63,10 @@
     "check_product.mjs": "b6a34bcda0597526888e03f00d7dab65e419987084484e23cf261de79a08e2f3",
     "check_package.py": "b5bfec33d6eab96600ddb71c14e8fa59a77320ec24100675b2b98d038447c4d2",
     "audit_delivery.py": "6b0f2829605a9e70ba05503cf01d5f63b95bbe40fb224dd1b679edf6bb69c986"
+  },
+  "deployment_evidence_sha256": {
+    "deployment-report.json": "9b81bcddb07c9e57578496c4bed26fafd0670cdc20c26e58d1099a1aff072035",
+    "post-power-feedback.json": "7e91cd5cda8c64299afc31947fe062bd0da2ee5433f3fa2966e2994da8f6f1c2",
+    "read_after_power.py": "c7c39bcf5aa66a2676a9856af11f344de3aaa60bf02b5a988c55410aeef1b2fa"
   }
 }
