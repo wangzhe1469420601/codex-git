@@ -46,7 +46,7 @@ class KinematicsTests(unittest.TestCase):
         self.assertEqual(to_ticks(1,0),2048)
         self.assertEqual(to_ticks(2,90),2048)
         self.assertEqual(from_ticks(0,2038),10*360/4096)
-        for axis,angle in [(0,200),(1,91),(2,-1),(3,360)]:
+        for axis,angle in [(0,200),(1,91),(2,-46),(3,360)]:
             with self.assertRaises(ValueError):
                 to_ticks(axis,angle)
         with self.assertRaises(ValueError):

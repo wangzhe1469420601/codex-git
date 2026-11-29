@@ -1,12 +1,13 @@
 """Validated board startup metadata; no device access and no motion planning."""
 import re
-from .kinematics import IDS, MANUAL_BOUNDS
+from .kinematics import IDS, RANGE_FIRMWARE, JOINT_LIMITS_PROFILE, bounds_for_firmware
 
 FIRMWARE = 'roarm-servo-console-0.3.9'
 REAL_FEEDBACK_FIRMWARE = 'roarm-servo-console-0.3.10'
 GROUP_FIRMWARE = 'roarm-servo-console-0.3.11'
 SNAPSHOT_FIRMWARE = 'roarm-servo-console-0.3.12'
-REAL_FEEDBACK_FIRMWARES = {REAL_FEEDBACK_FIRMWARE, GROUP_FIRMWARE, SNAPSHOT_FIRMWARE}
+SNAPSHOT_FIRMWARES = {SNAPSHOT_FIRMWARE, RANGE_FIRMWARE}
+REAL_FEEDBACK_FIRMWARES = {REAL_FEEDBACK_FIRMWARE, GROUP_FIRMWARE, *SNAPSHOT_FIRMWARES}
 FIRMWARES = {FIRMWARE, *REAL_FEEDBACK_FIRMWARES}
 GROUP_POLICY = dict(hold_tolerance_ticks=8, group_near_ticks=24, group_progress_ticks=4,
                     axis_stall_ms=2500, near_stall_max_ms=8000)
@@ -20,11 +21,22 @@ def metadata(reply):
                 'settling_hold','moving_to_saved_pose','complete','stopping','stopped','fault','emergency_released'}):
         raise ValueError('Invalid startup home capabilities or phase')
     build = reply.get('build', reply.get('firmware'))
-    if build in (GROUP_FIRMWARE, SNAPSHOT_FIRMWARE):
+    if build == RANGE_FIRMWARE and reply.get('joint_limits_profile') != JOINT_LIMITS_PROFILE:
+        raise ValueError('Invalid observed joint limits profile')
+    if build == RANGE_FIRMWARE:
+        if (reply.get('saved_home_request_policy') != 'explicit_held_full_target-v1'
+                or reply.get('startup_trigger') not in ('requested','power_cycle')
+                or type(reply.get('saved_home_request_id')) is not int
+                or not 0 <= reply['saved_home_request_id'] <= 0xffffffff):
+            raise ValueError('Invalid explicit saved home capability')
+        previous=reply.get('previous_startup_diagnostic')
+        if previous is not None and (not isinstance(previous,dict) or not valid_fault_snapshot(previous)):
+            raise ValueError('Invalid retained earlier failure')
+    if build in (GROUP_FIRMWARE, *SNAPSHOT_FIRMWARES):
         diagnostic = reply.get('startup_diagnostic') or {}
         if not isinstance(diagnostic, dict) or any(type(diagnostic.get(k)) is not int or diagnostic[k]!=v for k,v in GROUP_POLICY.items()):
             raise ValueError('Invalid startup group progress thresholds')
-    if build == SNAPSHOT_FIRMWARE:
+    if build in SNAPSHOT_FIRMWARES:
         if (type(diagnostic.get('fault_snapshot_version')) is not int or diagnostic['fault_snapshot_version']!=1
                 or not valid_fault_snapshot(diagnostic)):
             raise ValueError('Invalid first-fault diagnostic contract')
@@ -42,7 +54,8 @@ def metadata(reply):
     if not isinstance(positions,list) or len(positions)!=6:
         raise ValueError('Startup home profile requires six targets')
     for ident,value in zip(IDS,positions):
-        if type(value) is not int or not MANUAL_BOUNDS[ident][0] <= value <= MANUAL_BOUNDS[ident][1]:
+        low, high = bounds_for_firmware(build)[ident]
+        if type(value) is not int or not low <= value <= high:
             raise ValueError('Startup home profile exceeds joint bounds')
     if abs(positions[1]+positions[2]-4096)>24:
         raise ValueError('Invalid startup home shoulder pair')
@@ -51,6 +64,8 @@ def metadata(reply):
     if reply.get('feedback_valid') is True and all(type(measured.get(i)) is int for i in IDS):
         residuals = [measured[i]-goal for i,goal in zip(IDS,positions)]
     return dict(supported=True,residuals=residuals,active=reply['startup_home_active'],phase=reply['startup_home_phase'],
+                request_supported=build==RANGE_FIRMWARE,request_id=reply.get('saved_home_request_id'),
+                trigger=reply.get('startup_trigger','power_cycle'),previous_diagnostic=reply.get('previous_startup_diagnostic'),
                 profile=dict(profile),diagnostic=reply.get('startup_diagnostic'),failure=reply.get('startup_home_failure','none'),
                 power_mv=reply.get('startup_power_mv'),attempts=reply.get('startup_home_attempts'),
                 target_writes=reply.get('startup_target_writes'),stop_writes=reply.get('startup_stop_writes'),

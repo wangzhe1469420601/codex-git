@@ -101,7 +101,7 @@ export class ManualSetup {
     this.prompt.limits = limits;
     $('setup-title').textContent = range ? '启用大范围手动控制' : '保存当前电脑端参考姿态';
     $('setup-description').textContent = range
-      ? '以下为当前设备的有效范围。启用后按住移动、松开停止。'+(['roarm-servo-console-0.3.7','roarm-servo-console-0.3.8','roarm-servo-console-0.3.9','roarm-servo-console-0.3.10','roarm-servo-console-0.3.11','roarm-servo-console-0.3.12'].includes(c.firmware)?'整机位置在启用前和退出或结束控制时检查；中途保持扭矩，并显示其他关节的偏差。':'')
+      ? '以下为当前设备的有效范围。启用后按住移动、松开停止。'+(['roarm-servo-console-0.3.7','roarm-servo-console-0.3.8','roarm-servo-console-0.3.9','roarm-servo-console-0.3.10','roarm-servo-console-0.3.11','roarm-servo-console-0.3.12','roarm-servo-console-0.3.13'].includes(c.firmware)?'整机位置在启用前和退出或结束控制时检查；中途保持扭矩，并显示其他关节的偏差。':'')
       : `保存${modeName(c.mode)}实际姿态，仅作初始位置记录。肩部、肘部目标均为 90°；保存不会移动、校零或修改角度定义，也不会更新板端上电目标。`;
     $('setup-value-heading').textContent = range ? '大范围有效限位' : '目标与偏差';
     $('setup-values').replaceChildren();
@@ -119,7 +119,7 @@ export class ManualSetup {
     $('accept-actual-row').hidden = range || matched;
     if (matched) $('accept-actual').checked = false;
     $('setup-note').textContent = range
-      ? '范围已结合设备限位；肩部从动关系可能使 90° 不可达。范围不代表已验证实际空间，启用和退出都不移动。'
+      ? (c.manual_range?.observed_limits ? '肩肘范围包含本机静止实测端点，带动力行程待实机验收；已与设备限位取交集。双肩保持当前配对关系，共同端点（ID12/13，tick）：'+(c.manual_range.shoulder_pair_endpoints||[]).map(p=>p.join('/')).join(' ～ ')+'。启用和退出都不移动。' : '范围已结合设备限位；肩部从动关系可能使 90° 不可达。范围不代表已验证实际空间，启用和退出都不移动。')
       : matched ? '肩肘均在目标容差内。保存时会重新读取并检查稳定性。' : '未到 90°。可继续手动调整，或明确接受当前实际姿态；不会把实际角度标成 90°。';
     const confirmed = range ? $('range-reviewed').checked && (c.mode !== 'hardware' || ($('range-workspace-clear').checked && $('range-stop-ready').checked))
       : matched || $('accept-actual').checked;
@@ -159,7 +159,7 @@ export class ManualSetup {
       : !this.hasLimits(c) ? '有效范围尚未完整读取，暂不能启用。'
       : range.requires_confirmation && active ? '设备范围许可尚未在本次会话确认，请重新查看并确认范围。'
       : c.narrow_motion_available === false && !active ? '当前位置超出原小范围，请明确启用大范围后再调节；不会重设起点。'
-      : active ? (['roarm-servo-console-0.3.7','roarm-servo-console-0.3.8','roarm-servo-console-0.3.9','roarm-servo-console-0.3.10','roarm-servo-console-0.3.11','roarm-servo-console-0.3.12'].includes(c.firmware)?'手动操作中：保持扭矩；松开停止当前动作，退出或结束控制后核对整机位置。':'五个关节按有效范围调节；退出后继续保持当前姿态。')
+      : active ? (['roarm-servo-console-0.3.7','roarm-servo-console-0.3.8','roarm-servo-console-0.3.9','roarm-servo-console-0.3.10','roarm-servo-console-0.3.11','roarm-servo-console-0.3.12','roarm-servo-console-0.3.13'].includes(c.firmware)?'手动操作中：保持扭矩；松开停止当前动作，退出或结束控制后核对整机位置。':'五个关节按有效范围调节；退出后继续保持当前姿态。')
       : '核对五个关节的有效范围后，可启用大范围长按调节。';
     const blocked = busy || this.busy || this.uncertain;
     $('range-enable').hidden = range?.enabled === true && !range.requires_confirmation;
@@ -200,6 +200,8 @@ export class ManualSetup {
         text+='\n板端目标 tick：'+boot.profile.ids.map((id,i)=>`ID ${id} = ${boot.profile.positions[i]}`).join('；');
         if(boot.residuals)text+='\n实测减保存目标（tick） '+boot.profile.ids.map((id,i)=>`ID ${id} = ${boot.residuals[i]}`).join('，');
         const phases={waiting_power:'等待有效供电',checking_pose:'检查起始姿态',verifying_hold_target:'核对保持目标',settling_hold:'确认保持稳定',moving_to_saved_pose:'正在回到保存姿态',complete:'回位已核验',stopped:'本次回位已停止',fault:'回位故障，未重试',emergency_released:'已明确释放扭矩'};
+        text+='\n本次来源：'+(boot.trigger==='requested'?'用户明确请求回保存姿态':'上电自动回位');
+        if(boot.previous_diagnostic)text+='\n已保留较早故障：'+boot.previous_diagnostic.reason+'（'+boot.previous_diagnostic.trigger+'），不代表该次动作完成。';
         text+='\n最近读取状态：'+(phases[boot.phase]||boot.phase)+'。实际状态以新反馈为准。';
       }
       node.textContent=text;

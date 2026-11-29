@@ -1,0 +1,16 @@
+{
+  "passed": true,
+  "hardware_access": false,
+  "production_http_backend": true,
+  "checks": [
+    "production_native_profile_and_pc_reference_mismatch_visible",
+    "continuous_only_controls_preserved",
+    "stop_button_without_manual_session_waits_for_real_firmware_stillness",
+    "readonly_refresh_does_not_repeat_full_target",
+    "observed_candidate_range_note_and_actual_shoulder_pair_endpoints",
+    "verified_stop_explicit_user_takeover_and_range_without_home_retry",
+    "manual_full_endpoint_press_release_after_takeover",
+    "explicit_six_target_confirmation_cancel_submit_and_stop_releases_control"
+  ],
+  "browser_errors": []
+}

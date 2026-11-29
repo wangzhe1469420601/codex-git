@@ -7,7 +7,7 @@ import os
 from pathlib import Path
 import tempfile
 
-from .kinematics import ANGLE_CONVENTION, AXES, IDS, LEADERS, MANUAL_BOUNDS, from_ticks
+from .kinematics import ANGLE_CONVENTION, AXES, IDS, LEADERS, bounds_for_firmware, from_ticks
 
 
 def device_identity(profile):
@@ -25,14 +25,14 @@ def validate_record(record, mode, identity):
     if not isinstance(record['saved_at'],str) or datetime.fromisoformat(record['saved_at']).tzinfo is None:
         raise ValueError('Initial position timestamp is invalid')
     allowed = {'simulation'} if mode == 'simulation' else {
-        'roarm-servo-console-0.3.'+str(i) for i in range(2,10)}
+        'roarm-servo-console-0.3.'+str(i) for i in range(2,14)}
     if record['firmware'] not in allowed:
         raise ValueError('Initial position firmware is invalid')
     positions, angles = record['positions'], record['angles']
     if not isinstance(positions,dict) or set(positions) != {str(i) for i in IDS}:
         raise ValueError('Initial position needs all six encoder values')
     for key, value in positions.items():
-        low,high = MANUAL_BOUNDS[int(key)]
+        low,high = bounds_for_firmware(record['firmware'])[int(key)]
         if type(value) is not int or not low <= value <= high:
             raise ValueError('Initial position encoder value exceeds joint limits')
     if abs(positions['12']+positions['13']-4096) > 24:

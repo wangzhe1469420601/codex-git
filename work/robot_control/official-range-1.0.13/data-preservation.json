@@ -1,0 +1,27 @@
+[
+  {
+    "file": "data\\initial-position-hardware.json",
+    "sha256": "40768280a04ff4440a1bc20ae3fce03bb6149f9dc2e4ef2fe2923c88b7ebee2f",
+    "preserved": true
+  },
+  {
+    "file": "data\\last-shutdown.json",
+    "sha256": "a32053bcf20de3d3c1a3eef1d9e65e9cdb7d5b42b52d941189e018db4795a80a",
+    "preserved": true
+  },
+  {
+    "file": "profiles\\camera-calibration-example.json",
+    "sha256": "7512fe7b3285cfa8621ec6e295f7aafca39affaa4a1c033bc9eeef1bbbc3b85c",
+    "preserved": true
+  },
+  {
+    "file": "profiles\\example-geometry.json",
+    "sha256": "a40127c25ca9609ad13c7107faca7488ab8db13a53d518c632d98f2e73a38b0b",
+    "preserved": true
+  },
+  {
+    "file": "profiles\\robot.json",
+    "sha256": "bb7784aa69c8fc31434009189364027eb469b6d61df13ff93885f6fceda323a5",
+    "preserved": true
+  }
+]

@@ -9,9 +9,18 @@ LEADERS = (11, 12, 14, 15, 1)
 TICK_DEG = 360 / 4096
 MANUAL_PROFILE = "roarm-gripper-a-factory-v1"
 ANGLE_CONVENTION = "roarm-existing-gripper-a-factory-v1"
-MANUAL_BOUNDS = {11: (0,4095), 12: (1024,3072), 13: (1024,3072),
-                 14: (1024,3071), 15: (700,3396), 1: (2047,3150)}
-ANGLE_LIMITS = ((180-4095*TICK_DEG, 180), (-90, 90), (0, 3071*TICK_DEG-90),
+RANGE_FIRMWARE = 'roarm-servo-console-0.3.13'
+JOINT_LIMITS_PROFILE = 'roarm-observed-20261129-v1'
+LEGACY_MANUAL_BOUNDS = {11: (0,4095), 12: (1024,3072), 13: (1024,3072),
+                        14: (1024,3071), 15: (700,3396), 1: (2047,3150)}
+MANUAL_BOUNDS = {11: (0,4095), 12: (949,3071), 13: (1023,3151),
+                 14: (512,3097), 15: (700,3396), 1: (2047,3150)}
+
+def bounds_for_firmware(firmware):
+    return MANUAL_BOUNDS if firmware in (RANGE_FIRMWARE, 'simulation') else LEGACY_MANUAL_BOUNDS
+
+ANGLE_LIMITS = ((180-4095*TICK_DEG, 180), (949*TICK_DEG-180, 3071*TICK_DEG-180),
+                (512*TICK_DEG-90, 3097*TICK_DEG-90),
                 (0, 4095*TICK_DEG), (2047*TICK_DEG-90, 3150*TICK_DEG-90))
 
 def finite(value, label="value"):
@@ -24,11 +33,15 @@ def point3(value):
         raise ValueError("Each point requires X, Y, Z in millimetres")
     return tuple(finite(v, "coordinate") for v in value)
 
-def to_ticks(axis, degrees):
+def to_ticks(axis, degrees, firmware='simulation'):
     degrees = finite(degrees, "joint angle")
     if type(axis) is not int or not 0 <= axis < 5:
         raise ValueError("Unknown joint")
-    if not ANGLE_LIMITS[axis][0] <= degrees <= ANGLE_LIMITS[axis][1]:
+    low, high = ANGLE_LIMITS[axis]
+    if axis in (1, 2):
+        bounds = bounds_for_firmware(firmware)[LEADERS[axis]]
+        low, high = (from_ticks(axis, value) for value in bounds)
+    if not low <= degrees <= high:
         raise ValueError(f"{AXES[axis]} exceeds its joint limits")
     value = 180-degrees if axis == 0 else degrees+180 if axis == 1 else degrees+90 if axis in (2,4) else degrees
     ticks = round(value / TICK_DEG)

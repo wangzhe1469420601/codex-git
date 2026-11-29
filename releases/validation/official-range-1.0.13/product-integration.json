@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "hardware_access": false,
+  "production_http_backend": true,
+  "checks": [
+    "explicit_range_enable_and_factory_gripper_labels",
+    "five_real_ui_http_service_axes_travel_beyond_old_envelope_release_stable",
+    "real_readonly_save_requires_actual_pose_confirmation_and_persists_factory_angles",
+    "saved_pose_visible_after_reload_without_motion",
+    "session_end_retains_simulated_torque"
+  ],
+  "browser_errors": []
+}

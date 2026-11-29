@@ -260,7 +260,7 @@ class InitialTransportTests(unittest.TestCase):
     def test_exact_raw_endpoints_roundtrip(self):
         for axis,key in enumerate(LEADERS):
             for ticks in BOUNDS[key]:
-                self.assertEqual(to_ticks(axis,from_ticks(axis,ticks)),ticks)
+                self.assertEqual(to_ticks(axis,from_ticks(axis,ticks), firmware="roarm-servo-console-0.3.6"),ticks)
 
     def boundary_reply(self,link,command,reply):
         if command['T']!=531:return

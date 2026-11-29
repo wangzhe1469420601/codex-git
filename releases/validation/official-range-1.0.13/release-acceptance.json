@@ -1,0 +1,14 @@
+{
+  "version": "1.0.13",
+  "passed": true,
+  "hardware_access": false,
+  "checks": [
+    "isolated_simulation_startup_no_devices",
+    "all_packaged_static_assets_match_final_sources",
+    "five_packaged_axes_exceed_old_envelope_and_stop",
+    "saved_actual_pose_and_factory_gripper_convention",
+    "restart_restores_record_only_no_pose_motion_or_grant"
+  ],
+  "executable_sha256": "475c698cb42615a96c078197bfd90da5e7cad760643d9b28e26d2929aaef6258",
+  "process_exited": true
+}

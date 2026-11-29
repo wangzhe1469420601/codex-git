@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "tests": 6,
+  "failures": 0,
+  "errors": 0,
+  "hardware_access": false,
+  "wire_model_baud": 115200,
+  "start_processing_allowance_ms": 100,
+  "other_processing_allowance_ms": 40
+}

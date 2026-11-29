@@ -1,0 +1,8 @@
+{
+  "passed": true,
+  "tests": 4,
+  "failures": 0,
+  "errors": 0,
+  "hardware_access": false,
+  "oled_only_stubbed": true
+}

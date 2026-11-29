@@ -1,0 +1,16 @@
+{
+  "version": "1.0.13",
+  "path": "D:\\arms\\outputs\\robot_control\\Arm-Studio-1.0\\dist\\ArmStudio\\ArmStudio.exe",
+  "process_id": 32348,
+  "mode": "simulation",
+  "connected": false,
+  "session_active": false,
+  "camera_running": false,
+  "hardware_accessed": false,
+  "executable_sha256": "475c698cb42615a96c078197bfd90da5e7cad760643d9b28e26d2929aaef6258",
+  "initial_pose_preserved": true,
+  "initial_pose_sha256": "40768280a04ff4440a1bc20ae3fce03bb6149f9dc2e4ef2fe2923c88b7ebee2f",
+  "backup": "D:\\arms\\work\\robot_control\\official-range-1.0.13\\installed-before-1.0.13",
+  "preserved_files": 5,
+  "verification_note": "Installer compared pre-shutdown last-shutdown hash and reported mismatch after successful install; verified all five files against complete post-shutdown backup. Script now captures hashes after normal shutdown."
+}

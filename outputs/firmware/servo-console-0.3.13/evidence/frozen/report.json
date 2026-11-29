@@ -1,0 +1,293 @@
+{
+  "hardware_access": false,
+  "results": [
+    {
+      "test": "test_field_once_home",
+      "stage": "compile",
+      "returncode": 0
+    },
+    {
+      "test": "test_field_once_home",
+      "stage": "run",
+      "mode": "",
+      "returncode": 0
+    },
+    {
+      "test": "test_requested_home",
+      "stage": "compile",
+      "returncode": 0
+    },
+    {
+      "test": "test_requested_home",
+      "stage": "run",
+      "mode": "",
+      "returncode": 0
+    },
+    {
+      "test": "test_observed_range",
+      "stage": "compile",
+      "returncode": 0
+    },
+    {
+      "test": "test_observed_range",
+      "stage": "run",
+      "mode": "",
+      "returncode": 0
+    },
+    {
+      "test": "test_startup_quiet",
+      "stage": "compile",
+      "returncode": 0
+    },
+    {
+      "test": "test_startup_quiet",
+      "stage": "run",
+      "mode": "",
+      "returncode": 0
+    },
+    {
+      "test": "test_health_predicates",
+      "stage": "compile",
+      "returncode": 0
+    },
+    {
+      "test": "test_health_predicates",
+      "stage": "run",
+      "mode": "",
+      "returncode": 0
+    },
+    {
+      "test": "test_health_snapshot",
+      "stage": "compile",
+      "returncode": 0
+    },
+    {
+      "test": "test_health_snapshot",
+      "stage": "run",
+      "mode": "",
+      "returncode": 0
+    },
+    {
+      "test": "test_absolute_saved_targets",
+      "stage": "compile",
+      "returncode": 0
+    },
+    {
+      "test": "test_absolute_saved_targets",
+      "stage": "run",
+      "mode": "",
+      "returncode": 0
+    },
+    {
+      "test": "test_group_limits",
+      "stage": "compile",
+      "returncode": 0
+    },
+    {
+      "test": "test_group_limits",
+      "stage": "run",
+      "mode": "",
+      "returncode": 0
+    },
+    {
+      "test": "test_sync_reference",
+      "stage": "compile",
+      "returncode": 0
+    },
+    {
+      "test": "test_sync_reference",
+      "stage": "run",
+      "mode": "",
+      "returncode": 0
+    },
+    {
+      "test": "test_group_progress",
+      "stage": "compile",
+      "returncode": 0
+    },
+    {
+      "test": "test_group_progress",
+      "stage": "run",
+      "mode": "",
+      "returncode": 0
+    },
+    {
+      "test": "test_real_feedback",
+      "stage": "compile",
+      "returncode": 0
+    },
+    {
+      "test": "test_real_feedback",
+      "stage": "run",
+      "mode": "",
+      "returncode": 0
+    },
+    {
+      "test": "test_continuous_full_target",
+      "stage": "compile",
+      "returncode": 0
+    },
+    {
+      "test": "test_continuous_full_target",
+      "stage": "run",
+      "mode": "",
+      "returncode": 0
+    },
+    {
+      "test": "test_startup_power",
+      "stage": "compile",
+      "returncode": 0
+    },
+    {
+      "test": "test_startup_power",
+      "stage": "run",
+      "mode": "",
+      "returncode": 0
+    },
+    {
+      "test": "test_startup_requirement",
+      "stage": "compile",
+      "returncode": 0
+    },
+    {
+      "test": "test_startup_requirement",
+      "stage": "run",
+      "mode": "",
+      "returncode": 0
+    },
+    {
+      "test": "test_startup_home",
+      "stage": "compile",
+      "returncode": 0
+    },
+    {
+      "test": "test_startup_home",
+      "stage": "run",
+      "mode": "",
+      "returncode": 0
+    },
+    {
+      "test": "test_startup_api",
+      "stage": "compile",
+      "returncode": 0
+    },
+    {
+      "test": "test_startup_api",
+      "stage": "run",
+      "mode": "",
+      "returncode": 0
+    },
+    {
+      "test": "test_manual_recovery",
+      "stage": "compile",
+      "returncode": 0
+    },
+    {
+      "test": "test_manual_recovery",
+      "stage": "run",
+      "mode": "",
+      "returncode": 0
+    },
+    {
+      "test": "test_motion_priority",
+      "stage": "compile",
+      "returncode": 0
+    },
+    {
+      "test": "test_motion_priority",
+      "stage": "run",
+      "mode": "",
+      "returncode": 0
+    },
+    {
+      "test": "test_manual_range",
+      "stage": "compile",
+      "returncode": 0
+    },
+    {
+      "test": "test_manual_range",
+      "stage": "run",
+      "mode": "",
+      "returncode": 0
+    },
+    {
+      "test": "test_continuous",
+      "stage": "compile",
+      "returncode": 0
+    },
+    {
+      "test": "test_continuous",
+      "stage": "run",
+      "mode": "",
+      "returncode": 0
+    },
+    {
+      "test": "test_manual_step",
+      "stage": "compile",
+      "returncode": 0
+    },
+    {
+      "test": "test_manual_step",
+      "stage": "run",
+      "mode": "",
+      "returncode": 0
+    },
+    {
+      "test": "test_home_policy",
+      "stage": "compile",
+      "returncode": 0
+    },
+    {
+      "test": "test_home_policy",
+      "stage": "run",
+      "mode": "",
+      "returncode": 0
+    },
+    {
+      "test": "test_home_controller",
+      "stage": "compile",
+      "returncode": 0
+    },
+    {
+      "test": "test_home_controller",
+      "stage": "run",
+      "mode": "",
+      "returncode": 0
+    },
+    {
+      "test": "test_tuning_api",
+      "stage": "compile",
+      "returncode": 0
+    },
+    {
+      "test": "test_tuning_api",
+      "stage": "run",
+      "mode": "",
+      "returncode": 0
+    },
+    {
+      "test": "test_oled_boot",
+      "stage": "compile",
+      "returncode": 0
+    },
+    {
+      "test": "test_oled_boot",
+      "stage": "run",
+      "mode": "boot",
+      "returncode": 0
+    },
+    {
+      "test": "test_oled_boot",
+      "stage": "run",
+      "mode": "missing",
+      "returncode": 0
+    },
+    {
+      "test": "test_oled_boot",
+      "stage": "run",
+      "mode": "timeout",
+      "returncode": 0
+    }
+  ],
+  "passed": true
+}

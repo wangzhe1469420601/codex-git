@@ -1,0 +1,14 @@
+[
+  {
+    "name": "机械臂控制台.lnk",
+    "verified": true,
+    "target": "D:\\arms\\outputs\\robot_control\\Arm-Studio-1.0\\dist\\ArmStudio\\ArmStudio.exe",
+    "working_directory": "D:\\arms\\outputs\\robot_control\\Arm-Studio-1.0\\dist\\ArmStudio"
+  },
+  {
+    "name": "机械臂控制台-1.0.13.lnk",
+    "verified": true,
+    "target": "D:\\arms\\outputs\\robot_control\\Arm-Studio-1.0\\dist\\ArmStudio\\ArmStudio.exe",
+    "working_directory": "D:\\arms\\outputs\\robot_control\\Arm-Studio-1.0\\dist\\ArmStudio"
+  }
+]

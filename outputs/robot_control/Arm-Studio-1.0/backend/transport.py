@@ -4,7 +4,7 @@ import math
 import secrets
 import threading
 import time
-from .kinematics import IDS, LEADERS, MANUAL_BOUNDS, MANUAL_PROFILE
+from .kinematics import IDS, LEADERS, MANUAL_PROFILE, bounds_for_firmware
 from . import startup_home
 
 FIRMWARE = "roarm-servo-console-0.3.3"
@@ -125,11 +125,13 @@ class FirmwareClient:
     def _request(self,command,timeout=5,cancelled=None,**fields):
         allowed={510:set(),520:set(),521:{"confirm"},522:{"axis","delta","speed","expected","confirm"},523:set(),
                  530:{"axis","direction","speed","expected","confirm"},531:set(),532:set(),
-                 540:{"expected","confirm"},541:set(),542:{"expected","confirm"},545:set()}
+                 540:{"expected","confirm"},541:set(),542:{"expected","confirm"},545:set(),546:{"expected","confirm","request_id"}}
         if command not in allowed or set(fields)!=allowed[command]:
             raise DeviceError("Command is outside this client's allowlist")
         if command == 545 and not self.startup_home_status:
             raise DeviceError('Verified startup home capabilities are required')
+        if command == 546 and not (self.startup_home_status or {}).get('request_supported'):
+            raise DeviceError('Verified explicit saved home capability is required')
         if command == 542 and not self.manual_hold_recovery_supported:
             raise DeviceError('Verified manual hold recovery capabilities are required')
         if self.closed or (command!=510 and self.build not in SUPPORTED_FIRMWARE):
@@ -142,7 +144,7 @@ class FirmwareClient:
             raise ContinuousCancelled("Continuous operation cancelled immediately before command write")
         self._sequence=(self._sequence+1)%2147483648
         message=dict(T=command,req=self._sequence,**fields)
-        compact = (self.build == startup_home.SNAPSHOT_FIRMWARE
+        compact = (self.build in startup_home.SNAPSHOT_FIRMWARES
                    and command in (520,530,531,532,540,541) and timeout <= STOP_ACK_TIMEOUT)
         if compact:
             message['servo_rows_v1'] = True
@@ -189,6 +191,8 @@ class FirmwareClient:
                     raise DeviceError("Invalid compact servo feedback")
                 reply['servos'] = [dict(zip(SERVO_ROW_FIELDS, row)) for row in rows]
                 del reply['servo_rows_v1']
+                if self.build == startup_home.RANGE_FIRMWARE:
+                    reply['previous_startup_diagnostic']=(self.startup_home_status or {}).get('previous_diagnostic')
                 diagnostic = reply.get('startup_diagnostic')
                 if isinstance(diagnostic,dict) and 'fault_sample_row_v1' in diagnostic:
                     sample = diagnostic.pop('fault_sample_row_v1')
@@ -299,7 +303,7 @@ class FirmwareClient:
             if type(voltage) not in (float,int) or not math.isfinite(voltage) or not 0<=voltage<=25.5:
                 raise DeviceError("Invalid servo voltage")
             if self.manual_range_supported:
-                low,high = manual_bounds(motor)
+                low,high = manual_bounds(motor, self.build)
                 if (not integer(motor.get('manual_min_ticks'),low,low)
                         or not integer(motor.get('manual_max_ticks'),high,high)):
                     raise DeviceError('Manual range feedback does not match intersected bounds')
@@ -382,7 +386,7 @@ class FirmwareClient:
             if motor['id'] not in selected and motor['goal_ticks'] != before['goal_ticks']:
                 raise DeviceError("Continuous operation changed an unrelated servo target")
             if motor['id'] in selected:
-                lower,upper = manual_bounds(motor) if self._continuous_wide else legacy_bounds(motor)
+                lower,upper = manual_bounds(motor, self.build) if self._continuous_wide else legacy_bounds(motor, self.build)
                 if (not lower <= motor['goal_ticks'] <= upper
                         or not self._continuous_wide and abs(motor['goal_ticks']-before['origin_ticks']) > 32):
                     raise DeviceError("Continuous target exceeds original envelope or joint limits")
@@ -430,7 +434,7 @@ class FirmwareClient:
         self._continuous_axis=axis
         self._continuous_direction=direction
         self._continuous_wide=wide
-        start_timeout = SNAPSHOT_START_ACK_TIMEOUT if self.build == startup_home.SNAPSHOT_FIRMWARE else CONTINUOUS_TIMEOUT
+        start_timeout = SNAPSHOT_START_ACK_TIMEOUT if self.build in startup_home.SNAPSHOT_FIRMWARES else CONTINUOUS_TIMEOUT
         result=self._feedback(self._request(530,timeout=start_timeout,cancelled=cancelled,
             axis=axis,direction=direction,speed=speed,expected=expected,confirm='workspace_clear'))
         return self._check_continuous(result)
@@ -478,6 +482,27 @@ class FirmwareClient:
         selected = {12,13} if self._continuous_axis == 1 else {LEADERS[self._continuous_axis]}
         if any(abs(m['goal_ticks']-m['position_ticks'])>hold_tolerance(result) for m in result['servos'] if m['id'] in selected):
             raise DeviceError("Continuous stop target was not verified near measured position")
+        return result
+
+    def request_saved_home(self, request_id, cancelled=lambda:False):
+        if not (self.startup_home_status or {}).get('request_supported'):
+            raise DeviceError('Firmware does not support explicitly requested saved home')
+        current=self.refresh()
+        assert_ready(current)
+        assert_fresh(current)
+        assert_manual_pose(current)
+        if (current.get('manual_range_enabled') or current.get('home_active') or current.get('continuous_active')
+                or current.get('startup_home_active') or current.get('startup_stop_pending')):
+            raise DeviceError('Explicit saved home requires idle control outside manual range mode')
+        by_id={m['id']:m for m in current['servos']}
+        if not integer(request_id,1,0xffffffff) or request_id!=current['saved_home_request_id']+1:
+            raise DeviceError('Saved home request already used or stale; confirm a new request explicitly')
+        result=self._feedback(self._request(546,timeout=2,cancelled=cancelled,
+            expected=[by_id[i]['position_ticks'] for i in IDS],request_id=request_id,confirm='saved_pose_path_clear'))
+        if (result['saved_home_request_id']!=request_id or result['startup_trigger']!='requested'
+                or not result['startup_home_active'] or result['startup_target_writes']!=0
+                or result['bus_writes']!=current['bus_writes']):
+            raise DeviceError('Explicit saved home acknowledgement mismatch; no retry')
         return result
 
     def cancel_startup_home(self):
@@ -642,11 +667,7 @@ def assert_startup_hold_candidate(snapshot):
     for motor in snapshot["servos"]:
         if motor["torque_enabled_raw"] != 0 or motor["origin_ticks"] != 0 or motor["goal_ticks"] != 0:
             raise DeviceError("Startup recovery requires all torque off and no initialized hold")
-        lower, upper = motor["min_ticks"], motor["max_ticks"]
-        if motor["id"] in (12, 13):
-            lower, upper = max(lower, 1024), min(upper, 3072)
-        elif motor["id"] == 14:
-            lower, upper = max(lower, 1024), min(upper, 3071)
+        lower, upper = legacy_bounds(motor, snapshot.get('firmware'))
         if (motor["status_error_bits"] != 0 or motor["mode_raw"] != 0
                 or not 10 <= motor["voltage_v"] <= 13 or motor["temperature_c"] >= 65
                 or not 1 <= motor["torque_limit_raw"] <= 1000
@@ -712,13 +733,13 @@ def assert_ready(snapshot):
         raise DeviceError("Controller is not ready: "+str(snapshot.get("reason",snapshot["state"])))
     assert_held(snapshot)
 
-def legacy_bounds(motor):
-    low,high = (1024,3072) if motor['id'] in (12,13) else (1024,3071) if motor['id']==14 else (0,4095)
+def legacy_bounds(motor, firmware=None):
+    low,high = bounds_for_firmware(firmware)[motor['id']] if motor['id'] in (12,13,14) else (0,4095)
     return max(motor['min_ticks'],low),min(motor['max_ticks'],high)
 
 
-def manual_bounds(motor):
-    low,high = MANUAL_BOUNDS[motor['id']]
+def manual_bounds(motor, firmware=None):
+    low,high = bounds_for_firmware(firmware)[motor['id']]
     low,high = max(low,motor['min_ticks']),min(high,motor['max_ticks'])
     if low > high:
         raise DeviceError('Invalid manual bounds: EEPROM has no intersection with factory software travel')
@@ -737,7 +758,7 @@ def assert_fresh(snapshot, maximum_age=100):
 def assert_manual_pose(snapshot):
     by_id={m['id']:m for m in snapshot['servos']}
     for motor in by_id.values():
-        low,high=manual_bounds(motor)
+        low,high=manual_bounds(motor, snapshot.get('firmware'))
         if not low <= motor['position_ticks'] <= high or not low <= motor['goal_ticks'] <= high:
             raise DeviceError('Current position or goal exceeds manual bounds')
     if abs(by_id[12]['position_ticks']+by_id[13]['position_ticks']-4096)>24:
@@ -761,12 +782,12 @@ def assert_unchanged_hold(before,after):
 def validate_hardware_target(snapshot,axis,target,wide=False):
     by_id={m["id"]:m for m in snapshot["servos"]}
     motor=by_id[LEADERS[axis]]
-    lower,upper=manual_bounds(motor) if wide else legacy_bounds(motor)
+    lower,upper=manual_bounds(motor, snapshot.get('firmware')) if wide else legacy_bounds(motor, snapshot.get('firmware'))
     if not lower<=target<=upper or not wide and abs(target-motor["origin_ticks"])>32:
         raise DeviceError("Target exceeds native joint limits or the original +/-32 tick envelope")
     if axis==1:
         peer=by_id[13]
         peer_target=peer["position_ticks"]-(target-motor["position_ticks"])
-        low,high=manual_bounds(peer) if wide else legacy_bounds(peer)
+        low,high=manual_bounds(peer, snapshot.get('firmware')) if wide else legacy_bounds(peer, snapshot.get('firmware'))
         if (not low<=peer_target<=high or not wide and abs(peer_target-peer["origin_ticks"])>32):
             raise DeviceError("Shoulder follower exceeds its allowed envelope")

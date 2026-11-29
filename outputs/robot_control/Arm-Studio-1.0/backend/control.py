@@ -299,7 +299,7 @@ class ControlService:
         handlers = {"mode": self._set_mode, "diagnose": self._diagnose, "begin": self._begin,
                     "end": self._end, "disconnect": self._end, "refresh": self._refresh,
                     "manual_range_enable": self._manual_enable, "manual_range_disable": self._manual_disable,
-                    "initial_save": self._initial_save,
+                    "initial_save": self._initial_save, "saved_home": self._saved_home,
                     "plan": self._plan, "execute": self._execute, "profile": self._set_profile}
         if action not in handlers:
             raise ValueError("Unknown control action")
@@ -329,7 +329,7 @@ class ControlService:
             # atomic with stop's generation increment and cancellation signal.
             if stale_request:
                 self._cancel.set()
-            elif action in ("begin", "execute", "manual_range_enable", "initial_save"):
+            elif action in ("begin", "execute", "manual_range_enable", "initial_save", "saved_home"):
                 self._cancel.clear()
         try:
             if self._closed:
@@ -803,23 +803,28 @@ class ControlService:
         enabled=bool(supported and self._manual_range_enabled and firmware_enabled
                      and (self._mode=='simulation' or self._client and self._client.manual_range_confirmed))
         limits={}
+        paired_endpoints=None
         if snapshot:
             try:
                 by_id={m['id']:m for m in snapshot['servos']}
                 for index,key in enumerate(AXES):
-                    lower,upper=manual_bounds(by_id[LEADERS[index]])
+                    lower,upper=manual_bounds(by_id[LEADERS[index]], snapshot.get('firmware'))
                     if index==1:
                         pair_sum=by_id[12]['position_ticks']+by_id[13]['position_ticks']
-                        peer_low,peer_high=manual_bounds(by_id[13])
+                        peer_low,peer_high=manual_bounds(by_id[13], snapshot.get('firmware'))
                         lower,upper=max(lower,pair_sum-peer_high),min(upper,pair_sum-peer_low)
                     if lower>upper:
                         raise DeviceError('Invalid effective manual bounds')
                     limits[key]=sorted((from_ticks(index,lower),from_ticks(index,upper)))
+                    if index==1:
+                        paired_endpoints=[[lower,pair_sum-lower],[upper,pair_sum-upper]]
             except DeviceError:
                 limits={}
                 enabled=False
         return dict(supported=supported,enabled=enabled,firmware_enabled=firmware_enabled,
-                    profile=MANUAL_PROFILE,limits_deg=limits,requires_confirmation=supported and not enabled)
+                    profile=MANUAL_PROFILE,limits_deg=limits,shoulder_pair_endpoints=paired_endpoints,
+                    observed_limits=snapshot is not None and snapshot.get('firmware') in ('simulation','roarm-servo-console-0.3.13'),
+                    requires_confirmation=supported and not enabled)
 
     def _inside_narrow_envelope(self):
         snapshot=self._simulation_snapshot() if self._mode=='simulation' else self._snapshot
@@ -880,6 +885,71 @@ class ControlService:
             self._plans.clear()
         self._message='已退出大范围；保持当前位置，未重设保持起点'
         self._event('manual_range_disabled','Manual grant cleared; no servo writes or return movement')
+        return self.status()
+
+    def _saved_home(self,payload):
+        self._session(payload)
+        if self._mode!='hardware' or not self._client or not (self._startup_home or {}).get('request_supported'):
+            raise ValueError('当前模式或固件不支持显式回到板端保存姿态')
+        if any(payload.get(k) is not True for k in ('confirm_saved_home','workspace_clear','stop_ready')):
+            raise ValueError('请确认六轴保存目标、完整运动空间和现场停止条件')
+        if self._manual_range_enabled:
+            raise ValueError('请先退出大范围手动控制，再确认回到保存姿态')
+        self._plans.clear()
+        self._execution={'running':True,'completed':0,'total':1}
+        stop_attempted=False
+        writes_before=self._client.command_counts.get("546",0)
+        try:
+            # Track submission through the protocol count: a lost acknowledgement is ambiguous,
+            # so only a read and one stop are permitted during failure cleanup.
+            current=self._client.request_saved_home(payload.get('request_id'),self._cancel.is_set)
+            self._accept_snapshot(current)
+            deadline=time.monotonic()+240
+            while True:
+                if self._cancel.is_set():
+                    stop_attempted=True
+                    current=self._client.cancel_startup_home()
+                    if current:self._accept_snapshot(current)
+                    self._message='已停止本次回保存姿态；扭矩保持，不自动重试'
+                    break
+                if not current.get('startup_home_active') and not current.get('startup_stop_pending'):
+                    if current.get('startup_home_phase')!='complete':
+                        raise DeviceError('Saved home did not complete: '+current.get('reason','unknown'))
+                    assert_ready(current)
+                    profile=current['startup_home_profile']
+                    by_id={m['id']:m for m in current['servos']}
+                    if any(by_id[i]['goal_ticks']!=goal or abs(by_id[i]['position_ticks']-goal)>8
+                           for i,goal in zip(IDS,profile['positions'])):
+                        raise DeviceError('Saved home final absolute target check failed')
+                    self._execution['completed']=1
+                    self._message='六轴已回到板端保存的绝对位置，反馈到位已核验'
+                    break
+                if time.monotonic()>=deadline:
+                    raise DeviceError('Saved home observation deadline exceeded; no motion retry')
+                self._cancel.wait(.1)
+                if not self._cancel.is_set():
+                    current=self._client.refresh(timeout=.3)
+                    self._accept_snapshot(current)
+        except Exception:
+            if self._client.command_counts.get("546",0)>writes_before and not stop_attempted:
+                try:
+                    current=self._client.refresh()
+                    self._accept_snapshot(current)
+                    if current.get('startup_home_active'):
+                        stop_attempted=True
+                        stopped=self._client.cancel_startup_home()
+                        if stopped:self._accept_snapshot(stopped)
+                except Exception:
+                    self._torque_verified=False
+            raise
+        finally:
+            self._execution['running']=False
+            if self._execution['completed']!=1:
+                # Terminal stop/failure relinquishes the control session.
+                try:self._client.close()
+                finally:
+                    self._client=None;self._session_id=None;self._owner=None
+                    self._manual_range_enabled=False
         return self.status()
 
     def _initial_save(self,payload):
@@ -1000,10 +1070,10 @@ class ControlService:
     def _hardware_path(self, plan, model):
         working = deepcopy(self._snapshot)
         by_id = {m["id"]: m for m in working["servos"]}
-        current = [to_ticks(i, a) for i, a in enumerate(plan["start_angles"])]
+        current = [to_ticks(i, a, self._snapshot.get("firmware")) for i, a in enumerate(plan["start_angles"])]
         commands = []
         for sample_index, angles in enumerate(plan["samples"]):
-            target = [to_ticks(i, a) for i, a in enumerate(angles)]
+            target = [to_ticks(i, a, self._snapshot.get("firmware")) for i, a in enumerate(angles)]
             while current != target:
                 for axis in range(4):
                     delta = max(-10, min(10, target[axis] - current[axis]))

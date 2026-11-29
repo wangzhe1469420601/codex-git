@@ -4,13 +4,17 @@
 
 ## 当前版本
 
-源码标签为 arm-studio/v1.0.12、servo-console/v0.3.12。
+源码标签为 arm-studio/v1.0.13、servo-console/v0.3.13。
 
-Arm Studio 1.0.12 已本地安装，servo-console 0.3.12 为离线候选，实际主板仍 0.3.11。新版在停止清理前保留首次健康异常检查项和完整样本，停止后刷新与明确手动接管仍可查看原值。真实 0.3.11 中断的具体原因尚未知，本候选的实机回位待验收。保存绝对目标为 IDs11/12/13/14/15/1 = 2044/2009/2087/2080/2562/2522 tick，原记录 SHA256 保留。四组有限速度起点已验证回到同一组绝对目标，最终精度为 ±8 tick。
+## 2026-11-29　1.0.13 已安装，0.3.13 离线候选
 
-短时限手动请求采用无损定序反馈，所有字段解包后执行原有验证。仅 0.3.12 的 T530 回执期限为 400 ms，心跳 300 ms、板端看门狗 500 ms。100 ms 处理余量的串口模型、故障后手动接管与真实网页验收已通过。21 个 C++ 程序共 23 次运行、231 项电脑端回归、12 项原生协议联调、6 项快照与时限测试、15 项部署工具及 4 项部署联调通过。安装备份、五份文件保留与两个桌面入口已核验。
+本机实测肩肘起点已纳入上电与手动候选范围：ID12 949–3071、ID13 1023–3151、ID14 512–3097 tick，全部与 EEPROM 限位取交集。双肩保持既有配对距离，原角度计量身份和 20:04:30 初定六目标不变。首读前新增最长 500 ms、最多 4096 字节的总线安静等待；运行故障不重试。最终精度继续 ±8 tick。
 
-交付证据见 work/robot_control/startup-health-snapshot-1.0.12/verification.md，实机计划见 releases/hardware-plan-health-snapshot-1.0.12.md。视觉任务继续排队。
+正常有效上电周期只回保存姿态一次，打开程序、连接、开始控制及手动范围开关不再次回位。另有需要用户明确确认的带电回保存姿态入口 T546，三次稳定反馈后一次完整六目标、保留开启扭矩，停止/故障释放电脑控制权，不自动重试；先前首故障单独保留。旧 .12 不使用 T529 替代保存目标。
+
+电脑 1.0.13 已安装，两个桌面入口、五份数据配置保留和空闲仿真状态已核验。候选固件 356016 字节，SHA256 3ed22e189d4322d1ea187d14d8d7252091f8b68bfff3fccbc887c91992cda17f。实际主板仍 0.3.12，现场最近 12V 接通且用户暂不便支撑断电；本轮没有任何硬件操作，刷写和接电验收交原协调者另行安排。
+
+通过 25 个 C++ 程序/27 次运行、234 项后端、13+2+4 项原生联调、6 项时限/快照、16 项部署工具与4项部署联调，以及生产网页和打包验收。详见 work/robot_control/official-range-1.0.13/verification.md、releases/hardware-plan-official-range-1.0.13.md。实机回位/行程验收仍待办，视觉任务继续排队。
 
 ## 首次基线标签与发布记录
 
@@ -41,7 +45,7 @@ git -C D:\arms show servo-console/v0.3.6
 
 ## 构建与验证入口
 
-电脑端源码：outputs/robot_control/Arm-Studio-1.0。固件：outputs/firmware/servo-console-0.3.9/firmware。电脑端构建配方在releases/ArmStudio.spec；主聊天联合测试源代码在releases/validation/startup-home-1.0.9。构建输出放入被忽略的work目录，避免覆盖正式安装程序。
+电脑端源码：outputs/robot_control/Arm-Studio-1.0。固件：outputs/firmware/servo-console-0.3.13/firmware。电脑端构建配方在releases/ArmStudio.spec；主聊天联合测试源代码在releases/validation/official-range-1.0.13。构建输出放入被忽略的work目录，避免覆盖正式安装程序。
 
 本机使用Python D:/orbbec-gemini2/.venv/Scripts/python.exe；ESP32构建解释器D:/arms/references/calibration_project/work/firmware-venv/Scripts/python.exe。所需环境和私有升级备份不随Git复制。新环境应按项目依赖安装；缺少设备专属备份时，升级工具应拒绝执行。Git版本回退只改变代码，不刷写设备，也不恢复机械臂姿态。
 
