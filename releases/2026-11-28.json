@@ -17,15 +17,15 @@
   "firmware": {
     "version": "0.3.14",
     "tag": "servo-console/v0.3.14",
-    "deployment": "candidate_not_deployed",
-    "currently_installed": "0.3.13",
+    "deployment": "installed_usb_verified",
+    "currently_installed": "0.3.14",
     "source": "outputs/firmware/servo-console-0.3.14",
     "bytes": 356752,
     "sha256": "d0410ab2266e4a42a976e6b7e003c3494472ade13ea3c98cfce8326212bb4955",
     "manual_audit_policy": "session_boundaries-v1",
     "startup_home_policy": "voltage_cycle_full_target-v1",
     "manual_command_policy": "single_directional_endpoint_per_press",
-    "power_return_verification": "candidate_not_tested_on_hardware",
+    "power_return_verification": "pending_user_power_return",
     "hold_arrival_tolerance_ticks": 8,
     "group_progress": {
       "group_near_ticks": 24,
@@ -226,7 +226,7 @@
     "evidence": "outputs/firmware/servo-console-0.3.11/evidence/deployment-usb-approved-20261128/post-power-feedback.json"
   },
   "deployment_plan": "work/robot_control/envelope-recovery-1.0.14/offline-deployment-plan/app-only-plan.json",
-  "installed_firmware_deployment_record": "releases/deployment-official-range-0.3.13.md",
+  "installed_firmware_deployment_record": "releases/deployment-envelope-recovery-0.3.14.md",
   "powered_acceptance_0_3_13": {
     "passed": false,
     "failure": "startup_no_progress",
@@ -235,5 +235,6 @@
     "stationary_verified": true,
     "torque_all_enabled": true,
     "evidence": "releases/deployment-official-range-0.3.13.md"
-  }
+  },
+  "usb_deployment_evidence": "outputs/firmware/servo-console-0.3.14/evidence/deployment-usb-approved-20261129/deployment-report.json"
 }
