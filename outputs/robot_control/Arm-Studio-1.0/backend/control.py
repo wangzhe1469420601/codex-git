@@ -14,7 +14,7 @@ import time
 
 from .kinematics import (AXES, LABELS, IDS, LEADERS, TICK_DEG, Geometry,
                          finite, point3, to_ticks, from_ticks, validate_angles,
-                         cartesian_plan, segment_distance, MANUAL_BOUNDS, MANUAL_PROFILE, ANGLE_CONVENTION, ENVELOPE_FIRMWARE)
+                         cartesian_plan, segment_distance, MANUAL_BOUNDS, MANUAL_PROFILE, ANGLE_CONVENTION, ENVELOPE_FIRMWARE, ENVELOPE_FIRMWARES, SUPPLY_FIRMWARE)
 from .transport import (SerialLink, FirmwareClient, DeviceError, ContinuousCancelled,
                         assert_ready, assert_held, assert_startup_hold_candidate,
                         validate_hardware_target, manual_bounds, assert_manual_pose, assert_fresh, manual_motion_session, assert_manual_hold_candidate)
@@ -44,6 +44,8 @@ def control_issue(snapshot):
     explanations = {
         "servos_not_stationary": ("上电静止检查未通过，控制尚未就绪", "主板保留了此前静止检查失败的状态；该原因不等于舵机此刻仍在运动。"),
         "position_unstable_before_hold": ("上电保持前的位置稳定检查未通过", "主板检测到位置变化，尚未完成保持初始化。"),
+        "waiting_for_stable_supply": ("正在等待动力电源稳定", "尚未启动回位；供电进入正常范围并连续稳定后，才执行本次上电回位。"),
+        "startup_supply_out_of_range": ("供电检查未通过，自动回位未完成", "主板保留了供电异常状态。当前电压恢复正常不会自动重试动作。"),
         "inactive_joint_moved": ("未操作关节偏离目标，动作已停止", "请核对下面的关节和偏差；这与固件是否支持持续控制无关。"),
         "manual_session_end_position_deviation": ("手动操作已结束，整机位置核对未通过", "操作过程中的位置偏差在结束时统一检查；扭矩保持开启，未自动回位或重试。"),
         "arrival_timeout_no_retry": ("上一次动作到位超时，主板已锁定", "需要核对目标与实际位置及负载；程序不会自动重试或清除这个故障。"),
@@ -63,6 +65,17 @@ def control_issue(snapshot):
             if diagnostic.get('fault_ticks') is not None:
                 detail += f" 故障时位置 {diagnostic['fault_ticks']} tick。"
     first_fault = startup_home.health_message(snapshot.get('startup_diagnostic'))
+    if code == 'startup_supply_out_of_range':
+        fault_power = (snapshot.get('startup_diagnostic') or {}).get('fault_power_mv')
+        current_power = snapshot.get('startup_power_mv')
+        if type(fault_power) is int and fault_power >= 0:
+            detail += f' 首次故障电压 {fault_power/1000:.3f} V。'
+        else:
+            detail += ' 当前主板没有保存故障瞬间电压。'
+        if type(current_power) is int and current_power >= 0:
+            detail += f' 最近采样电压 {current_power/1000:.3f} V。'
+        if snapshot.get('firmware') != SUPPLY_FIRMWARE:
+            detail += ' 此供电故障的明确保持接管需要配套主板 0.3.15。'
     if first_fault:
         detail += ' ' + first_fault
     deviations = []
@@ -83,7 +96,7 @@ def control_issue(snapshot):
     if code == 'observed_envelope_exceeded':
         title = '旧保持范围已越过，控制已停止'
         detail = ('当前位置需通过健康、扭矩、静止和绝对限位检查，再明确恢复保持并开始全范围控制。'
-                  if snapshot.get('firmware') == ENVELOPE_FIRMWARE else
+                  if snapshot.get('firmware') in ENVELOPE_FIRMWARES else
                   '当前主板不支持此故障的显式恢复，请先升级到配套 0.3.14；不会清除旧板故障或发送动作。')
     if can_recover:
         detail += " 当前符合上电保持恢复的初步条件；确认后会重新连续检查静止状态，再在当前位置开启保持扭矩。"
@@ -257,7 +270,7 @@ class ControlService:
                 "motion_ready": bool(self._session_id and not self._busy and not self._ending and self._state == "ready"
                                      and self._torque and self._torque_verified
                                      and (not manual_range['firmware_enabled'] or manual_range['enabled'])
-                                     and (manual_range['enabled'] or ((snapshot or {}).get("firmware") != ENVELOPE_FIRMWARE and self._inside_narrow_envelope()))
+                                     and (manual_range['enabled'] or ((snapshot or {}).get("firmware") not in ENVELOPE_FIRMWARES and self._inside_narrow_envelope()))
                                      and (mode == "simulation" or snapshot and not snapshot["paused"])),
                 "control_issue": issue,
                 "servo_feedback": deepcopy(snapshot["servos"]) if snapshot else [],

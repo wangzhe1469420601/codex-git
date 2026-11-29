@@ -151,7 +151,8 @@ class ContinuousHttpTests(unittest.TestCase):
         for action,flags in [('manual_range_enable',['--confirm-range','--workspace-clear','--stop-ready']),
                              ('initial_save',['--confirm-save','--accept-actual']),('manual_range_disable',[])]:
             output=io.StringIO()
-            arguments=['codex_bridge','--runtime',str(runtime),action,'--session',self.session]+flags
+            # A valid random token may start with '-', so bind it to the option.
+            arguments=['codex_bridge','--runtime',str(runtime),action,'--session='+self.session]+flags
             with patch('sys.argv',arguments),contextlib.redirect_stdout(output):
                 codex_bridge.main()
             parsed=json.loads(output.getvalue())

@@ -1,6 +1,6 @@
 """Validated board startup metadata; no device access and no motion planning."""
 import re
-from .kinematics import IDS, RANGE_FIRMWARE, RANGE_FIRMWARES, JOINT_LIMITS_PROFILE, bounds_for_firmware
+from .kinematics import IDS, RANGE_FIRMWARE, RANGE_FIRMWARES, SUPPLY_FIRMWARE, JOINT_LIMITS_PROFILE, bounds_for_firmware
 
 FIRMWARE = 'roarm-servo-console-0.3.9'
 REAL_FEEDBACK_FIRMWARE = 'roarm-servo-console-0.3.10'
@@ -21,6 +21,14 @@ def metadata(reply):
                 'settling_hold','moving_to_saved_pose','complete','stopping','stopped','fault','emergency_released'}):
         raise ValueError('Invalid startup home capabilities or phase')
     build = reply.get('build', reply.get('firmware'))
+    if build == SUPPLY_FIRMWARE:
+        power_diag = reply.get('startup_diagnostic') or {}
+        if (reply.get('startup_supply_policy') != 'qualified_power_explicit_hold-v1'
+                or type(reply.get('startup_power_qualified')) is not bool
+                or type(reply.get('startup_supply_recovery_available')) is not bool
+                or type(power_diag.get('fault_power_mv')) is not int
+                or not -1 <= power_diag['fault_power_mv'] <= 65535):
+            raise ValueError('Invalid qualified supply recovery capability')
     if build in RANGE_FIRMWARES and reply.get('joint_limits_profile') != JOINT_LIMITS_PROFILE:
         raise ValueError('Invalid observed joint limits profile')
     if build in RANGE_FIRMWARES:
@@ -68,6 +76,8 @@ def metadata(reply):
                 trigger=reply.get('startup_trigger','power_cycle'),previous_diagnostic=reply.get('previous_startup_diagnostic'),
                 profile=dict(profile),diagnostic=reply.get('startup_diagnostic'),failure=reply.get('startup_home_failure','none'),
                 power_mv=reply.get('startup_power_mv'),attempts=reply.get('startup_home_attempts'),
+                power_qualified=reply.get('startup_power_qualified'),
+                supply_recovery_available=reply.get('startup_supply_recovery_available'),
                 target_writes=reply.get('startup_target_writes'),stop_writes=reply.get('startup_stop_writes'),
                 stop_verified=reply.get('startup_stop_verified') is True)
 

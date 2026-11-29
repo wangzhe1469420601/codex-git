@@ -4,7 +4,7 @@ import math
 import secrets
 import threading
 import time
-from .kinematics import IDS, LEADERS, MANUAL_PROFILE, bounds_for_firmware, ENVELOPE_FIRMWARE
+from .kinematics import IDS, LEADERS, MANUAL_PROFILE, bounds_for_firmware, ENVELOPE_FIRMWARE, ENVELOPE_FIRMWARES, SUPPLY_FIRMWARE
 from . import startup_home
 
 FIRMWARE = "roarm-servo-console-0.3.3"
@@ -194,7 +194,7 @@ class FirmwareClient:
                 del reply['servo_rows_v1']
                 if self.build in startup_home.RANGE_FIRMWARES:
                     reply['previous_startup_diagnostic']=(self.startup_home_status or {}).get('previous_diagnostic')
-                if self.build == ENVELOPE_FIRMWARE:
+                if self.build in ENVELOPE_FIRMWARES:
                     reply['manual_fault']=(self.snapshot or {}).get('manual_fault')
                 diagnostic = reply.get('startup_diagnostic')
                 if isinstance(diagnostic,dict) and 'fault_sample_row_v1' in diagnostic:
@@ -247,7 +247,7 @@ class FirmwareClient:
         if reply['build'] in RECOVERY_FIRMWARES and (reply.get('manual_hold_recovery') is not True
                 or reply.get('manual_hold_recovery_policy') != 'preserve_origins-v1'):
             raise DeviceError('Unsupported manual hold recovery policy')
-        self.full_range_entry_supported=reply['build']==ENVELOPE_FIRMWARE
+        self.full_range_entry_supported=reply['build']in ENVELOPE_FIRMWARES
         if self.full_range_entry_supported and reply.get('manual_entry_policy')!='explicit_full_range-v1':
             raise DeviceError('Invalid full range manual entry capability')
         self.manual_hold_recovery_supported = reply['build'] in RECOVERY_FIRMWARES
@@ -679,8 +679,27 @@ class FirmwareClient:
 
 def assert_startup_hold_candidate(snapshot):
     """Do not use recovery to reset an established commissioning envelope."""
+    supply = snapshot.get('reason') == 'startup_supply_out_of_range'
+    if supply:
+        diagnostic = snapshot.get('startup_diagnostic') or {}
+        if (snapshot.get('firmware') != SUPPLY_FIRMWARE
+                or snapshot.get('startup_supply_policy') != 'qualified_power_explicit_hold-v1'
+                or snapshot.get('startup_supply_recovery_available') is not True
+                or snapshot.get('startup_power_qualified') is not True
+                or not integer(snapshot.get('startup_power_mv'), 10000, 13000)
+                or diagnostic.get('failure_phase') != 'waiting_power'
+                or not integer(diagnostic.get('fault_power_mv'), 13001, 65535)
+                or snapshot.get('startup_home_phase') != 'fault'
+                or snapshot.get('startup_home_failure') != 'startup_supply_out_of_range'
+                or snapshot.get('hold_initialized') is not False
+                or snapshot.get('startup_stop_verified') is not True
+                or any(snapshot.get(k) is not False for k in ('startup_home_active', 'startup_stop_pending', 'home_active', 'continuous_active', 'manual_range_enabled'))
+                or any(type(snapshot.get(k)) is not int or snapshot[k] != 0 for k in
+                       ('bus_writes', 'startup_home_attempts', 'startup_target_writes', 'startup_stop_writes'))):
+            raise DeviceError('Supply recovery requires a qualified pre-motion fault with no servo writes')
+        assert_fresh(snapshot)
     if (snapshot["state"] != "fault" or snapshot["paused"] is not True
-            or snapshot.get("reason") not in {"servos_not_stationary", "position_unstable_before_hold"}):
+            or (not supply and snapshot.get("reason") not in {"servos_not_stationary", "position_unstable_before_hold"})):
         raise DeviceError("This fault is not an uninitialized startup hold failure")
     by_id = {motor["id"]: motor for motor in snapshot["servos"]}
     for motor in snapshot["servos"]:
@@ -714,7 +733,7 @@ def startup_fault_recovery(snapshot):
 
 def assert_manual_hold_candidate(snapshot):
     startup = startup_fault_recovery(snapshot)
-    envelope=(snapshot.get('firmware')==ENVELOPE_FIRMWARE and snapshot.get('reason')=='observed_envelope_exceeded'
+    envelope=(snapshot.get('firmware')in ENVELOPE_FIRMWARES and snapshot.get('reason')=='observed_envelope_exceeded'
               and snapshot.get('manual_entry_policy')=='explicit_full_range-v1')
     if startup and any(abs(m['goal_ticks']-m['position_ticks']) > hold_tolerance(snapshot) for m in snapshot['servos']):
         raise DeviceError('Startup stop residual exceeds verified hold tolerance')
