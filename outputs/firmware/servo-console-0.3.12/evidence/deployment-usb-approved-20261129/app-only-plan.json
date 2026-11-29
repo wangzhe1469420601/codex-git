@@ -1,0 +1,115 @@
+{
+  "schema": 1,
+  "offline_plan_only": true,
+  "hardware_chip_and_security_verified": false,
+  "backup_sha256": "b0c8aa0e9c22b7d1062e5e4e7b3cd1dc28462e5bfedf71246022f6a557120d24",
+  "backup_bytes": 16777216,
+  "partitions": [
+    {
+      "type": 1,
+      "subtype": 2,
+      "offset": 36864,
+      "size": 20480,
+      "label": "nvs"
+    },
+    {
+      "type": 1,
+      "subtype": 0,
+      "offset": 57344,
+      "size": 8192,
+      "label": "otadata"
+    },
+    {
+      "type": 0,
+      "subtype": 16,
+      "offset": 65536,
+      "size": 1310720,
+      "label": "app0"
+    },
+    {
+      "type": 0,
+      "subtype": 17,
+      "offset": 1376256,
+      "size": 1310720,
+      "label": "app1"
+    },
+    {
+      "type": 1,
+      "subtype": 130,
+      "offset": 2686976,
+      "size": 1441792,
+      "label": "spiffs"
+    },
+    {
+      "type": 1,
+      "subtype": 3,
+      "offset": 4128768,
+      "size": 65536,
+      "label": "coredump"
+    }
+  ],
+  "ota_selection_records": [
+    {
+      "copy": 0,
+      "sequence": 1,
+      "state": 4294967295,
+      "crc": 1195612314
+    },
+    {
+      "copy": 1,
+      "sequence": 0,
+      "state": 4294967295,
+      "crc": 4294967295
+    }
+  ],
+  "target": {
+    "type": 0,
+    "subtype": 16,
+    "offset": 65536,
+    "size": 1310720,
+    "label": "app0"
+  },
+  "write_offset": 65536,
+  "image_sha256": "2be63247e2cdb20d7f107dd68360464870beac32591c5baf2d9a2fde7505aed3",
+  "image_bytes": 353808,
+  "erase_covered_bytes": 356352,
+  "rollback_fragment_sha256": "f1a538326b3e17e834c9ff995ddaab1caee3c700c90be9a1e6345960948dacd8",
+  "bootloader_written": false,
+  "partition_table_written": false,
+  "nvs_written": false,
+  "ota_selection_written": false,
+  "filesystem_written": false,
+  "previous_build": "roarm-servo-console-0.3.11",
+  "candidate_build": "roarm-servo-console-0.3.12",
+  "supply_mode": "usb_only",
+  "requires_supported_arm_and_12v_disconnected": true,
+  "requires_wait_for_verified_update_before_reconnecting_12v": true,
+  "after_reconnect_12v": "single_full_saved_six_servo_target",
+  "startup_target_ticks": [
+    2044,
+    2009,
+    2087,
+    2080,
+    2562,
+    2522
+  ],
+  "startup_speed_ticks_s": 80,
+  "startup_acceleration_raw": 5,
+  "startup_profile_storage": "immutable_app_flash_no_nvs_writes",
+  "startup_policy": "voltage_cycle_full_target-v1",
+  "requires_independent_physical_stop": true,
+  "added_commands": [],
+  "startup_hold_arrival_tolerance_ticks": 8,
+  "manual_range_profile": "roarm-gripper-a-factory-v1",
+  "manual_range_defaults_enabled": false,
+  "legacy_motion_limits_changed": false,
+  "manual_audit_policy": "session_boundaries-v1",
+  "manual_hold_recovery_policy": "preserve_origins-v1",
+  "wide_range_applies_only_to_explicit_continuous": true,
+  "continuous_watchdog_ms": 500,
+  "continuous_max_speed_ticks_s": 100,
+  "motion_limits_changed": false,
+  "pid_or_deadband_writes": false,
+  "oled_preserved": true,
+  "deployed": false
+}
