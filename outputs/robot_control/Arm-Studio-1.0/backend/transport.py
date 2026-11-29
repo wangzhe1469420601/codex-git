@@ -16,9 +16,17 @@ RECOVERY_FIRMWARES = frozenset({RECOVERY_FIRMWARE, *startup_home.FIRMWARES})
 SESSION_FIRMWARES = frozenset({MOTION_FIRMWARE, *RECOVERY_FIRMWARES})
 MANUAL_FIRMWARES = frozenset({MANUAL_FIRMWARE, *SESSION_FIRMWARES})
 CONTINUOUS_TIMEOUT = .3
+SNAPSHOT_START_ACK_TIMEOUT = .4  # Two servo scans plus the bounded .12 diagnostic reply.
 STOP_ACK_TIMEOUT = .8  # Stop is sent immediately; only its acknowledgement gets more time.
 SUPPORTED_FIRMWARE = frozenset({"roarm-servo-console-0.3.2", FIRMWARE,
                                 "roarm-servo-console-0.3.4", CONTINUOUS_FIRMWARE, *MANUAL_FIRMWARES})
+
+SERVO_ROW_FIELDS = (
+    'id', 'position_ticks', 'goal_ticks', 'speed_steps_s', 'load_raw_signed', 'current_raw_signed',
+    'voltage_v', 'temperature_c', 'torque_enabled_raw', 'torque_limit_raw', 'status_error_bits',
+    'mode_raw', 'moving_raw', 'sample_ms', 'min_ticks', 'max_ticks', 'origin_ticks',
+    'manual_min_ticks', 'manual_max_ticks',
+)
 
 class DeviceError(RuntimeError):
     pass
@@ -134,6 +142,10 @@ class FirmwareClient:
             raise ContinuousCancelled("Continuous operation cancelled immediately before command write")
         self._sequence=(self._sequence+1)%2147483648
         message=dict(T=command,req=self._sequence,**fields)
+        compact = (self.build == startup_home.SNAPSHOT_FIRMWARE
+                   and command in (520,530,531,532,540,541) and timeout <= STOP_ACK_TIMEOUT)
+        if compact:
+            message['servo_rows_v1'] = True
         if command>=521:
             if self._board_session is None or self._token is None:
                 raise DeviceError("Fresh feedback is required before a device command")
@@ -170,6 +182,22 @@ class FirmwareClient:
                 raise DeviceError("Unexpected error response")
             if command in (530,531,532,540,541,542,545) and reply.get("token") == message["token"]:
                 raise DeviceError("Device reused a consumed command token")
+            if compact:
+                rows = reply.get('servo_rows_v1')
+                if (not isinstance(rows, list) or 'servos' in reply
+                        or any(not isinstance(row,list) or len(row)!=len(SERVO_ROW_FIELDS) for row in rows)):
+                    raise DeviceError("Invalid compact servo feedback")
+                reply['servos'] = [dict(zip(SERVO_ROW_FIELDS, row)) for row in rows]
+                del reply['servo_rows_v1']
+                diagnostic = reply.get('startup_diagnostic')
+                if isinstance(diagnostic,dict) and 'fault_sample_row_v1' in diagnostic:
+                    sample = diagnostic.pop('fault_sample_row_v1')
+                    if (not isinstance(sample,list) or len(sample)!=20 or 'fault_sample' in diagnostic):
+                        raise DeviceError("Invalid compact fault sample")
+                    decoded = dict(zip(startup_home.SAMPLE_FIELDS, sample[:18]))
+                    if sample[18:] != [None,None]:
+                        decoded.update(first_status_read_address=sample[18],first_status_bits=sample[19])
+                    diagnostic['fault_sample'] = decoded
             self._board_session=reply["session"]
             return reply
         except Exception:
@@ -402,7 +430,8 @@ class FirmwareClient:
         self._continuous_axis=axis
         self._continuous_direction=direction
         self._continuous_wide=wide
-        result=self._feedback(self._request(530,timeout=CONTINUOUS_TIMEOUT,cancelled=cancelled,
+        start_timeout = SNAPSHOT_START_ACK_TIMEOUT if self.build == startup_home.SNAPSHOT_FIRMWARE else CONTINUOUS_TIMEOUT
+        result=self._feedback(self._request(530,timeout=start_timeout,cancelled=cancelled,
             axis=axis,direction=direction,speed=speed,expected=expected,confirm='workspace_clear'))
         return self._check_continuous(result)
 

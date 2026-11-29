@@ -5,7 +5,8 @@ from .kinematics import IDS, MANUAL_BOUNDS
 FIRMWARE = 'roarm-servo-console-0.3.9'
 REAL_FEEDBACK_FIRMWARE = 'roarm-servo-console-0.3.10'
 GROUP_FIRMWARE = 'roarm-servo-console-0.3.11'
-REAL_FEEDBACK_FIRMWARES = {REAL_FEEDBACK_FIRMWARE, GROUP_FIRMWARE}
+SNAPSHOT_FIRMWARE = 'roarm-servo-console-0.3.12'
+REAL_FEEDBACK_FIRMWARES = {REAL_FEEDBACK_FIRMWARE, GROUP_FIRMWARE, SNAPSHOT_FIRMWARE}
 FIRMWARES = {FIRMWARE, *REAL_FEEDBACK_FIRMWARES}
 GROUP_POLICY = dict(hold_tolerance_ticks=8, group_near_ticks=24, group_progress_ticks=4,
                     axis_stall_ms=2500, near_stall_max_ms=8000)
@@ -18,10 +19,15 @@ def metadata(reply):
             or reply.get('startup_home_phase') not in {'waiting_power','checking_pose','verifying_hold_target',
                 'settling_hold','moving_to_saved_pose','complete','stopping','stopped','fault','emergency_released'}):
         raise ValueError('Invalid startup home capabilities or phase')
-    if reply.get('build', reply.get('firmware')) == GROUP_FIRMWARE:
+    build = reply.get('build', reply.get('firmware'))
+    if build in (GROUP_FIRMWARE, SNAPSHOT_FIRMWARE):
         diagnostic = reply.get('startup_diagnostic') or {}
-        if any(type(diagnostic.get(k)) is not int or diagnostic[k]!=v for k,v in GROUP_POLICY.items()):
+        if not isinstance(diagnostic, dict) or any(type(diagnostic.get(k)) is not int or diagnostic[k]!=v for k,v in GROUP_POLICY.items()):
             raise ValueError('Invalid startup group progress thresholds')
+    if build == SNAPSHOT_FIRMWARE:
+        if (type(diagnostic.get('fault_snapshot_version')) is not int or diagnostic['fault_snapshot_version']!=1
+                or not valid_fault_snapshot(diagnostic)):
+            raise ValueError('Invalid first-fault diagnostic contract')
     profile = reply.get('startup_home_profile')
     if (not isinstance(profile, dict) or profile.get('valid') is not True
             or profile.get('storage') != 'immutable_app_flash' or profile.get('ids') != list(IDS)
@@ -50,6 +56,65 @@ def metadata(reply):
                 target_writes=reply.get('startup_target_writes'),stop_writes=reply.get('startup_stop_writes'),
                 stop_verified=reply.get('startup_stop_verified') is True)
 
+HEALTH_FIELDS = {
+    'status_error_bits': ('应答状态位','status_error_bits'),
+    'mode': ('运行模式','mode_raw'),
+    'voltage_low': ('电压低于阈值（0.1 V）','voltage_decivolts'),
+    'voltage_high': ('电压高于阈值（0.1 V）','voltage_decivolts'),
+    'temperature_high': ('温度达到上限（°C）','temperature_c'),
+    'torque_limit': ('扭矩上限寄存器','torque_limit_raw'),
+    'torque_value': ('扭矩开关寄存器','torque_enabled_raw'),
+    'limit_registers': ('位置限位寄存器',None),
+    'position_eeprom_limits': ('实测位置超出舵机限位（tick）','position_ticks'),
+    'position_joint_limits': ('实测位置超出关节限位（tick）','position_ticks'),
+    'torque_required': ('要求扭矩开启','torque_enabled_raw'),
+}
+
+SAMPLE_FIELDS = (
+    'id', 'sample_ms', 'position_ticks', 'goal_ticks', 'speed_steps_s', 'moving_raw',
+    'goal_speed_ticks_s', 'acceleration_raw', 'status_error_bits', 'mode_raw', 'voltage_decivolts',
+    'temperature_c', 'torque_enabled_raw', 'torque_limit_raw', 'min_ticks', 'max_ticks',
+    'load_raw_signed', 'current_raw_signed',
+)
+
+def valid_fault_snapshot(diag):
+    if 'health_check' not in diag or 'fault_sample' not in diag:
+        return False
+    sample, check = diag['fault_sample'], diag['health_check']
+    if sample is None:
+        return check is None
+    if (not isinstance(sample,dict) or any(type(sample.get(k)) is not int for k in SAMPLE_FIELDS)
+            or sample['id'] not in IDS or sample['id'] != diag.get('axis_id')
+            or not 0 <= sample['sample_ms'] <= 0xffffffff
+            or (check is not None and (not isinstance(check,str) or check not in HEALTH_FIELDS))):
+        return False
+    if sample['status_error_bits']:
+        return (sample.get('first_status_read_address') in (3,9,33,40,56)
+                and type(sample.get('first_status_bits')) is int and 0 < sample['first_status_bits'] <= 255
+                and sample['first_status_bits'] & sample['status_error_bits'] == sample['first_status_bits'])
+    return check != 'status_error_bits'
+
+def health_message(diag):
+    if (not isinstance(diag, dict) or diag.get('fault_snapshot_version')!=1
+            or not diag.get('failure_phase') or not valid_fault_snapshot(diag)):
+        return ''
+    sample = diag.get('fault_sample')
+    if sample is None:
+        return '此次故障缺少可归属到单轴的完整样本。'
+    check = diag.get('health_check')
+    if not check:
+        return ''
+    label, key = HEALTH_FIELDS.get(check, (check, None))
+    value = sample.get(key) if key else None
+    msg = f"首故障 ID {sample['id']} 的检查项为{label}"
+    if value is not None:
+        msg += f'，当时读数 {value}'
+    if check == 'limit_registers':
+        msg += f"，当时上下限 {sample['min_ticks']} 至 {sample['max_ticks']} tick"
+    if check == 'status_error_bits':
+        msg += f"，首次异常应答的读取起始地址 {sample['first_status_read_address']}，状态字节 {sample['first_status_bits']}"
+    return msg + f"。该舵机采样时刻为主板启动后 {sample['sample_ms']} ms。"
+
 def display_status(mode, board, reference, known):
     if mode=='simulation':
         return dict(supported=False,simulated=True,active=False,phase='simulation',profile=None,
@@ -68,4 +133,8 @@ def display_status(mode, board, reference, known):
         result['message'] += ' 本次回位未完成。'
         if board.get('stop_writes')==1:
             result['message'] += ' 停止后的连续反馈已确认静止。'
+    detail = (health_message(board.get('diagnostic'))
+              if board.get('failure') not in {'none','startup_home_stopped'} else '')
+    if detail:
+        result['message'] += ' ' + detail
     return result

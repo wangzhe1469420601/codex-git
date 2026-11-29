@@ -26,6 +26,7 @@
 !/outputs/firmware/servo-console-0.3.9/
 !/outputs/firmware/servo-console-0.3.10/
 !/outputs/firmware/servo-console-0.3.11/
+!/outputs/firmware/servo-console-0.3.12/
 
 /collaboration/*
 !/collaboration/coord.py

@@ -62,6 +62,9 @@ def control_issue(snapshot):
             detail += f' 首次故障关节 ID {ident}。'
             if diagnostic.get('fault_ticks') is not None:
                 detail += f" 故障时位置 {diagnostic['fault_ticks']} tick。"
+    first_fault = startup_home.health_message(snapshot.get('startup_diagnostic'))
+    if first_fault:
+        detail += ' ' + first_fault
     deviations = []
     for motor in snapshot["servos"]:
         error = abs(motor["position_ticks"] - motor["goal_ticks"])
