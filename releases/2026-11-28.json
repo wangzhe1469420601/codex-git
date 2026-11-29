@@ -25,7 +25,7 @@
     "manual_audit_policy": "session_boundaries-v1",
     "startup_home_policy": "voltage_cycle_full_target-v1",
     "manual_command_policy": "single_directional_endpoint_per_press",
-    "power_return_verification": "pending_user_power_return",
+    "power_return_verification": "failed_startup_supply_out_of_range_before_servo_writes",
     "hold_arrival_tolerance_ticks": 8,
     "group_progress": {
       "group_near_ticks": 24,
@@ -167,7 +167,7 @@
     "test_requested_integration.py": "5ea30fdfd1ea767ddc708b3dc8b4588c690f8866899b0f464284511fbddd9a6b",
     "test_snapshot_integration.py": "9b424a015f73fa41d5ea026303cd805028748a9d9b1ba6aa4555e9c55a6a527e"
   },
-  "next_task": "Coordinator independent release review and separately authorized hardware deployment; current firmware remains 0.3.13. End-tool oscillation and saved-home residual tuning deferred.",
+  "next_task": "Reproduce pre-motion supply latch and prepare explicit healthy recovery offline; physical recovery not executed.",
   "initial_position": {
     "saved_at": "2026-11-28T12:04:30.485345+00:00",
     "status": "provisional_user_selected",
@@ -236,5 +236,35 @@
     "torque_all_enabled": true,
     "evidence": "releases/deployment-official-range-0.3.13.md"
   },
-  "usb_deployment_evidence": "outputs/firmware/servo-console-0.3.14/evidence/deployment-usb-approved-20261129/deployment-report.json"
+  "usb_deployment_evidence": "outputs/firmware/servo-console-0.3.14/evidence/deployment-usb-approved-20261129/deployment-report.json",
+  "powered_acceptance_0_3_14": {
+    "passed": false,
+    "failure": "startup_supply_out_of_range",
+    "failure_phase": "waiting_power",
+    "startup_attempts": 0,
+    "host_motion_commands": 0,
+    "bus_writes": 0,
+    "target_writes": 0,
+    "stop_writes": 0,
+    "stationary_verified": true,
+    "torque_all_enabled": false,
+    "torque_all_disabled": true,
+    "positions": [
+      2052,
+      2204,
+      1875,
+      2172,
+      2520,
+      2495
+    ],
+    "power_mv_after_failure": [
+      12140,
+      12140,
+      12140
+    ],
+    "fault_instant_power_mv": null,
+    "transport_closed": true,
+    "evidence": "outputs/firmware/servo-console-0.3.14/evidence/deployment-usb-approved-20261129/post-power-feedback.json",
+    "observer_note": "stationary_after_failure also requires torque-on; false does not mean observed movement"
+  }
 }
