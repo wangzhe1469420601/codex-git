@@ -1,0 +1,13 @@
+{
+  "passed": true,
+  "hardware_access": false,
+  "production_http_backend": true,
+  "checks": [
+    "exact_field_fault_recoverable_and_cancel_has_no_mutation",
+    "one_confirmation_recovers_health_hold_and_full_range_without_home",
+    "native_finite_speed_shoulders_both_directions_beyond32_release_stable",
+    "normal_end_and_rebegin_retains_full_range_flow",
+    "session_end_retains_torque"
+  ],
+  "browser_errors": []
+}

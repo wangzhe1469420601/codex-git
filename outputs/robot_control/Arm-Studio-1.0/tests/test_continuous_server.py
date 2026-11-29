@@ -130,6 +130,20 @@ class ContinuousHttpTests(unittest.TestCase):
             self.assertIsNone(self.app.control.status()['initial_position'])
             self.assertFalse(self.app.control.status()['manual_range']['enabled'])
 
+    def test_bridge_begin_confirms_range_in_one_http_operation(self):
+        self.app.control.command('end',dict(session_id=self.session))
+        runtime=Path(self.temp.name)/'bridge-runtime-test.json'
+        runtime.write_text(json.dumps(dict(running=True,url=self.address,token=self.app.token)),encoding='utf-8')
+        arguments=['codex_bridge','--runtime',str(runtime),'begin','--confirm-range']
+        output=io.StringIO()
+        with patch('sys.argv',arguments),contextlib.redirect_stdout(output):
+            codex_bridge.main()
+        state=self.app.control.status()
+        self.assertTrue(state['motion_ready'])
+        self.assertTrue(state['manual_range']['enabled'])
+        self.assertNotIn(state['session_id'],output.getvalue())
+        self.session=state['session_id']
+
     def test_bridge_new_flags_are_explicit_and_output_is_sanitized(self):
         runtime=Path(self.temp.name)/'bridge-runtime-test.json'
         runtime.write_text(json.dumps(dict(running=True,url=self.address,token=self.app.token)),encoding='utf-8')

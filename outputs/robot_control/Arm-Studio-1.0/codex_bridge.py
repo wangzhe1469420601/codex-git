@@ -24,7 +24,7 @@ def main():
     for name in ("status","diagnose","stop"):
         sub.add_parser(name)
     mode=sub.add_parser("mode"); mode.add_argument("name",choices=["simulation","hardware"]); mode.add_argument("--port",default="COM3")
-    begin=sub.add_parser("begin"); begin.add_argument("--owner",choices=["codex","manual"],default="codex"); begin.add_argument("--workspace-clear",action="store_true"); begin.add_argument("--stop-ready",action="store_true"); begin.add_argument("--allow-hold",action="store_true");begin.add_argument("--recover-manual-hold",action="store_true")
+    begin=sub.add_parser("begin"); begin.add_argument("--owner",choices=["codex","manual"],default="codex"); begin.add_argument("--workspace-clear",action="store_true"); begin.add_argument("--stop-ready",action="store_true"); begin.add_argument("--allow-hold",action="store_true");begin.add_argument("--recover-manual-hold",action="store_true");begin.add_argument("--confirm-range",action="store_true")
     for name in ("end","refresh"):
         item=sub.add_parser(name);item.add_argument("--session",required=True)
     for name in ('manual_range_enable','manual_range_disable','initial_save'):
@@ -75,7 +75,7 @@ def main():
     else:
         payload={'action':args.action};endpoint='/api/control'
         if args.action=='mode':payload.update(mode=args.name,port=args.port)
-        elif args.action=='begin':payload.update(owner=args.owner,workspace_clear=args.workspace_clear,stop_ready=args.stop_ready,allow_hold=args.allow_hold,recover_manual_hold=args.recover_manual_hold)
+        elif args.action=='begin':payload.update(owner=args.owner,workspace_clear=args.workspace_clear,stop_ready=args.stop_ready,allow_hold=args.allow_hold,recover_manual_hold=args.recover_manual_hold,full_range_control=True,confirm_range=args.confirm_range)
         elif args.action in ('end','refresh'):payload.update(session_id=args.session)
         elif args.action in ('manual_range_enable','manual_range_disable','initial_save'):
             payload.update(session_id=args.session)

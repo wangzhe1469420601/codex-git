@@ -1,12 +1,12 @@
 """Validated board startup metadata; no device access and no motion planning."""
 import re
-from .kinematics import IDS, RANGE_FIRMWARE, JOINT_LIMITS_PROFILE, bounds_for_firmware
+from .kinematics import IDS, RANGE_FIRMWARE, RANGE_FIRMWARES, JOINT_LIMITS_PROFILE, bounds_for_firmware
 
 FIRMWARE = 'roarm-servo-console-0.3.9'
 REAL_FEEDBACK_FIRMWARE = 'roarm-servo-console-0.3.10'
 GROUP_FIRMWARE = 'roarm-servo-console-0.3.11'
 SNAPSHOT_FIRMWARE = 'roarm-servo-console-0.3.12'
-SNAPSHOT_FIRMWARES = {SNAPSHOT_FIRMWARE, RANGE_FIRMWARE}
+SNAPSHOT_FIRMWARES = {SNAPSHOT_FIRMWARE, *RANGE_FIRMWARES}
 REAL_FEEDBACK_FIRMWARES = {REAL_FEEDBACK_FIRMWARE, GROUP_FIRMWARE, *SNAPSHOT_FIRMWARES}
 FIRMWARES = {FIRMWARE, *REAL_FEEDBACK_FIRMWARES}
 GROUP_POLICY = dict(hold_tolerance_ticks=8, group_near_ticks=24, group_progress_ticks=4,
@@ -21,9 +21,9 @@ def metadata(reply):
                 'settling_hold','moving_to_saved_pose','complete','stopping','stopped','fault','emergency_released'}):
         raise ValueError('Invalid startup home capabilities or phase')
     build = reply.get('build', reply.get('firmware'))
-    if build == RANGE_FIRMWARE and reply.get('joint_limits_profile') != JOINT_LIMITS_PROFILE:
+    if build in RANGE_FIRMWARES and reply.get('joint_limits_profile') != JOINT_LIMITS_PROFILE:
         raise ValueError('Invalid observed joint limits profile')
-    if build == RANGE_FIRMWARE:
+    if build in RANGE_FIRMWARES:
         if (reply.get('saved_home_request_policy') != 'explicit_held_full_target-v1'
                 or reply.get('startup_trigger') not in ('requested','power_cycle')
                 or type(reply.get('saved_home_request_id')) is not int
@@ -64,7 +64,7 @@ def metadata(reply):
     if reply.get('feedback_valid') is True and all(type(measured.get(i)) is int for i in IDS):
         residuals = [measured[i]-goal for i,goal in zip(IDS,positions)]
     return dict(supported=True,residuals=residuals,active=reply['startup_home_active'],phase=reply['startup_home_phase'],
-                request_supported=build==RANGE_FIRMWARE,request_id=reply.get('saved_home_request_id'),
+                request_supported=build in RANGE_FIRMWARES,request_id=reply.get('saved_home_request_id'),
                 trigger=reply.get('startup_trigger','power_cycle'),previous_diagnostic=reply.get('previous_startup_diagnostic'),
                 profile=dict(profile),diagnostic=reply.get('startup_diagnostic'),failure=reply.get('startup_home_failure','none'),
                 power_mv=reply.get('startup_power_mv'),attempts=reply.get('startup_home_attempts'),

@@ -4,9 +4,19 @@
 
 ## 当前版本
 
-源码标签为 arm-studio/v1.0.13、servo-console/v0.3.13。
+源码标签为 arm-studio/v1.0.14、servo-console/v0.3.14。电脑1.0.14已安装；主板实际0.3.13，0.3.14为未刷写候选。
 
-## 2026-11-29　1.0.13 已安装，0.3.13 离线候选
+## 2026-11-29　1.0.14 已安装，0.3.14 控制锁定修复离线交付
+
+已复现旧 0.3.13 肩部受原点 ±32 tick 限制后 observed_envelope_exceeded 无法接管。0.3.14 允许此故障经明确确认、三轮健康静止和绝对限位检查后一次当前位置保持；保留原点及首次故障。正常开始/恢复一次确认即授予五轴全范围，按住一次完整方向端点、松开停止；正常界面不再要求第二步范围开关。旧板准确提示升级。
+
+电脑 1.0.14 已安装，五份数据配置保留，通用和版本桌面快捷方式已核验，程序空闲仿真无设备或相机会话。主板实际仍 0.3.13、现场最近12V接通；本轮没有串口、刷写、复位或运动。六保存目标2044/2009/2087/2080/2562/2522及原文件哈希保持。末端晃动和精确回位残差后置；.14实机尚待主聊天安排。
+
+26个C++程序/28次运行、235项后端、33项真实C++联调、16项部署工具与4项USB状态联调、生产网页及打包安装验收通过。固件356752字节，SHA256 d0410ab2266e4a42a976e6b7e003c3494472ade13ea3c98cfce8326212bb4955；EXE SHA256 4d7ac8cb9742827f8af46d0d6be1e4e424aa76616729b2d99511a4f1c5db6cf8。见 releases/envelope-recovery-1.0.14.md 和 releases/hardware-plan-envelope-recovery-1.0.14.md。源码标签 arm-studio/v1.0.14、servo-console/v0.3.14。
+
+以下为历史状态。
+
+## 历史：1.0.13 离线交付时状态
 
 本机实测肩肘起点已纳入上电与手动候选范围：ID12 949–3071、ID13 1023–3151、ID14 512–3097 tick，全部与 EEPROM 限位取交集。双肩保持既有配对距离，原角度计量身份和 20:04:30 初定六目标不变。首读前新增最长 500 ms、最多 4096 字节的总线安静等待；运行故障不重试。最终精度继续 ±8 tick。
 
@@ -45,7 +55,7 @@ git -C D:\arms show servo-console/v0.3.6
 
 ## 构建与验证入口
 
-电脑端源码：outputs/robot_control/Arm-Studio-1.0。固件：outputs/firmware/servo-console-0.3.13/firmware。电脑端构建配方在releases/ArmStudio.spec；主聊天联合测试源代码在releases/validation/official-range-1.0.13。构建输出放入被忽略的work目录，避免覆盖正式安装程序。
+电脑端源码：outputs/robot_control/Arm-Studio-1.0。固件：outputs/firmware/servo-console-0.3.14/firmware。电脑端构建配方在releases/ArmStudio.spec；联合测试源代码在releases/validation/envelope-recovery-1.0.14。构建输出放入被忽略的work目录，避免覆盖正式安装程序。
 
 本机使用Python D:/orbbec-gemini2/.venv/Scripts/python.exe；ESP32构建解释器D:/arms/references/calibration_project/work/firmware-venv/Scripts/python.exe。所需环境和私有升级备份不随Git复制。新环境应按项目依赖安装；缺少设备专属备份时，升级工具应拒绝执行。Git版本回退只改变代码，不刷写设备，也不恢复机械臂姿态。
 

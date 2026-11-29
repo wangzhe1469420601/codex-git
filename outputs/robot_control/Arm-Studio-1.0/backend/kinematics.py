@@ -10,6 +10,8 @@ TICK_DEG = 360 / 4096
 MANUAL_PROFILE = "roarm-gripper-a-factory-v1"
 ANGLE_CONVENTION = "roarm-existing-gripper-a-factory-v1"
 RANGE_FIRMWARE = 'roarm-servo-console-0.3.13'
+ENVELOPE_FIRMWARE = 'roarm-servo-console-0.3.14'
+RANGE_FIRMWARES = {RANGE_FIRMWARE, ENVELOPE_FIRMWARE}
 JOINT_LIMITS_PROFILE = 'roarm-observed-20261129-v1'
 LEGACY_MANUAL_BOUNDS = {11: (0,4095), 12: (1024,3072), 13: (1024,3072),
                         14: (1024,3071), 15: (700,3396), 1: (2047,3150)}
@@ -17,7 +19,7 @@ MANUAL_BOUNDS = {11: (0,4095), 12: (949,3071), 13: (1023,3151),
                  14: (512,3097), 15: (700,3396), 1: (2047,3150)}
 
 def bounds_for_firmware(firmware):
-    return MANUAL_BOUNDS if firmware in (RANGE_FIRMWARE, 'simulation') else LEGACY_MANUAL_BOUNDS
+    return MANUAL_BOUNDS if firmware in (*RANGE_FIRMWARES, 'simulation') else LEGACY_MANUAL_BOUNDS
 
 ANGLE_LIMITS = ((180-4095*TICK_DEG, 180), (949*TICK_DEG-180, 3071*TICK_DEG-180),
                 (512*TICK_DEG-90, 3097*TICK_DEG-90),

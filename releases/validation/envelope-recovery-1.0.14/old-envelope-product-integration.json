@@ -1,0 +1,10 @@
+{
+  "passed": true,
+  "hardware_access": false,
+  "production_http_backend": true,
+  "checks": [
+    "real_0313_fault_upgrade_required_no_recovery_or_motion",
+    "session_end_retains_torque"
+  ],
+  "browser_errors": []
+}

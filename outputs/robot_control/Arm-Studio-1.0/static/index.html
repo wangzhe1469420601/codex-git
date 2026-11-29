@@ -29,10 +29,10 @@
       <section class="manual-range-block" aria-labelledby="range-title">
         <div class="range-heading"><h3 id="range-title">大范围手动控制</h3><span id="range-badge" class="badge">未启用</span></div>
         <p id="range-status" class="helper" role="status">等待读取有效范围</p>
-        <button id="range-enable" class="wide secondary" disabled>查看范围并启用</button>
+        <button id="range-enable" class="wide secondary" hidden disabled>查看范围并启用</button>
         <button id="range-disable" class="wide secondary" hidden disabled>退出大范围</button>
       </section>
-      <p class="helper joint-range" id="joint-range">持续控制保留原保持起点 ±2.8125°（±32 tick）范围；停止不会重设起点，不能累积越界。</p>
+      <p class="helper joint-range" id="joint-range">开始控制时统一确认五轴全范围许可；按住移动，松开停止。</p>
       <div id="continuous-state" class="continuous-state" role="status" aria-live="polite">正在读取状态</div>
       <div id="joints" class="joints"></div>
       <button id="refresh" class="wide secondary">读取一次位置与扭矩</button>

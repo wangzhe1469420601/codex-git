@@ -14,7 +14,7 @@ import time
 
 from .kinematics import (AXES, LABELS, IDS, LEADERS, TICK_DEG, Geometry,
                          finite, point3, to_ticks, from_ticks, validate_angles,
-                         cartesian_plan, segment_distance, MANUAL_BOUNDS, MANUAL_PROFILE, ANGLE_CONVENTION)
+                         cartesian_plan, segment_distance, MANUAL_BOUNDS, MANUAL_PROFILE, ANGLE_CONVENTION, ENVELOPE_FIRMWARE)
 from .transport import (SerialLink, FirmwareClient, DeviceError, ContinuousCancelled,
                         assert_ready, assert_held, assert_startup_hold_candidate,
                         validate_hardware_target, manual_bounds, assert_manual_pose, assert_fresh, manual_motion_session, assert_manual_hold_candidate)
@@ -80,6 +80,11 @@ def control_issue(snapshot):
         detail += " 最近一次反馈：六只舵机扭矩均关闭。"
     elif off:
         detail += " 最近一次反馈中扭矩关闭的舵机 ID：" + "、".join(map(str, off)) + "。"
+    if code == 'observed_envelope_exceeded':
+        title = '旧保持范围已越过，控制已停止'
+        detail = ('当前位置需通过健康、扭矩、静止和绝对限位检查，再明确恢复保持并开始全范围控制。'
+                  if snapshot.get('firmware') == ENVELOPE_FIRMWARE else
+                  '当前主板不支持此故障的显式恢复，请先升级到配套 0.3.14；不会清除旧板故障或发送动作。')
     if can_recover:
         detail += " 当前符合上电保持恢复的初步条件；确认后会重新连续检查静止状态，再在当前位置开启保持扭矩。"
     if manual_recovery:
@@ -166,7 +171,8 @@ class ControlService:
         with self._state_lock:
             self._capabilities = dict(build=capability['build'],
                 continuous_supported=bool(getattr(client,'continuous_supported',False)),
-                manual_range_supported=bool(getattr(client,'manual_range_supported',False)))
+                manual_range_supported=bool(getattr(client,'manual_range_supported',False)),
+                full_range_entry_supported=bool(getattr(client,'full_range_entry_supported',False)))
         return capability
 
     def _supports(self, name):
@@ -237,6 +243,8 @@ class ControlService:
                 "state": self._state, "busy": self._busy, "message": self._message,
                 "capabilities_known": mode == "simulation" or self._capabilities is not None,
                 "continuous_supported": self._supports("continuous_supported"),
+                "full_range_entry_supported": self._supports("full_range_entry_supported"),
+                "manual_fault": deepcopy((snapshot or {}).get("manual_fault")),
                 "motion_warning": self._motion_warning(snapshot),
                 "continuous": dict(self._continuous),
                 "manual_range": manual_range,
@@ -249,7 +257,7 @@ class ControlService:
                 "motion_ready": bool(self._session_id and not self._busy and not self._ending and self._state == "ready"
                                      and self._torque and self._torque_verified
                                      and (not manual_range['firmware_enabled'] or manual_range['enabled'])
-                                     and (manual_range['enabled'] or self._inside_narrow_envelope())
+                                     and (manual_range['enabled'] or ((snapshot or {}).get("firmware") != ENVELOPE_FIRMWARE and self._inside_narrow_envelope()))
                                      and (mode == "simulation" or snapshot and not snapshot["paused"])),
                 "control_issue": issue,
                 "servo_feedback": deepcopy(snapshot["servos"]) if snapshot else [],
@@ -675,6 +683,9 @@ class ControlService:
     def _begin(self, payload):
         if self._session_id:
             raise ValueError("已有控制会话，请先结束它")
+        epoch = self.capture_epoch()
+        full_entry = payload.get('full_range_control') is True
+        cancelled = lambda: self.capture_epoch()!=epoch or self._cancel.is_set() or self._ending
         owner = payload.get("owner", "manual")
         if owner not in ("manual", "codex"):
             raise ValueError("Owner must be manual or codex")
@@ -691,23 +702,39 @@ class ControlService:
             try:
                 candidate = self.client_factory(self._port, self._profile)
                 self._handshake(candidate)
+                if full_entry and not getattr(candidate,'full_range_entry_supported',False):
+                    raise DeviceError('正常全范围控制需要升级主板至 0.3.14；当前固件不支持该入口')
+                full_entry = full_entry or getattr(candidate,'full_range_entry_supported',False)
+                if full_entry and payload.get('confirm_range') is not True:
+                    raise ValueError('开始控制需要明确确认本次五轴全范围控制')
                 snapshot = candidate.refresh()
                 self._accept_snapshot(snapshot)
                 if recover:
-                    snapshot = candidate.recover_startup_hold(self._cancel.is_set)
+                    snapshot = candidate.recover_startup_hold(cancelled)
                     self._accept_snapshot(snapshot)
                 elif recover_manual:
-                    snapshot = candidate.recover_manual_hold(self._cancel.is_set)
+                    snapshot = candidate.recover_manual_hold(cancelled)
                     self._accept_snapshot(snapshot)
                 elif snapshot["state"] == "released" and payload.get("allow_hold") is True:
-                    snapshot = candidate.hold(self._cancel.is_set)
+                    snapshot = candidate.hold(cancelled)
                     self._accept_snapshot(snapshot)
                 assert_ready(snapshot)
-                if self._cancel.is_set():
+                if cancelled():
                     raise DeviceError("Control acquisition was cancelled")
-                self._client = candidate
+                if full_entry:
+                    self._accept_snapshot(candidate.manual_range_enable(cancelled))
+                with self._state_lock:
+                    if cancelled():
+                        raise DeviceError("Control acquisition was cancelled")
+                    self._client = candidate
             except Exception:
                 if candidate:
+                    # Revoke a possibly accepted grant; this never sends a servo target.
+                    if full_entry and getattr(candidate,'full_range_entry_supported',False):
+                        try:
+                            self._accept_snapshot(candidate.manual_range_disable())
+                        except Exception:
+                            self._torque_verified = False
                     if candidate.snapshot is not None:
                         self._accept_snapshot(candidate.snapshot)
                     else:
@@ -716,12 +743,19 @@ class ControlService:
                 self._client = None
                 raise
         else:
+            if full_entry and payload.get('confirm_range') is not True:
+                raise ValueError('开始控制需要明确确认本次五轴全范围控制')
             self._state = "ready"
             self._torque = self._torque_verified = True
         with self._state_lock:
+            if cancelled():
+                if self._client:
+                    try:self._accept_snapshot(self._client.manual_range_disable())
+                    finally:self._client.close();self._client=None
+                raise DeviceError("Control acquisition was cancelled")
             self._continuous_error = None
             self._session_id = secrets.token_urlsafe(24)
-            self._manual_range_enabled = False
+            self._manual_range_enabled = full_entry
             self._ending = False
             self._used_presses.clear()
             self._continuous = {"active": False, "axis": None, "direction": 0,
@@ -823,7 +857,7 @@ class ControlService:
                 enabled=False
         return dict(supported=supported,enabled=enabled,firmware_enabled=firmware_enabled,
                     profile=MANUAL_PROFILE,limits_deg=limits,shoulder_pair_endpoints=paired_endpoints,
-                    observed_limits=snapshot is not None and snapshot.get('firmware') in ('simulation','roarm-servo-console-0.3.13'),
+                    observed_limits=snapshot is not None and snapshot.get('firmware') in ('simulation',*startup_home.RANGE_FIRMWARES),
                     requires_confirmation=supported and not enabled)
 
     def _inside_narrow_envelope(self):
@@ -893,13 +927,18 @@ class ControlService:
             raise ValueError('当前模式或固件不支持显式回到板端保存姿态')
         if any(payload.get(k) is not True for k in ('confirm_saved_home','workspace_clear','stop_ready')):
             raise ValueError('请确认六轴保存目标、完整运动空间和现场停止条件')
-        if self._manual_range_enabled:
+        restore_range = self._manual_range_enabled and self._supports('full_range_entry_supported')
+        if self._manual_range_enabled and not restore_range:
             raise ValueError('请先退出大范围手动控制，再确认回到保存姿态')
         self._plans.clear()
         self._execution={'running':True,'completed':0,'total':1}
         stop_attempted=False
         writes_before=self._client.command_counts.get("546",0)
         try:
+            if restore_range:
+                self._manual_range_enabled=False
+                self._accept_snapshot(self._client.manual_range_disable())
+                assert_ready(self._snapshot)
             # Track submission through the protocol count: a lost acknowledgement is ambiguous,
             # so only a read and one stop are permitted during failure cleanup.
             current=self._client.request_saved_home(payload.get('request_id'),self._cancel.is_set)
@@ -921,6 +960,11 @@ class ControlService:
                     if any(by_id[i]['goal_ticks']!=goal or abs(by_id[i]['position_ticks']-goal)>8
                            for i,goal in zip(IDS,profile['positions'])):
                         raise DeviceError('Saved home final absolute target check failed')
+                    if restore_range:
+                        self._accept_snapshot(self._client.manual_range_enable(self._cancel.is_set))
+                        if self._cancel.is_set():
+                            raise DeviceError('Saved home handback cancelled')
+                        self._manual_range_enabled=True
                     self._execution['completed']=1
                     self._message='六轴已回到板端保存的绝对位置，反馈到位已核验'
                     break
@@ -946,7 +990,10 @@ class ControlService:
             self._execution['running']=False
             if self._execution['completed']!=1:
                 # Terminal stop/failure relinquishes the control session.
-                try:self._client.close()
+                try:
+                    try:self._accept_snapshot(self._client.manual_range_disable())
+                    except Exception:pass
+                    self._client.close()
                 finally:
                     self._client=None;self._session_id=None;self._owner=None
                     self._manual_range_enabled=False

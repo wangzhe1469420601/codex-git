@@ -153,22 +153,18 @@ export class ManualSetup {
     if (this.prompt && (!this.contextValid(this.prompt) || busy)) this.close();
     $('range-badge').textContent = this.uncertain ? '待核对' : range?.enabled ? '已启用' : active ? '待重新确认' : '未启用';
     $('range-badge').className = 'badge ' + (active || this.uncertain ? 'amber' : 'blue');
-    $('range-status').textContent = this.uncertain ? '操作结果未确认，请读取一次位置与扭矩，再重新操作。'
-      : !range ? '当前程序未提供大范围控制信息，请升级配套程序。'
-      : !available ? (c.capabilities_known===false?'尚未读取固件能力，请先开始控制或做一次只读检查。':'当前固件不支持大范围手动控制，需配套支持大范围的控制固件。')
-      : !this.hasLimits(c) ? '有效范围尚未完整读取，暂不能启用。'
-      : range.requires_confirmation && active ? '设备范围许可尚未在本次会话确认，请重新查看并确认范围。'
-      : c.narrow_motion_available === false && !active ? '当前位置超出原小范围，请明确启用大范围后再调节；不会重设起点。'
-      : active ? (['roarm-servo-console-0.3.7','roarm-servo-console-0.3.8','roarm-servo-console-0.3.9','roarm-servo-console-0.3.10','roarm-servo-console-0.3.11','roarm-servo-console-0.3.12','roarm-servo-console-0.3.13'].includes(c.firmware)?'手动操作中：保持扭矩；松开停止当前动作，退出或结束控制后核对整机位置。':'五个关节按有效范围调节；退出后继续保持当前姿态。')
-      : '核对五个关节的有效范围后，可启用大范围长按调节。';
+    $('range-status').textContent = this.uncertain ? '操作结果未确认，请读取一次反馈。'
+      : c.mode==='hardware' && c.capabilities_known && !c.full_range_entry_supported ? '正常控制需升级主板至 0.3.14；当前版本仅可查看反馈。'
+      : active ? '本次全范围许可已确认；按住移动，松开停止。整段操作结束时核对整机位置。'
+      : '开始控制时统一确认五轴全范围许可；各关节仍受实际设备限位约束。';
+    if(range?.shoulder_pair_endpoints?.length===2) $('range-status').textContent +=
+      ' 双肩共同端点（ID12/13，tick）：'+range.shoulder_pair_endpoints.map(p=>p.join('/')).join(' ～ ')+'。';
     const blocked = busy || this.busy || this.uncertain;
-    $('range-enable').hidden = range?.enabled === true && !range.requires_confirmation;
-    $('range-enable').disabled = blocked || !this.idle(c) || !available || !this.hasLimits(c);
-    $('range-disable').hidden = !active;
-    $('range-disable').disabled = blocked || !this.canDisable(c);
-    $('joint-range').textContent = active
-      ? '大范围手动模式：各关节有效范围见下方。路径执行功能暂停；松开、停止或退出均不自动回到起点。'
-      : '当前为小范围：保留原保持起点 ±2.8125°（±32 tick）；停止不会重设起点。超出旧范围时需明确启用大范围。';
+    $('range-enable').hidden = true;
+    $('range-enable').disabled = true;
+    $('range-disable').hidden = true;
+    $('range-disable').disabled = true;
+    $('joint-range').textContent = '按住后持续朝该方向有效端点移动，松开停止并保持扭矩；各关节范围见下方。';
     for (const key of Object.keys(names)) {
       const limits = range?.limits_deg?.[key];
       $('range-' + key).textContent = Array.isArray(limits) && limits.length === 2 && limits.every(Number.isFinite)

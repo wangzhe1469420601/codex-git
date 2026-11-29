@@ -40,8 +40,11 @@ class HttpTests(unittest.TestCase):
         value=self.request('/api/status')['result']
         self.assertFalse(value['control']['connected']);self.assertFalse(value['camera']['running'])
     def test_mutation_rejects_missing_token(self):
-        with self.assertRaises(HTTPError) as result:self.request('/api/control',{'action':'begin'},token=False)
-        self.assertEqual(result.exception.code,403)
+        for body in ({'action':'begin'}, {'action':'begin','padding':'x'*8000}, {'action':'stop'}):
+            with self.assertRaises(HTTPError) as result:self.request('/api/control',body,token=False)
+            self.assertEqual(result.exception.code,403)
+            self.assertFalse(self.app.control.status()['connected'])
+            self.assertFalse(self.app.control._cancel.is_set())
     def test_foreign_origin_and_host_rejected(self):
         for headers in ({'Origin':'https://example.org'},{'Host':'evil.example'},{'Sec-Fetch-Site':'cross-site'}):
             with self.assertRaises(HTTPError) as result:self.request('/api/bootstrap',headers=headers)

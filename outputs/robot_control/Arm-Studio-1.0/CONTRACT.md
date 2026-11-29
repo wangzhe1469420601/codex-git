@@ -2,7 +2,16 @@
 
 This is a new independent implementation. Do not import, copy, or launch old controller code. Existing source files may only be consulted for verified device protocol, mechanical conventions, and SDK usage. No device motion, torque commands, firmware writes, or camera/serial ownership takeover during development.
 
-## 1.0.8 continuous-only control and explicit recovery
+## Current 1.0.14 / 0.3.14 contract
+
+Desktop 1.0.14 is installed. Physical board remains 0.3.13; 0.3.14 is an offline candidate.
+Normal begin sends full_range_control=true and confirm_range=true together with the current workspace_clear/stop_ready confirmation. Explicit recovery additionally needs allow_hold and recover_manual_hold. The 0.3.14 service always requires confirm_range and grants T540 before creating a session, even if full_range_control was omitted. T530 rejects any ungranted session. Older firmware is rejected by the normal full-range entry; historical internal APIs remain separate.
+
+The observed_envelope_exceeded recovery uses T542 with three fresh healthy, torque-on, stationary, absolute-limit-valid samples, one current-position hold and settled feedback. Preserve origins and first manual/startup evidence. Cancellation revokes a possibly accepted grant and releases the client. T546 uses a separate explicit confirmation, temporarily revokes range, regrants only on verified success, and releases the session on stop/failure. No motion retry, micro-target interpolation, threshold or tuning changes.
+
+Startup voltage cycles use the unchanged six absolute saved targets once. The paragraphs below describe older interfaces where stated; historical non-startup behavior must not override this current contract.
+
+## Historical 1.0.8 continuous-only control and explicit recovery
 
 Authoritative interface and factory source: D:/arms/collaboration/plans/initial-20261128.md. Desktop1.0.8 is installed in idle simulation; hardware remains0.3.7. Candidate0.3.8 is built and tested, not deployed.
 

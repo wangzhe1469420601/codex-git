@@ -4,7 +4,7 @@ import math
 import secrets
 import threading
 import time
-from .kinematics import IDS, LEADERS, MANUAL_PROFILE, bounds_for_firmware
+from .kinematics import IDS, LEADERS, MANUAL_PROFILE, bounds_for_firmware, ENVELOPE_FIRMWARE
 from . import startup_home
 
 FIRMWARE = "roarm-servo-console-0.3.3"
@@ -114,6 +114,7 @@ class FirmwareClient:
         self.command_counts={}
         self.continuous_supported=False
         self.manual_range_supported=False
+        self.full_range_entry_supported=False
         self.manual_hold_recovery_supported=False
         self.startup_home_status=None
         self.manual_range_confirmed=False
@@ -191,8 +192,10 @@ class FirmwareClient:
                     raise DeviceError("Invalid compact servo feedback")
                 reply['servos'] = [dict(zip(SERVO_ROW_FIELDS, row)) for row in rows]
                 del reply['servo_rows_v1']
-                if self.build == startup_home.RANGE_FIRMWARE:
+                if self.build in startup_home.RANGE_FIRMWARES:
                     reply['previous_startup_diagnostic']=(self.startup_home_status or {}).get('previous_diagnostic')
+                if self.build == ENVELOPE_FIRMWARE:
+                    reply['manual_fault']=(self.snapshot or {}).get('manual_fault')
                 diagnostic = reply.get('startup_diagnostic')
                 if isinstance(diagnostic,dict) and 'fault_sample_row_v1' in diagnostic:
                     sample = diagnostic.pop('fault_sample_row_v1')
@@ -214,6 +217,7 @@ class FirmwareClient:
         self.build=None
         self.continuous_supported=False
         self.manual_range_supported=False
+        self.full_range_entry_supported=False
         self.manual_hold_recovery_supported=False
         self.startup_home_status=None
         self.manual_range_confirmed=False
@@ -243,6 +247,9 @@ class FirmwareClient:
         if reply['build'] in RECOVERY_FIRMWARES and (reply.get('manual_hold_recovery') is not True
                 or reply.get('manual_hold_recovery_policy') != 'preserve_origins-v1'):
             raise DeviceError('Unsupported manual hold recovery policy')
+        self.full_range_entry_supported=reply['build']==ENVELOPE_FIRMWARE
+        if self.full_range_entry_supported and reply.get('manual_entry_policy')!='explicit_full_range-v1':
+            raise DeviceError('Invalid full range manual entry capability')
         self.manual_hold_recovery_supported = reply['build'] in RECOVERY_FIRMWARES
         self.continuous_supported=reply['build'] in (CONTINUOUS_FIRMWARE, *MANUAL_FIRMWARES)
         self.manual_range_supported=reply['build'] in MANUAL_FIRMWARES
@@ -262,6 +269,18 @@ class FirmwareClient:
     def _feedback(self,reply):
         self._token = None
         self.snapshot = None
+        if self.full_range_entry_supported and reply.get('manual_entry_policy')!='explicit_full_range-v1':
+            raise DeviceError('Invalid full range manual entry policy')
+        if self.full_range_entry_supported:
+            fault=reply.get('manual_fault')
+            if 'manual_fault' not in reply or fault is not None and (
+                    not isinstance(fault,dict)
+                    or fault.get('reason') not in {'observed_envelope_exceeded','position_changed_while_holding','manual_session_end_position_deviation'}
+                    or not integer(fault.get('sample_ms'),0,4294967295)
+                    or any(not isinstance(fault.get(key),list) or len(fault[key])!=6
+                           or any(not integer(value,0,4095) for value in fault[key])
+                           for key in ('origin_ticks','goal_ticks','position_ticks'))):
+                raise DeviceError('Invalid original manual fault evidence')
         if reply.get("feedback_valid") is not True:
             raise DeviceError("Firmware did not provide complete servo feedback")
         motors=reply.get("servos")
@@ -695,12 +714,14 @@ def startup_fault_recovery(snapshot):
 
 def assert_manual_hold_candidate(snapshot):
     startup = startup_fault_recovery(snapshot)
+    envelope=(snapshot.get('firmware')==ENVELOPE_FIRMWARE and snapshot.get('reason')=='observed_envelope_exceeded'
+              and snapshot.get('manual_entry_policy')=='explicit_full_range-v1')
     if startup and any(abs(m['goal_ticks']-m['position_ticks']) > hold_tolerance(snapshot) for m in snapshot['servos']):
         raise DeviceError('Startup stop residual exceeds verified hold tolerance')
     if (snapshot.get('firmware') not in RECOVERY_FIRMWARES
             or snapshot.get('manual_hold_recovery_policy') != 'preserve_origins-v1'
             or snapshot['state'] != 'fault' or snapshot['paused'] is not True
-            or (not startup and snapshot.get('reason') not in {'manual_session_end_position_deviation', 'position_changed_while_holding'})
+            or (not startup and not envelope and snapshot.get('reason') not in {'manual_session_end_position_deviation', 'position_changed_while_holding'})
             or snapshot.get('manual_range_enabled') or snapshot.get('continuous_active') or snapshot.get('home_active')):
         raise DeviceError('This state does not permit manual hold recovery')
     assert_fresh(snapshot)

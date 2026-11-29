@@ -52,7 +52,7 @@ class ObservedRangeTests(unittest.TestCase):
         for version in range(2,14):
             record['firmware']='roarm-servo-console-0.3.'+str(version)
             self.assertEqual(validate_record(record,'hardware','test'),record)
-        record['firmware']='roarm-servo-console-0.3.14'
+        record['firmware']='roarm-servo-console-0.3.15'
         with self.assertRaises(ValueError):validate_record(record,'hardware','test')
 
 if __name__=='__main__':unittest.main()

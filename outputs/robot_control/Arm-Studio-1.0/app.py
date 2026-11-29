@@ -19,7 +19,7 @@ import urllib.request
 from backend.control import ControlService
 from backend.camera import CameraService
 
-VERSION = "1.0.13"
+VERSION = "1.0.14"
 ROOT = Path(sys.executable).resolve().parent if getattr(sys, "frozen", False) else Path(__file__).resolve().parent
 RESOURCES = Path(getattr(sys, "_MEIPASS", ROOT))
 
@@ -223,6 +223,15 @@ def handler_for(application):
                 self.send_json(dict(ok=False, error=str(exc)), 400)
         def do_POST(self):
             if not self.permitted_origin() or not secrets.compare_digest(self.headers.get("X-Arm-Token", ""), application.token):
+                # Consume a bounded body before closing. On Windows, closing with
+                # unread request bytes can reset the socket and hide the 403 reply.
+                try:
+                    length = int(self.headers.get("Content-Length", "0"))
+                    if 0 < length <= 1000000:
+                        self.connection.settimeout(1)
+                        self.rfile.read(length)
+                except (ValueError, OSError):
+                    pass
                 self.send_json(dict(ok=False, error="Local session token required"), 403)
                 return
             try:
