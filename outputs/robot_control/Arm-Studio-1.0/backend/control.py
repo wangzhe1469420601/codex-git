@@ -271,7 +271,7 @@ class ControlService(AngleControl):
                 "initial_position_message": self._initial_position_message,
                 "initial_target": {"shoulder": 90, "elbow": 90},
                 "narrow_motion_available": self._inside_narrow_envelope(),
-                "motion_ready": bool(self._session_id and not self._busy and not self._ending and self._state == "ready"
+                "motion_ready": bool(self._session_id and not self._busy and not self._ending and not self._angle_fault and self._state == "ready"
                                      and self._torque and self._torque_verified
                                      and (not manual_range['firmware_enabled'] or manual_range['enabled'])
                                      and (manual_range['enabled'] or ((snapshot or {}).get("firmware") not in ENVELOPE_FIRMWARES and self._inside_narrow_envelope()))
@@ -365,6 +365,9 @@ class ControlService(AngleControl):
                 raise ValueError("Control session is ending")
             if stale_request:
                 raise ValueError("Queued operation was cancelled before starting")
+            if action in ("plan", "execute", "angle_move", "safe_reset", "saved_home",
+                          "safe_pose_save", "initial_save", "manual_range_enable"):
+                self._require_motion_unlocked()
             result = handlers[action](payload)
         except Exception as exc:
             with self._state_lock:
@@ -433,6 +436,7 @@ class ControlService(AngleControl):
                 if matching:
                     self._cancel_press("released")
                 return {"accepted": matching, "continuous": dict(self._continuous)}
+            self._require_motion_unlocked()
             if self._closed or self._ending:
                 raise ValueError("Control session is ending")
             if expected_epoch is not None and expected_epoch != self._epoch:
@@ -602,7 +606,6 @@ class ControlService(AngleControl):
             self._capabilities = None
             self._startup_home = None
             self._angle_targets = None
-            self._angle_fault = None
             self._plans.clear()
             self._feedback_at = None
             self._torque = True if mode == "simulation" else None

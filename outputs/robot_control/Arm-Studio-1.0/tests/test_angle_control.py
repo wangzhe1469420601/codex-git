@@ -41,8 +41,11 @@ class AngleControlTests(unittest.TestCase):
         return self.service.command('safe_pose_save', payload)
 
     def reset(self, **extra):
-        return self.service.command('safe_reset', dict(session_id=self.sid,
-            confirm_reset=True, workspace_clear=True, stop_ready=True, **extra))
+        record=self.service.status()['angle_control']['safe_pose']
+        payload=dict(session_id=self.sid,confirm_reset=True,workspace_clear=True,stop_ready=True,
+                     expected_positions=deepcopy(record['positions']) if record else None)
+        payload.update(extra)
+        return self.service.command('safe_reset', payload)
 
     def test_status_has_all_axes_and_no_invented_home(self):
         status = self.service.status()['angle_control']
@@ -108,7 +111,8 @@ class AngleControlTests(unittest.TestCase):
             self.reset()
         self.save()
         for field in ('confirm_reset','workspace_clear','stop_ready'):
-            payload=dict(session_id=self.sid,confirm_reset=True,workspace_clear=True,stop_ready=True)
+            payload=dict(session_id=self.sid,confirm_reset=True,workspace_clear=True,stop_ready=True,
+                         expected_positions=self.positions())
             payload[field]=False
             with self.subTest(field=field),self.assertRaises(ValueError):
                 self.service.command('safe_reset',payload)
@@ -210,6 +214,62 @@ class AngleControlTests(unittest.TestCase):
         self.assertEqual(calls,['refresh'])
         self.assertFalse(self.service.status()['torque_verified'])
         self.service._client=None
+
+    def test_non_object_safe_pose_json_is_ignored_without_startup_crash(self):
+        path=self.root/'data/safe-pose-simulation.json'
+        path.parent.mkdir(exist_ok=True)
+        for value in ([],None,17,'invalid'):
+            with self.subTest(value=value):
+                path.write_text(json.dumps(value),encoding='utf-8')
+                other=ControlService(self.root)
+                try:
+                    self.assertIsNone(other.status()['angle_control']['safe_pose'])
+                finally:
+                    other.shutdown()
+
+    def test_latched_angle_fault_blocks_all_movement_and_pose_save_entries(self):
+        self.service._angle_fault='test fault latched'
+        self.service._state='ready'  # A later read must not clear the local fault.
+        self.assertFalse(self.service.status()['motion_ready'])
+        dispatched=[]
+        for action,method in (('plan','_plan'),('execute','_execute'),('angle_move','_angle_move'),
+                              ('safe_reset','_safe_reset'),('saved_home','_saved_home'),
+                              ('safe_pose_save','_safe_pose_save'),('initial_save','_initial_save'),
+                              ('manual_range_enable','_manual_enable')):
+            setattr(self.service,method,lambda payload:dispatched.append(payload))
+            with self.subTest(action=action),self.assertRaisesRegex(ValueError,'test fault latched'):
+                self.service.command(action,{'session_id':self.sid})
+        self.assertEqual(dispatched,[])
+        with self.assertRaisesRegex(ValueError,'test fault latched'):
+            self.service.command('jog_start',dict(session_id=self.sid,press_id='new-after-fault',
+                axis='base',direction=1,speed_deg_s=5))
+        # Stopping and ending remain available; only a new explicit session clears it.
+        self.service.command('stop',{})
+        self.assertEqual(self.service._angle_fault,'test fault latched')
+        self.service.command('end',{'session_id':self.sid})
+        self.assertEqual(self.service._angle_fault,'test fault latched')
+        self.service.command('mode',{'mode':'simulation'})
+        self.assertEqual(self.service._angle_fault,'test fault latched')
+        self.service.command('begin',{})
+        self.assertIsNone(self.service._angle_fault)
+
+    def test_reset_requires_exact_confirmed_six_target_binding(self):
+        self.save()
+        before=self.positions()
+        for expected in (None,{},dict(before,**{'11':before['11']+1}),dict(before,**{'11':float(before['11'])})):
+            with self.subTest(expected=expected),self.assertRaisesRegex(ValueError,'confirmed'):
+                self.reset(expected_positions=expected)
+        self.assertEqual(self.positions(),before)
+
+    def test_reset_rejects_pose_changed_after_confirmation(self):
+        self.save()
+        confirmed=deepcopy(self.service.status()['angle_control']['safe_pose']['positions'])
+        revised=dict(confirmed,**{'11':confirmed['11']+1})
+        self.save(revised)
+        before=self.positions()
+        with self.assertRaisesRegex(ValueError,'confirmed'):
+            self.reset(expected_positions=confirmed)
+        self.assertEqual(self.positions(),before)
 
 
 if __name__=='__main__':

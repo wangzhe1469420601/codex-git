@@ -21,6 +21,8 @@ All commands use the existing `POST /api/control` dispatch and a valid `session_
   stationary feedback. Saves `data/safe-pose-{simulation|hardware}.json` atomically.
   This does not modify firmware HOME or issue a target.
 - `safe_reset`: requires `confirm_reset`, `workspace_clear`, `stop_ready`, all true.
+  `expected_positions` must contain the exact six string-ID integer tick targets
+  displayed when the user confirmed. A missing or changed target binding is rejected.
   Defaults to 40 ticks/s and acceleration raw 5; maximums are 80 and 5.
   Replays all six saved targets independently, preserving the saved shoulder offset.
 
@@ -56,6 +58,13 @@ regression brings the focused suite to 15 tests. Mock acceleration uses one shar
 trapezoidal progress parameter; it validates software behavior, not physical dynamics.
 
 Motion and preflight communication failures latch `fault` and block new angle/reset
-targets. Explicit disconnect/reconnect clears the local latch; it does not retry or reset.
+targets, Cartesian planning/execution, continuous starts, saved HOME and pose saves.
+Mode changes, refreshed feedback, stop and end retain the latch. A successful explicit
+new session after disconnect clears the local latch; it does not retry or reset.
 Normal stop cancels motion and keeps torque; saved-pose writes are cancelled before their
 atomic commit. Neither this module nor these tests perform hardware operation or `T=0`.
+
+Review regressions first reproduced bypass through legacy motion entries, non-object
+JSON startup failure, and unbound reset confirmation (six failures and four errors).
+These are fixed by a common movement gate, explicit JSON object validation and exact
+six-target binding. The focused suite now contains 19 tests.

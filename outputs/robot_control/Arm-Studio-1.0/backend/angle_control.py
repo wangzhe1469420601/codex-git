@@ -24,7 +24,7 @@ class AngleControl:
                 if path.stat().st_size > 16384:
                     raise ValueError('Safe pose file is too large')
                 record = json.loads(path.read_text(encoding='utf-8'))
-                if (type(record.get('schema')) is not int or record.get('schema') != 1 or record.get('mode') != mode
+                if (not isinstance(record,dict) or type(record.get('schema')) is not int or record.get('schema') != 1 or record.get('mode') != mode
                         or record.get('device_profile') != self._device_identity
                         or record.get('angle_convention') != ANGLE_CONVENTION):
                     raise ValueError('Safe pose identity or schema does not match')
@@ -104,8 +104,7 @@ class AngleControl:
 
     def _angle_preflight(self, payload):
         self._session(payload)
-        if self._angle_fault:
-            raise ValueError('上一项角度控制异常已锁定，请检查日志并显式断开后重新连接：' + self._angle_fault)
+        self._require_motion_unlocked()
         if self._mode == 'hardware' and not self._supports('pose_control_supported'):
             raise ValueError('当前固件不支持已核验的多轴目标指令；未发送目标')
         if self._continuous['active'] or self._press:
@@ -123,6 +122,10 @@ class AngleControl:
                 self._event('angle_preflight_failed',f'{type(exc).__name__}: {exc}; no target sent or retry')
                 raise
         return self._angle_snapshot()
+
+    def _require_motion_unlocked(self):
+        if self._angle_fault:
+            raise ValueError('上一项角度控制异常已锁定，请检查日志并显式断开后重新连接：' + self._angle_fault)
 
     def _angle_move(self, payload):
         targets = payload.get('targets')
@@ -196,6 +199,11 @@ class AngleControl:
         record = self._safe_pose()
         if not record:
             raise ValueError('No saved safe initial pose exists; save it explicitly first')
+        expected = payload.get('expected_positions')
+        if (not isinstance(expected,dict) or set(expected) != {str(i) for i in IDS}
+                or any(type(value) is not int for value in expected.values())
+                or expected != record['positions']):
+            raise ValueError('Saved safe pose differs from the confirmed six targets; confirm the current targets again')
         snapshot = self._angle_preflight(payload)
         self._validate_pose(record['positions'],snapshot)
         return self._run_angle_pose(record['positions'],speed,acceleration)
