@@ -49,10 +49,10 @@ class ObservedRangeTests(unittest.TestCase):
         with self.assertRaises(ValueError):validate_record(record,'hardware','test')
         record['positions']=dict(zip(map(str,IDS),(2044,2009,2087,2080,2562,2522)))
         record['angles']={a:from_ticks(n,record['positions'][str(LEADERS[n])]) for n,a in enumerate(AXES)}
-        for version in range(2,16):
+        for version in range(2,17):
             record['firmware']='roarm-servo-console-0.3.'+str(version)
             self.assertEqual(validate_record(record,'hardware','test'),record)
-        record['firmware']='roarm-servo-console-0.3.16'
+        record['firmware']='roarm-servo-console-0.3.17'
         with self.assertRaises(ValueError):validate_record(record,'hardware','test')
 
 if __name__=='__main__':unittest.main()
