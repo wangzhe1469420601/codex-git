@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict';
-import {AngleControl,numericInput} from '../static/angle-control.js';
+import {AngleControl,numericInput,connectionErrorText} from '../static/angle-control.js';
 
 class Element {
   constructor(){this.value='';this.children=[];this.checked=false;this.listeners={};}
@@ -49,4 +49,14 @@ const shoulder={...axis,key:'shoulder',label:'肩部',servo_ids:[12,13],actual_t
 panel.render({...state,angle_control:{...state.angle_control,axes:[shoulder]}});
 panel.fillActual();
 assert.equal(panel.rows.get('shoulder').input.value,'-96.591796875','degree entry preserves exact boundary');
-console.log(JSON.stringify({result:'PASS',checks:24,hardware_access:false}));
+panel.render({...state,mode:'simulation',session_id:null});
+panel.rows.get('base').input.value='2700';panel.rows.get('base').select.checked=true;
+panel.render({mode:'hardware',session_id:null,capabilities_known:false,angle_control:{supported:false,axes:[{...axis,actual_ticks:null,actual_deg:null,target_ticks:null,target_deg:null,min_ticks:null,max_ticks:null}]}});
+assert.equal(panel.rows.get('base').input.value,'','mode switch clears simulated targets');
+assert.equal(panel.rows.get('base').select.checked,false,'mode switch clears selected axes');
+assert.equal(panel.rows.get('base').range.textContent,'范围待核验');
+assert.equal(panel.rows.get('base').input.min,undefined);
+assert.equal(panel.rows.get('base').input.max,undefined);
+assert.match(connectionErrorText('Device response timed out; no retry, reset or torque release'),/设备请求超时/);
+assert.match(connectionErrorText('Device protocol mismatch: arm-rebuild\/1 received'),/协议不匹配/);
+console.log(JSON.stringify({result:'PASS',checks:31,hardware_access:false}));

@@ -1,7 +1,7 @@
 import {Scene} from './scene.js';
 import {HoldControl} from './hold-control.js';
 import {ManualSetup, displayAngle} from './manual-setup.js';
-import {AngleControl} from './angle-control.js';
+import {AngleControl, connectionErrorText} from './angle-control.js';
 const $=id=>document.getElementById(id);
 const axisNames={base:'底盘',shoulder:'肩部',elbow:'肘部',wrist:'腕部',gripper:'夹爪'};
 const axisIds={base:[11],shoulder:[12,13],elbow:[14],wrist:[15],gripper:[1]};
@@ -9,7 +9,7 @@ const app={token:'',status:null,points:[],selected:-1,plan:null,frozen:null,pixe
 const scene=new Scene($('scene'),point=>{if(app.points.length>=160)return;const last=app.points.at(-1);if(last&&Math.hypot(...point.map((v,i)=>v-last[i]))<6)return;app.points.push(point);app.selected=app.points.length-1;invalidate();renderPath();},selectPoint);
 function log(text){const li=document.createElement('li'),t=document.createElement('time');t.textContent=new Date().toLocaleTimeString('zh-CN',{hour12:false});li.append(t,document.createTextNode(text));$('activity-log').prepend(li);while($('activity-log').children.length>30)$('activity-log').lastChild.remove();}
 let toastTimer;function notify(text,error=false){$('toast').textContent=text;$('toast').className='toast'+(error?' error':'');$('toast').hidden=false;clearTimeout(toastTimer);toastTimer=setTimeout(()=>$('toast').hidden=true,error?9000:4200);log(text);}
-function errorText(error){const message=error.message||String(error);const issue=app.status?.control?.control_issue;if(issue&&message.includes(issue.code))return issue.title+'。'+issue.detail;return message;}
+function errorText(error){const message=error.message||String(error);const issue=app.status?.control?.control_issue;if(issue&&message.includes(issue.code))return issue.title+'。'+issue.detail;return connectionErrorText(message);}
 function safe(fn){return async()=>{try{await fn();}catch(e){notify(errorText(e),true);}};}
 async function read(path,signal){const response=await fetch(path,{cache:'no-store',signal});const value=await response.json();if(!response.ok||!value.ok)throw new Error(value.error||'请求失败');return value.result;}
 async function post(path,payload){

@@ -89,6 +89,10 @@ class SerialLink:
                         reply=json.loads(line)
                     except (ValueError,UnicodeError):
                         continue
+                    status=reply.get('status') if isinstance(reply,dict) else None
+                    if isinstance(reply,dict) and (reply.get('protocol') == 'arm-rebuild/1'
+                            or isinstance(status,dict) and status.get('protocol') == 'arm-rebuild/1'):
+                        raise DeviceError('Device protocol mismatch: arm-rebuild/1 received; this controller requires servo-console protocol 2. No retry, reset or torque release')
                     if not isinstance(reply,dict) or reply.get("req") != message["req"]:
                         continue
                     if reply.get("T") == message["T"]:

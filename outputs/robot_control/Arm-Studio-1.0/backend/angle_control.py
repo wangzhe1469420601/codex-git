@@ -117,7 +117,10 @@ class AngleControl:
                              target_ticks=target, target_deg=from_ticks(index, target) if target is not None else None,
                              min_ticks=low, max_ticks=high))
         supported = self._mode == 'simulation' or self._supports('pose_control_supported')
-        return dict(supported=supported, reason='' if supported else '当前固件未声明多轴目标与加速度控制能力；目标指令不会发送。既有板端接电自动 HOME 未修改，电脑端的复位确认不能关闭该行为',
+        identified = self._mode == 'simulation' or self._capabilities is not None
+        reason = '' if supported else ('当前固件不支持多轴目标与加速度控制；未发送目标，请核对配套固件。' if identified else
+            '尚未完成设备握手，当前固件能力与位置均未确认。请先核对主板协议和连接状态。')
+        return dict(supported=supported, reason=reason,
                     unit='ticks', axes=rows, servos=self._angle_servo_rows(snapshot),safe_pose=self._safe_pose(), fault=self._angle_fault,
                     speed_min_ticks_s=20, speed_max_ticks_s=100, acceleration_min_raw=1,
                     acceleration_max_raw=10, reset_speed_ticks_s=40, reset_acceleration_raw=5)

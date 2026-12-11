@@ -6,6 +6,12 @@ export function numericInput(value, label, integer=false) {
   return number;
 }
 
+export function connectionErrorText(message) {
+  if(message.startsWith('Device protocol mismatch:')) return '主板回包使用 arm-rebuild/1，与当前 servo-console 控制协议不匹配。未发送运动目标；不会自动切换协议、重试或刷写。';
+  if(message.startsWith('Device response timed out;')) return '设备请求超时：没有收到匹配的协议回包，当前位置与扭矩未确认。请核对主板协议和连接；程序未自动重试、复位或关闭扭矩。';
+  return message;
+}
+
 export class AngleControl {
   constructor({command, notify, confirmReset, confirmSave, changed, root=document}) {
     Object.assign(this,{command,notify,confirmReset,confirmSave,changed,root});
@@ -43,19 +49,21 @@ export class AngleControl {
   }
   render(state,busy=false) {
     if(!state) return;
-    const changedSession=this.session!==state.session_id;
+    const changedContext=this.session!==state.session_id||this.state?.mode!==state.mode;
     this.state=state;this.session=state.session_id;
     const panel=state.angle_control||{},enabled=Boolean(state.session_id&&panel.supported&&!panel.fault&&!state.busy&&!busy&&!state.continuous?.active);
-    this.node('angle-capability').textContent=panel.reason||(panel.supported?'选择关节并填写目标，可同时发送多个关节。':'正在读取角度控制能力');
+    this.node('angle-capability').textContent=state.mode==='hardware'&&state.capabilities_known===false?'尚未完成设备握手，当前固件能力与位置均未确认。请先核对主板协议和连接状态。':panel.reason||(panel.supported?'选择关节并填写目标，可同时发送多个关节。':'正在读取角度控制能力');
     for(const axis of panel.axes||[]) {
       const r=this.row(axis),known=Number.isFinite(axis.actual_ticks);
       r.actual.textContent=known?`${axis.actual_ticks} tick / ${Number(axis.actual_deg).toFixed(3)}°`:'实际位置未知';
       r.target.textContent=Number.isFinite(axis.target_ticks)?`目标 ${axis.target_ticks} tick / ${Number(axis.target_deg).toFixed(3)}°`:'尚无目标';
       r.input.step=this.unit==='ticks'?'1':'any';
-      if(this.unit==='ticks') {r.input.min=axis.min_ticks;r.input.max=axis.max_ticks;} else {r.input.removeAttribute('min');r.input.removeAttribute('max');}
-      r.range.textContent=`${axis.min_ticks}–${axis.max_ticks} tick`;
+      const knownBounds=Number.isFinite(axis.min_ticks)&&Number.isFinite(axis.max_ticks);
+      if(this.unit==='ticks'&&knownBounds) {r.input.min=axis.min_ticks;r.input.max=axis.max_ticks;} else {r.input.removeAttribute('min');r.input.removeAttribute('max');}
+      r.range.textContent=knownBounds?`${axis.min_ticks}–${axis.max_ticks} tick`:'范围待核验';
       r.input.disabled=r.select.disabled=!enabled;
-      if(changedSession||r.input.value==='') r.input.value=known?(this.unit==='ticks'?axis.actual_ticks:String(axis.actual_deg)):'';
+      if(changedContext)r.select.checked=false;
+      if(changedContext||r.input.value==='') r.input.value=known?(this.unit==='ticks'?axis.actual_ticks:String(axis.actual_deg)):'';
     }
     for(const id of ['angle-move','angle-fill','angle-speed','angle-acceleration','angle-unit'])this.node(id).disabled=!enabled;
     const feedback=this.node('angle-servo-rows');
