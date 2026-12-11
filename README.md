@@ -13,10 +13,10 @@ Each independent local project keeps its Git history on a `projects/<project>` b
 | Project | Source branch | Latest synchronized commit | Synced on |
 | --- | --- | --- | --- |
 | RoArm-M2 / Arm Studio | [projects/arms](https://github.com/wangzhe1469420601/codex-git/tree/projects/arms) | [`1fb8c1c`](https://github.com/wangzhe1469420601/codex-git/commit/1fb8c1ceebc11ad0723c97502c892520e38e1b79) | 2026-12-11 |
-| Gemini 2 Eye-to-Hand Calibration | [projects/eye-to-hand-calibration](https://github.com/wangzhe1469420601/codex-git/tree/projects/eye-to-hand-calibration) | [`54af036`](https://github.com/wangzhe1469420601/codex-git/commit/54af036de5b5957c74668ab902ba8b8cd8932c04) | 2026-12-11 |
+| Gemini 2 Eye-to-Hand Calibration | [projects/eye-to-hand-calibration](https://github.com/wangzhe1469420601/codex-git/tree/projects/eye-to-hand-calibration) | [`0a4f393`](https://github.com/wangzhe1469420601/codex-git/commit/0a4f3935c0292893d2b15a5e264445c938b5810e) | 2026-12-11 |
 
 The arms branch preserves 30 existing commits. Its source, tests, configuration, and version records are available in that branch. Uncommitted local work is not included in this synchronization.
 
-The eye-to-hand project contains a live Gemini 2 RGB-D preflight, calibration and coordinate-conversion tools, and 41 passing offline tests. Physical paired-pose calibration and grasp accuracy validation are pending. Raw scene images and depth arrays remain local.
+The eye-to-hand project contains a live Gemini 2 RGB-D preflight, calibration and coordinate-conversion tools, and 53 passing offline tests. Physical paired-pose calibration and grasp accuracy validation are pending. Raw scene images and depth arrays remain local.
 
 Normal updates are validated locally, committed, pushed to the corresponding project branch, and checked against the remote commit. Credentials, `.env` files, private device backups, and local environments must remain outside the repository.
