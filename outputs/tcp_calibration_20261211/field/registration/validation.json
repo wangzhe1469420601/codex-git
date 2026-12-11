@@ -1,0 +1,331 @@
+{
+  "checks": [
+    {
+      "name": "source_frame_hashes",
+      "passed": true,
+      "detail": "All 12 source NPZ match camera.json SHA256."
+    },
+    {
+      "name": "distortion_roundtrip",
+      "passed": true,
+      "detail": 9.323013879825752e-13
+    },
+    {
+      "name": "accepted_values_remain_null",
+      "passed": true,
+      "detail": "No candidate is promoted to measured calibration."
+    },
+    {
+      "name": "image_left_is_G_left__upper_bearings_SE3",
+      "passed": true,
+      "detail": "Proper rotation, translation in mm."
+    },
+    {
+      "name": "image_left_is_G_left__upper_bearings_reprojection",
+      "passed": true,
+      "detail": {
+        "recomputed_rms_px": 7.435654051256456
+      }
+    },
+    {
+      "name": "image_left_is_G_left__upper_bearings_CAD_links",
+      "passed": true,
+      "detail": [
+        43.19999999999997,
+        43.19999999999813,
+        43.200000000000024,
+        43.19999999999946
+      ]
+    },
+    {
+      "name": "image_left_is_G_right__upper_bearings_SE3",
+      "passed": true,
+      "detail": "Proper rotation, translation in mm."
+    },
+    {
+      "name": "image_left_is_G_right__upper_bearings_reprojection",
+      "passed": true,
+      "detail": {
+        "recomputed_rms_px": 7.75560910585329
+      }
+    },
+    {
+      "name": "image_left_is_G_right__upper_bearings_CAD_links",
+      "passed": true,
+      "detail": [
+        43.20000000000003,
+        43.199999999999264,
+        43.19999999999999,
+        43.19999999999848
+      ]
+    },
+    {
+      "name": "image_left_is_G_left__upper_link_bearings_SE3",
+      "passed": true,
+      "detail": "Proper rotation, translation in mm."
+    },
+    {
+      "name": "image_left_is_G_left__upper_link_bearings_reprojection",
+      "passed": true,
+      "detail": {
+        "recomputed_rms_px": 7.781709515983871
+      }
+    },
+    {
+      "name": "image_left_is_G_left__upper_link_bearings_CAD_links",
+      "passed": true,
+      "detail": [
+        43.199999999999925,
+        43.199999999997864,
+        43.20000000000002,
+        43.199999999999626
+      ]
+    },
+    {
+      "name": "image_left_is_G_left__lower_link_bearings_SE3",
+      "passed": true,
+      "detail": "Proper rotation, translation in mm."
+    },
+    {
+      "name": "image_left_is_G_left__lower_link_bearings_reprojection",
+      "passed": true,
+      "detail": {
+        "recomputed_rms_px": 7.781709515986942
+      }
+    },
+    {
+      "name": "image_left_is_G_left__lower_link_bearings_CAD_links",
+      "passed": true,
+      "detail": [
+        43.19999999999994,
+        43.199999999997864,
+        43.200000000000024,
+        43.199999999999626
+      ]
+    },
+    {
+      "name": "image_left_is_G_right__upper_link_bearings_SE3",
+      "passed": true,
+      "detail": "Proper rotation, translation in mm."
+    },
+    {
+      "name": "image_left_is_G_right__upper_link_bearings_reprojection",
+      "passed": true,
+      "detail": {
+        "recomputed_rms_px": 7.860149642188801
+      }
+    },
+    {
+      "name": "image_left_is_G_right__upper_link_bearings_CAD_links",
+      "passed": true,
+      "detail": [
+        43.200000000000024,
+        43.19999999999925,
+        43.19999999999999,
+        43.19999999999852
+      ]
+    },
+    {
+      "name": "image_left_is_G_right__lower_link_bearings_SE3",
+      "passed": true,
+      "detail": "Proper rotation, translation in mm."
+    },
+    {
+      "name": "image_left_is_G_right__lower_link_bearings_reprojection",
+      "passed": true,
+      "detail": {
+        "recomputed_rms_px": 7.86014964219033
+      }
+    },
+    {
+      "name": "image_left_is_G_right__lower_link_bearings_CAD_links",
+      "passed": true,
+      "detail": [
+        43.200000000000024,
+        43.19999999999924,
+        43.19999999999999,
+        43.19999999999851
+      ]
+    },
+    {
+      "name": "CAD_surface_planes_1",
+      "passed": true,
+      "detail": {
+        "G_z_bounds_mm": [
+          -16.957566461050476,
+          -15.457566461047577
+        ],
+        "plane_z_mm": [
+          -15.457566461048941,
+          -16.95756646104894
+        ]
+      }
+    },
+    {
+      "name": "CAD_surface_planes_2",
+      "passed": true,
+      "detail": {
+        "G_z_bounds_mm": [
+          -16.957566461051385,
+          -15.45756646104843
+        ],
+        "plane_z_mm": [
+          -15.457566461049964,
+          -16.957566461049964
+        ]
+      }
+    },
+    {
+      "name": "CAD_surface_planes_3",
+      "passed": true,
+      "detail": {
+        "G_z_bounds_mm": [
+          -4.957566461052124,
+          -3.45756646104968
+        ],
+        "plane_z_mm": [
+          -3.457566461050874,
+          -4.957566461050874
+        ]
+      }
+    },
+    {
+      "name": "CAD_surface_planes_4",
+      "passed": true,
+      "detail": {
+        "G_z_bounds_mm": [
+          -4.957566461048657,
+          -3.457566461045758
+        ],
+        "plane_z_mm": [
+          -3.457566461047179,
+          -4.957566461047179
+        ]
+      }
+    },
+    {
+      "name": "CAD_surface_planes_5",
+      "passed": true,
+      "detail": {
+        "G_z_bounds_mm": [
+          -10.957566461049623,
+          -9.45756646104519
+        ],
+        "plane_z_mm": [
+          -10.95756646104735,
+          -9.45756646104735
+        ]
+      }
+    },
+    {
+      "name": "CAD_surface_planes_6",
+      "passed": true,
+      "detail": {
+        "G_z_bounds_mm": [
+          -10.957566461052636,
+          -9.45756646104985
+        ],
+        "plane_z_mm": [
+          -9.45756646105184,
+          -10.95756646105184
+        ]
+      }
+    },
+    {
+      "name": "finalize_evidence.py_explicit_LF_writes",
+      "passed": true,
+      "detail": "Every write_text explicitly uses LF."
+    },
+    {
+      "name": "inspect_features.py_explicit_LF_writes",
+      "passed": true,
+      "detail": "Every write_text explicitly uses LF."
+    },
+    {
+      "name": "solve_candidates.py_explicit_LF_writes",
+      "passed": true,
+      "detail": "Every write_text explicitly uses LF."
+    },
+    {
+      "name": "scripts_parse",
+      "passed": true,
+      "detail": "All local Python sources parse without writing bytecode."
+    },
+    {
+      "name": "local_text_files_LF",
+      "passed": true,
+      "detail": [
+        "cad_surface_sections.json",
+        "feature_inspection.json",
+        "finalize_evidence.py",
+        "inspect_features.py",
+        "INTERFACE.md",
+        "PLAN.md",
+        "registration_result.json",
+        "REPORT.md",
+        "RUN_NOTES.md",
+        "solve_candidates.py",
+        "validation.json"
+      ]
+    }
+  ],
+  "all_checks_pass": true,
+  "meaning": "Numerical consistency and artifact checks only. Physical registration failed; no hardware acceptance.",
+  "python_dependencies": {
+    "numpy": "2.5.5",
+    "opencv": "5.1.0",
+    "scipy_used": false
+  },
+  "observation_regions_original_pixels": [
+    {
+      "id": "A",
+      "xyxy": [
+        580,
+        357,
+        731,
+        396
+      ],
+      "purpose": "Rear fixed pivots: expose full rings"
+    },
+    {
+      "id": "B",
+      "xyxy": [
+        610,
+        397,
+        702,
+        435
+      ],
+      "purpose": "Front fixed pivots: bracket occlusion"
+    },
+    {
+      "id": "C",
+      "xyxy": [
+        500,
+        389,
+        586,
+        456
+      ],
+      "purpose": "Left moving pivots and layer side view"
+    },
+    {
+      "id": "D",
+      "xyxy": [
+        733,
+        380,
+        812,
+        450
+      ],
+      "purpose": "Right moving pivots; reject background"
+    },
+    {
+      "id": "E",
+      "xyxy": [
+        612,
+        330,
+        696,
+        410
+      ],
+      "purpose": "Body side/normal identity, CAD feature"
+    }
+  ]
+}
