@@ -8,6 +8,7 @@ No current gripper angle enters this body-fixed HOME reference calculation.
 from __future__ import annotations
 
 import hashlib
+import copy
 import json
 import math
 from pathlib import Path
@@ -161,6 +162,10 @@ def evaluate_calibration(record):
                        'message': 'Transform source must match wrist_cad_frame.name'})
     status = 'invalid' if any(issue['code'] == 'invalid' for issue in issues) else 'incomplete' if issues else 'complete'
     report = _report(status, issues)
+    # Nominal annotations are displayed as declarations, never supplied to the
+    # HOME reference or transform inputs. Preserve their explicit non-HOME label.
+    report['cad_nominal_reference'] = copy.deepcopy(record.get('cad_reference')) if isinstance(record, dict) else None
+    report['cad_reference_used_for_transform'] = False
     for path in evidence_paths:
         kind, reference = values.get(path + '.source.kind'), values.get(path + '.source.reference')
         if kind is not None:

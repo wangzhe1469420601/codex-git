@@ -1,0 +1,86 @@
+{
+  "schema": "tcp-cad-measurements/1",
+  "execution": "本文件仅定义以后由主agent安排的现场测量，不授权当前子agent接触设备或运动",
+  "items": [
+    {
+      "id": "reference_choice",
+      "value": null,
+      "fields": ["fixed_tcp.reference_choice", "fixed_tcp.orientation_selected"],
+      "required_for_fixed_tcp": true,
+      "start": "中央1.5mm指片最前端小平面左侧几何中心，或末端直齿谷平面左侧中心",
+      "end": "右侧完全同名、同高度、同前后位置的几何中心",
+      "direction": "跨指方向G.Y；左右坐标取中点，TCP轴向另行声明",
+      "method": "在实物上确认对应面存在且可重复定位，给左右参考标记拍照编号；用量具或三维测量定位该面边界后取几何中心。候选选择由主agent/用户确认。若选择实际接触点，必须另测垫层/套筒偏移，不能沿用金属候选。建议TCP方向与G平行仅是一项待确认定义。"
+    },
+    {
+      "id": "original_home_reference",
+      "value": null,
+      "fields": ["fixed_tcp.q_home_rad", "mechanism.q_home_rad", "fixed_tcp.reference_in_G_at_home_mm"],
+      "required_for_fixed_tcp": true,
+      "start": "原HOME ID1=2514时左、右前固定支点轴线（G=[65.935744,±10.5,z]）",
+      "end": "同侧前活动支点轴线；或直接测所选左右指端参考点",
+      "direction": "每侧量有符号前向ΔX及向外ΔY；左侧向外为+G.Y，右侧为-G.Y",
+      "method": "在主agent另行授权并确认原HOME状态后，记录ID1目标/反馈及完整HOME记录版本。以带比例尺的正交俯视或三维探针定位孔/轴中心，计算q_left=atan2(ΔX,ΔY)、q_right=atan2(ΔX,-ΔY)。两侧分别测，不先假设对称；单一开口宽度只有cos(q)，无法识别正负支路。也可直接在G中测两参考点并取中点，该方法不依赖完整开度模型。至少重复3次，给范围/标准差；现场重复运动由主agent另行授权。"
+    },
+    {
+      "id": "wrist_program_alignment",
+      "value": null,
+      "fields": ["transforms.T_Wr_Wc", "transforms.T_Wc_Wr"],
+      "required_for_fixed_tcp": true,
+      "start": "程序Wr原点和其三根正向基轴；必须先由程序源码定义到可测基座/腕轴",
+      "end": "实物腕旋转轴中心O_Wc及双耳/支架上的至少3个不共线基准点",
+      "direction": "先定义Wr中的X/Y/Z正向，再测O_Wc坐标；从轴上点P0指向P1定义腕轴正向，从支架向指端定义工具前向",
+      "method": "用同一外部测量坐标系量腕两端同轴特征中心（取两安装面间中点）及支架基准点，拟合刚体旋转和平移；用程序该静态姿态的Wr基准将外部坐标变换到Wr。若Wr本身没有可验证物理基准，该变换继续null。记录腕编码器读数、静态姿态和安装相位。若以后使用多个腕姿态验证符号/零偏，须由主agent单独授权；45°舵盘装配调整不进入编码器零点假设。"
+    },
+    {
+      "id": "program_tool_basis",
+      "value": null,
+      "fields": ["transforms.tool_frame_offset_tool_axes_mm", "transforms.T_Wr_TCP_fixed"],
+      "required_for_fixed_tcp": true,
+      "start": "程序工具offset所属原点O及basis B=[bX bY bZ]，各列须在同一Wr坐标中表达",
+      "end": "原HOME已测得的所选参考点中点P_HOME",
+      "direction": "先求Wr中的向量v=P_HOME-O，再投影到程序工具轴，offset=B^T*v（仅当B为正交右手基）",
+      "method": "由程序agent核对offset实际使用的基轴及origin语义，将三根轴画在离线预览中，核验正向与安装标记。用测定的T_Wr_Wc和T_Wc_G合成HOME点；若basis还含定义上的固定旋转，显式乘入。保存完整矩阵、原点和版本，不能把Wc三元组直接填进offset。"
+    },
+    {
+      "id": "physical_mount_and_shape",
+      "value": null,
+      "fields": ["finger_dimensions.custom_sleeve_or_pad_offset_mm", "finger_dimensions.physical_shape_match_verified", "mechanism.physical_verified", "mechanism.side_symmetry_physical_verified"],
+      "required_for_fixed_tcp": true,
+      "start": "同侧前固定孔轴到前活动孔轴、后固定孔轴到后活动孔轴；舵盘安装面；原金属参考面",
+      "end": "各对应孔轴；支架耳内安装面；实物新增垫层/套筒参考面",
+      "direction": "连杆在G.XY平面量孔心距，安装间隙沿腕轴G.Y量，垫层偏移分别量G.X/Y/Z",
+      "method": "确认四根杆是否与CAD相同，分别量43.2mm孔心距及前后支点21mm前向/21mm侧向分量。安装侧用塞尺/深度尺测耳内面到舵盘面距离，确认是否有垫片或形变。用卡尺/探针量金属参考到新接触参考的三维差；无附加件时记录照片和0向量，未经核查不得填0。检查左右指片轮廓、高度与CAD是否对应；不采用历史混合零件的旧指尖尺寸。"
+    },
+    {
+      "id": "tick_to_link_angle",
+      "value": null,
+      "fields": ["mechanism.servo_tick_to_q", "mechanism.saved_cad_servo_tick"],
+      "required_for_fixed_tcp": false,
+      "start": "一个已授权姿态的ID1读数n及该姿态固定支点轴",
+      "end": "同姿态活动支点轴；至少另外两个已授权姿态的对应记录",
+      "direction": "角度按q定义，增量由n增加时实测q的变化决定",
+      "method": "若后续需要开度模型，再同步记录n、q_left、q_right和前后位移。拟合q(n)并检查是否线性、是否有减速/齿轮比例及零偏，不假定4096tick或直接1:1。保存CAD对应n仅在测得q=0且该姿态在许可范围内时记录；无法达到则继续null。原HOME固定TCP可用直接测点完成，无需为补此字段扩大行程。"
+    },
+    {
+      "id": "range_and_backlash",
+      "value": null,
+      "fields": ["mechanism.allowed_motion_range_rad", "mechanism.gear_backlash_rad"],
+      "required_for_fixed_tcp": false,
+      "start": "主agent批准的已有有效开度边界及同一目标读数的两种接近方向",
+      "end": "对应实测支点角度和指端参考位置",
+      "direction": "q按向前折入为正；回差为相同读数、相反接近方向下q或参考点的差",
+      "method": "只在单独授权范围内检查已有上下界和机械间隙；不由本CAD采样角或厂家开口数字推断安全行程，不用碰撞寻找极限。记录两个接近方向的重复结果。此项用于模型动态应用；当前固定TCP冻结不依赖实时开度跟随。"
+    },
+    {
+      "id": "optional_arm_dimensions",
+      "value": null,
+      "fields": ["optional_arm_dimensions.verified_from_step"],
+      "required_for_fixed_tcp": false,
+      "start": "肩旋转轴线中心、肘旋转轴线中心，以及官方图纸定义的30mm偏置起点",
+      "end": "肘旋转轴线中心、腕旋转轴线中心，以及该偏置终点",
+      "direction": "先取得236.82/30/215.99对应的官方尺寸定义，再分别量真实轴线间距离和指定轴向投影",
+      "method": "本次未提取肩肘，三个数只作为用户提出的待核查参考。后续从完整arm STEP圆柱轴和官方尺寸图逐项对应；不能把包围盒长度、轴向投影或控制器连杆参数互相替代。"
+    }
+  ]
+}

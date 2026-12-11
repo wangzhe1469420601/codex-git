@@ -1,0 +1,122 @@
+{
+  "schema": "tcp-source-check/1",
+  "date": "2026-12-11",
+  "cad_directory": "D:\\codex\\机械臂\\交付CAD\\RoArm-M2-S_Gripper-A_双侧安装_2026-12-11",
+  "cad_manifest_verified": true,
+  "cad_files": {
+    "01-带基座总装图.png": {
+      "bytes": 210242,
+      "sha256": "58952324c0dd5ad69d88d59cbae805aaa72e14a62b30cc9e4a30041ebea3f078"
+    },
+    "02-末端连接与孔位图.png": {
+      "bytes": 285439,
+      "sha256": "4a0462b8166cd9392782d1f00419b11bba744ed993cb4a2d3db01b0253cfa3f0"
+    },
+    "03-实机与CAD对照图.png": {
+      "bytes": 413267,
+      "sha256": "500df46a367287419b21cd0f190d9c28d5619adbd8007d0f32b9d59dffef4a9e"
+    },
+    "assembly-verification.json": {
+      "bytes": 4877,
+      "sha256": "f32504cfd29820c57deb8c1a7c38d7600f4a2619c463d0ec8f19cc08dcfa139c"
+    },
+    "delivery-verification.json": {
+      "bytes": 2116,
+      "sha256": "5a0f7a0a5c87c9c70f3f8191c011f62c8a11392d288c97421fcae250e381e32d"
+    },
+    "README.md": {
+      "bytes": 4976,
+      "sha256": "71291183c7e21f3f1fd32b0849e273ab4d194c0e120b0dc3f4a8df72e3183e9e"
+    },
+    "render-mesh-notes.json": {
+      "bytes": 279,
+      "sha256": "279ac7e6a410d0c027aa7126105c1e3c0ffb3197b2fb6f33eea15b1ab58ae858"
+    },
+    "RoArm-M2-S_Gripper-A_实机连接参考装配图.pdf": {
+      "bytes": 442234,
+      "sha256": "a495271f25c581bdd8a6c880f8e566f33337f66bdf9cf2f991e7ef7b6a8555d7"
+    },
+    "RoArm-M2-S_Gripper-A_带基座总装.step": {
+      "bytes": 147700530,
+      "sha256": "3ccac950c3e1382795687df1a1ed0c72008dfe087417ed1f80f83a38d1ee4aac"
+    },
+    "RoArm-M2-S_Gripper-A_末端连接详图.step": {
+      "bytes": 35380308,
+      "sha256": "f0d538018c860c50950f8d73605eab543ac63c0cb844f482877934dc8bf3e8e8"
+    },
+    "supplier-shape-check.json": {
+      "bytes": 601,
+      "sha256": "e28bf64103677dc196a282a6264f9b46592f11798e0327fec8e3ca56fe6e60e8"
+    },
+    "总装预览.png": {
+      "bytes": 68693,
+      "sha256": "2995e5b70cfae10fb6f5870c43a28d359e803ae34c11ed397638a51d657aab9f"
+    },
+    "末端安装预览.png": {
+      "bytes": 20860,
+      "sha256": "f283278eaec15841560e0015d9d87685bfdbceb11af75cc026d340c5b286a4cb"
+    }
+  },
+  "control_directory": "D:\\arms\\outputs\\angle_control_20261211",
+  "control_baseline_sha256": {
+    "launch.ps1": "86040a26c501f420650779e9754d0aabf1142aac03205b340aa2d72dd71002e3",
+    "main.py": "605bbf8cec1acdc78c52892eac8d7d3d66e523c44d9d1462eb5c33e9fa2cc5e3",
+    "README.md": "450e33417b5641ef9f177a4e694393adab0ae58fb061291f41233dd782049fb4",
+    "requirements-dev.txt": "79fcf6d8599cf488527ed37f5bc267fb22cebe70795f0945edf84cc14c3c1c16",
+    "requirements.txt": "e2926723394b9f0257dfdf54d7a80ed791f6c08c98a0a31d45a48fedcc4e474f",
+    "app/cli.py": "787d442c64263728c16c14471f25eaf8beca60a7371894a45b2c63322404b1b7",
+    "app/controller.py": "8a4b2ca93b5b3f59a10fb53990c1a98323a42d22e224776ed14b8798aaac6ad6",
+    "app/drivers.py": "360cc40b8c30cdde0e9eb1e204d6297b663e3dcc3aaab6be46636ba36d133db9",
+    "app/DRIVER_DELIVERY.md": "5a18d2b907c2bfea6e30a059102ac5a2daf46a130cbaa9b11e16cc187633e71c",
+    "app/gui.py": "da7a3fe1df339b78e366b3df6106aa20447c23e03b5ef22acc87ed8e7004bc83",
+    "app/mock_driver.py": "c49ed1eba7ed8aed1202216851a502dc873defc3b5d40343fdf93c2bb2eb1204",
+    "app/model.py": "249b7eafbb4037fa97fc66eddcd57065365d68a5b2f2a03d84430c471940d613",
+    "app/MODEL_DELIVERY.md": "bed9b01e15918caf7127e572df14a2d50c4e7bc3be16ab0f013c454fb68f9cb4",
+    "app/REVIEW.md": "2eeacf0c795019d5e45b81d644fffc826396f8a773ff4645d1b7a5dc1d9b6854",
+    "app/tool_control.py": "112a6a4c26fd17d4af660454e92fcc4fc5676b58a17dc79c0e561cf0c322dfe1",
+    "app/tool_frame.py": "553c4b8f8a98877e0c6ee000d0e84bc5f73b55a6e3d82dc1c5bbd41de34d7820",
+    "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "config/arm.json": "2140f0f45309f58dff00b9fe42391de30dc89684b08b2dfa8d41dd0e8c570a74",
+    "config/README.md": "cb8b9005167a839544cf7d9dd05c3aa727b2e7616b744792f616d13df80c95d7",
+    "config/tool_frame.json": "0734a916eaadac43661af342d7420a3a59402dea0e2f3a8d21336e9825b66f4b",
+    "config/tool_frame_simulation.json": "51c33b619640fc9d9f06ece9a03a1e2c343fc0963ab1f0e98b89a69758ee8401",
+    "docs/tool-frame-delivery.md": "e7770e3f4bdd92f2acd22e36a6d9e68041fbf9958af742dbfef84486ebaa254a",
+    "docs/tool-frame-deputy-plan.md": "1149ba9882ffecd966d412fb8e9e82b8f0b43ee3444d1c492fc237662ed45c26",
+    "docs/tool-frame-main-plan.md": "246443575409b676ef7b82dc029a4bfda42f625e218bc73dad70e15d49757b01",
+    "reports/archive.json": "406aa981e3626a9465d8cb725d98f6868f1d9cc699b87d6522e94ab18e11b900",
+    "reports/cli-verification-initial.json": "c10110ac61425ae86092f256fa1e109a9638c229ed9e713ce6fb79fb122a37b5",
+    "reports/cli-verification.json": "305377cfb28045e3cad14d1aee8462d0258234abea3fa3f76de88716030014bb",
+    "reports/delivery.json": "de3c2818eb4c9db011139e7c30fc57ae88614f8e5bbedfa19b5ea9580c53da0a",
+    "reports/mock-demo.json": "cc6c6db776345635335cf83f40eff7fe961e7b5898844abf005520a9e6fb0266",
+    "reports/plan.md": "5bfb1db6de0ba0b4e2f94933b269e00f1e73453c9435b5c9ff90e080727526da",
+    "reports/runtime-sources.json": "f3ef02fc9e3891cd35e7b4a86e6ce37282ad2e9bb12dbc006eb6ccae41b43049",
+    "reports/tool-frame-simulation.json": "9c5c3034ec9e9c65258b4f4f69bada1c79b74a9ea542d6891ff29338a7083f5f",
+    "reports/tool-frame-verification.json": "c7d3ce105f26e41ea5e211074dafd971313b0dbdc055b098bc299f8f82f1d3b6",
+    "tests/test_controller.py": "c5fdae04fe7a6d962caff8351b32b35a13deabd70d8c92e47d77e15a51b8c612",
+    "tests/test_gui.py": "73fb032847905f885f4cc3ef26279ae2ad59d409e44c6f6ef793d6b092fe6fa3",
+    "tests/test_hardware_driver.py": "c61f809949b4681c914cd223de325b2144db97825d21aa03549ab775e65921e0",
+    "tests/test_home_feedback.py": "da3a2fc3478c46188bf055c9244685dfc3a1ce05afbbc95896b11cad4ca70254",
+    "tests/test_mock_driver.py": "f373e67c43146dc86105b436cb1a3654b164b9acc0d453b875d4bc8dee67ea9a",
+    "tests/test_model.py": "7c115d68c7fdfd4b1576061e14a747b128144cff574554260a5f99224d609db3",
+    "tests/test_tool_cli.py": "6a7fdf09dd1bdfb9f6443625a34d377edc3c3ff7e6105f63e98df060e1b2b623",
+    "tests/test_tool_controller.py": "2c0e856719b4cb33392ae884edb24c9d7eb70da98aba6f86817aeff0c9fb753b",
+    "tests/test_tool_driver.py": "30f3ba97fb7a92198d252a8435c993ab535ea73476a12943e41759c84f371bae",
+    "tests/test_tool_frame.py": "619b6699e5cbef19fe1ab4fab1cbb6c36a1be98bbf3355d9a822c50350aaaf40",
+    "tests/test_tool_gui.py": "d688fd191d9bcaba1623f96fa3d2b505c50b68a9ea4317adb0ead75f09b3a4b2",
+    "tests/test_tool_mock.py": "0080e31866cd2d1c7b70014d1815d64aca5ef5e708087fee6d606e155f58d154",
+    "tools/validate_tool_simulation.py": "5fe13a1b18984c364538c573ef03aa83d382f7b11c54b0078656bd91cdc6342a",
+    "runtime/arm_absolute_client/home.py": "22ecac6508b18613f94ff2d7522ff69d5482855316ade7d863d0edf3fc36ff50",
+    "runtime/arm_absolute_client/protocol.py": "4b140ca4ccfbbc80a204904c6faae09f7b8a906b5d23b92da1a7dc730e4a8a73",
+    "runtime/arm_absolute_client/runner.py": "143b0b3e70c5a4f5643a51d194b957faae40a3ce0c7152e06f8e73489f0a475d",
+    "runtime/arm_absolute_client/transport.py": "822b8fa3ad6158377e0f9c24e32e49025be5bd0e7574619821d02dbe4a62e676",
+    "runtime/arm_absolute_client/__init__.py": "4900344b63fd00d36e9a3e0bceb6d00947af9eff44fc59c4a4bbf24a6223da7b",
+    "runtime/control/manual.py": "82883ffad0ea8903fcea30fb78f0bd167af6f91e6cc2c31e64d06938316b6b1e",
+    "runtime/control/REVIEW.md": "516edded9bf7e2664e6f0e1a2b335df860760f6a825c1c593774198b2ac39dde",
+    "runtime/control/service.py": "df5db56bc4dabf1f52f5ce6612222943f4f3c6b88287d0bf8ed52f7d3619fff9",
+    "runtime/control/SERVICE_DELIVERY.md": "ecde05b79df21a0106eba7711817173352420e52fbc5d4e3a434232ef02b306a",
+    "runtime/control/__init__.py": "7f243f92d6f8deea220c047675b77b8877212cc6d49c413475e66bfbe68f1fd2",
+    "reports/dev9-feedback-fix/verification.json": "7d3f4f887908065ee331095681250398e72ce73b92c0e53629af7879c4820535",
+    "reports/dev9-feedback-fix/修复报告.md": "dd11d17cd79c3c5e344241d62e0a79faeb2002c9c8995009e70abec36e0f0fff"
+  },
+  "hardware_access": false
+}

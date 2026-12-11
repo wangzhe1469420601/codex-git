@@ -1,0 +1,142 @@
+{
+  "delivered_detail": [
+    {
+      "name": "Retained_wrist",
+      "path": [
+        "RoArm-M2-S with Gripper-A - nominal retrofit",
+        "Retained_wrist"
+      ],
+      "bounds": [
+        89.22892284120181,
+        -61.24975482071019,
+        273.02410255886997,
+        278.08371217110005,
+        -20.29975472070984,
+        308.7816690199205
+      ],
+      "volume": 55485.583585112385,
+      "solid_count": 17
+    },
+    {
+      "name": "02_Retained_wrist_output_horns_clocked_45deg",
+      "path": [
+        "RoArm-M2-S with Gripper-A - nominal retrofit",
+        "02_Retained_wrist_output_horns_clocked_45deg"
+      ],
+      "bounds": [
+        258.37200816336997,
+        -58.14975482071071,
+        280.674102558866,
+        277.572008163384,
+        -20.89975482070925,
+        299.87410255887403
+      ],
+      "volume": 1323.477100384446,
+      "solid_count": 2
+    },
+    {
+      "name": "03_Gripper-A_original_67_solid_instances",
+      "path": [
+        "RoArm-M2-S with Gripper-A - nominal retrofit",
+        "03_Gripper-A_original_67_solid_instances"
+      ],
+      "bounds": [
+        255.63441009630998,
+        -119.83975964070018,
+        259.8165313283599,
+        376.50775455481073,
+        41.560240359279,
+        322.37409778941
+      ],
+      "volume": 76715.94356515979,
+      "solid_count": 67
+    },
+    {
+      "name": "04_User_confirmed_8_screw_heads_only_no_thread_length",
+      "path": [
+        "RoArm-M2-S with Gripper-A - nominal retrofit",
+        "04_User_confirmed_8_screw_heads_only_no_thread_length"
+      ],
+      "bounds": [
+        258.22200816338,
+        -62.74975482071,
+        280.52410255887,
+        277.72200816338,
+        -15.52975482071,
+        300.02410255887
+      ],
+      "volume": 514.381107293259,
+      "solid_count": 8
+    }
+  ],
+  "delivered_assembly": [
+    {
+      "name": "01_Retained_arm_with_base",
+      "path": [
+        "RoArm-M2-S with Gripper-A - nominal retrofit",
+        "01_Retained_arm_with_base"
+      ],
+      "bounds": [
+        -34.01656287444,
+        -81.06975482069039,
+        -234.600302895505,
+        278.08371217110005,
+        4.1502451793171495,
+        308.7816690199205
+      ],
+      "volume": 409489.67991716875,
+      "solid_count": 711
+    },
+    {
+      "name": "02_Retained_wrist_output_horns_clocked_45deg",
+      "path": [
+        "RoArm-M2-S with Gripper-A - nominal retrofit",
+        "02_Retained_wrist_output_horns_clocked_45deg"
+      ],
+      "bounds": [
+        258.37200816336997,
+        -58.14975482071071,
+        280.674102558866,
+        277.572008163384,
+        -20.89975482070925,
+        299.87410255887403
+      ],
+      "volume": 1323.477100384446,
+      "solid_count": 2
+    },
+    {
+      "name": "03_Gripper-A_original_67_solid_instances",
+      "path": [
+        "RoArm-M2-S with Gripper-A - nominal retrofit",
+        "03_Gripper-A_original_67_solid_instances"
+      ],
+      "bounds": [
+        255.63441009630998,
+        -119.83975964070018,
+        259.8165313283599,
+        376.50775455481073,
+        41.560240359279,
+        322.37409778941
+      ],
+      "volume": 76715.94356515979,
+      "solid_count": 67
+    },
+    {
+      "name": "04_User_confirmed_8_screw_heads_only_no_thread_length",
+      "path": [
+        "RoArm-M2-S with Gripper-A - nominal retrofit",
+        "04_User_confirmed_8_screw_heads_only_no_thread_length"
+      ],
+      "bounds": [
+        258.22200816338,
+        -62.74975482071,
+        280.52410255887,
+        277.72200816338,
+        -15.52975482071,
+        300.02410255887
+      ],
+      "volume": 514.381107293259,
+      "solid_count": 8
+    }
+  ]
+}

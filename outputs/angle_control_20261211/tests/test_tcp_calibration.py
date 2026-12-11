@@ -18,6 +18,23 @@ ROOT = Path(__file__).resolve().parents[1]
 IDENTITY = [[1, 0, 0], [0, 1, 0], [0, 0, 1]]
 
 
+def test_nominal_cad_candidate_is_visible_but_never_fills_missing_home():
+    data = record()
+    data['home_reference']['left_tip_mm']['value'] = [None, None, None]
+    data['cad_reference'] = {
+        'status': 'cad_nominal_only', 'is_home_tcp': False,
+        'saved_cad_candidate_midpoint_Wc_mm': [108.535746, .384995, -10.207571]}
+    report = evaluate_calibration(data)
+    assert report['status'] == 'incomplete'
+    assert report['result'] is None
+    assert report['cad_nominal_reference']['is_home_tcp'] is False
+    assert report['cad_nominal_reference']['saved_cad_candidate_midpoint_Wc_mm'][0] == 108.535746
+    assert report['cad_reference_used_for_transform'] is False
+    assert report['hardware_available'] is False
+    report['cad_nominal_reference']['saved_cad_candidate_midpoint_Wc_mm'][0] = 0
+    assert data['cad_reference']['saved_cad_candidate_midpoint_Wc_mm'][0] == 108.535746
+
+
 def evidence(value, kind='cad'):
     return {'value': value, 'source': {'kind': kind, 'reference': 'test fixture only'}}
 

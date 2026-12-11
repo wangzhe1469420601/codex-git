@@ -1,0 +1,59 @@
+{
+  "status": "passed",
+  "source_sha256_verified": [
+    "source_gripper",
+    "delivered_assembly",
+    "delivered_detail",
+    "legacy_reader",
+    "legacy_build",
+    "legacy_report"
+  ],
+  "named_points_transform_checks": 12,
+  "right_handed_transforms": true,
+  "four_bar_closure_and_reference_motion_samples": [
+    {
+      "algebraic_angle_deg": 0,
+      "reference_centre_G_mm": [
+        108.53574445850342,
+        -3.787192781601334e-12,
+        -10.207566461051101
+      ],
+      "tip_reference_separation_mm": 87.85263727608897,
+      "is_authorized_motion": false
+    },
+    {
+      "algebraic_angle_deg": 30,
+      "reference_centre_G_mm": [
+        130.13574445850315,
+        -3.787192781601334e-12,
+        -10.207566461051101
+      ],
+      "tip_reference_separation_mm": 76.2772321630646,
+      "is_authorized_motion": false
+    },
+    {
+      "algebraic_angle_deg": -30,
+      "reference_centre_G_mm": [
+        86.93574445850368,
+        -3.787192781601334e-12,
+        -10.207566461051101
+      ],
+      "tip_reference_separation_mm": 76.2772321630646,
+      "is_authorized_motion": false
+    },
+    {
+      "algebraic_angle_deg": 60,
+      "reference_centre_G_mm": [
+        145.94804190199073,
+        -3.787192781601334e-12,
+        -10.207566461051101
+      ],
+      "tip_reference_separation_mm": 44.652637276089465,
+      "is_authorized_motion": false
+    }
+  ],
+  "opening_alone_cannot_resolve_signed_branch": true,
+  "home_tcp_remains_null": true,
+  "hardware_access": false,
+  "validation_scope": "STEP identity, analytic frame composition, four-bar geometry; no physical precision, collision or motion-limit claim"
+}

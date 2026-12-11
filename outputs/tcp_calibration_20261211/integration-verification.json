@@ -1,0 +1,220 @@
+{
+  "date": "2026-12-11",
+  "status": "passed",
+  "default_cli_exit_code": 1,
+  "default_record_status": "incomplete",
+  "missing": [
+    "home_reference.left_tip_mm.value",
+    "home_reference.right_tip_mm.value",
+    "cad_to_program_wrist.rotation.value",
+    "cad_to_program_wrist.translation_mm.value",
+    "home_reference.left_tip_mm.source.kind",
+    "home_reference.left_tip_mm.source.reference",
+    "home_reference.right_tip_mm.source.kind",
+    "home_reference.right_tip_mm.source.reference",
+    "cad_to_program_wrist.rotation.source.kind",
+    "cad_to_program_wrist.rotation.source.reference",
+    "cad_to_program_wrist.translation_mm.source.kind",
+    "cad_to_program_wrist.translation_mm.source.reference"
+  ],
+  "cad_geometry_embedded_consistently": true,
+  "home_tcp_remains_unknown": true,
+  "unchanged_control_contract_files": [
+    "app/controller.py",
+    "app/drivers.py",
+    "app/mock_driver.py",
+    "app/tool_frame.py",
+    "app/model.py",
+    "config/arm.json",
+    "config/tool_frame_simulation.json",
+    "runtime/arm_absolute_client/home.py",
+    "runtime/arm_absolute_client/protocol.py",
+    "runtime/arm_absolute_client/runner.py",
+    "runtime/arm_absolute_client/transport.py",
+    "runtime/arm_absolute_client/__init__.py",
+    "runtime/control/manual.py",
+    "runtime/control/REVIEW.md",
+    "runtime/control/service.py",
+    "runtime/control/SERVICE_DELIVERY.md",
+    "runtime/control/__init__.py"
+  ],
+  "hardware_access": false,
+  "default_calibration_report": {
+    "schema": "arm-tcp-calibration/1",
+    "status": "incomplete",
+    "issues": [
+      {
+        "path": "home_reference.left_tip_mm.value",
+        "code": "missing",
+        "message": "Required value is unknown"
+      },
+      {
+        "path": "home_reference.right_tip_mm.value",
+        "code": "missing",
+        "message": "Required value is unknown"
+      },
+      {
+        "path": "cad_to_program_wrist.rotation.value",
+        "code": "missing",
+        "message": "Required value is unknown"
+      },
+      {
+        "path": "cad_to_program_wrist.translation_mm.value",
+        "code": "missing",
+        "message": "Required value is unknown"
+      },
+      {
+        "path": "home_reference.left_tip_mm.source.kind",
+        "code": "missing",
+        "message": "Required value is unknown"
+      },
+      {
+        "path": "home_reference.left_tip_mm.source.reference",
+        "code": "missing",
+        "message": "Required value is unknown"
+      },
+      {
+        "path": "home_reference.right_tip_mm.source.kind",
+        "code": "missing",
+        "message": "Required value is unknown"
+      },
+      {
+        "path": "home_reference.right_tip_mm.source.reference",
+        "code": "missing",
+        "message": "Required value is unknown"
+      },
+      {
+        "path": "cad_to_program_wrist.rotation.source.kind",
+        "code": "missing",
+        "message": "Required value is unknown"
+      },
+      {
+        "path": "cad_to_program_wrist.rotation.source.reference",
+        "code": "missing",
+        "message": "Required value is unknown"
+      },
+      {
+        "path": "cad_to_program_wrist.translation_mm.source.kind",
+        "code": "missing",
+        "message": "Required value is unknown"
+      },
+      {
+        "path": "cad_to_program_wrist.translation_mm.source.reference",
+        "code": "missing",
+        "message": "Required value is unknown"
+      }
+    ],
+    "missing": [
+      "home_reference.left_tip_mm.value",
+      "home_reference.right_tip_mm.value",
+      "cad_to_program_wrist.rotation.value",
+      "cad_to_program_wrist.translation_mm.value",
+      "home_reference.left_tip_mm.source.kind",
+      "home_reference.left_tip_mm.source.reference",
+      "home_reference.right_tip_mm.source.kind",
+      "home_reference.right_tip_mm.source.reference",
+      "cad_to_program_wrist.rotation.source.kind",
+      "cad_to_program_wrist.rotation.source.reference",
+      "cad_to_program_wrist.translation_mm.source.kind",
+      "cad_to_program_wrist.translation_mm.source.reference"
+    ],
+    "source_kinds": [
+      "cad",
+      "configuration"
+    ],
+    "evidence_kind": "mixed",
+    "sources": [
+      {
+        "path": "wrist_cad_frame",
+        "kind": "cad",
+        "reference": "tool_geometry_cad.json sha256=5c9357e224134152fae02f3de66ac5b6eb195d8f61d5b6a46e87544fc1e3741d; frames.Wc, wrist.origin_C_mm"
+      },
+      {
+        "path": "home_reference.gripper_tick",
+        "kind": "configuration",
+        "reference": "app/model.py: HOME_TICKS[5] = 2514; original HOME gripper reference definition"
+      },
+      {
+        "path": "tool_rotation_in_cad",
+        "kind": "cad",
+        "reference": "tool_geometry_cad.json; nominal G axes in Wc only; physical installation still unmeasured"
+      }
+    ],
+    "result": null,
+    "offline_only": true,
+    "device_access": false,
+    "hardware_available": false,
+    "hardware_unavailable_reason": "tool_geometry_unverified",
+    "hardware_requirements": [
+      "physical_measurement_and_axis_commissioning",
+      "hardware_synchronized_trajectory_capability"
+    ],
+    "active_model_kind": "synthetic",
+    "active_model_tool_length_mm": 100,
+    "cad_nominal_reference": {
+      "geometry_file": "tool_geometry_cad.json",
+      "geometry_sha256": "5c9357e224134152fae02f3de66ac5b6eb195d8f61d5b6a46e87544fc1e3741d",
+      "status": "cad_nominal_only",
+      "is_home_tcp": false,
+      "wrist_origin_C_mm": [
+        267.9720081633801,
+        -39.52475482071529,
+        290.2741025588775
+      ],
+      "T_Wc_G": [
+        [
+          1,
+          0,
+          0,
+          1.932932946147048e-06
+        ],
+        [
+          0,
+          1,
+          0,
+          0.3849951799695077
+        ],
+        [
+          0,
+          0,
+          1,
+          -4.769463487264147e-06
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "saved_cad_candidate_midpoint_Wc_mm": [
+        108.53574639143562,
+        0.3849951799657205,
+        -10.207571230514588
+      ],
+      "saved_cad_candidate_point_separation_mm": 87.85263727608795,
+      "candidate_definition": "Central 1.5 mm finger plate front end face centroid; not selected physical TCP",
+      "link_length_mm": 43.199999999999505,
+      "p_ref_G_formula": "[108.535744458503 + 43.2*sin(q_home), 0, -10.207566461051]",
+      "q_home_rad": null,
+      "nominal_mounting_dimensions": {
+        "ear_inner_spacing_mm": 38.019999999999996,
+        "ear_plate_thickness_mm": 1.5,
+        "small_hole_diameter_mm": 3.2000000000001823,
+        "ear_centre_hole_diameter_mm": 10.79999735002972,
+        "bolt_circle_diameter_mm": 14.000004000000619,
+        "nominal_passive_gap_mm": 0.7699951799692499
+      },
+      "installation_topology": {
+        "kind": "user_confirmed",
+        "reference": "User photos and explicit identical mounting on both sides; four screws each side; no extra adapter plate"
+      },
+      "physical_axis_commissioning": "pending",
+      "physical_acceptance": "pending"
+    },
+    "cad_reference_used_for_transform": false,
+    "calibration_summary": "TCP标定：资料不完整；来源 cad/configuration；缺失12项。运动模型仍为 synthetic 100 mm，与CAD/实测资料独立；实机XYZ不可用。",
+    "record_sha256": "3c9fb6f2aa529aadf758d610f6f3da74238b5081f6e631ecc7a0e6ddd4c04252",
+    "record_path": "D:\\arms-worktrees\\tcp-01a26545\\outputs\\angle_control_20261211\\config\\tcp_measurements.json"
+  }
+}

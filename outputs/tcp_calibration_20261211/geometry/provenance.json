@@ -1,0 +1,26 @@
+{
+  "source_gripper": {
+    "path": "D:\\codex\\机械臂\\官方CAD\\微雪-RoArm-M2-Gripper-A-2026-12-11\\Gripper-A_STEP\\Gripper-A_带隔离柱 v1.step",
+    "sha256": "89e8443e44f0c5573b031b82d40d035d120788dc07f26d27c7092d6887c55c62"
+  },
+  "delivered_assembly": {
+    "path": "D:\\codex\\机械臂\\交付CAD\\RoArm-M2-S_Gripper-A_双侧安装_2026-12-11\\RoArm-M2-S_Gripper-A_带基座总装.step",
+    "sha256": "3ccac950c3e1382795687df1a1ed0c72008dfe087417ed1f80f83a38d1ee4aac"
+  },
+  "delivered_detail": {
+    "path": "D:\\codex\\机械臂\\交付CAD\\RoArm-M2-S_Gripper-A_双侧安装_2026-12-11\\RoArm-M2-S_Gripper-A_末端连接详图.step",
+    "sha256": "f0d538018c860c50950f8d73605eab543ac63c0cb844f482877934dc8bf3e8e8"
+  },
+  "legacy_reader": {
+    "path": "D:\\arms-worktrees\\gripper-cad-01a2645c\\outputs\\gripper_cad_20261211\\cad_common.py",
+    "sha256": "b0ad948eb0ec60d2dc17857232a0a08ae481223e7ee876c251c5eb1bbba37469"
+  },
+  "legacy_build": {
+    "path": "D:\\arms-worktrees\\gripper-cad-01a2645c\\outputs\\gripper_cad_20261211\\build_assembly.py",
+    "sha256": "927d88c5a8b6ca0e50bd723b963b30a34eb1ceae341ab60a673b42dc112de576"
+  },
+  "legacy_report": {
+    "path": "D:\\codex\\机械臂\\交付CAD\\RoArm-M2-S_Gripper-A_双侧安装_2026-12-11\\assembly-verification.json",
+    "sha256": "f32504cfd29820c57deb8c1a7c38d7600f4a2619c463d0ec8f19cc08dcfa139c"
+  }
+}

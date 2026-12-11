@@ -12,6 +12,8 @@
 !/collaboration/
 
 /outputs/*
+!/outputs/tcp_calibration_20261211/
+!/outputs/angle_control_20261211/
 !/outputs/robot_control/
 !/outputs/firmware/
 /outputs/robot_control/*

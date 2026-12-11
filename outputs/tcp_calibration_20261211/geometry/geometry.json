@@ -1,0 +1,820 @@
+{
+  "schema": "tcp-cad-geometry/1",
+  "units": {
+    "length": "mm",
+    "angle": "rad"
+  },
+  "hardware_access": false,
+  "hardware_xyz_ready": false,
+  "source_files": {
+    "source_gripper": {
+      "path": "D:\\codex\\机械臂\\官方CAD\\微雪-RoArm-M2-Gripper-A-2026-12-11\\Gripper-A_STEP\\Gripper-A_带隔离柱 v1.step",
+      "sha256": "89e8443e44f0c5573b031b82d40d035d120788dc07f26d27c7092d6887c55c62"
+    },
+    "delivered_assembly": {
+      "path": "D:\\codex\\机械臂\\交付CAD\\RoArm-M2-S_Gripper-A_双侧安装_2026-12-11\\RoArm-M2-S_Gripper-A_带基座总装.step",
+      "sha256": "3ccac950c3e1382795687df1a1ed0c72008dfe087417ed1f80f83a38d1ee4aac"
+    },
+    "delivered_detail": {
+      "path": "D:\\codex\\机械臂\\交付CAD\\RoArm-M2-S_Gripper-A_双侧安装_2026-12-11\\RoArm-M2-S_Gripper-A_末端连接详图.step",
+      "sha256": "f0d538018c860c50950f8d73605eab543ac63c0cb844f482877934dc8bf3e8e8"
+    },
+    "legacy_reader": {
+      "path": "D:\\arms-worktrees\\gripper-cad-01a2645c\\outputs\\gripper_cad_20261211\\cad_common.py",
+      "sha256": "b0ad948eb0ec60d2dc17857232a0a08ae481223e7ee876c251c5eb1bbba37469"
+    },
+    "legacy_build": {
+      "path": "D:\\arms-worktrees\\gripper-cad-01a2645c\\outputs\\gripper_cad_20261211\\build_assembly.py",
+      "sha256": "927d88c5a8b6ca0e50bd723b963b30a34eb1ceae341ab60a673b42dc112de576"
+    },
+    "legacy_report": {
+      "path": "D:\\codex\\机械臂\\交付CAD\\RoArm-M2-S_Gripper-A_双侧安装_2026-12-11\\assembly-verification.json",
+      "sha256": "f32504cfd29820c57deb8c1a7c38d7600f4a2619c463d0ec8f19cc08dcfa139c"
+    }
+  },
+  "convention": {
+    "vectors": "column",
+    "T_A_B": "p_A = T_A_B @ p_B; maps B coordinates to A",
+    "axes": "right-handed"
+  },
+  "frames": {
+    "C": "Delivered assembly STEP global frame, not controller base",
+    "S": "Official supplier Gripper-A STEP global frame; not body frame G",
+    "Wc": "Origin at wrist axis midway between horn mating planes; axes parallel C",
+    "G": "Origin midway between bracket ear centre-hole axes at inner faces; X forward, Y left, Z up in CAD nominal pose; axes parallel C",
+    "Wr": "Program wrist reference; installation and encoder mapping to Wc uncalibrated",
+    "TCP": "Selected reference midpoint frozen at original HOME ID1=2514; orientation to be chosen/measured"
+  },
+  "transforms": {
+    "T_C_S": [
+      [
+        0,
+        1,
+        0,
+        -201.0027218366199
+      ],
+      [
+        -1,
+        0,
+        0,
+        -25.151214820716262
+      ],
+      [
+        0,
+        0,
+        1,
+        5.67610255887746
+      ],
+      [
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "T_C_Wc": [
+      [
+        1,
+        0,
+        0,
+        267.9720081633801
+      ],
+      [
+        0,
+        1,
+        0,
+        -39.52475482071529
+      ],
+      [
+        0,
+        0,
+        1,
+        290.2741025588775
+      ],
+      [
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "T_C_G": [
+      [
+        1,
+        0,
+        0,
+        267.97201009631306
+      ],
+      [
+        0,
+        1,
+        0,
+        -39.13975964074578
+      ],
+      [
+        0,
+        0,
+        1,
+        290.274097789414
+      ],
+      [
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "T_Wc_G": [
+      [
+        1,
+        0,
+        0,
+        1.932932946147048e-06
+      ],
+      [
+        0,
+        1,
+        0,
+        0.3849951799695077
+      ],
+      [
+        0,
+        0,
+        1,
+        -4.769463487264147e-06
+      ],
+      [
+        0,
+        0,
+        0,
+        1
+      ]
+    ],
+    "T_Wr_Wc": null,
+    "T_Wc_Wr": null,
+    "T_Wr_TCP_fixed": null,
+    "tool_frame_offset_tool_axes_mm": null
+  },
+  "wrist": {
+    "origin_C_mm": [
+      267.9720081633801,
+      -39.52475482071529,
+      290.2741025588775
+    ],
+    "axis_C": [
+      0,
+      1,
+      0
+    ],
+    "axis_sign_note": "Geometric +C.Y convention only; positive encoder direction unknown",
+    "bracket_midpoint_C_mm": [
+      267.97201009631306,
+      -39.13975964074578,
+      290.274097789414
+    ],
+    "bracket_midpoint_Wc_mm": [
+      1.932932946147048e-06,
+      0.3849951799695077,
+      -4.769463487264147e-06
+    ],
+    "saved_horn_clocking_deg": 45,
+    "clocking_is_encoder_zero": false,
+    "two_sides_four_screws_each": "user-confirmed topology only"
+  },
+  "mounting": {
+    "planes": [
+      {
+        "name": "active_ear_inner",
+        "point_C_mm": [
+          274.8209897663692,
+          -58.14975964074034,
+          290.2740978876828
+        ],
+        "normal_C": [
+          0,
+          -1,
+          0
+        ],
+        "face_index": 3,
+        "area_mm2": 670.5808012789134,
+        "equation": "normal_C dot (p_C - point_C) = 0; normal sign is declared geometric convention"
+      },
+      {
+        "name": "passive_ear_inner",
+        "point_C_mm": [
+          274.82098976637064,
+          -20.129759640739962,
+          290.27409788768523
+        ],
+        "normal_C": [
+          0,
+          1,
+          0
+        ],
+        "face_index": 12,
+        "area_mm2": 670.580801279248,
+        "equation": "normal_C dot (p_C - point_C) = 0; normal sign is declared geometric convention"
+      },
+      {
+        "name": "bracket_gripper_contact",
+        "point_C_mm": [
+          291.41197655736,
+          -39.13975971911154,
+          290.27409759679495
+        ],
+        "normal_C": [
+          1,
+          0,
+          0
+        ],
+        "face_index": 14,
+        "area_mm2": 815.7815135936125,
+        "equation": "normal_C dot (p_C - point_C) = 0; normal sign is declared geometric convention"
+      }
+    ],
+    "ear_inner_spacing_mm": 38.019999999999996,
+    "ear_plate_thickness_mm": 1.5,
+    "ear_plate_thickness_status": "measured opposing source STEP plane separation",
+    "active_horn_mating_plane_y_C_mm": -58.14975482071071,
+    "passive_horn_mating_plane_y_C_mm": -20.89975482070925,
+    "nominal_passive_gap_mm": 0.7699951799692499,
+    "gap_is_prescribed_spacer": false,
+    "small_hole_diameter_mm": 3.2000000000001823,
+    "ear_centre_hole_diameter_mm": 10.79999735002972,
+    "bolt_circle_diameter_mm": 14.000004000000619
+  },
+  "points": {
+    "left_front_fixed": {
+      "S_mm": [
+        3.4885448200052167,
+        534.9104763914414,
+        274.3904287694891
+      ],
+      "C_mm": [
+        333.9077545548215,
+        -28.63975964072148,
+        280.0665313283666
+      ],
+      "Wc_mm": [
+        65.9357463914414,
+        10.884995179993808,
+        -10.207571230510894
+      ],
+      "G_mm": [
+        65.93574445850845,
+        10.5000000000243,
+        -10.207566461047406
+      ],
+      "definition": "Cylinder axis intersected with central finger plate mid-plane; z is a chosen common section, not cylinder endpoint",
+      "source_instance_index": 1,
+      "source_face_index": 2,
+      "radius_mm": 3.05999999999997
+    },
+    "left_front_moving": {
+      "S_mm": [
+        -39.71145517999378,
+        534.9104763914385,
+        274.3904287694891
+      ],
+      "C_mm": [
+        333.90775455481855,
+        14.560240359277515,
+        280.0665313283666
+      ],
+      "Wc_mm": [
+        65.93574639143844,
+        54.0849951799928,
+        -10.207571230510894
+      ],
+      "G_mm": [
+        65.9357444585055,
+        53.700000000023294,
+        -10.207566461047406
+      ],
+      "definition": "Cylinder axis intersected with central finger plate mid-plane; z is a chosen common section, not cylinder endpoint",
+      "source_instance_index": 1,
+      "source_face_index": 4,
+      "radius_mm": 3.05999999999997
+    },
+    "left_rear_fixed": {
+      "S_mm": [
+        -17.511455179994954,
+        513.9104763914419,
+        274.3904287694891
+      ],
+      "C_mm": [
+        312.90775455482196,
+        -7.639759640721309,
+        280.0665313283666
+      ],
+      "Wc_mm": [
+        44.93574639144185,
+        31.88499517999398,
+        -10.207571230510894
+      ],
+      "G_mm": [
+        44.93574445850891,
+        31.50000000002447,
+        -10.207566461047406
+      ],
+      "definition": "Cylinder axis intersected with central finger plate mid-plane; z is a chosen common section, not cylinder endpoint",
+      "source_instance_index": 4,
+      "source_face_index": 0,
+      "radius_mm": 3.05999999999997
+    },
+    "left_rear_moving": {
+      "S_mm": [
+        -60.71145517999497,
+        513.9104763914418,
+        274.3904287694891
+      ],
+      "C_mm": [
+        312.90775455482185,
+        35.56024035927871,
+        280.0665313283666
+      ],
+      "Wc_mm": [
+        44.93574639144174,
+        75.084995179994,
+        -10.207571230510894
+      ],
+      "G_mm": [
+        44.93574445850879,
+        74.70000000002449,
+        -10.207566461047406
+      ],
+      "definition": "Cylinder axis intersected with central finger plate mid-plane; z is a chosen common section, not cylinder endpoint",
+      "source_instance_index": 4,
+      "source_face_index": 1,
+      "radius_mm": 3.05999999999997
+    },
+    "left_tip_front_face_centroid": {
+      "S_mm": [
+        -29.93777381801067,
+        577.5104763914333,
+        274.3904287694869
+      ],
+      "C_mm": [
+        376.50775455481335,
+        4.7865589972944065,
+        280.06653132836436
+      ],
+      "Wc_mm": [
+        108.53574639143324,
+        44.311313818009694,
+        -10.20757123051311
+      ],
+      "G_mm": [
+        108.53574445850029,
+        43.926318638040186,
+        -10.207566461049623
+      ],
+      "source_instance_index": 5,
+      "source_face_index": 17,
+      "face_area_mm2": 2.1789559140554924,
+      "definition": "Area centroid of furthest forward planar end face of central 1.5 mm finger plate; a geometric candidate, not a contact centroid"
+    },
+    "left_tip_valley_face_centroid": {
+      "S_mm": [
+        -29.21145517999662,
+        573.0627747378204,
+        274.3904287694871
+      ],
+      "C_mm": [
+        372.0600529012005,
+        4.060240359280357,
+        280.06653132836453
+      ],
+      "Wc_mm": [
+        104.08804473782038,
+        43.584995179995644,
+        -10.20757123051294
+      ],
+      "G_mm": [
+        104.08804280488744,
+        43.20000000002614,
+        -10.207566461049453
+      ],
+      "source_instance_index": 5,
+      "source_face_index": 12,
+      "definition": "Last straight inward-facing tooth valley planar face centroid on central finger plate"
+    },
+    "right_front_fixed": {
+      "S_mm": [
+        24.48854482005295,
+        534.9104763914419,
+        274.3904287694891
+      ],
+      "C_mm": [
+        333.90775455482196,
+        -49.63975964076921,
+        280.0665313283666
+      ],
+      "Wc_mm": [
+        65.93574639144185,
+        -10.115004820053926,
+        -10.207571230510894
+      ],
+      "G_mm": [
+        65.9357444585089,
+        -10.500000000023434,
+        -10.207566461047406
+      ],
+      "definition": "Cylinder axis intersected with central finger plate mid-plane; z is a chosen common section, not cylinder endpoint",
+      "source_instance_index": 2,
+      "source_face_index": 2,
+      "radius_mm": 3.05999999999997
+    },
+    "right_front_moving": {
+      "S_mm": [
+        67.68854482005194,
+        534.9104763914434,
+        274.3904287694891
+      ],
+      "C_mm": [
+        333.90775455482344,
+        -92.83975964076821,
+        280.0665313283666
+      ],
+      "Wc_mm": [
+        65.93574639144333,
+        -53.31500482005292,
+        -10.207571230510894
+      ],
+      "G_mm": [
+        65.93574445851038,
+        -53.70000000002243,
+        -10.207566461047406
+      ],
+      "definition": "Cylinder axis intersected with central finger plate mid-plane; z is a chosen common section, not cylinder endpoint",
+      "source_instance_index": 2,
+      "source_face_index": 4,
+      "radius_mm": 3.05999999999997
+    },
+    "right_rear_fixed": {
+      "S_mm": [
+        45.48854482005002,
+        513.9104763914418,
+        274.3904287694891
+      ],
+      "C_mm": [
+        312.90775455482185,
+        -70.63975964076629,
+        280.0665313283666
+      ],
+      "Wc_mm": [
+        44.93574639144174,
+        -31.115004820051,
+        -10.207571230510894
+      ],
+      "G_mm": [
+        44.93574445850879,
+        -31.500000000020506,
+        -10.207566461047406
+      ],
+      "definition": "Cylinder axis intersected with central finger plate mid-plane; z is a chosen common section, not cylinder endpoint",
+      "source_instance_index": 3,
+      "source_face_index": 1,
+      "radius_mm": 3.05999999999997
+    },
+    "right_rear_moving": {
+      "S_mm": [
+        88.68854482005004,
+        513.9104763914419,
+        274.3904287694891
+      ],
+      "C_mm": [
+        312.90775455482196,
+        -113.8397596407663,
+        280.0665313283666
+      ],
+      "Wc_mm": [
+        44.93574639144185,
+        -74.31500482005102,
+        -10.207571230510894
+      ],
+      "G_mm": [
+        44.93574445850891,
+        -74.70000000002052,
+        -10.207566461047406
+      ],
+      "definition": "Cylinder axis intersected with central finger plate mid-plane; z is a chosen common section, not cylinder endpoint",
+      "source_instance_index": 3,
+      "source_face_index": 0,
+      "radius_mm": 3.05999999999997
+    },
+    "right_tip_front_face_centroid": {
+      "S_mm": [
+        57.91486345807728,
+        577.510476391438,
+        274.39042876948395
+      ],
+      "C_mm": [
+        376.5077545548181,
+        -83.06607827879354,
+        280.0665313283614
+      ],
+      "Wc_mm": [
+        108.53574639143801,
+        -43.54132345807825,
+        -10.207571230516066
+      ],
+      "G_mm": [
+        108.53574445850506,
+        -43.92631863804776,
+        -10.20756646105258
+      ],
+      "source_instance_index": 6,
+      "source_face_index": 17,
+      "face_area_mm2": 2.1789559140554924,
+      "definition": "Area centroid of furthest forward planar end face of central 1.5 mm finger plate; a geometric candidate, not a contact centroid"
+    },
+    "right_tip_valley_face_centroid": {
+      "S_mm": [
+        57.188544820062404,
+        573.0627747378253,
+        274.3904287694842
+      ],
+      "C_mm": [
+        372.0600529012054,
+        -82.33975964077867,
+        280.06653132836163
+      ],
+      "Wc_mm": [
+        104.08804473782527,
+        -42.81500482006338,
+        -10.207571230515839
+      ],
+      "G_mm": [
+        104.08804280489232,
+        -43.20000000003289,
+        -10.207566461052352
+      ],
+      "source_instance_index": 6,
+      "source_face_index": 12,
+      "definition": "Last straight inward-facing tooth valley planar face centroid on central finger plate"
+    }
+  },
+  "candidates_saved_cad": {
+    "tip_front_face_centroid": {
+      "S_mm": [
+        13.988544820033304,
+        577.5104763914356,
+        274.3904287694854
+      ],
+      "C_mm": [
+        376.50775455481573,
+        -39.13975964074957,
+        280.0665313283629
+      ],
+      "Wc_mm": [
+        108.53574639143562,
+        0.3849951799657205,
+        -10.207571230514588
+      ],
+      "G_mm": [
+        108.53574445850268,
+        -3.787192781601334e-12,
+        -10.207566461051101
+      ],
+      "saved_cad_reference_separation_mm": 87.85263727608795,
+      "definition": "Midpoint of explicitly located left and right CAD reference points",
+      "is_home": false,
+      "is_physical_contact_centre": false
+    },
+    "tip_valley_face_centroid": {
+      "S_mm": [
+        13.988544820032892,
+        573.0627747378228,
+        274.39042876948565
+      ],
+      "C_mm": [
+        372.0600529012029,
+        -39.139759640749155,
+        280.0665313283631
+      ],
+      "Wc_mm": [
+        104.08804473782277,
+        0.38499517996613264,
+        -10.207571230514361
+      ],
+      "G_mm": [
+        104.08804280488982,
+        -3.375077994860476e-12,
+        -10.207566461050874
+      ],
+      "saved_cad_reference_separation_mm": 86.40000000005902,
+      "definition": "Midpoint of explicitly located left and right CAD reference points",
+      "is_home": false,
+      "is_physical_contact_centre": false
+    }
+  },
+  "finger_dimensions": {
+    "central_plate_envelope_G_xyz_mm": [
+      69.5999999999924,
+      38.61313708498021,
+      1.5000000000044338
+    ],
+    "upper_stiffener_envelope_G_xyz_mm": [
+      33.59999999999752,
+      13.342434714214612,
+      5.000000000001762
+    ],
+    "finger_stack_outer_height_mm": 39.50000000000176,
+    "left_front_pivot_to_tip_G_mm": [
+      42.59999999999479,
+      -9.773681361983108,
+      -2.2168933355715126e-12
+    ],
+    "left_front_pivot_to_valley_G_mm": [
+      38.15229834638194,
+      -10.499999999997158,
+      -2.0463630789890885e-12
+    ],
+    "custom_sleeve_or_pad_offset_mm": null,
+    "physical_shape_match_verified": false
+  },
+  "mechanism": {
+    "classification": "CAD supports bilateral planar parallelogram four-bar mechanism",
+    "physical_verified": false,
+    "link_lengths_mm": {
+      "left_front": 43.199999999998994,
+      "left_rear": 43.20000000000002,
+      "right_front": 43.199999999998994,
+      "right_rear": 43.20000000000002
+    },
+    "parallelogram_checks": {
+      "left": {
+        "ground_vector_G_mm": [
+          20.999999999999545,
+          -21.00000000000017,
+          0.0
+        ],
+        "coupler_vector_G_mm": [
+          20.999999999996703,
+          -21.000000000001194,
+          0.0
+        ],
+        "ground_length_mm": 29.698484809834795,
+        "coupler_length_mm": 29.69848480983351,
+        "vector_residual_mm": 3.0207343696898586e-12
+      },
+      "right": {
+        "ground_vector_G_mm": [
+          21.000000000000114,
+          20.999999999997073,
+          0.0
+        ],
+        "coupler_vector_G_mm": [
+          21.000000000001478,
+          20.999999999998096,
+          0.0
+        ],
+        "ground_length_mm": 29.698484809833005,
+        "coupler_length_mm": 29.698484809834696,
+        "vector_residual_mm": 1.7053025658242404e-12
+      }
+    },
+    "L_mm": 43.199999999999505,
+    "saved_q_rad": 0.0,
+    "q_definition": "Both links rotate from saved transverse-outward pose toward +G.X; positive q translates fingers forward; symmetry/meshing assumed ideal",
+    "centre_motion_formula_G": "p_ref(q) = p_ref_saved + [L*sin(q), 0, 0]",
+    "front_tip_reference_separation_formula": "d_tip(q) = d_tip_saved - 2*L + 2*L*cos(q)",
+    "front_tip_separation_constant_mm": 1.452637276088936,
+    "valley_reference_separation_formula": "d_valley(q) = 2*L*cos(q)",
+    "inverse_opening_branch": "q = +/-acos((d_tip - (d_tip_saved-2*L))/(2*L)); branch requires signed forward displacement or pivot orientation",
+    "centre_is_constant_with_opening": false,
+    "servo_tick_to_q": null,
+    "saved_cad_servo_tick": null,
+    "q_home_rad": null,
+    "allowed_motion_range_rad": null,
+    "gear_backlash_rad": null,
+    "side_symmetry_physical_verified": false,
+    "model_assumptions": [
+      "Rigid links and revolute pivots at extracted cylindrical axes",
+      "Parallel corresponding pivot axes and unchanged coupler geometry",
+      "Single q formulas additionally assume mirrored motion of both fingers",
+      "No physical backlash, compliance, collision range or gear transmission inferred from saved STEP"
+    ],
+    "asymmetric_centre_displacement_G_formula": "[L*(sin(q_left)+sin(q_right))/2, L*(cos(q_left)-cos(q_right))/2, 0] relative to saved CAD midpoint"
+  },
+  "fixed_tcp": {
+    "original_home_servo_id": 1,
+    "original_home_tick": 2514,
+    "reference_choice": null,
+    "q_home_rad": null,
+    "reference_in_G_at_home_mm": null,
+    "formula": "T_Wr_TCP_fixed = T_Wr_Wc * T_Wc_G * T_G_TCP(q_home); evaluate once at original HOME; current ID1 does not update this constant",
+    "formula_if_axes_selected_parallel_G": "T_G_TCP(q_home) = [I, p_ref_saved_G + (L*sin(q_home),0,0); 0,1]",
+    "orientation_selected": false,
+    "tool_frame_conversion": "Compute offset in program tool axes using its measured basis; Wc or C coordinates must not be pasted directly into tool_frame offset"
+  },
+  "readback_verification": {
+    "delivered_detail_features.json": {
+      "gripper_unique_solid_matches": 67,
+      "max_bounds_residual_mm": 1.0000650263464195e-07,
+      "max_named_feature_residual_mm": 6.633768844541468e-11,
+      "recovered_wrist_origin_C_mm": [
+        267.97200816337,
+        -39.52475482070998,
+        290.27410255887
+      ],
+      "wrist_origin_residual_mm": 1.3638143647179605e-11,
+      "wrist_coaxial_cylinder_evidence": [
+        {
+          "solid_index": 0,
+          "coaxial_face_count": 29,
+          "max_xz_residual_mm": 1.2562909977786644e-11,
+          "radii_mm": [
+            1.6,
+            2.6,
+            3.1,
+            5.3,
+            9.6
+          ]
+        },
+        {
+          "solid_index": 1,
+          "coaxial_face_count": 3,
+          "max_xz_residual_mm": 7.447355658657243e-12,
+          "radii_mm": [
+            3.025,
+            4.46,
+            9.6
+          ]
+        }
+      ],
+      "bracket_ear_axis_centres_C_mm": [
+        [
+          267.97201009631,
+          -20.12975964074,
+          290.27409778941
+        ],
+        [
+          267.97201009631,
+          -58.14975964074,
+          290.27409778941
+        ]
+      ],
+      "bracket_solid_index": 39
+    },
+    "delivered_assembly_features.json": {
+      "gripper_unique_solid_matches": 67,
+      "max_bounds_residual_mm": 1.0000650263464195e-07,
+      "max_named_feature_residual_mm": 6.633768844541468e-11,
+      "recovered_wrist_origin_C_mm": [
+        267.97200816337,
+        -39.52475482070998,
+        290.27410255887
+      ],
+      "wrist_origin_residual_mm": 1.3638143647179605e-11,
+      "wrist_coaxial_cylinder_evidence": [
+        {
+          "solid_index": 0,
+          "coaxial_face_count": 29,
+          "max_xz_residual_mm": 1.2562909977786644e-11,
+          "radii_mm": [
+            1.6,
+            2.6,
+            3.1,
+            5.3,
+            9.6
+          ]
+        },
+        {
+          "solid_index": 1,
+          "coaxial_face_count": 3,
+          "max_xz_residual_mm": 7.447355658657243e-12,
+          "radii_mm": [
+            3.025,
+            4.46,
+            9.6
+          ]
+        }
+      ],
+      "bracket_ear_axis_centres_C_mm": [
+        [
+          267.97201009631,
+          -20.12975964074,
+          290.27409778941
+        ],
+        [
+          267.97201009631,
+          -58.14975964074,
+          290.27409778941
+        ]
+      ],
+      "bracket_solid_index": 39
+    }
+  },
+  "optional_arm_dimensions": {
+    "official_reference_mm": [
+      236.82,
+      30,
+      215.99
+    ],
+    "verified_from_step": false,
+    "reason": "Not a prerequisite for end-effector extraction; no claim of controller/CAD frame equivalence"
+  },
+  "measurement_template": "measurements.json"
+}
