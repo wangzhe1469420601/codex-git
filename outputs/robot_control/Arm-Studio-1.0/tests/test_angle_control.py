@@ -7,6 +7,7 @@ import tempfile
 import threading
 import time
 import unittest
+from unittest.mock import patch
 
 from backend.control import ControlService
 from backend.kinematics import IDS, from_ticks
@@ -270,6 +271,79 @@ class AngleControlTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError,'confirmed'):
             self.reset(expected_positions=confirmed)
         self.assertEqual(self.positions(),before)
+
+    def test_six_servo_status_includes_independent_shoulders(self):
+        self.service._simulation_pair_sum=4100
+        self.service._angle_targets=dict(self.positions(),**{'12':2335,'13':1762})
+        rows=self.service.status()['angle_control']['servos']
+        self.assertEqual([v['id'] for v in rows],list(IDS))
+        by_id={v['id']:v for v in rows}
+        self.assertEqual(by_id[12]['actual_ticks']+by_id[13]['actual_ticks'],4100)
+        self.assertEqual(by_id[12]['error_ticks'],by_id[12]['actual_ticks']-2335)
+        self.assertEqual(by_id[13]['error_ticks'],by_id[13]['actual_ticks']-1762)
+        self.assertTrue(all(v['torque_enabled'] for v in rows))
+
+    def audit(self):
+        return [json.loads(line) for line in (self.root/'data/angle-control.jsonl').read_text(encoding='utf-8').splitlines()]
+
+    def test_motion_audit_is_persistent_with_parameters_targets_and_feedback(self):
+        before=self.positions()
+        self.move({'base':before['11']+2,'elbow':before['14']-2})
+        rows=self.audit()
+        self.assertEqual([v['event'] for v in rows],['angle_pose_started','angle_pose_completed'])
+        final=rows[-1]
+        self.assertEqual(set(final['targets_ticks']),{str(i) for i in IDS})
+        self.assertEqual(set(final['logical_targets_ticks']),{'base','shoulder','elbow','wrist','gripper'})
+        self.assertEqual(final['parameters'],{'speed_ticks_s':100,'acceleration_raw':5})
+        self.assertEqual(final['actual_ticks'],self.positions())
+        self.assertEqual(final['state'],'ready')
+        self.assertGreaterEqual(final['elapsed_s'],0)
+        self.assertIn('T',final['time'])
+
+    def test_error_audit_does_not_serialize_protocol_or_secrets(self):
+        secret='session-secret-do-not-log'
+        def failed(*_):
+            raise TimeoutError(secret+' {"token":"private","req":12}')
+        self.service._simulate_pose=failed
+        with self.assertRaises(TimeoutError):
+            self.move({'base':2049})
+        row=self.audit()[-1]
+        self.assertEqual(row['event'],'angle_pose_failed')
+        self.assertEqual(row['error']['type'],'TimeoutError')
+        self.assertTrue(row['error']['message'])
+        text=(self.root/'data/angle-control.jsonl').read_text(encoding='utf-8')
+        for value in (secret,'private','token','session_id','req'):
+            self.assertNotIn(value,text)
+
+    def test_log_write_failure_is_reported_without_breaking_motion_or_stop(self):
+        original=Path.open
+        def fail_audit(path,*args,**kwargs):
+            if path.name=='angle-control.jsonl':
+                raise OSError('disk unavailable')
+            return original(path,*args,**kwargs)
+        with patch.object(Path,'open',fail_audit):
+            self.move({'base':self.positions()['11']+1})
+            self.service.command('stop',{})
+        self.assertTrue(self.service.status()['torque_enabled'])
+        self.assertTrue(any(v['event']=='angle_log_write_failed' for v in self.service.status()['events']))
+
+    def test_safe_pose_save_and_reset_are_audited(self):
+        self.save()
+        self.reset()
+        events=[v['event'] for v in self.audit()]
+        self.assertEqual(events,['safe_pose_saved','angle_pose_started','angle_pose_completed'])
+
+    def test_log_failure_does_not_replace_original_motion_error_or_cleanup(self):
+        def failed(*_):
+            raise TimeoutError('original movement error')
+        self.service._simulate_pose=failed
+        with patch.object(Path,'open',side_effect=OSError('disk unavailable')):
+            with self.assertRaisesRegex(TimeoutError,'original movement error'):
+                self.move({'base':2049})
+        self.assertFalse(self.service.status()['busy'])
+        self.assertFalse(self.service.status()['execution']['running'])
+        self.assertTrue(self.service.status()['torque_enabled'])
+        self.assertTrue(any(v['event']=='angle_log_write_failed' for v in self.service.status()['events']))
 
 
 if __name__=='__main__':

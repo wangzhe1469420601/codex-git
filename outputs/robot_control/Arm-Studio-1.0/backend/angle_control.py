@@ -5,6 +5,7 @@ import json
 import math
 import os
 import tempfile
+import threading
 import time
 
 from .kinematics import AXES, IDS, LABELS, LEADERS, ANGLE_CONVENTION, TICK_DEG, from_ticks, to_ticks
@@ -18,6 +19,7 @@ class AngleControl:
         self._angle_targets = None
         self._angle_fault = None
         self._safe_poses = {}
+        self._angle_log_lock = threading.Lock()
         for mode in ('simulation', 'hardware'):
             try:
                 path = self.root / 'data' / ('safe-pose-' + mode + '.json')
@@ -55,6 +57,47 @@ class AngleControl:
     def _angle_snapshot(self):
         return self._simulation_snapshot() if self._mode == 'simulation' else self._snapshot
 
+    def _angle_servo_rows(self, snapshot):
+        by_id = {m['id']:m for m in snapshot['servos']} if snapshot else {}
+        rows = []
+        for ident in IDS:
+            motor = by_id.get(ident,{})
+            actual = motor.get('position_ticks')
+            target = (self._angle_targets or {}).get(str(ident),motor.get('goal_ticks'))
+            torque = motor.get('torque_enabled_raw')
+            rows.append(dict(id=ident,actual_ticks=actual,target_ticks=target,
+                             error_ticks=actual-target if actual is not None and target is not None else None,
+                             torque_enabled=bool(torque) if torque in (0,1) else None))
+        return rows
+
+    def _angle_log(self, event, targets=None, speed=None, acceleration=None, elapsed=None,
+                   error=None, error_message=None):
+        """Persist selected numeric evidence only; never serialize wire data or exceptions."""
+        try:
+            snapshot = self._angle_snapshot()
+            by_id = {m['id']:m for m in snapshot['servos']} if snapshot else {}
+            numeric = lambda value: value if type(value) is int and 0 <= value <= 4095 else None
+            goals = {str(i):numeric((targets or {}).get(str(i))) for i in IDS}
+            actual = {str(i):numeric(by_id.get(i,{}).get('position_ticks')) for i in IDS}
+            error_types = {'ValueError','TypeError','TimeoutError','ConnectionError','OSError',
+                           'RuntimeError','DeviceError','ContinuousCancelled'}
+            error_name = type(error).__name__ if type(error).__name__ in error_types else 'OperationError'
+            record = dict(time=datetime.now(timezone.utc).isoformat(),event=event,mode=self._mode,
+                          state=self._state if self._state in {'ready','moving','fault','released','paused','disconnected'} else 'unknown',
+                          targets_ticks=goals,logical_targets_ticks={axis:goals[str(ident)] for axis,ident in zip(AXES,LEADERS)},
+                          actual_ticks=actual,parameters=dict(speed_ticks_s=speed,acceleration_raw=acceleration),
+                          elapsed_s=round(elapsed,6) if elapsed is not None else None,
+                          error=dict(type=error_name,message=error_message or 'Angle operation failed') if error else None)
+            path = self.root/'data/angle-control.jsonl'
+            path.parent.mkdir(parents=True,exist_ok=True)
+            encoded = json.dumps(record,ensure_ascii=False,allow_nan=False,separators=(',',':'))+'\n'
+            with self._angle_log_lock:
+                with path.open('a',encoding='utf-8') as handle:
+                    handle.write(encoded)
+                    handle.flush()
+        except (OSError,ValueError,TypeError):
+            self._event('angle_log_write_failed','Angle audit could not be written; motion cleanup continues')
+
     def _angle_status(self):
         snapshot = self._angle_snapshot()
         by_id = {m['id']: m for m in snapshot['servos']} if snapshot else {}
@@ -75,7 +118,7 @@ class AngleControl:
                              min_ticks=low, max_ticks=high))
         supported = self._mode == 'simulation' or self._supports('pose_control_supported')
         return dict(supported=supported, reason='' if supported else '当前固件未声明多轴目标与加速度控制能力；目标指令不会发送。既有板端接电自动 HOME 未修改，电脑端的复位确认不能关闭该行为',
-                    unit='ticks', axes=rows, safe_pose=self._safe_pose(), fault=self._angle_fault,
+                    unit='ticks', axes=rows, servos=self._angle_servo_rows(snapshot),safe_pose=self._safe_pose(), fault=self._angle_fault,
                     speed_min_ticks_s=20, speed_max_ticks_s=100, acceleration_min_raw=1,
                     acceleration_max_raw=10, reset_speed_ticks_s=40, reset_acceleration_raw=5)
 
@@ -120,6 +163,8 @@ class AngleControl:
                 self._torque_verified = False
                 self._state = 'fault'
                 self._event('angle_preflight_failed',f'{type(exc).__name__}: {exc}; no target sent or retry')
+                self._angle_log('angle_preflight_failed',error=exc,
+                                error_message='Feedback acquisition or readiness check failed; no target sent or retry')
                 raise
         return self._angle_snapshot()
 
@@ -190,6 +235,7 @@ class AngleControl:
             if os.path.exists(name):
                 os.unlink(name)
         self._event('safe_pose_saved','Six explicit targets saved without motion or firmware changes')
+        self._angle_log('safe_pose_saved',targets=positions)
         return self.status()
 
     def _safe_reset(self, payload):
@@ -248,6 +294,7 @@ class AngleControl:
         self._execution = dict(running=True,completed=0,total=1)
         self._angle_targets = deepcopy(positions)
         started = time.monotonic()
+        self._angle_log('angle_pose_started',positions,speed,acceleration,elapsed=0)
         try:
             if self._cancel.is_set() or self._ending:
                 raise ValueError('Target cancelled immediately before command write')
@@ -259,18 +306,23 @@ class AngleControl:
             self._execution['completed'] = 1
             self._message = '角度目标已到位；保持扭矩开启'
             self._event('angle_pose_completed',f'Six-servo target completed in {time.monotonic()-started:.3f}s')
+            self._angle_log('angle_pose_completed',positions,speed,acceleration,time.monotonic()-started)
         except Exception as exc:
             if self._cancel.is_set():
                 snapshot = self._angle_snapshot()
                 if snapshot:
                     self._angle_targets = {str(m['id']):m['position_ticks'] for m in snapshot['servos']}
                 self._message = '本次目标已中止；保持当前位置，不自动返回或重试'
+                self._angle_log('angle_pose_stopped',positions,speed,acceleration,time.monotonic()-started,
+                                error=exc,error_message='Motion cancelled; current position held without automatic return')
             else:
                 self._angle_fault = str(exc) or type(exc).__name__
                 self._state = 'fault'
                 if self._mode == 'hardware':
                     self._torque_verified = False
                 self._event('angle_pose_failed',f'{type(exc).__name__}: {exc}; no retry or reset')
+                self._angle_log('angle_pose_failed',positions,speed,acceleration,time.monotonic()-started,
+                                error=exc,error_message='Pose execution failed; no automatic retry or reset')
             raise
         finally:
             self._execution['running'] = False
