@@ -1,0 +1,9 @@
+{
+  "python": "3.13.17 (tags/v3.13.17:64e080d, Oct 21 2026, 14:08:53) [MSC v.1944 64 bit (AMD64)]",
+  "executable": "D:\\orbbec-gemini2\\.venv\\Scripts\\python.exe",
+  "packages": {
+    "numpy": "2.5.5",
+    "opencv-python": "5.1.0.95",
+    "pyorbbecsdk2": "2.1.3"
+  }
+}

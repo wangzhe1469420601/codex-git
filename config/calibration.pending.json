@@ -1,0 +1,12 @@
+{
+  "status": "pending_physical_board_and_robot_pose",
+  "T_base_cam": null,
+  "T_ee_target": null,
+  "T_ee_tcp": null,
+  "units": {"translation": "m", "angle": "rad"},
+  "transform_convention": "T_a_b maps column coordinates from frame b into frame a",
+  "quaternion_order": "xyzw",
+  "valid_sample_count": 0,
+  "calibrated_at": null,
+  "physical_accuracy_verified": false
+}

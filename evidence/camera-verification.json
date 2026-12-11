@@ -1,0 +1,35 @@
+{
+  "status": "stream_and_saved_arrays_verified",
+  "frame_count": 20,
+  "hashes_matched": 20,
+  "color_shape": [
+    720,
+    1280,
+    3
+  ],
+  "raw_depth_shape": [
+    800,
+    1280
+  ],
+  "aligned_depth_shape": [
+    720,
+    1280
+  ],
+  "valid_depth_fraction_range": [
+    0.8785394965277777,
+    0.8887391493055555
+  ],
+  "rgb_depth_skew_us_range": [
+    15237,
+    15315
+  ],
+  "saturated_fraction_max": 0.0,
+  "point_cam_m": [
+    -0.0022073335477756067,
+    0.13940517080962048,
+    0.47900000000000004
+  ],
+  "depth_unit_m": 0.001,
+  "handeye_sample_count": 0,
+  "physical_accuracy_verified": false
+}

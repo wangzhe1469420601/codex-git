@@ -1,0 +1,46 @@
+test_invalid_pixel_depth_and_ambiguous_input (test_api.APITests.test_invalid_pixel_depth_and_ambiguous_input) ... ok
+test_pending_calibration_is_not_identity (test_api.APITests.test_pending_calibration_is_not_identity) ... ok
+test_raw_pixel_converts_to_base_and_current_ee (test_api.APITests.test_raw_pixel_converts_to_base_and_current_ee) ... ok
+test_blank_image_is_rejected (test_board.BoardTests.test_blank_image_is_rejected) ... ok
+test_nonfinite_pnp_output_rejected (test_board.BoardTests.test_nonfinite_pnp_output_rejected) ... ok
+test_rendered_board_recovers_metric_pose (test_board.BoardTests.test_rendered_board_recovers_metric_pose) ... ok
+test_brown_rational_roundtrip (test_geometry.GeometryTests.test_brown_rational_roundtrip) ... ok
+test_invalid_camera_input (test_geometry.GeometryTests.test_invalid_camera_input) ... ok
+test_invalid_transforms (test_geometry.GeometryTests.test_invalid_transforms) ... ok
+test_inverse_and_point_direction (test_geometry.GeometryTests.test_inverse_and_point_direction) ... ok
+test_nonfinite_or_wrong_shape_point (test_geometry.GeometryTests.test_nonfinite_or_wrong_shape_point) ... ok
+test_pixel_optical_depth_and_mapping (test_geometry.GeometryTests.test_pixel_optical_depth_and_mapping) ... ok
+test_point_conversion_rotated_tcp_has_no_pose (test_geometry.GeometryTests.test_point_conversion_rotated_tcp_has_no_pose) ... ok
+test_pose_conversion_rotated_tcp (test_geometry.GeometryTests.test_pose_conversion_rotated_tcp) ... ok
+test_quaternion_xyzw_identity_general_and_pi (test_geometry.GeometryTests.test_quaternion_xyzw_identity_general_and_pi) ... ok
+test_tcp_unknown_and_exclusive_input (test_geometry.GeometryTests.test_tcp_unknown_and_exclusive_input) ... ok
+test_validate_returns_copy (test_geometry.GeometryTests.test_validate_returns_copy) ... ok
+test_all_session_identities_match (test_samples.SampleTests.test_all_session_identities_match) ... ok
+test_both_device_timestamps_must_follow_discarded (test_samples.SampleTests.test_both_device_timestamps_must_follow_discarded) ... ok
+test_camera_units_and_alignment_are_explicit (test_samples.SampleTests.test_camera_units_and_alignment_are_explicit) ... ok
+test_clock_and_capture_identity_must_match (test_samples.SampleTests.test_clock_and_capture_identity_must_match) ... ok
+test_confirmation_flags_require_boolean_true (test_samples.SampleTests.test_confirmation_flags_require_boolean_true) ... ok
+test_hash_and_duplicate_rejections_remain (test_samples.SampleTests.test_hash_and_duplicate_rejections_remain) ... ok
+test_legacy_preflight_cannot_be_promoted (test_samples.SampleTests.test_legacy_preflight_cannot_be_promoted) ... ok
+test_new_capture_same_session_is_allowed (test_samples.SampleTests.test_new_capture_same_session_is_allowed) ... ok
+test_required_pose_identities_are_nonempty_strings (test_samples.SampleTests.test_required_pose_identities_are_nonempty_strings) ... ok
+test_solve_exports_explicit_transform_and_inlier_count (test_samples.SampleTests.test_solve_exports_explicit_transform_and_inlier_count) ... ok
+test_timestamps_require_int_not_bool (test_samples.SampleTests.test_timestamps_require_int_not_bool) ... ok
+test_timing_order_rejects_old_frames (test_samples.SampleTests.test_timing_order_rejects_old_frames) ... ok
+test_valid_sample_retains_all_timing_evidence (test_samples.SampleTests.test_valid_sample_retains_all_timing_evidence) ... ok
+test_coaxial_and_translation_only_degenerate (test_solver.SolverTests.test_coaxial_and_translation_only_degenerate) ... ok
+test_deterministic_and_inputs_unchanged (test_solver.SolverTests.test_deterministic_and_inputs_unchanged) ... ok
+test_exact_nontrivial_double_transform_direction (test_solver.SolverTests.test_exact_nontrivial_double_transform_direction) ... ok
+test_invalid_samples_and_options (test_solver.SolverTests.test_invalid_samples_and_options) ... ok
+test_minimum_fifteen (test_solver.SolverTests.test_minimum_fifteen) ... ok
+test_no_valid_consensus (test_solver.SolverTests.test_no_valid_consensus) ... ok
+test_noise (test_solver.SolverTests.test_noise) ... ok
+test_noise_and_outliers_with_misleading_reprojection (test_solver.SolverTests.test_noise_and_outliers_with_misleading_reprojection) ... ok
+test_not_enough_after_reprojection_filter (test_solver.SolverTests.test_not_enough_after_reprojection_filter) ... ok
+test_opencv_inverse_input_required (test_solver.SolverTests.test_opencv_inverse_input_required) ... ok
+test_outliers_cannot_supply_missing_axis_coverage (test_solver.SolverTests.test_outliers_cannot_supply_missing_axis_coverage) ... ok
+
+----------------------------------------------------------------------
+Ran 41 tests in 0.950s
+
+OK

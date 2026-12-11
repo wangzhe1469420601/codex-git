@@ -1,0 +1,11 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.pyc
+.env
+.env.*
+evidence/**/*.npz
+evidence/**/*.png
+evidence/**/*.jpg
+Log/
+*.log
