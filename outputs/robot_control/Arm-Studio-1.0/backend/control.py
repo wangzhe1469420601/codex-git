@@ -19,6 +19,7 @@ from .transport import (SerialLink, FirmwareClient, DeviceError, ContinuousCance
                         assert_ready, assert_held, assert_startup_hold_candidate,
                         validate_hardware_target, manual_bounds, assert_manual_pose, assert_fresh, manual_motion_session, assert_manual_hold_candidate)
 from . import initial_position, startup_home
+from .angle_control import AngleControl
 
 
 def utc_now():
@@ -106,7 +107,7 @@ def control_issue(snapshot):
             "can_recover_startup_hold": can_recover, "can_recover_manual_hold": manual_recovery, "deviations": deviations}
 
 
-class ControlService:
+class ControlService(AngleControl):
     def __init__(self, root: Path):
         self.root = Path(root)
         self._profile = json.loads((self.root / "profiles/robot.json").read_text(encoding="utf-8"))
@@ -153,6 +154,7 @@ class ControlService:
         self._device_identity = initial_position.device_identity(self._profile)
         self._initial_position, self._initial_position_message = initial_position.load_record(
             self.root,self._mode,self._device_identity)
+        self._angle_init()
         self.client_factory = lambda port, profile: FirmwareClient(SerialLink(port, profile))
         self._event("simulation_ready", "Simulation started without opening serial hardware")
         saved_profile = self.root / "data/installed-geometry.json"
@@ -185,6 +187,7 @@ class ControlService:
             self._capabilities = dict(build=capability['build'],
                 continuous_supported=bool(getattr(client,'continuous_supported',False)),
                 manual_range_supported=bool(getattr(client,'manual_range_supported',False)),
+                pose_control_supported=bool(getattr(client,'pose_control_supported',False)),
                 full_range_entry_supported=bool(getattr(client,'full_range_entry_supported',False)))
         return capability
 
@@ -260,6 +263,7 @@ class ControlService:
                 "manual_fault": deepcopy((snapshot or {}).get("manual_fault")),
                 "motion_warning": self._motion_warning(snapshot),
                 "continuous": dict(self._continuous),
+                "angle_control": self._angle_status(),
                 "manual_range": manual_range,
                 "startup_home": startup_home.display_status(mode, self._startup_home,
                     self._initial_position, self._capabilities is not None),
@@ -321,6 +325,8 @@ class ControlService:
                     "end": self._end, "disconnect": self._end, "refresh": self._refresh,
                     "manual_range_enable": self._manual_enable, "manual_range_disable": self._manual_disable,
                     "initial_save": self._initial_save, "saved_home": self._saved_home,
+                    "angle_move": self._angle_move, "safe_pose_save": self._safe_pose_save,
+                    "safe_reset": self._safe_reset,
                     "plan": self._plan, "execute": self._execute, "profile": self._set_profile}
         if action not in handlers:
             raise ValueError("Unknown control action")
@@ -350,7 +356,7 @@ class ControlService:
             # atomic with stop's generation increment and cancellation signal.
             if stale_request:
                 self._cancel.set()
-            elif action in ("begin", "execute", "manual_range_enable", "initial_save", "saved_home"):
+            elif action in ("begin", "execute", "manual_range_enable", "initial_save", "saved_home", "angle_move", "safe_reset", "safe_pose_save"):
                 self._cancel.clear()
         try:
             if self._closed:
@@ -595,6 +601,8 @@ class ControlService:
             self._snapshot = None
             self._capabilities = None
             self._startup_home = None
+            self._angle_targets = None
+            self._angle_fault = None
             self._plans.clear()
             self._feedback_at = None
             self._torque = True if mode == "simulation" else None
@@ -767,6 +775,8 @@ class ControlService:
                     finally:self._client.close();self._client=None
                 raise DeviceError("Control acquisition was cancelled")
             self._continuous_error = None
+            self._angle_fault = None
+            self._angle_targets = None
             self._session_id = secrets.token_urlsafe(24)
             self._manual_range_enabled = full_entry
             self._ending = False
