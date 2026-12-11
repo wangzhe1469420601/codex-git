@@ -61,6 +61,7 @@
         <div class="angle-table-wrap"><table class="angle-table"><thead><tr><th>选择关节</th><th>实际 / 已下发目标</th><th>输入目标</th></tr></thead><tbody id="angle-rows"></tbody></table></div>
         <div class="angle-actions"><label>速度 tick/s <input id="angle-speed" type="number" min="20" max="100" step="1" value="40"></label><label>加速度 raw <input id="angle-acceleration" type="number" min="1" max="10" step="1" value="3"></label><button id="angle-fill" class="secondary">填入当前值</button><button id="angle-move" class="primary" disabled>移动选中关节</button></div>
         <p class="helper">保留当前角度定义，4096 tick = 360°；双肩联动，夹爪角度不代表开口毫米数。停止按钮始终位于顶部。</p>
+        <details class="servo-feedback"><summary>六舵机原始反馈（双肩分别显示）</summary><table class="angle-table"><thead><tr><th>ID</th><th>实际 tick</th><th>目标 tick</th><th>偏差 tick</th><th>扭矩</th></tr></thead><tbody id="angle-servo-rows"></tbody></table></details>
         <div class="safe-pose"><strong>安全初始姿态</strong><p id="safe-pose-status" class="helper" role="status">读取保存配置中；不会自动复位。</p><div class="angle-actions"><button id="safe-save" class="secondary" disabled>将当前姿态保存为安全初始姿态</button><button id="safe-reset" class="secondary" disabled>确认并低速复位</button></div><p class="helper">仅点击并确认后移动；启动、连接和故障后均不自动发起复位。</p></div>
       </section>
       <div class="panel-title"><h2>三维路径</h2><span class="small-note" id="path-count">0 个路径点</span></div>

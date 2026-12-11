@@ -53,3 +53,4 @@
 .safe-pose strong{font-size:13px}
 .safe-pose p{margin-top:7px;line-height:1.6}
 .angle-fault{padding:10px;background:#fff0ed;color:var(--danger);font-size:12px;white-space:pre-wrap}
+.session-strip{position:sticky;top:0;z-index:10}

@@ -20,7 +20,13 @@ export class AngleControl {
     this.node('safe-reset').addEventListener('click',()=>this.run(()=>this.reset()));
   }
   node(id) { return this.root.getElementById(id); }
-  async run(fn) { try { await fn(); } catch(error) { this.notify(error.message,true); } }
+  async run(fn) {
+    try { await fn(); }
+    catch(error) {
+      if(error.message==='Motion cancelled; current position held with torque enabled') this.notify('动作已停止，保持当前位置与扭矩');
+      else this.notify(error.message,true);
+    }
+  }
   row(axis) {
     if(this.rows.has(axis.key)) return this.rows.get(axis.key);
     const row=this.root.createElement('tr');
@@ -45,17 +51,26 @@ export class AngleControl {
       const r=this.row(axis),known=Number.isFinite(axis.actual_ticks);
       r.actual.textContent=known?`${axis.actual_ticks} tick / ${Number(axis.actual_deg).toFixed(3)}°`:'实际位置未知';
       r.target.textContent=Number.isFinite(axis.target_ticks)?`目标 ${axis.target_ticks} tick / ${Number(axis.target_deg).toFixed(3)}°`:'尚无目标';
-      r.input.step=this.unit==='ticks'?'1':'0.001';
+      r.input.step=this.unit==='ticks'?'1':'any';
       if(this.unit==='ticks') {r.input.min=axis.min_ticks;r.input.max=axis.max_ticks;} else {r.input.removeAttribute('min');r.input.removeAttribute('max');}
       r.range.textContent=`${axis.min_ticks}–${axis.max_ticks} tick`;
       r.input.disabled=r.select.disabled=!enabled;
-      if(changedSession||r.input.value==='') r.input.value=known?(this.unit==='ticks'?axis.actual_ticks:Number(axis.actual_deg).toFixed(3)):'';
+      if(changedSession||r.input.value==='') r.input.value=known?(this.unit==='ticks'?axis.actual_ticks:String(axis.actual_deg)):'';
     }
     for(const id of ['angle-move','angle-fill','angle-speed','angle-acceleration','angle-unit'])this.node(id).disabled=!enabled;
+    const feedback=this.node('angle-servo-rows');
+    feedback.replaceChildren();
+    for(const motor of panel.servos||[]) {
+      const row=this.root.createElement('tr');
+      for(const value of [motor.id,motor.actual_ticks,motor.target_ticks,motor.error_ticks,motor.torque_enabled===true?'开启':motor.torque_enabled===false?'关闭':'未知']) {
+        const cell=this.root.createElement('td');cell.textContent=value??'—';row.append(cell);
+      }
+      feedback.append(row);
+    }
     this.node('safe-save').disabled=!state.session_id||state.busy||busy||Boolean(panel.fault)||Boolean(state.continuous?.active);
     this.node('safe-reset').disabled=!enabled||!panel.safe_pose;
     const pose=panel.safe_pose;
-    this.node('safe-pose-status').textContent=pose?`已保存目标：${Object.entries(pose.positions||pose).filter(([id])=>['11','12','13','14','15','1'].includes(id)).map(([id,tick])=>`ID${id} ${tick} tick`).join('；')}`:'未配置可用的安全初始姿态；不会自动生成或改写原 HOME。';
+    this.node('safe-pose-status').textContent=pose?`已保存目标：${['11','12','13','14','15','1'].map(id=>`ID${id} ${(pose.positions||pose)[id]} tick`).join('；')}`:'未配置可用的安全初始姿态；不会自动生成或改写原 HOME。';
     const fault=panel.fault;
     this.node('angle-fault').hidden=!fault;
     this.node('angle-fault').textContent=fault?('动作已锁定：'+(typeof fault==='string'?fault:JSON.stringify(fault))+'；不会自动重试。'):'';
@@ -63,7 +78,7 @@ export class AngleControl {
   fillActual() {
     for(const axis of this.state?.angle_control?.axes||[]) {
       const r=this.rows.get(axis.key),value=this.unit==='ticks'?axis.actual_ticks:axis.actual_deg;
-      if(r&&Number.isFinite(value)) r.input.value=this.unit==='ticks'?value:Number(value).toFixed(3);
+      if(r&&Number.isFinite(value)) r.input.value=this.unit==='ticks'?value:String(value);
     }
   }
   async move() {
@@ -90,11 +105,12 @@ export class AngleControl {
   }
   async reset() {
     const sid=this.session,pose=this.state.angle_control.safe_pose;
+    const expected_positions={...(pose.positions||pose)};
     const confirmed=await this.confirmReset(pose);
     if(!confirmed)return;
     if(this.session!==sid)throw new Error('会话已变化，请重新确认复位');
     this.changed();
-    await this.command('safe_reset',{session_id:sid,confirm_reset:true,speed_ticks_s:40,acceleration_raw:3,...confirmed});
+    await this.command('safe_reset',{session_id:sid,confirm_reset:true,expected_positions,speed_ticks_s:40,acceleration_raw:3,...confirmed});
     this.notify('安全复位已结束，请核对六舵机实际反馈');
   }
 }

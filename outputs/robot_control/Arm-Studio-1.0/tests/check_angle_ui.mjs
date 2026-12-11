@@ -7,8 +7,9 @@ class Element {
   setAttribute(name,value){this[name]=value;}
   removeAttribute(name){delete this[name];}
   append(...children){this.children.push(...children);}
+  replaceChildren(...children){this.children=[...children];}
 }
-const ids=['angle-unit','angle-fill','angle-move','safe-save','safe-reset','angle-rows','angle-capability','angle-speed','angle-acceleration','safe-pose-status','angle-fault'];
+const ids=['angle-unit','angle-fill','angle-move','safe-save','safe-reset','angle-rows','angle-capability','angle-speed','angle-acceleration','safe-pose-status','angle-fault','angle-servo-rows'];
 const nodes=Object.fromEntries(ids.map(id=>[id,new Element()]));
 nodes['angle-speed'].value='40';nodes['angle-acceleration'].value='3';
 const root={getElementById:id=>nodes[id],createElement:()=>new Element(),createTextNode:text=>text};
@@ -38,10 +39,14 @@ await panel.save();await panel.reset();assert.equal(calls.length,0,'cancelled co
 approved=true;await panel.save();assert.equal(calls.pop()[0],'safe_pose_save');
 await panel.reset();const reset=calls.pop();assert.equal(reset[0],'safe_reset');assert.equal(reset[1].speed_ticks_s,40);assert.equal(reset[1].confirm_reset,true);
 nodes['angle-unit'].value='degrees';nodes['angle-unit'].listeners.change();
-assert.equal(panel.rows.get('base').input.value,'0.352');
+assert.equal(panel.rows.get('base').input.value,'0.3515625');
 panel.rows.get('base').input.value='12';panel.render(state);assert.equal(panel.rows.get('base').input.value,'12','status rendering preserves an edited target');
 panel.render({...state,session_id:null});assert.equal(nodes['angle-move'].disabled,true);assert.equal(nodes['safe-reset'].disabled,true);
 panel.render({...state,angle_control:{...state.angle_control,supported:false,reason:'Unsupported board'}});assert.equal(nodes['angle-move'].disabled,true);assert.equal(nodes['angle-capability'].textContent,'Unsupported board');
 panel.render({...state,angle_control:{...state.angle_control,fault:'feedback timeout'}});assert.equal(nodes['angle-move'].disabled,true);assert.equal(nodes['angle-fault'].hidden,false);
 assert.equal(calls.length,0);
+const shoulder={...axis,key:'shoulder',label:'肩部',servo_ids:[12,13],actual_ticks:949,actual_deg:-96.591796875,min_ticks:949,max_ticks:3071};
+panel.render({...state,angle_control:{...state.angle_control,axes:[shoulder]}});
+panel.fillActual();
+assert.equal(panel.rows.get('shoulder').input.value,'-96.591796875','degree entry preserves exact boundary');
 console.log(JSON.stringify({result:'PASS',checks:24,hardware_access:false}));
