@@ -34,6 +34,15 @@ def offline_tool_plan(args):
         print(json.dumps(dict(ok=False,error=str(exc),simulation_only=True,
             device_access=False),ensure_ascii=False));return 1
 
+
+def offline_tool_calibration(path):
+    """Report local evidence and transforms without controller/config/device access."""
+    from .tcp_calibration import read_calibration
+    report = read_calibration(path)
+    print(json.dumps(report, ensure_ascii=False, indent=2, allow_nan=False))
+    return 0 if report['status'] == 'complete' else 1
+
+
 def demo(output):
     from .mock_driver import MockDriver
     with tempfile.TemporaryDirectory(prefix='angle-demo-',dir=ROOT/'runs') as folder:
@@ -99,6 +108,8 @@ def main(argv=None):
     sub.add_parser('gui')
     p=sub.add_parser('demo');p.add_argument('--output',type=Path,default=ROOT/'reports/mock-demo.json')
     sub.add_parser('status')
+    p=sub.add_parser('tool-calibration',aliases=['tcp-calibration'],help='离线固定TCP资料状态与坐标变换，不连接设备')
+    p.add_argument('record',type=Path,nargs='?',default=ROOT/'config/tcp_measurements.json')
     p=sub.add_parser('move-axis');p.add_argument('axis',choices=AXES);p.add_argument('value',type=float);p.add_argument('--unit',choices=('deg','tick'),default='deg')
     p.add_argument('--speed',type=float);p.add_argument('--acceleration',type=int)
     p=sub.add_parser('move-pose');p.add_argument('values',nargs=5,type=float,metavar='ANGLE');p.add_argument('--unit',choices=('deg','tick'),default='deg')
@@ -122,6 +133,7 @@ def main(argv=None):
         AngleWindow(args.config).run();return 0
     if args.command=='demo':return demo(args.output)
     if args.command=='tool-plan':return offline_tool_plan(args)
+    if args.command in ('tool-calibration','tcp-calibration'):return offline_tool_calibration(args.record)
     if args.command=='tool-move' and args.driver=='hardware':
         print(json.dumps({'ok':False,'error':'tool_geometry_unverified: 实际工具尺寸和轴向尚未标定。',
                           'device_access':False},ensure_ascii=False))

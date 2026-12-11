@@ -1,5 +1,7 @@
 # 机械臂角度控制与安全复位
 
+新增固定 TCP **离线资料入口**：`main.py tool-calibration <record.json>` 输出 missing/incomplete/invalid/complete 四种状态、待补字段及坐标换算结果；GUI 工具页可“载入TCP资料”。输入包含明确腕 CAD 参考系、原 HOME 左右指尖参考点、工具轴方向和独立 CAD 腕系到程序腕系变换，逐项区分 cad/measured/synthetic 来源。详见 [输入与坐标约定](docs/tcp-calibration.md) 和 [空测量模板](config/tcp_measurements.template.json)。当前运动模型仍是 **synthetic 100 mm**，与导入的 CAD/实测资料独立；完整 measured 记录也不会开启实机 XYZ，仍需测量验收与硬件同步轨迹能力。
+
 2026-12-11 增加**工具坐标 / 固定TCP**页签，支持工具系 XYZ 增量预览、Mock执行、按住连续插值与独立 T 控制。TCP 按用户确认定义为原 HOME 夹爪开度（ID1=2514 tick）下的两指尖参考中心，固定于夹爪本体；后续张合不移动坐标原点。
 
 工具方向为 X 前、Y 左、Z 上，标准右手系。仿真水平向前、底座几何角0°时，工具坐标与基座坐标同向；腕部俯仰后局部“上”随工具一起转动。`+T` 张开对应夹爪 tick 减小，`-T` 闭合对应 tick 增大，夹爪角度沿用原定义。

@@ -1,0 +1,25 @@
+{
+  "schema": "arm-tcp-calibration/1",
+  "units": "mm",
+  "wrist_cad_frame": {
+    "name": null,
+    "origin": null,
+    "axes": {"x": null, "y": null, "z": null},
+    "source": {"kind": null, "reference": null}
+  },
+  "home_reference": {
+    "gripper_tick": {"value": 2514, "source": {"kind": "configuration", "reference": "app/model.py: HOME_TICKS[5] = 2514; original HOME gripper reference definition"}},
+    "left_tip_mm": {"value": [null, null, null], "source": {"kind": null, "reference": null}},
+    "right_tip_mm": {"value": [null, null, null], "source": {"kind": null, "reference": null}}
+  },
+  "tool_rotation_in_cad": {
+    "value": null,
+    "source": {"kind": null, "reference": null}
+  },
+  "cad_to_program_wrist": {
+    "from_frame": null,
+    "to_frame": "tool_frame_pre_mount",
+    "rotation": {"value": null, "source": {"kind": null, "reference": null}},
+    "translation_mm": {"value": [null, null, null], "source": {"kind": null, "reference": null}}
+  }
+}

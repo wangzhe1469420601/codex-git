@@ -5,7 +5,7 @@ import math
 from pathlib import Path
 import queue
 import tkinter as tk
-from tkinter import ttk,messagebox
+from tkinter import ttk,messagebox,filedialog
 
 from .controller import AngleController
 from .model import AXES,AXIS_INDEX,HOME_TICKS,TICKS_PER_DEGREE,angle_to_tick,tick_to_angle
@@ -130,7 +130,12 @@ class AngleWindow:
         ttk.Label(tab,text='工具自身方向：+X 前 / +Y 左 / +Z 上；+T 张开（角度°，不是增加编码器tick）。').pack(anchor='w',pady=4)
         self.tool_status=tk.StringVar()
         ttk.Label(tab,textvariable=self.tool_status,wraplength=1030).pack(anchor='w',pady=4)
-        ttk.Label(tab,text='模拟尺寸仅供仿真；实机未标定，禁用XYZ。当前驱动使用有界位置目标。\nXYZ按住运动仅在Mock插值；T按住向合法端点运动，松开停止，不自动重发。',wraplength=1030).pack(anchor='w',pady=4)
+        row=ttk.Frame(tab);row.pack(fill='x',pady=4)
+        self.tool_calibration_summary=tk.StringVar(value='运动模型：synthetic 100 mm，与CAD资料独立。')
+        ttk.Label(row,textvariable=self.tool_calibration_summary,wraplength=860).pack(side='left',fill='x',expand=True)
+        self.tool_calibration_button=ttk.Button(row,text='载入TCP资料',command=self.load_tool_calibration)
+        self.tool_calibration_button.pack(side='right')
+        ttk.Label(tab,text='XYZ按住仅在Mock插值；实机XYZ需完成测量验收及硬件同步轨迹能力。T按住运动、松开停止。',wraplength=1030).pack(anchor='w',pady=4)
         row=ttk.Frame(tab);row.pack(fill='x',pady=6)
         self.tool_inputs={}
         for axis in ('X','Y','Z'):
@@ -164,6 +169,19 @@ class AngleWindow:
         except (ValueError,TypeError):raise ValueError(label+'必须是数字。') from None
         if not math.isfinite(value):raise ValueError(label+'必须是有限数值，不能是NaN或Infinity。')
         return value
+
+    def load_tool_calibration(self):
+        path=filedialog.askopenfilename(parent=self.root,title='载入固定TCP离线资料',
+                                        filetypes=[('JSON records','*.json')])
+        if not path:return
+        def action():
+            report=self.controller.load_tcp_calibration(path)
+            self.tool_calibration_summary.set(report['calibration_summary'])
+            self.tool_preview.configure(state='normal');self.tool_preview.delete('1.0','end')
+            self.tool_preview.insert('1.0',json.dumps(report,ensure_ascii=False,indent=2,allow_nan=False))
+            self.tool_preview.configure(state='disabled')
+            return report
+        return self.invoke(action)
 
     def tool_delta(self):
         return [self.finite_value(self.tool_inputs[axis].get(),'d'+axis.lower()+' mm') for axis in ('X','Y','Z')]
@@ -358,6 +376,8 @@ class AngleWindow:
                 f"    {'Mock插值，非实机动力学' if self.controller.mode=='mock' else '真实dev9'}")
         phase=self.controller.phase;ready=phase=='ready' and failure is None and not self.controller.stop_pending
         info=self.controller.tool_info()
+        self.tool_calibration_summary.set(info.get('calibration_summary',
+            '运动模型：synthetic 100 mm，与CAD/实测资料独立；实机XYZ不可用。'))
         reason=str(info['reason']) if not info['enabled'] else '可用'
         if self.controller.mode=='hardware':reason='tool_geometry_unverified：实机未标定，XYZ禁用'
         self.tool_description.set('TCP：原HOME开度两指尖参考中心，固定在夹爪本体；T开合不改变TCP。')

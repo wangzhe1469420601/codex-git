@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import math
+import copy
 from pathlib import Path
 
 from .model import AXES, AXIS_INDEX, HOME_TICKS, TICKS_PER_DEGREE, angle_to_tick, tick_to_angle
@@ -11,6 +12,17 @@ TCP_DEFINITION = '原HOME开度下的两指尖参考中心，固定于夹爪本�
 
 
 class ToolControlMixin:
+    def load_tcp_calibration(self, path):
+        """Load evidence for offline display only; never replace the motion model."""
+        from .tcp_calibration import read_calibration
+        self._tcp_calibration = read_calibration(path)
+        return copy.deepcopy(self._tcp_calibration)
+
+    def tcp_calibration_info(self):
+        if not hasattr(self, '_tcp_calibration'):
+            self.load_tcp_calibration(ROOT / 'config/tcp_measurements.json')
+        return copy.deepcopy(self._tcp_calibration)
+
     def _tool_model(self):
         # No measured geometry/axis commissioning is available for this release.
         # A user-editable verification boolean cannot bypass that missing evidence.
@@ -50,8 +62,11 @@ class ToolControlMixin:
         return state
 
     def tool_info(self):
+        calibration = self.tcp_calibration_info()
         info = dict(enabled=False, reason='', tcp_definition=TCP_DEFINITION, mode=self.mode,
-                    position_mm=None, rotation=None, pitch_deg=None, simulation_only=True)
+                    position_mm=None, rotation=None, pitch_deg=None, simulation_only=True,
+                    active_model_kind='synthetic', active_model_tool_length_mm=100,
+                    calibration=calibration, calibration_summary=calibration['calibration_summary'])
         try:
             model = self._tool_model()
             state = self._tool_feedback(require_stationary=False)
