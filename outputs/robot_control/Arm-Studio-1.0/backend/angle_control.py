@@ -9,7 +9,7 @@ import threading
 import time
 
 from .kinematics import AXES, IDS, LABELS, LEADERS, ANGLE_CONVENTION, TICK_DEG, from_ticks, to_ticks
-from .transport import assert_ready, manual_bounds
+from .transport import ContinuousCancelled, assert_ready, manual_bounds
 
 
 class AngleControl:
@@ -308,7 +308,17 @@ class AngleControl:
             self._event('angle_pose_completed',f'Six-servo target completed in {time.monotonic()-started:.3f}s')
             self._angle_log('angle_pose_completed',positions,speed,acceleration,time.monotonic()-started)
         except Exception as exc:
-            if self._cancel.is_set():
+            cancelled_cleanly = self._cancel.is_set() and self._mode == 'simulation'
+            if self._cancel.is_set() and self._mode == 'hardware' and isinstance(exc,ContinuousCancelled):
+                snapshot = self._angle_snapshot()
+                if (snapshot and snapshot.get('pose_active') is False
+                        and snapshot.get('pose_stop_verified') is True):
+                    try:
+                        assert_ready(snapshot)
+                        cancelled_cleanly = True
+                    except Exception:
+                        pass
+            if cancelled_cleanly:
                 snapshot = self._angle_snapshot()
                 if snapshot:
                     self._angle_targets = {str(m['id']):m['position_ticks'] for m in snapshot['servos']}

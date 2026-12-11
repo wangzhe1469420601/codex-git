@@ -11,6 +11,7 @@ from unittest.mock import patch
 
 from backend.control import ControlService
 from backend.kinematics import IDS, from_ticks
+from backend.transport import ContinuousCancelled, DeviceError
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -344,6 +345,52 @@ class AngleControlTests(unittest.TestCase):
         self.assertFalse(self.service.status()['execution']['running'])
         self.assertTrue(self.service.status()['torque_enabled'])
         self.assertTrue(any(v['event']=='angle_log_write_failed' for v in self.service.status()['events']))
+
+    def hardware_cancel(self, error, stop_verified):
+        snapshot=self.service._simulation_snapshot()
+        self.service._mode='hardware'
+        self.service._snapshot=deepcopy(snapshot)
+        service=self.service
+        class CancelClient:
+            pose_control_supported=True
+            def refresh(self,*args,**kwargs):
+                return deepcopy(snapshot)
+            def move_pose(self,targets,speed,acceleration,cancelled,progress):
+                service._cancel.set()
+                stopped=deepcopy(snapshot)
+                stopped.update(pose_active=False,pose_stop_verified=stop_verified)
+                progress(stopped)
+                raise error
+            def close(self):
+                pass
+        self.service._client=CancelClient()
+        with self.assertRaises(type(error)):
+            self.move({'base':snapshot['servos'][0]['position_ticks']+1})
+
+    def test_cancelled_hardware_stop_error_latches_fault_and_unverified_torque(self):
+        self.hardware_cancel(DeviceError('T552 response timed out'),False)
+        self.assertIn('T552 response timed out',self.service._angle_fault)
+        self.assertEqual(self.service.status()['state'],'fault')
+        self.assertFalse(self.service.status()['torque_verified'])
+        self.assertEqual(self.audit()[-1]['event'],'angle_pose_failed')
+
+    def test_cancelled_hardware_timeout_latches_even_if_prior_stop_flag_is_true(self):
+        self.hardware_cancel(TimeoutError('stop read timeout'),True)
+        self.assertEqual(self.service._angle_fault,'stop read timeout')
+        self.assertFalse(self.service.status()['torque_verified'])
+
+    def test_continuous_cancelled_without_verified_stop_is_not_success(self):
+        self.hardware_cancel(ContinuousCancelled('cancel received but stop unverified'),False)
+        self.assertIsNotNone(self.service._angle_fault)
+        self.assertFalse(self.service.status()['torque_verified'])
+
+    def test_continuous_cancelled_with_verified_hardware_stop_preserves_hold(self):
+        self.hardware_cancel(ContinuousCancelled('measured stop verified'),True)
+        self.assertIsNone(self.service._angle_fault)
+        self.assertEqual(self.service.status()['state'],'ready')
+        self.assertTrue(self.service.status()['torque_verified'])
+        self.assertTrue(self.service.status()['torque_enabled'])
+        self.assertEqual(self.audit()[-1]['event'],'angle_pose_stopped')
 
 
 if __name__=='__main__':
