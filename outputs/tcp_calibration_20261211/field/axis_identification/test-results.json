@@ -1,0 +1,13 @@
+{
+  "tests_run": 22,
+  "failures": 0,
+  "errors": 0,
+  "successful": true,
+  "python": "3.13.17",
+  "executable": "D:\\orbbec-gemini2\\.venv\\Scripts\\python.exe",
+  "numpy": "2.5.5",
+  "opencv": "5.1.0",
+  "initial_red_log": "tests-red.txt",
+  "final_test_log": "tests-final.txt",
+  "hardware_access": false
+}

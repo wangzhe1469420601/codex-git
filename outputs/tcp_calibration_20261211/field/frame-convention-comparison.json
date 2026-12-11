@@ -1,0 +1,95 @@
+{
+  "schema": "wrist-frame-convention-comparison/1",
+  "device_access": false,
+  "status": "numerical_convention_verified_only",
+  "T_handeye_EE_program_pre_mount": [
+    [
+      -1.0,
+      0.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      -1.0,
+      0.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "meaning": "Program pre-mount wrist equals handeye EE rotated 180 degrees about its local Z; same nominal origin.",
+  "assumptions": [
+    "Same nominal base origin and upper/forearm geometry",
+    "Existing identical encoder geometric mapping"
+  ],
+  "physical_equivalence_verified": false,
+  "T_cam_target_is_wrist": false,
+  "wrist_to_tcp_requires_separate_measurement": true,
+  "checks": [
+    {
+      "ticks": [
+        2040,
+        2040,
+        2049,
+        2140,
+        2567,
+        2514
+      ],
+      "rotation_matrix_max_error": 8.975499967007567e-16,
+      "wrist_origin_error_mm": 6.35544258880362e-14
+    },
+    {
+      "ticks": [
+        2066,
+        2058,
+        2029,
+        2153,
+        2572,
+        2510
+      ],
+      "rotation_matrix_max_error": 2.220446049250313e-16,
+      "wrist_origin_error_mm": 2.8435583831733384e-14
+    },
+    {
+      "ticks": [
+        2137,
+        2059,
+        2029,
+        2195,
+        2663,
+        2510
+      ],
+      "rotation_matrix_max_error": 1.1102230246251565e-16,
+      "wrist_origin_error_mm": 5.684341886080802e-14
+    },
+    {
+      "ticks": [
+        1800,
+        2100,
+        1996,
+        1800,
+        2300,
+        2514
+      ],
+      "rotation_matrix_max_error": 1.5377304106804273e-17,
+      "wrist_origin_error_mm": 2.842170943040401e-14
+    }
+  ],
+  "source_sha256": {
+    "D:\\arms-worktrees\\tcp-01a26545\\outputs\\angle_control_20261211\\app\\tool_frame.py": "553c4b8f8a98877e0c6ee000d0e84bc5f73b55a6e3d82dc1c5bbd41de34d7820",
+    "D:\\arms-worktrees\\tcp-01a26545\\outputs\\angle_control_20261211\\config\\tool_frame_simulation.json": "51c33b619640fc9d9f06ece9a03a1e2c343fc0963ab1f0e98b89a69758ee8401",
+    "D:\\codex\\机械臂\\eye_to_hand_20261211\\handeye\\robot_kinematics.py": "4f9078351d4ccd47b447dbc2fde96b8b6321dfa61a71f03a9ef5d5be86e4051f",
+    "D:\\codex\\机械臂\\eye_to_hand_20261211\\config\\robot_kinematics.json": "63104dc2f77d998380095837eb09853cbe93d582a212604c8bc0c35d926edd5f"
+  }
+}

@@ -1,0 +1,20 @@
+test_axis_identification (unittest.loader._FailedTest.test_axis_identification) ... ERROR
+
+======================================================================
+ERROR: test_axis_identification (unittest.loader._FailedTest.test_axis_identification)
+----------------------------------------------------------------------
+ImportError: Failed to import test module: test_axis_identification
+Traceback (most recent call last):
+  File "C:\Users\admin\AppData\Local\Programs\Python\Python313\Lib\unittest\loader.py", line 141, in loadTestsFromName
+    module = __import__(module_name)
+  File "D:\arms-worktrees\tcp-01a26545\outputs\tcp_calibration_20261211\field\axis_identification\test_axis_identification.py", line 7, in <module>
+    from axis_identification import (
+    ...<2 lines>...
+    )
+ModuleNotFoundError: No module named 'axis_identification'
+
+
+----------------------------------------------------------------------
+Ran 1 test in 0.000s
+
+FAILED (errors=1)

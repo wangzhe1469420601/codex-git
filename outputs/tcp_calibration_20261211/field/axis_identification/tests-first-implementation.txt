@@ -1,0 +1,22 @@
+test_axial_translation_is_rejected (test_axis_identification.AxisTests.test_axial_translation_is_rejected) ... ok
+test_axis_origin_gauge_is_not_wrist_center (test_axis_identification.AxisTests.test_axis_origin_gauge_is_not_wrist_center) ... ok
+test_changed_axis_rejected_in_holdout (test_axis_identification.AxisTests.test_changed_axis_rejected_in_holdout) ... ok
+test_encoder_angle_mismatch_rejected (test_axis_identification.AxisTests.test_encoder_angle_mismatch_rejected) ... ok
+test_fixed_axis_fit_and_independent_multi_pose_holdout (test_axis_identification.AxisTests.test_fixed_axis_fit_and_independent_multi_pose_holdout) ... ok
+test_invalid_transform_rejected (test_axis_identification.AxisTests.test_invalid_transform_rejected) ... ok
+test_multiaxis_coaxial_parallel_and_nonparallel (test_axis_identification.AxisTests.test_multiaxis_coaxial_parallel_and_nonparallel) ... ok
+test_near_pi_and_zero_encoder_rejected (test_axis_identification.AxisTests.test_near_pi_and_zero_encoder_rejected) ... ok
+test_noise_multi_frame (test_axis_identification.AxisTests.test_noise_multi_frame) ... ok
+test_nontrivial_positive_negative_axis_and_encoder (test_axis_identification.AxisTests.test_nontrivial_positive_negative_axis_and_encoder) ... ok
+test_provenance_never_promotes_synthetic_or_unsynchronized (test_axis_identification.AxisTests.test_provenance_never_promotes_synthetic_or_unsynchronized) ... ok
+test_small_angle_amplification_and_rejection (test_axis_identification.AxisTests.test_small_angle_amplification_and_rejection) ... ok
+test_space_transform_order (test_axis_identification.AxisTests.test_space_transform_order) ... ok
+test_tick_delta_uses_actual_feedback (test_axis_identification.AxisTests.test_tick_delta_uses_actual_feedback) ... ok
+test_transverse_slip_requires_multiple_motions (test_axis_identification.AxisTests.test_transverse_slip_requires_multiple_motions) ... ok
+test_unstable_window_rejected_without_dropping_frames (test_axis_identification.AxisTests.test_unstable_window_rejected_without_dropping_frames) ... ok
+test_zero_rotation_pure_translation_retains_diagnostics (test_axis_identification.AxisTests.test_zero_rotation_pure_translation_retains_diagnostics) ... ok
+
+----------------------------------------------------------------------
+Ran 17 tests in 0.210s
+
+OK

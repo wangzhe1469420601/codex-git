@@ -1,0 +1,3611 @@
+{
+  "analysis_kind": "offline_saved_real_session_axis_diagnostic",
+  "hardware_access": false,
+  "existing_22_test_suite_rerun": false,
+  "estimator_and_existing_test_artifacts_unchanged": [
+    {
+      "path": "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tcp_calibration_20261211\\field\\axis_identification\\axis_identification.py",
+      "sha256": "cc202ee9fc4c9ff3ab2d83e6af4498d8cac3288d2aa28574eef14b509cd663d9"
+    },
+    {
+      "path": "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tcp_calibration_20261211\\field\\axis_identification\\test_axis_identification.py",
+      "sha256": "8f18ec38c309cbed79b7b658c7fc87888ccffe1f5600cac8d69979479104fed4"
+    },
+    {
+      "path": "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tcp_calibration_20261211\\field\\axis_identification\\tests-final.txt",
+      "sha256": "59cbcf940eb54dd3e721f1aeb2738a0131889af9787d105197bb7ea904df9ea0"
+    }
+  ],
+  "source_commit_observed": "eb3fb2a655bc31ca9386a62abf4d8ace88a84a3a",
+  "source_files": [
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\analysis-20261212\\samples.json",
+      "sha256": "1c107748bb575b3a1ec9e684a061c025e3e1beffa0627a89edb85a42acdcf7a5"
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\handeye\\acquisition.py",
+      "sha256": "579f3b50c7d4be9b69897bd5750bf7a8a2b99ef7df41aca968c62f360e5bf1ba"
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\handeye\\camera.py",
+      "sha256": "1ffae2b8d34344e85a86e2455a65388e08caae8d30f1930e21ee257b3cee5e47"
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\handeye\\session.py",
+      "sha256": "07b7e9d44bc496025fd5288686348df000d6760a8592e1f67135b587377b9cb6"
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\docs\\completion-status-20261212.md",
+      "sha256": "594c11a50ed4b1da9f1b8d6cc697f3c7fe0e97bdbf849f9fab021603413ce5b3"
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\docs\\partial-data-review-20261212.md",
+      "sha256": "e9f98510b9feec98ee271e3b0846200bd1d7715ad912f829b8c75a2f442bef61"
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\docs\\elbow-event2-diagnosis.md",
+      "sha256": "3fe5ceb1253a676a3e0dca53a690756726d053ba29278962fe55ebb4e21b393e"
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\docs\\robot-kinematics-implementation.md",
+      "sha256": "5dea3e22b3865ed57636ed788379f519ae7d0a46751b6500bc33ed7e6e64d6d7"
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-001\\stationary-sample.json",
+      "sha256": "2e8bd980a042e550cdeae44a2950574a3c9b6c7a4f3fe3508dda4a2d024bf216"
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-003\\stationary-sample.json",
+      "sha256": "00b36c73bad3d114cbb55de5f5ab26a3b0cd0e5ff8c321681182d0102e3b5b4f"
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-004\\stationary-sample.json",
+      "sha256": "c26443bc236a5bb35d824d1ed3fa76df99da4f712a0f66754c99b438299862cc"
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-005\\stationary-sample.json",
+      "sha256": "a53b6a5825fd5cff960600f86e26aede6b4f730772e87389488294310762548a"
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-006\\stationary-sample.json",
+      "sha256": "59fe0764fc0557c2e664bd8c140236a05b5e3add0a6c930a61c6ed7752a3d2ca"
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-007\\stationary-sample.json",
+      "sha256": "2cd48c15ee7c5a73e6b1cc2e2f5c31b487f9a1d588c3a177a493fa54730c5a7b"
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-008\\stationary-sample.json",
+      "sha256": "807e09c22e1513e398a18bd4cbc9d84701ebf86cdf62a289246bab657d96a7d5"
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-009\\stationary-sample.json",
+      "sha256": "4a52c011b1e9210f139be7b9b45d5df6122cdb590662419cdee5f91476546f59"
+    }
+  ],
+  "model_status": "provisional",
+  "evidence_kind": "physical_with_provisional_fk",
+  "T_base_ee_used": false,
+  "T_base_cam": null,
+  "T_Wr_TCP": null,
+  "calibration_passed": false,
+  "camera_identity_and_intrinsics_consistent": true,
+  "camera_or_base_fixed_mount_independently_verified": false,
+  "sample_count": 8,
+  "frame_count": 24,
+  "samples": [
+    {
+      "sample_id": "sample-001",
+      "recorded_at": "2026-12-12T01:03:39.654726+08:00",
+      "dataset_role": "fit",
+      "positions_ticks": [
+        2066,
+        2058,
+        2029,
+        2153,
+        2573,
+        2510
+      ],
+      "usable_static_window": true,
+      "checks": {
+        "capture_ok_and_closed": true,
+        "stationary_flag": true,
+        "no_capture_errors": true,
+        "at_least_four_feedback_rows": true,
+        "firmware_and_ids_match": true,
+        "healthy_feedback": true,
+        "quiet_and_no_lease": true,
+        "all_positions_within_recorded_scope": true,
+        "servo_feedback_valid": true,
+        "current_raw_positions_match": true,
+        "window_encoder_drift_at_most_two_ticks": true,
+        "fresh_servo_timestamps": true,
+        "no_robot_write_counter_change": true,
+        "bounded_request_latency": true,
+        "recorded_and_assembled_ticks_match": true,
+        "recorded_window_matches_feedback": true,
+        "camera_stream_verified": true,
+        "start_flush_frames_bracketed": true,
+        "retained_device_frames_after_discarded": true,
+        "frame_times_increase": true,
+        "all_three_detections_match_camera_frames": true,
+        "board_detection_quality": true,
+        "board_dimensions_confirmed": true,
+        "assembled_middle_pose_matches_record": true
+      },
+      "failed_checks": [],
+      "pairing_semantics": "same_host_stationary_window_only_not_hardware_clock_synchronization",
+      "rigid_mount_confirmed_in_record": false,
+      "clock_epoch_mapping_verified": false,
+      "robot_camera_clock_sync_verified": false,
+      "fk_verified": false,
+      "frame_count": 3,
+      "feedback_row_count": 16,
+      "window_duration_s": 7.0162674,
+      "encoder_peak_to_peak_ticks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "feedback_age_ms_range": [
+        16,
+        37
+      ],
+      "max_request_duration_ms": 463.0771,
+      "max_inter_request_gap_ms": 65.6388,
+      "reprojection_rms_px_range": [
+        0.33881711959838867,
+        0.3414519131183624
+      ],
+      "frame_metadata_hashes": [
+        "5d38f418050e6a5d2974296ae6a438e57489b173315161ad52089e514977627e",
+        "aa4ac66e6fb366f6c2eeafc0d13ba64dbff2a4a0adc7e8b9b6950fb256053180",
+        "39ed143e3597944215dd532b3455f4a77b01c7549286d6c0e18afbbea4db3448"
+      ],
+      "raw_npz_rehashed_this_run": false,
+      "note": "Saved poses and feedback audited; raw images not reprocessed or rehashed in this axis-only analysis."
+    },
+    {
+      "sample_id": "sample-003",
+      "recorded_at": "2026-12-12T01:25:02.291039+08:00",
+      "dataset_role": "fit",
+      "positions_ticks": [
+        2066,
+        2058,
+        2029,
+        2153,
+        2603,
+        2510
+      ],
+      "usable_static_window": true,
+      "checks": {
+        "capture_ok_and_closed": true,
+        "stationary_flag": true,
+        "no_capture_errors": true,
+        "at_least_four_feedback_rows": true,
+        "firmware_and_ids_match": true,
+        "healthy_feedback": true,
+        "quiet_and_no_lease": true,
+        "all_positions_within_recorded_scope": true,
+        "servo_feedback_valid": true,
+        "current_raw_positions_match": true,
+        "window_encoder_drift_at_most_two_ticks": true,
+        "fresh_servo_timestamps": true,
+        "no_robot_write_counter_change": true,
+        "bounded_request_latency": true,
+        "recorded_and_assembled_ticks_match": true,
+        "recorded_window_matches_feedback": true,
+        "camera_stream_verified": true,
+        "start_flush_frames_bracketed": true,
+        "retained_device_frames_after_discarded": true,
+        "frame_times_increase": true,
+        "all_three_detections_match_camera_frames": true,
+        "board_detection_quality": true,
+        "board_dimensions_confirmed": true,
+        "assembled_middle_pose_matches_record": true
+      },
+      "failed_checks": [],
+      "pairing_semantics": "same_host_stationary_window_only_not_hardware_clock_synchronization",
+      "rigid_mount_confirmed_in_record": false,
+      "clock_epoch_mapping_verified": false,
+      "robot_camera_clock_sync_verified": false,
+      "fk_verified": false,
+      "frame_count": 3,
+      "feedback_row_count": 16,
+      "window_duration_s": 7.0210282,
+      "encoder_peak_to_peak_ticks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "feedback_age_ms_range": [
+        15,
+        36
+      ],
+      "max_request_duration_ms": 462.8193,
+      "max_inter_request_gap_ms": 63.2692,
+      "reprojection_rms_px_range": [
+        0.3340752124786377,
+        0.351762980222702
+      ],
+      "frame_metadata_hashes": [
+        "bb99a75cf61060b462356e26b9cd361f70ef07f9d60a2038d32b3df2d05a5ffb",
+        "1207711b863c569febc60b8e771e97c1d0324100aa7147e972fa8ef4d6252c3a",
+        "589f21483b78fdb664230fdaa2bd2e1c6e86479e2a13dc563637d8d89f327c6b"
+      ],
+      "raw_npz_rehashed_this_run": false,
+      "note": "Saved poses and feedback audited; raw images not reprocessed or rehashed in this axis-only analysis."
+    },
+    {
+      "sample_id": "sample-004",
+      "recorded_at": "2026-12-12T01:30:13.650485+08:00",
+      "dataset_role": "fit",
+      "positions_ticks": [
+        2090,
+        2058,
+        2029,
+        2153,
+        2603,
+        2510
+      ],
+      "usable_static_window": true,
+      "checks": {
+        "capture_ok_and_closed": true,
+        "stationary_flag": true,
+        "no_capture_errors": true,
+        "at_least_four_feedback_rows": true,
+        "firmware_and_ids_match": true,
+        "healthy_feedback": true,
+        "quiet_and_no_lease": true,
+        "all_positions_within_recorded_scope": true,
+        "servo_feedback_valid": true,
+        "current_raw_positions_match": true,
+        "window_encoder_drift_at_most_two_ticks": true,
+        "fresh_servo_timestamps": true,
+        "no_robot_write_counter_change": true,
+        "bounded_request_latency": true,
+        "recorded_and_assembled_ticks_match": true,
+        "recorded_window_matches_feedback": true,
+        "camera_stream_verified": true,
+        "start_flush_frames_bracketed": true,
+        "retained_device_frames_after_discarded": true,
+        "frame_times_increase": true,
+        "all_three_detections_match_camera_frames": true,
+        "board_detection_quality": true,
+        "board_dimensions_confirmed": true,
+        "assembled_middle_pose_matches_record": true
+      },
+      "failed_checks": [],
+      "pairing_semantics": "same_host_stationary_window_only_not_hardware_clock_synchronization",
+      "rigid_mount_confirmed_in_record": false,
+      "clock_epoch_mapping_verified": false,
+      "robot_camera_clock_sync_verified": false,
+      "fk_verified": false,
+      "frame_count": 3,
+      "feedback_row_count": 16,
+      "window_duration_s": 7.0427869,
+      "encoder_peak_to_peak_ticks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "feedback_age_ms_range": [
+        19,
+        37
+      ],
+      "max_request_duration_ms": 463.5647,
+      "max_inter_request_gap_ms": 64.319,
+      "reprojection_rms_px_range": [
+        0.3429628610610962,
+        0.35024863481521606
+      ],
+      "frame_metadata_hashes": [
+        "fa83fe8ab142a5d938aa6d0daa1f102fcfa0b90e412638bf408e4cad3f75a031",
+        "794061f6c16a287c00d96b0268e06d6cf0db519d097fa1e353be921a1967be60",
+        "4be4ac94d9007d98469021737863e66f13f6b1db8d4262acc60b7b916b9c1eac"
+      ],
+      "raw_npz_rehashed_this_run": false,
+      "note": "Saved poses and feedback audited; raw images not reprocessed or rehashed in this axis-only analysis."
+    },
+    {
+      "sample_id": "sample-005",
+      "recorded_at": "2026-12-12T01:34:45.919245+08:00",
+      "dataset_role": "heldout",
+      "positions_ticks": [
+        2090,
+        2058,
+        2029,
+        2153,
+        2634,
+        2510
+      ],
+      "usable_static_window": true,
+      "checks": {
+        "capture_ok_and_closed": true,
+        "stationary_flag": true,
+        "no_capture_errors": true,
+        "at_least_four_feedback_rows": true,
+        "firmware_and_ids_match": true,
+        "healthy_feedback": true,
+        "quiet_and_no_lease": true,
+        "all_positions_within_recorded_scope": true,
+        "servo_feedback_valid": true,
+        "current_raw_positions_match": true,
+        "window_encoder_drift_at_most_two_ticks": true,
+        "fresh_servo_timestamps": true,
+        "no_robot_write_counter_change": true,
+        "bounded_request_latency": true,
+        "recorded_and_assembled_ticks_match": true,
+        "recorded_window_matches_feedback": true,
+        "camera_stream_verified": true,
+        "start_flush_frames_bracketed": true,
+        "retained_device_frames_after_discarded": true,
+        "frame_times_increase": true,
+        "all_three_detections_match_camera_frames": true,
+        "board_detection_quality": true,
+        "board_dimensions_confirmed": true,
+        "assembled_middle_pose_matches_record": true
+      },
+      "failed_checks": [],
+      "pairing_semantics": "same_host_stationary_window_only_not_hardware_clock_synchronization",
+      "rigid_mount_confirmed_in_record": false,
+      "clock_epoch_mapping_verified": false,
+      "robot_camera_clock_sync_verified": false,
+      "fk_verified": false,
+      "frame_count": 3,
+      "feedback_row_count": 15,
+      "window_duration_s": 6.5764115,
+      "encoder_peak_to_peak_ticks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "feedback_age_ms_range": [
+        1,
+        38
+      ],
+      "max_request_duration_ms": 467.6297,
+      "max_inter_request_gap_ms": 67.4898,
+      "reprojection_rms_px_range": [
+        0.43543681502342224,
+        0.45543932914733887
+      ],
+      "frame_metadata_hashes": [
+        "0daa8a8416b07bb91d8a1e1af1575956df4fb1400d1cb25850d4e25e56c30219",
+        "e1db26bc63bb5f09f0c21b7995da204e7364bb934fba991c143da851402bef60",
+        "a5aaf5974a5d7bc6388e02a8a7fd48309333f9b0f15fe73c4d3f70bce19af043"
+      ],
+      "raw_npz_rehashed_this_run": false,
+      "note": "Saved poses and feedback audited; raw images not reprocessed or rehashed in this axis-only analysis."
+    },
+    {
+      "sample_id": "sample-006",
+      "recorded_at": "2026-12-12T01:35:04.303546+08:00",
+      "dataset_role": "fit",
+      "positions_ticks": [
+        2114,
+        2058,
+        2029,
+        2153,
+        2634,
+        2510
+      ],
+      "usable_static_window": true,
+      "checks": {
+        "capture_ok_and_closed": true,
+        "stationary_flag": true,
+        "no_capture_errors": true,
+        "at_least_four_feedback_rows": true,
+        "firmware_and_ids_match": true,
+        "healthy_feedback": true,
+        "quiet_and_no_lease": true,
+        "all_positions_within_recorded_scope": true,
+        "servo_feedback_valid": true,
+        "current_raw_positions_match": true,
+        "window_encoder_drift_at_most_two_ticks": true,
+        "fresh_servo_timestamps": true,
+        "no_robot_write_counter_change": true,
+        "bounded_request_latency": true,
+        "recorded_and_assembled_ticks_match": true,
+        "recorded_window_matches_feedback": true,
+        "camera_stream_verified": true,
+        "start_flush_frames_bracketed": true,
+        "retained_device_frames_after_discarded": true,
+        "frame_times_increase": true,
+        "all_three_detections_match_camera_frames": true,
+        "board_detection_quality": true,
+        "board_dimensions_confirmed": true,
+        "assembled_middle_pose_matches_record": true
+      },
+      "failed_checks": [],
+      "pairing_semantics": "same_host_stationary_window_only_not_hardware_clock_synchronization",
+      "rigid_mount_confirmed_in_record": false,
+      "clock_epoch_mapping_verified": false,
+      "robot_camera_clock_sync_verified": false,
+      "fk_verified": false,
+      "frame_count": 3,
+      "feedback_row_count": 15,
+      "window_duration_s": 6.6197115,
+      "encoder_peak_to_peak_ticks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "feedback_age_ms_range": [
+        22,
+        41
+      ],
+      "max_request_duration_ms": 482.8389,
+      "max_inter_request_gap_ms": 72.7288,
+      "reprojection_rms_px_range": [
+        0.43832021951675415,
+        0.45660996437072754
+      ],
+      "frame_metadata_hashes": [
+        "9a7ee2ddad48205e8aa3d3e5d654f64645e3b9c4d881be64b3dfb95d2c345208",
+        "06edb9e47b48a14f2deab8c55df018606c13fc2cb926852d76cc1d6d9ddecb6a",
+        "2f61555ac98b178f682a01802668b8545f76427c63f778d96004be6f7196ccef"
+      ],
+      "raw_npz_rehashed_this_run": false,
+      "note": "Saved poses and feedback audited; raw images not reprocessed or rehashed in this axis-only analysis."
+    },
+    {
+      "sample_id": "sample-007",
+      "recorded_at": "2026-12-12T01:35:23.789226+08:00",
+      "dataset_role": "fit",
+      "positions_ticks": [
+        2114,
+        2059,
+        2029,
+        2190,
+        2634,
+        2510
+      ],
+      "usable_static_window": true,
+      "checks": {
+        "capture_ok_and_closed": true,
+        "stationary_flag": true,
+        "no_capture_errors": true,
+        "at_least_four_feedback_rows": true,
+        "firmware_and_ids_match": true,
+        "healthy_feedback": true,
+        "quiet_and_no_lease": true,
+        "all_positions_within_recorded_scope": true,
+        "servo_feedback_valid": true,
+        "current_raw_positions_match": true,
+        "window_encoder_drift_at_most_two_ticks": true,
+        "fresh_servo_timestamps": true,
+        "no_robot_write_counter_change": true,
+        "bounded_request_latency": true,
+        "recorded_and_assembled_ticks_match": true,
+        "recorded_window_matches_feedback": true,
+        "camera_stream_verified": true,
+        "start_flush_frames_bracketed": true,
+        "retained_device_frames_after_discarded": true,
+        "frame_times_increase": true,
+        "all_three_detections_match_camera_frames": true,
+        "board_detection_quality": true,
+        "board_dimensions_confirmed": true,
+        "assembled_middle_pose_matches_record": true
+      },
+      "failed_checks": [],
+      "pairing_semantics": "same_host_stationary_window_only_not_hardware_clock_synchronization",
+      "rigid_mount_confirmed_in_record": false,
+      "clock_epoch_mapping_verified": false,
+      "robot_camera_clock_sync_verified": false,
+      "fk_verified": false,
+      "frame_count": 3,
+      "feedback_row_count": 15,
+      "window_duration_s": 6.56362,
+      "encoder_peak_to_peak_ticks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "feedback_age_ms_range": [
+        18,
+        39
+      ],
+      "max_request_duration_ms": 482.3908,
+      "max_inter_request_gap_ms": 71.9753,
+      "reprojection_rms_px_range": [
+        0.4653207063674927,
+        0.4708690047264099
+      ],
+      "frame_metadata_hashes": [
+        "0a71ab1368f332a0b7a8cfaf1d276aeb9dbd54f8b1ba830ef8ef4a86c61eb445",
+        "9682eb7eb48d35d461e43ccd98b8ee9fce7c62ccff6b5f7b9f554f712c898fae",
+        "7a84ff2bb5c87ebc3c668c808ca32d9e69d6b48d5a1cec4a1ed199ddc5d8ed8d"
+      ],
+      "raw_npz_rehashed_this_run": false,
+      "note": "Saved poses and feedback audited; raw images not reprocessed or rehashed in this axis-only analysis."
+    },
+    {
+      "sample_id": "sample-008",
+      "recorded_at": "2026-12-12T01:35:42.066837+08:00",
+      "dataset_role": "fit",
+      "positions_ticks": [
+        2114,
+        2059,
+        2029,
+        2190,
+        2663,
+        2510
+      ],
+      "usable_static_window": true,
+      "checks": {
+        "capture_ok_and_closed": true,
+        "stationary_flag": true,
+        "no_capture_errors": true,
+        "at_least_four_feedback_rows": true,
+        "firmware_and_ids_match": true,
+        "healthy_feedback": true,
+        "quiet_and_no_lease": true,
+        "all_positions_within_recorded_scope": true,
+        "servo_feedback_valid": true,
+        "current_raw_positions_match": true,
+        "window_encoder_drift_at_most_two_ticks": true,
+        "fresh_servo_timestamps": true,
+        "no_robot_write_counter_change": true,
+        "bounded_request_latency": true,
+        "recorded_and_assembled_ticks_match": true,
+        "recorded_window_matches_feedback": true,
+        "camera_stream_verified": true,
+        "start_flush_frames_bracketed": true,
+        "retained_device_frames_after_discarded": true,
+        "frame_times_increase": true,
+        "all_three_detections_match_camera_frames": true,
+        "board_detection_quality": true,
+        "board_dimensions_confirmed": true,
+        "assembled_middle_pose_matches_record": true
+      },
+      "failed_checks": [],
+      "pairing_semantics": "same_host_stationary_window_only_not_hardware_clock_synchronization",
+      "rigid_mount_confirmed_in_record": false,
+      "clock_epoch_mapping_verified": false,
+      "robot_camera_clock_sync_verified": false,
+      "fk_verified": false,
+      "frame_count": 3,
+      "feedback_row_count": 15,
+      "window_duration_s": 6.5546214,
+      "encoder_peak_to_peak_ticks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "feedback_age_ms_range": [
+        17,
+        48
+      ],
+      "max_request_duration_ms": 483.0855,
+      "max_inter_request_gap_ms": 67.9013,
+      "reprojection_rms_px_range": [
+        0.5212085843086243,
+        0.5343331098556519
+      ],
+      "frame_metadata_hashes": [
+        "c37b01e6e7792c501feea425b9b9c4f7d3f06ca790b61ac45ce8a56c4a194638",
+        "9b96a2a642bb47b931ced565a8107178736a7480b19551740dbb79744df936d6",
+        "3a729a2b4a3df8923e279c3dfa3f46d4a9cd99056b7545f0a08f52fcb9372712"
+      ],
+      "raw_npz_rehashed_this_run": false,
+      "note": "Saved poses and feedback audited; raw images not reprocessed or rehashed in this axis-only analysis."
+    },
+    {
+      "sample_id": "sample-009",
+      "recorded_at": "2026-12-12T01:36:00.339313+08:00",
+      "dataset_role": "fit",
+      "positions_ticks": [
+        2137,
+        2059,
+        2029,
+        2190,
+        2663,
+        2510
+      ],
+      "usable_static_window": true,
+      "checks": {
+        "capture_ok_and_closed": true,
+        "stationary_flag": true,
+        "no_capture_errors": true,
+        "at_least_four_feedback_rows": true,
+        "firmware_and_ids_match": true,
+        "healthy_feedback": true,
+        "quiet_and_no_lease": true,
+        "all_positions_within_recorded_scope": true,
+        "servo_feedback_valid": true,
+        "current_raw_positions_match": true,
+        "window_encoder_drift_at_most_two_ticks": true,
+        "fresh_servo_timestamps": true,
+        "no_robot_write_counter_change": true,
+        "bounded_request_latency": true,
+        "recorded_and_assembled_ticks_match": true,
+        "recorded_window_matches_feedback": true,
+        "camera_stream_verified": true,
+        "start_flush_frames_bracketed": true,
+        "retained_device_frames_after_discarded": true,
+        "frame_times_increase": true,
+        "all_three_detections_match_camera_frames": true,
+        "board_detection_quality": true,
+        "board_dimensions_confirmed": true,
+        "assembled_middle_pose_matches_record": true
+      },
+      "failed_checks": [],
+      "pairing_semantics": "same_host_stationary_window_only_not_hardware_clock_synchronization",
+      "rigid_mount_confirmed_in_record": false,
+      "clock_epoch_mapping_verified": false,
+      "robot_camera_clock_sync_verified": false,
+      "fk_verified": false,
+      "frame_count": 3,
+      "feedback_row_count": 15,
+      "window_duration_s": 6.4939777,
+      "encoder_peak_to_peak_ticks": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "feedback_age_ms_range": [
+        12,
+        39
+      ],
+      "max_request_duration_ms": 464.5409,
+      "max_inter_request_gap_ms": 61.8751,
+      "reprojection_rms_px_range": [
+        0.5158173441886902,
+        0.5237535238265991
+      ],
+      "frame_metadata_hashes": [
+        "70ada89a653ff3ffca400c3f98cbff030fac4c6207a9c2fec78378041b741279",
+        "22bdb50525ffa340f94a7f1dc93b52d1d68feccbbc37fde7ec9c1f60d137d1d2",
+        "81e72a39ea194427394331c842eb4a67b7168fb6cb4700a40fa4b193086560b2"
+      ],
+      "raw_npz_rehashed_this_run": false,
+      "note": "Saved poses and feedback audited; raw images not reprocessed or rehashed in this axis-only analysis."
+    }
+  ],
+  "strict_single_joint_pair_count": 6,
+  "pairs": [
+    {
+      "pair_id": "sample-001__sample-003",
+      "before": "sample-001",
+      "after": "sample-003",
+      "delta_ticks_by_id_order": [
+        0,
+        0,
+        0,
+        0,
+        30,
+        0
+      ],
+      "changed_servo_ids": [
+        15
+      ],
+      "joint": "wrist",
+      "servo_id": 15,
+      "upstream_ticks": {
+        "11": 2066,
+        "12": 2058,
+        "13": 2029,
+        "14": 2153
+      },
+      "fixed_spatial_axis_group": "wrist:11=2066,12=2058,13=2029,14=2153",
+      "dataset_role": "fit",
+      "between_record_times_s": 1282.636313,
+      "encoder_tick_delta": 30,
+      "result": {
+        "calibration_passed": false,
+        "T_base_cam": null,
+        "T_Wr_TCP": null,
+        "axis_origin_along_axis_identifiable": false,
+        "closest_point_is_wrist_center": false,
+        "accepted": true,
+        "rejection_reasons": [],
+        "warnings": [
+          "axis_along_line_origin_unobservable",
+          "single_pair_transverse_slip_unobservable",
+          "rigid_board_mount_not_verified"
+        ],
+        "eligible_measured_axis": false,
+        "provenance": {
+          "source": "measured",
+          "synchronized": true,
+          "rigid_mount_confirmed": false
+        },
+        "axis_direction_cam": [
+          0.9996811104713792,
+          -0.02407947189960715,
+          -0.007606339444578951
+        ],
+        "axis_sign_convention": "positive_actual_encoder_delta",
+        "axis_sign_identifiable": true,
+        "closest_point_cam_m": [
+          0.0023644648649206435,
+          -0.02286777770107694,
+          0.3831481481504269
+        ],
+        "visual_angle_rad": 0.047273778020684845,
+        "visual_angle_deg": 2.708587962223556,
+        "encoder_delta_rad": 0.04601942363656923,
+        "encoder_delta_deg": 2.63671875,
+        "encoder_angle_error_deg": 0.07186921222355637,
+        "screw_axial_residual_m": 4.74122268560304e-05,
+        "screw_pitch_m_per_rad": 0.001002928660266691,
+        "relative_transform": [
+          [
+            0.9999992875887831,
+            0.000332553550889103,
+            -0.0011463987352636263,
+            0.0004942441051985075
+          ],
+          [
+            -0.00038633941930967805,
+            0.9988834508135502,
+            -0.047240897881648446,
+            0.018074501366327586
+          ],
+          [
+            0.0011294085963515744,
+            0.04724130712572578,
+            0.9988828676763221,
+            0.0015052998102800808
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation_norm_m": 0.01814380898256291,
+        "windows": {
+          "before": {
+            "frame_count": 3,
+            "mean_pose": [
+              [
+                0.9999831581543477,
+                -0.005733694048114182,
+                0.0008989773185353466,
+                -0.0808827215951058
+              ],
+              [
+                0.005318726644266726,
+                0.8433664744218375,
+                -0.5373124798179943,
+                -0.11335455999224213
+              ],
+              [
+                0.00232261803579276,
+                0.5373082118987592,
+                0.8433827665251504,
+                0.23677022657143432
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "max_rotation_deviation_deg": 0.015961937053096915,
+            "max_translation_deviation_m": 2.449044174427813e-05,
+            "mean_rotation_sigma_rad": 0.00034906585039886593,
+            "mean_translation_sigma_m": 5e-05
+          },
+          "after": {
+            "frame_count": 3,
+            "mean_pose": [
+              [
+                0.9999815518701823,
+                -0.006069194902164254,
+                -0.00024656143189547144,
+                -0.08069754941787365
+              ],
+              [
+                0.004816732550271785,
+                0.817044107053692,
+                -0.5765550504647172,
+                -0.1063074825953575
+              ],
+              [
+                0.0037006765380541364,
+                0.5765432264818258,
+                0.817058267806578,
+                0.23256465548456606
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "max_rotation_deviation_deg": 0.011085209108475864,
+            "max_translation_deviation_m": 3.234160858137131e-05,
+            "mean_rotation_sigma_rad": 0.00034906585039886593,
+            "mean_translation_sigma_m": 5e-05
+          }
+        },
+        "uncertainty": {
+          "available": true,
+          "method": "first_order_independent_pose_means_with_noise_floors",
+          "is_calibrated_confidence_interval": false,
+          "axis_direction_sigma_deg": 0.5983635399186497,
+          "closest_point_sigma_max_m": 0.0041268071348306646,
+          "closest_point_covariance_m2": [
+            [
+              1.601818439829108e-05,
+              -1.2653069530597566e-07,
+              -3.3869045860553625e-06
+            ],
+            [
+              -1.2653069530597566e-07,
+              3.796439331553859e-06,
+              1.5278150932261805e-06
+            ],
+            [
+              -3.3869045860553625e-06,
+              1.5278150932261805e-06,
+              5.411380890430479e-06
+            ]
+          ],
+          "screw_axial_sigma_m": 0.00011112520396344285,
+          "small_angle_amplification": 21.155345839279683,
+          "observable_singular_values": [
+            0.04726937614715208,
+            0.04726937614715208
+          ],
+          "observable_condition_number": 1.0,
+          "full_condition_number": null,
+          "full_condition_number_is_infinite": true,
+          "point_constraint_rank": 2,
+          "unobservable_dimensions": 1
+        },
+        "limits": {
+          "min_angle_deg": 0.5,
+          "near_pi_margin_deg": 0.5,
+          "max_encoder_error_deg": 0.5,
+          "rotation_noise_floor_deg": 0.02,
+          "translation_noise_floor_m": 5e-05,
+          "max_axis_sigma_deg": 5.0,
+          "max_point_sigma_m": 0.01,
+          "max_axial_residual_m": 0.001,
+          "max_window_rotation_deg": 0.3,
+          "max_window_translation_m": 0.002,
+          "max_axis_consistency_deg": 3.0,
+          "max_axis_line_offset_m": 0.01,
+          "max_rotation_closure_deg": 0.5,
+          "max_translation_closure_m": 0.002
+        }
+      }
+    },
+    {
+      "pair_id": "sample-003__sample-004",
+      "before": "sample-003",
+      "after": "sample-004",
+      "delta_ticks_by_id_order": [
+        24,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changed_servo_ids": [
+        11
+      ],
+      "joint": "base",
+      "servo_id": 11,
+      "upstream_ticks": {},
+      "fixed_spatial_axis_group": "base:fixed_root_axis",
+      "dataset_role": "fit",
+      "between_record_times_s": 311.359446,
+      "encoder_tick_delta": 24,
+      "result": {
+        "calibration_passed": false,
+        "T_base_cam": null,
+        "T_Wr_TCP": null,
+        "axis_origin_along_axis_identifiable": false,
+        "closest_point_is_wrist_center": false,
+        "accepted": true,
+        "rejection_reasons": [],
+        "warnings": [
+          "axis_along_line_origin_unobservable",
+          "single_pair_transverse_slip_unobservable",
+          "rigid_board_mount_not_verified"
+        ],
+        "eligible_measured_axis": false,
+        "provenance": {
+          "source": "measured",
+          "synchronized": true,
+          "rigid_mount_confirmed": false
+        },
+        "axis_direction_cam": [
+          -0.02969967929187071,
+          0.9808775503464787,
+          0.19234645896467958
+        ],
+        "axis_sign_convention": "positive_actual_encoder_delta",
+        "axis_sign_identifiable": true,
+        "closest_point_cam_m": [
+          0.013766224372059108,
+          -0.12844420786573743,
+          0.65713137167583
+        ],
+        "visual_angle_rad": 0.034927618744798716,
+        "visual_angle_deg": 2.0012051425189883,
+        "encoder_delta_rad": 0.03681553890925539,
+        "encoder_delta_deg": 2.109375,
+        "encoder_angle_error_deg": 0.10816985748101159,
+        "screw_axial_residual_m": 0.00010782142970582292,
+        "screw_pitch_m_per_rad": 0.0030869962963587165,
+        "relative_transform": [
+          [
+            0.9993906307137885,
+            -0.006734605568218178,
+            0.03424926757368807,
+            -0.023366102804651775
+          ],
+          [
+            0.006699070237749273,
+            0.9999768971815793,
+            0.0011521983547050372,
+            -0.0007465743926134555
+          ],
+          [
+            -0.03425623592053404,
+            -0.000922057991347373,
+            0.999412657569242,
+            0.0007598462288911645
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation_norm_m": 0.023390371948577942,
+        "windows": {
+          "before": {
+            "frame_count": 3,
+            "mean_pose": [
+              [
+                0.9999815518701823,
+                -0.006069194902164254,
+                -0.00024656143189547144,
+                -0.08069754941787365
+              ],
+              [
+                0.004816732550271785,
+                0.817044107053692,
+                -0.5765550504647172,
+                -0.1063074825953575
+              ],
+              [
+                0.0037006765380541364,
+                0.5765432264818258,
+                0.817058267806578,
+                0.23256465548456606
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "max_rotation_deviation_deg": 0.011085209108475864,
+            "max_translation_deviation_m": 3.234160858137131e-05,
+            "mean_rotation_sigma_rad": 0.00034906585039886593,
+            "mean_translation_sigma_m": 5e-05
+          },
+          "after": {
+            "frame_count": 3,
+            "mean_pose": [
+              [
+                0.9994665004927981,
+                0.008178216917531218,
+                0.031620106905714124,
+                -0.0953333695363342
+              ],
+              [
+                0.011519831836024688,
+                0.8176488652260785,
+                -0.5756019689585636,
+                -0.1073242389236565
+              ],
+              [
+                -0.030561542290085803,
+                0.5756591439059711,
+                0.8171184382758075,
+                0.23605032257833122
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "max_rotation_deviation_deg": 0.029001807955283183,
+            "max_translation_deviation_m": 6.542606727677819e-05,
+            "mean_rotation_sigma_rad": 0.00034906585039886593,
+            "mean_translation_sigma_m": 5e-05
+          }
+        },
+        "uncertainty": {
+          "available": true,
+          "method": "first_order_independent_pose_means_with_noise_floors",
+          "is_calibrated_confidence_interval": false,
+          "axis_direction_sigma_deg": 0.8098378881061902,
+          "closest_point_sigma_max_m": 0.00952702612697508,
+          "closest_point_covariance_m2": [
+            [
+              6.951502483129604e-06,
+              -3.870219563185538e-06,
+              8.303707487392049e-06
+            ],
+            [
+              -3.870219563185538e-06,
+              9.049383485432093e-05,
+              2.5465835142798703e-06
+            ],
+            [
+              8.303707487392049e-06,
+              2.5465835142798703e-06,
+              3.89015252372555e-05
+            ]
+          ],
+          "screw_axial_sigma_m": 0.00022455671256066238,
+          "small_angle_amplification": 28.632093126319553,
+          "observable_singular_values": [
+            0.03492584337401332,
+            0.03492584337401332
+          ],
+          "observable_condition_number": 1.0,
+          "full_condition_number": null,
+          "full_condition_number_is_infinite": true,
+          "point_constraint_rank": 2,
+          "unobservable_dimensions": 1
+        },
+        "limits": {
+          "min_angle_deg": 0.5,
+          "near_pi_margin_deg": 0.5,
+          "max_encoder_error_deg": 0.5,
+          "rotation_noise_floor_deg": 0.02,
+          "translation_noise_floor_m": 5e-05,
+          "max_axis_sigma_deg": 5.0,
+          "max_point_sigma_m": 0.01,
+          "max_axial_residual_m": 0.001,
+          "max_window_rotation_deg": 0.3,
+          "max_window_translation_m": 0.002,
+          "max_axis_consistency_deg": 3.0,
+          "max_axis_line_offset_m": 0.01,
+          "max_rotation_closure_deg": 0.5,
+          "max_translation_closure_m": 0.002
+        }
+      }
+    },
+    {
+      "pair_id": "sample-004__sample-005",
+      "before": "sample-004",
+      "after": "sample-005",
+      "delta_ticks_by_id_order": [
+        0,
+        0,
+        0,
+        0,
+        31,
+        0
+      ],
+      "changed_servo_ids": [
+        15
+      ],
+      "joint": "wrist",
+      "servo_id": 15,
+      "upstream_ticks": {
+        "11": 2090,
+        "12": 2058,
+        "13": 2029,
+        "14": 2153
+      },
+      "fixed_spatial_axis_group": "wrist:11=2090,12=2058,13=2029,14=2153",
+      "dataset_role": "heldout",
+      "between_record_times_s": 272.26876,
+      "encoder_tick_delta": 31,
+      "result": {
+        "calibration_passed": false,
+        "T_base_cam": null,
+        "T_Wr_TCP": null,
+        "axis_origin_along_axis_identifiable": false,
+        "closest_point_is_wrist_center": false,
+        "accepted": true,
+        "rejection_reasons": [],
+        "warnings": [
+          "axis_along_line_origin_unobservable",
+          "single_pair_transverse_slip_unobservable",
+          "rigid_board_mount_not_verified"
+        ],
+        "eligible_measured_axis": false,
+        "provenance": {
+          "source": "measured",
+          "synchronized": true,
+          "rigid_mount_confirmed": false
+        },
+        "axis_direction_cam": [
+          0.999197443090089,
+          -0.01264586046806474,
+          -0.038007261612100926
+        ],
+        "axis_sign_convention": "positive_actual_encoder_delta",
+        "axis_sign_identifiable": true,
+        "closest_point_cam_m": [
+          0.014572827658853833,
+          -0.020457434564845833,
+          0.38992111953791675
+        ],
+        "visual_angle_rad": 0.04486380174311952,
+        "visual_angle_deg": 2.5705064927924144,
+        "encoder_delta_rad": 0.047553404424454875,
+        "encoder_delta_deg": 2.724609375,
+        "encoder_angle_error_deg": 0.15410288220758556,
+        "screw_axial_residual_m": 5.8285612607016285e-05,
+        "screw_pitch_m_per_rad": 0.0012991679336661474,
+        "relative_transform": [
+          [
+            0.9999983855640106,
+            0.001691864098441433,
+            -0.0006053637293655144,
+            0.00032891766415169
+          ],
+          [
+            -0.001717292496406114,
+            0.9989939493466152,
+            -0.0448122759446002,
+            0.017476960325815694
+          ],
+          [
+            0.0005289384219501877,
+            0.04481324318463986,
+            0.998995241960351,
+            0.0012986169647811185
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation_norm_m": 0.01752822680938218,
+        "windows": {
+          "before": {
+            "frame_count": 3,
+            "mean_pose": [
+              [
+                0.9994665004927981,
+                0.008178216917531218,
+                0.031620106905714124,
+                -0.0953333695363342
+              ],
+              [
+                0.011519831836024688,
+                0.8176488652260785,
+                -0.5756019689585636,
+                -0.1073242389236565
+              ],
+              [
+                -0.030561542290085803,
+                0.5756591439059711,
+                0.8171184382758075,
+                0.23605032257833122
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "max_rotation_deviation_deg": 0.029001807955283183,
+            "max_translation_deviation_m": 6.542606727677819e-05,
+            "mean_rotation_sigma_rad": 0.00034906585039886593,
+            "mean_translation_sigma_m": 5e-05
+          },
+          "after": {
+            "frame_count": 3,
+            "mean_pose": [
+              [
+                0.9995028777572295,
+                0.009213071308332767,
+                0.030151561685674483,
+                -0.09532877229288117
+              ],
+              [
+                0.011161398246369606,
+                0.7910156282536857,
+                -0.611694122129365,
+                -0.10015354188917784
+              ],
+              [
+                -0.029485938075688976,
+                0.6117265689632063,
+                0.7905195660325566,
+                0.2322517933832061
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "max_rotation_deviation_deg": 0.026167220336506133,
+            "max_translation_deviation_m": 5.534931702549165e-05,
+            "mean_rotation_sigma_rad": 0.00034906585039886593,
+            "mean_translation_sigma_m": 5e-05
+          }
+        },
+        "uncertainty": {
+          "available": true,
+          "method": "first_order_independent_pose_means_with_noise_floors",
+          "is_calibrated_confidence_interval": false,
+          "axis_direction_sigma_deg": 0.6305003664859115,
+          "closest_point_sigma_max_m": 0.004501354360336574,
+          "closest_point_covariance_m2": [
+            [
+              1.8105552001503026e-05,
+              8.273966090099564e-08,
+              -5.269171757881244e-06
+            ],
+            [
+              8.273966090099564e-08,
+              4.629755378707403e-06,
+              1.6974964730637584e-06
+            ],
+            [
+              -5.269171757881244e-06,
+              1.6974964730637584e-06,
+              7.245308303393191e-06
+            ]
+          ],
+          "screw_axial_sigma_m": 0.00011390086185103706,
+          "small_angle_amplification": 22.291554239636636,
+          "observable_singular_values": [
+            0.04486003933372663,
+            0.04486003933372663
+          ],
+          "observable_condition_number": 1.0,
+          "full_condition_number": null,
+          "full_condition_number_is_infinite": true,
+          "point_constraint_rank": 2,
+          "unobservable_dimensions": 1
+        },
+        "limits": {
+          "min_angle_deg": 0.5,
+          "near_pi_margin_deg": 0.5,
+          "max_encoder_error_deg": 0.5,
+          "rotation_noise_floor_deg": 0.02,
+          "translation_noise_floor_m": 5e-05,
+          "max_axis_sigma_deg": 5.0,
+          "max_point_sigma_m": 0.01,
+          "max_axial_residual_m": 0.001,
+          "max_window_rotation_deg": 0.3,
+          "max_window_translation_m": 0.002,
+          "max_axis_consistency_deg": 3.0,
+          "max_axis_line_offset_m": 0.01,
+          "max_rotation_closure_deg": 0.5,
+          "max_translation_closure_m": 0.002
+        }
+      }
+    },
+    {
+      "pair_id": "sample-005__sample-006",
+      "before": "sample-005",
+      "after": "sample-006",
+      "delta_ticks_by_id_order": [
+        24,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changed_servo_ids": [
+        11
+      ],
+      "joint": "base",
+      "servo_id": 11,
+      "upstream_ticks": {},
+      "fixed_spatial_axis_group": "base:fixed_root_axis",
+      "dataset_role": "heldout",
+      "between_record_times_s": 18.384301,
+      "encoder_tick_delta": 24,
+      "result": {
+        "calibration_passed": false,
+        "T_base_cam": null,
+        "T_Wr_TCP": null,
+        "axis_origin_along_axis_identifiable": false,
+        "closest_point_is_wrist_center": false,
+        "accepted": true,
+        "rejection_reasons": [],
+        "warnings": [
+          "axis_along_line_origin_unobservable",
+          "single_pair_transverse_slip_unobservable",
+          "rigid_board_mount_not_verified"
+        ],
+        "eligible_measured_axis": false,
+        "provenance": {
+          "source": "measured",
+          "synchronized": true,
+          "rigid_mount_confirmed": false
+        },
+        "axis_direction_cam": [
+          -0.03163416065580433,
+          0.9814327550631853,
+          0.1891798804542615
+        ],
+        "axis_sign_convention": "positive_actual_encoder_delta",
+        "axis_sign_identifiable": true,
+        "closest_point_cam_m": [
+          0.01583959106455692,
+          -0.12641352495694583,
+          0.6584603285776931
+        ],
+        "visual_angle_rad": 0.03568746151396043,
+        "visual_angle_deg": 2.044740926285488,
+        "encoder_delta_rad": 0.03681553890925539,
+        "encoder_delta_deg": 2.109375,
+        "encoder_angle_error_deg": 0.06463407371451194,
+        "screw_axial_residual_m": 0.0001364437643419624,
+        "screw_pitch_m_per_rad": 0.0038232969943403656,
+        "relative_transform": [
+          [
+            0.9993639073160367,
+            -0.006769685139336614,
+            0.03501359903150138,
+            -0.023905086520250737
+          ],
+          [
+            0.006730148287492043,
+            0.9999765748689056,
+            0.0012469232063485876,
+            -0.0007967031346859527
+          ],
+          [
+            -0.03502122011085356,
+            -0.0010104833340585765,
+            0.9993860580703442,
+            0.0008570518647249004
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation_norm_m": 0.02393370918441854,
+        "windows": {
+          "before": {
+            "frame_count": 3,
+            "mean_pose": [
+              [
+                0.9995028777572295,
+                0.009213071308332767,
+                0.030151561685674483,
+                -0.09532877229288117
+              ],
+              [
+                0.011161398246369606,
+                0.7910156282536857,
+                -0.611694122129365,
+                -0.10015354188917784
+              ],
+              [
+                -0.029485938075688976,
+                0.6117265689632063,
+                0.7905195660325566,
+                0.2322517933832061
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "max_rotation_deviation_deg": 0.026167220336506133,
+            "max_translation_deviation_m": 5.534931702549165e-05,
+            "mean_rotation_sigma_rad": 0.00034906585039886593,
+            "mean_translation_sigma_m": 5e-05
+          },
+          "after": {
+            "frame_count": 3,
+            "mean_pose": [
+              [
+                0.9977591333243948,
+                0.025271033000098433,
+                0.061952294217894735,
+                -0.11036324176645944
+              ],
+              [
+                0.017851172669786412,
+                0.7918218799997631,
+                -0.6104911514411611,
+                -0.10129987553672552
+              ],
+              [
+                -0.06448292411224968,
+                0.6102290432655179,
+                0.7895963951622283,
+                0.23640598953602768
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "max_rotation_deviation_deg": 0.013762844875272158,
+            "max_translation_deviation_m": 2.489752472365282e-05,
+            "mean_rotation_sigma_rad": 0.00034906585039886593,
+            "mean_translation_sigma_m": 5e-05
+          }
+        },
+        "uncertainty": {
+          "available": true,
+          "method": "first_order_independent_pose_means_with_noise_floors",
+          "is_calibrated_confidence_interval": false,
+          "axis_direction_sigma_deg": 0.7925969245346561,
+          "closest_point_sigma_max_m": 0.00932642644662109,
+          "closest_point_covariance_m2": [
+            [
+              7.263363292056548e-06,
+              -3.996372055524015e-06,
+              9.323681505980157e-06
+            ],
+            [
+              -3.996372055524015e-06,
+              8.664669900758606e-05,
+              3.0176261227256055e-06
+            ],
+            [
+              9.323681505980157e-06,
+              3.0176261227256055e-06,
+              3.7784348579783354e-05
+            ]
+          ],
+          "screw_axial_sigma_m": 0.0002276077195973683,
+          "small_angle_amplification": 28.022533013020503,
+          "observable_singular_values": [
+            0.03568556773705489,
+            0.03568556773705489
+          ],
+          "observable_condition_number": 1.0,
+          "full_condition_number": null,
+          "full_condition_number_is_infinite": true,
+          "point_constraint_rank": 2,
+          "unobservable_dimensions": 1
+        },
+        "limits": {
+          "min_angle_deg": 0.5,
+          "near_pi_margin_deg": 0.5,
+          "max_encoder_error_deg": 0.5,
+          "rotation_noise_floor_deg": 0.02,
+          "translation_noise_floor_m": 5e-05,
+          "max_axis_sigma_deg": 5.0,
+          "max_point_sigma_m": 0.01,
+          "max_axial_residual_m": 0.001,
+          "max_window_rotation_deg": 0.3,
+          "max_window_translation_m": 0.002,
+          "max_axis_consistency_deg": 3.0,
+          "max_axis_line_offset_m": 0.01,
+          "max_rotation_closure_deg": 0.5,
+          "max_translation_closure_m": 0.002
+        }
+      }
+    },
+    {
+      "pair_id": "sample-007__sample-008",
+      "before": "sample-007",
+      "after": "sample-008",
+      "delta_ticks_by_id_order": [
+        0,
+        0,
+        0,
+        0,
+        29,
+        0
+      ],
+      "changed_servo_ids": [
+        15
+      ],
+      "joint": "wrist",
+      "servo_id": 15,
+      "upstream_ticks": {
+        "11": 2114,
+        "12": 2059,
+        "13": 2029,
+        "14": 2190
+      },
+      "fixed_spatial_axis_group": "wrist:11=2114,12=2059,13=2029,14=2190",
+      "dataset_role": "fit",
+      "between_record_times_s": 18.277611,
+      "encoder_tick_delta": 29,
+      "result": {
+        "calibration_passed": false,
+        "T_base_cam": null,
+        "T_Wr_TCP": null,
+        "axis_origin_along_axis_identifiable": false,
+        "closest_point_is_wrist_center": false,
+        "accepted": true,
+        "rejection_reasons": [],
+        "warnings": [
+          "axis_along_line_origin_unobservable",
+          "single_pair_transverse_slip_unobservable",
+          "rigid_board_mount_not_verified"
+        ],
+        "eligible_measured_axis": false,
+        "provenance": {
+          "source": "measured",
+          "synchronized": true,
+          "rigid_mount_confirmed": false
+        },
+        "axis_direction_cam": [
+          0.9971426787853058,
+          0.0031638097547938143,
+          -0.0754749524855759
+        ],
+        "axis_sign_convention": "positive_actual_encoder_delta",
+        "axis_sign_identifiable": true,
+        "closest_point_cam_m": [
+          0.029438875375408163,
+          -0.00893755276936109,
+          0.38855913610850157
+        ],
+        "visual_angle_rad": 0.044619224174631295,
+        "visual_angle_deg": 2.556493230354467,
+        "encoder_delta_rad": 0.044485442848683596,
+        "encoder_delta_deg": 2.548828125,
+        "encoder_angle_error_deg": 0.007665105354467154,
+        "screw_axial_residual_m": 0.00011439511658857573,
+        "screw_pitch_m_per_rad": 0.0025638078363006637,
+        "relative_transform": [
+          [
+            0.9999943204995465,
+            0.0033696563680450774,
+            6.621639665563141e-05,
+            0.0001186229468244232
+          ],
+          [
+            -0.0033633766572744132,
+            0.9990047375177687,
+            -0.04447720893351889,
+            0.017372506619410935
+          ],
+          [
+            -0.00021602340427601889,
+            0.04447673361450841,
+            0.99901039709348,
+            0.0007797579242238839
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation_norm_m": 0.01739040195238109,
+        "windows": {
+          "before": {
+            "frame_count": 3,
+            "mean_pose": [
+              [
+                0.9976909205811729,
+                0.028726626631379502,
+                0.061543544846491306,
+                -0.11079782711500964
+              ],
+              [
+                0.018587704004618195,
+                0.7560630873538423,
+                -0.6542347477785116,
+                -0.08129728420269965
+              ],
+              [
+                -0.06532475985204579,
+                0.6538680209823367,
+                0.753783315606623,
+                0.23820909099124687
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "max_rotation_deviation_deg": 0.026767420264849764,
+            "max_translation_deviation_m": 4.331985737751509e-05,
+            "mean_rotation_sigma_rad": 0.00034906585039886593,
+            "mean_translation_sigma_m": 5e-05
+          },
+          "after": {
+            "frame_count": 3,
+            "mean_pose": [
+              [
+                0.9977435628000946,
+                0.03131743305967396,
+                0.059388561840870796,
+                -0.11093674545563821
+              ],
+              [
+                0.018119056999205657,
+                0.7261317630791667,
+                -0.6873167846204552,
+                -0.07406608613090042
+              ],
+              [
+                -0.06464891850938918,
+                0.6868419621966139,
+                0.7239258500022449,
+                0.23516121377739965
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "max_rotation_deviation_deg": 0.018483476422197862,
+            "max_translation_deviation_m": 2.9427272022976838e-05,
+            "mean_rotation_sigma_rad": 0.00034906585039886593,
+            "mean_translation_sigma_m": 5e-05
+          }
+        },
+        "uncertainty": {
+          "available": true,
+          "method": "first_order_independent_pose_means_with_noise_floors",
+          "is_calibrated_confidence_interval": false,
+          "axis_direction_sigma_deg": 0.6339558378475431,
+          "closest_point_sigma_max_m": 0.004624640176189074,
+          "closest_point_covariance_m2": [
+            [
+              1.7612537335534422e-05,
+              1.6188695564629984e-07,
+              -6.891048977110434e-06
+            ],
+            [
+              1.6188695564629984e-07,
+              5.1115087602482574e-06,
+              1.3283995053282228e-06
+            ],
+            [
+              -6.891048977110434e-06,
+              1.3283995053282228e-06,
+              8.74170108472101e-06
+            ]
+          ],
+          "screw_axial_sigma_m": 0.00011198085070892432,
+          "small_angle_amplification": 22.41372360117435,
+          "observable_singular_values": [
+            0.044615522962351765,
+            0.044615522962351765
+          ],
+          "observable_condition_number": 1.0,
+          "full_condition_number": null,
+          "full_condition_number_is_infinite": true,
+          "point_constraint_rank": 2,
+          "unobservable_dimensions": 1
+        },
+        "limits": {
+          "min_angle_deg": 0.5,
+          "near_pi_margin_deg": 0.5,
+          "max_encoder_error_deg": 0.5,
+          "rotation_noise_floor_deg": 0.02,
+          "translation_noise_floor_m": 5e-05,
+          "max_axis_sigma_deg": 5.0,
+          "max_point_sigma_m": 0.01,
+          "max_axial_residual_m": 0.001,
+          "max_window_rotation_deg": 0.3,
+          "max_window_translation_m": 0.002,
+          "max_axis_consistency_deg": 3.0,
+          "max_axis_line_offset_m": 0.01,
+          "max_rotation_closure_deg": 0.5,
+          "max_translation_closure_m": 0.002
+        }
+      }
+    },
+    {
+      "pair_id": "sample-008__sample-009",
+      "before": "sample-008",
+      "after": "sample-009",
+      "delta_ticks_by_id_order": [
+        23,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "changed_servo_ids": [
+        11
+      ],
+      "joint": "base",
+      "servo_id": 11,
+      "upstream_ticks": {},
+      "fixed_spatial_axis_group": "base:fixed_root_axis",
+      "dataset_role": "fit",
+      "between_record_times_s": 18.272476,
+      "encoder_tick_delta": 23,
+      "result": {
+        "calibration_passed": false,
+        "T_base_cam": null,
+        "T_Wr_TCP": null,
+        "axis_origin_along_axis_identifiable": false,
+        "closest_point_is_wrist_center": false,
+        "accepted": true,
+        "rejection_reasons": [],
+        "warnings": [
+          "axis_along_line_origin_unobservable",
+          "single_pair_transverse_slip_unobservable",
+          "rigid_board_mount_not_verified"
+        ],
+        "eligible_measured_axis": false,
+        "provenance": {
+          "source": "measured",
+          "synchronized": true,
+          "rigid_mount_confirmed": false
+        },
+        "axis_direction_cam": [
+          -0.07162222484885536,
+          0.9779674203724331,
+          0.19608666858761348
+        ],
+        "axis_sign_convention": "positive_actual_encoder_delta",
+        "axis_sign_identifiable": true,
+        "closest_point_cam_m": [
+          0.018753996719234747,
+          -0.12777271325603373,
+          0.6441067853136428
+        ],
+        "visual_angle_rad": 0.03616756852283663,
+        "visual_angle_deg": 2.0722490316087443,
+        "encoder_delta_rad": 0.035281558121369745,
+        "encoder_delta_deg": 2.021484375,
+        "encoder_angle_error_deg": 0.05076465660874431,
+        "screw_axial_residual_m": 0.0007032534524314574,
+        "screw_pitch_m_per_rad": 0.01944431105418145,
+        "relative_transform": [
+          [
+            0.9993493795114364,
+            -0.007136239134793978,
+            0.03535380829724567,
+            -0.023721611290018027
+          ],
+          [
+            0.0070446247902699365,
+            0.9999714999402464,
+            0.002715247469180801,
+            -0.0011969067541302003
+          ],
+          [
+            -0.035372177366847085,
+            -0.0024644265591845715,
+            0.9993711701215243,
+            0.000891415448396965
+          ],
+          [
+            0.0,
+            0.0,
+            0.0,
+            1.0
+          ]
+        ],
+        "translation_norm_m": 0.023768509618283473,
+        "windows": {
+          "before": {
+            "frame_count": 3,
+            "mean_pose": [
+              [
+                0.9977435628000946,
+                0.03131743305967396,
+                0.059388561840870796,
+                -0.11093674545563821
+              ],
+              [
+                0.018119056999205657,
+                0.7261317630791667,
+                -0.6873167846204552,
+                -0.07406608613090042
+              ],
+              [
+                -0.06464891850938918,
+                0.6868419621966139,
+                0.7239258500022449,
+                0.23516121377739965
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "max_rotation_deviation_deg": 0.018483476422197862,
+            "max_translation_deviation_m": 2.9427272022976838e-05,
+            "mean_rotation_sigma_rad": 0.00034906585039886593,
+            "mean_translation_sigma_m": 5e-05
+          },
+          "after": {
+            "frame_count": 3,
+            "mean_pose": [
+              [
+                0.9946795230005556,
+                0.050397686453376875,
+                0.08984831508456001,
+                -0.1257437812528861
+              ],
+              [
+                0.02497173182946449,
+                0.7281966337454107,
+                -0.6849131880839275,
+                -0.07540386885378025
+              ],
+              [
+                -0.09994528069311026,
+                0.683512791249732,
+                0.7230637627935566,
+                0.24001135749486824
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "max_rotation_deviation_deg": 0.016309905572885846,
+            "max_translation_deviation_m": 1.9492559629313616e-05,
+            "mean_rotation_sigma_rad": 0.00034906585039886593,
+            "mean_translation_sigma_m": 5e-05
+          }
+        },
+        "uncertainty": {
+          "available": true,
+          "method": "first_order_independent_pose_means_with_noise_floors",
+          "is_calibrated_confidence_interval": false,
+          "axis_direction_sigma_deg": 0.7820767072718446,
+          "closest_point_sigma_max_m": 0.008975771456795179,
+          "closest_point_covariance_m2": [
+            [
+              7.584314092702728e-06,
+              -4.96256278829532e-06,
+              9.93031581870103e-06
+            ],
+            [
+              -4.96256278829532e-06,
+              7.919667251911004e-05,
+              7.3247960956266e-06
+            ],
+            [
+              9.93031581870103e-06,
+              7.3247960956266e-06,
+              3.629934055304183e-05
+            ]
+          ],
+          "screw_axial_sigma_m": 0.00022466416541518067,
+          "small_angle_amplification": 27.65058716412279,
+          "observable_singular_values": [
+            0.036165597282415786,
+            0.036165597282415786
+          ],
+          "observable_condition_number": 1.0,
+          "full_condition_number": null,
+          "full_condition_number_is_infinite": true,
+          "point_constraint_rank": 2,
+          "unobservable_dimensions": 1
+        },
+        "limits": {
+          "min_angle_deg": 0.5,
+          "near_pi_margin_deg": 0.5,
+          "max_encoder_error_deg": 0.5,
+          "rotation_noise_floor_deg": 0.02,
+          "translation_noise_floor_m": 5e-05,
+          "max_axis_sigma_deg": 5.0,
+          "max_point_sigma_m": 0.01,
+          "max_axial_residual_m": 0.001,
+          "max_window_rotation_deg": 0.3,
+          "max_window_translation_m": 0.002,
+          "max_axis_consistency_deg": 3.0,
+          "max_axis_line_offset_m": 0.01,
+          "max_rotation_closure_deg": 0.5,
+          "max_translation_closure_m": 0.002
+        }
+      }
+    }
+  ],
+  "excluded_pairs": [
+    {
+      "pair_id": "sample-001__sample-004",
+      "before": "sample-001",
+      "after": "sample-004",
+      "delta_ticks_by_id_order": [
+        24,
+        0,
+        0,
+        0,
+        30,
+        0
+      ],
+      "changed_servo_ids": [
+        11,
+        15
+      ],
+      "reason": "not_exactly_one_pose_servo_changed"
+    },
+    {
+      "pair_id": "sample-001__sample-005",
+      "before": "sample-001",
+      "after": "sample-005",
+      "delta_ticks_by_id_order": [
+        24,
+        0,
+        0,
+        0,
+        61,
+        0
+      ],
+      "changed_servo_ids": [
+        11,
+        15
+      ],
+      "reason": "not_exactly_one_pose_servo_changed"
+    },
+    {
+      "pair_id": "sample-001__sample-006",
+      "before": "sample-001",
+      "after": "sample-006",
+      "delta_ticks_by_id_order": [
+        48,
+        0,
+        0,
+        0,
+        61,
+        0
+      ],
+      "changed_servo_ids": [
+        11,
+        15
+      ],
+      "reason": "not_exactly_one_pose_servo_changed"
+    },
+    {
+      "pair_id": "sample-001__sample-007",
+      "before": "sample-001",
+      "after": "sample-007",
+      "delta_ticks_by_id_order": [
+        48,
+        1,
+        0,
+        37,
+        61,
+        0
+      ],
+      "changed_servo_ids": [
+        11,
+        12,
+        14,
+        15
+      ],
+      "reason": "not_exactly_one_pose_servo_changed"
+    },
+    {
+      "pair_id": "sample-001__sample-008",
+      "before": "sample-001",
+      "after": "sample-008",
+      "delta_ticks_by_id_order": [
+        48,
+        1,
+        0,
+        37,
+        90,
+        0
+      ],
+      "changed_servo_ids": [
+        11,
+        12,
+        14,
+        15
+      ],
+      "reason": "not_exactly_one_pose_servo_changed"
+    },
+    {
+      "pair_id": "sample-001__sample-009",
+      "before": "sample-001",
+      "after": "sample-009",
+      "delta_ticks_by_id_order": [
+        71,
+        1,
+        0,
+        37,
+        90,
+        0
+      ],
+      "changed_servo_ids": [
+        11,
+        12,
+        14,
+        15
+      ],
+      "reason": "not_exactly_one_pose_servo_changed"
+    },
+    {
+      "pair_id": "sample-003__sample-005",
+      "before": "sample-003",
+      "after": "sample-005",
+      "delta_ticks_by_id_order": [
+        24,
+        0,
+        0,
+        0,
+        31,
+        0
+      ],
+      "changed_servo_ids": [
+        11,
+        15
+      ],
+      "reason": "not_exactly_one_pose_servo_changed"
+    },
+    {
+      "pair_id": "sample-003__sample-006",
+      "before": "sample-003",
+      "after": "sample-006",
+      "delta_ticks_by_id_order": [
+        48,
+        0,
+        0,
+        0,
+        31,
+        0
+      ],
+      "changed_servo_ids": [
+        11,
+        15
+      ],
+      "reason": "not_exactly_one_pose_servo_changed"
+    },
+    {
+      "pair_id": "sample-003__sample-007",
+      "before": "sample-003",
+      "after": "sample-007",
+      "delta_ticks_by_id_order": [
+        48,
+        1,
+        0,
+        37,
+        31,
+        0
+      ],
+      "changed_servo_ids": [
+        11,
+        12,
+        14,
+        15
+      ],
+      "reason": "not_exactly_one_pose_servo_changed"
+    },
+    {
+      "pair_id": "sample-003__sample-008",
+      "before": "sample-003",
+      "after": "sample-008",
+      "delta_ticks_by_id_order": [
+        48,
+        1,
+        0,
+        37,
+        60,
+        0
+      ],
+      "changed_servo_ids": [
+        11,
+        12,
+        14,
+        15
+      ],
+      "reason": "not_exactly_one_pose_servo_changed"
+    },
+    {
+      "pair_id": "sample-003__sample-009",
+      "before": "sample-003",
+      "after": "sample-009",
+      "delta_ticks_by_id_order": [
+        71,
+        1,
+        0,
+        37,
+        60,
+        0
+      ],
+      "changed_servo_ids": [
+        11,
+        12,
+        14,
+        15
+      ],
+      "reason": "not_exactly_one_pose_servo_changed"
+    },
+    {
+      "pair_id": "sample-004__sample-006",
+      "before": "sample-004",
+      "after": "sample-006",
+      "delta_ticks_by_id_order": [
+        24,
+        0,
+        0,
+        0,
+        31,
+        0
+      ],
+      "changed_servo_ids": [
+        11,
+        15
+      ],
+      "reason": "not_exactly_one_pose_servo_changed"
+    },
+    {
+      "pair_id": "sample-004__sample-007",
+      "before": "sample-004",
+      "after": "sample-007",
+      "delta_ticks_by_id_order": [
+        24,
+        1,
+        0,
+        37,
+        31,
+        0
+      ],
+      "changed_servo_ids": [
+        11,
+        12,
+        14,
+        15
+      ],
+      "reason": "not_exactly_one_pose_servo_changed"
+    },
+    {
+      "pair_id": "sample-004__sample-008",
+      "before": "sample-004",
+      "after": "sample-008",
+      "delta_ticks_by_id_order": [
+        24,
+        1,
+        0,
+        37,
+        60,
+        0
+      ],
+      "changed_servo_ids": [
+        11,
+        12,
+        14,
+        15
+      ],
+      "reason": "not_exactly_one_pose_servo_changed"
+    },
+    {
+      "pair_id": "sample-004__sample-009",
+      "before": "sample-004",
+      "after": "sample-009",
+      "delta_ticks_by_id_order": [
+        47,
+        1,
+        0,
+        37,
+        60,
+        0
+      ],
+      "changed_servo_ids": [
+        11,
+        12,
+        14,
+        15
+      ],
+      "reason": "not_exactly_one_pose_servo_changed"
+    },
+    {
+      "pair_id": "sample-005__sample-007",
+      "before": "sample-005",
+      "after": "sample-007",
+      "delta_ticks_by_id_order": [
+        24,
+        1,
+        0,
+        37,
+        0,
+        0
+      ],
+      "changed_servo_ids": [
+        11,
+        12,
+        14
+      ],
+      "reason": "not_exactly_one_pose_servo_changed"
+    },
+    {
+      "pair_id": "sample-005__sample-008",
+      "before": "sample-005",
+      "after": "sample-008",
+      "delta_ticks_by_id_order": [
+        24,
+        1,
+        0,
+        37,
+        29,
+        0
+      ],
+      "changed_servo_ids": [
+        11,
+        12,
+        14,
+        15
+      ],
+      "reason": "not_exactly_one_pose_servo_changed"
+    },
+    {
+      "pair_id": "sample-005__sample-009",
+      "before": "sample-005",
+      "after": "sample-009",
+      "delta_ticks_by_id_order": [
+        47,
+        1,
+        0,
+        37,
+        29,
+        0
+      ],
+      "changed_servo_ids": [
+        11,
+        12,
+        14,
+        15
+      ],
+      "reason": "not_exactly_one_pose_servo_changed"
+    },
+    {
+      "pair_id": "sample-006__sample-007",
+      "before": "sample-006",
+      "after": "sample-007",
+      "delta_ticks_by_id_order": [
+        0,
+        1,
+        0,
+        37,
+        0,
+        0
+      ],
+      "changed_servo_ids": [
+        12,
+        14
+      ],
+      "reason": "not_exactly_one_pose_servo_changed"
+    },
+    {
+      "pair_id": "sample-006__sample-008",
+      "before": "sample-006",
+      "after": "sample-008",
+      "delta_ticks_by_id_order": [
+        0,
+        1,
+        0,
+        37,
+        29,
+        0
+      ],
+      "changed_servo_ids": [
+        12,
+        14,
+        15
+      ],
+      "reason": "not_exactly_one_pose_servo_changed"
+    },
+    {
+      "pair_id": "sample-006__sample-009",
+      "before": "sample-006",
+      "after": "sample-009",
+      "delta_ticks_by_id_order": [
+        23,
+        1,
+        0,
+        37,
+        29,
+        0
+      ],
+      "changed_servo_ids": [
+        11,
+        12,
+        14,
+        15
+      ],
+      "reason": "not_exactly_one_pose_servo_changed"
+    },
+    {
+      "pair_id": "sample-007__sample-009",
+      "before": "sample-007",
+      "after": "sample-009",
+      "delta_ticks_by_id_order": [
+        23,
+        0,
+        0,
+        0,
+        29,
+        0
+      ],
+      "changed_servo_ids": [
+        11,
+        15
+      ],
+      "reason": "not_exactly_one_pose_servo_changed"
+    }
+  ],
+  "axis_groups": [
+    {
+      "group": "base:fixed_root_axis",
+      "pair_ids": [
+        "sample-003__sample-004",
+        "sample-005__sample-006",
+        "sample-008__sample-009"
+      ],
+      "fit_pair_ids": [
+        "sample-003__sample-004",
+        "sample-008__sample-009"
+      ],
+      "heldout_pair_ids": [
+        "sample-005__sample-006"
+      ],
+      "split_rule": "preserve_existing_sample_005_heldout_role_before_axis_fitting",
+      "status": "fixed_axis_consistency_rejected",
+      "model": {
+        "calibration_passed": false,
+        "T_base_cam": null,
+        "T_Wr_TCP": null,
+        "axis_origin_along_axis_identifiable": false,
+        "closest_point_is_wrist_center": false,
+        "accepted": false,
+        "eligible_measured_axis": false,
+        "rejection_reasons": [
+          "fixed_axis_training_inconsistent"
+        ],
+        "axis_direction_cam": [
+          -0.04978044369851053,
+          0.9797019833454732,
+          0.19418015154522275
+        ],
+        "closest_point_cam_m": [
+          0.015835045475668746,
+          -0.1262645135400901,
+          0.6411050199543694
+        ],
+        "training_motion_count": 2,
+        "training_diagnostics": [
+          {
+            "calibration_passed": false,
+            "T_base_cam": null,
+            "T_Wr_TCP": null,
+            "axis_origin_along_axis_identifiable": false,
+            "closest_point_is_wrist_center": false,
+            "accepted": true,
+            "rejection_reasons": [],
+            "warnings": [
+              "axis_along_line_origin_unobservable",
+              "single_pair_transverse_slip_unobservable",
+              "rigid_board_mount_not_verified"
+            ],
+            "eligible_measured_axis": false,
+            "provenance": {
+              "source": "measured",
+              "synchronized": true,
+              "rigid_mount_confirmed": false
+            },
+            "axis_direction_cam": [
+              -0.02969967929187071,
+              0.9808775503464787,
+              0.19234645896467958
+            ],
+            "axis_sign_convention": "positive_actual_encoder_delta",
+            "axis_sign_identifiable": true,
+            "closest_point_cam_m": [
+              0.013766224372059108,
+              -0.12844420786573743,
+              0.65713137167583
+            ],
+            "visual_angle_rad": 0.034927618744798716,
+            "visual_angle_deg": 2.0012051425189883,
+            "encoder_delta_rad": 0.03681553890925539,
+            "encoder_delta_deg": 2.109375,
+            "encoder_angle_error_deg": 0.10816985748101159,
+            "screw_axial_residual_m": 0.00010782142970582292,
+            "screw_pitch_m_per_rad": 0.0030869962963587165,
+            "relative_transform": [
+              [
+                0.9993906307137885,
+                -0.006734605568218178,
+                0.03424926757368807,
+                -0.023366102804651775
+              ],
+              [
+                0.006699070237749273,
+                0.9999768971815793,
+                0.0011521983547050372,
+                -0.0007465743926134555
+              ],
+              [
+                -0.03425623592053404,
+                -0.000922057991347373,
+                0.999412657569242,
+                0.0007598462288911645
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "translation_norm_m": 0.023390371948577942,
+            "windows": {
+              "before": {
+                "frame_count": 3,
+                "mean_pose": [
+                  [
+                    0.9999815518701823,
+                    -0.006069194902164254,
+                    -0.00024656143189547144,
+                    -0.08069754941787365
+                  ],
+                  [
+                    0.004816732550271785,
+                    0.817044107053692,
+                    -0.5765550504647172,
+                    -0.1063074825953575
+                  ],
+                  [
+                    0.0037006765380541364,
+                    0.5765432264818258,
+                    0.817058267806578,
+                    0.23256465548456606
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ]
+                ],
+                "max_rotation_deviation_deg": 0.011085209108475864,
+                "max_translation_deviation_m": 3.234160858137131e-05,
+                "mean_rotation_sigma_rad": 0.00034906585039886593,
+                "mean_translation_sigma_m": 5e-05
+              },
+              "after": {
+                "frame_count": 3,
+                "mean_pose": [
+                  [
+                    0.9994665004927981,
+                    0.008178216917531218,
+                    0.031620106905714124,
+                    -0.0953333695363342
+                  ],
+                  [
+                    0.011519831836024688,
+                    0.8176488652260785,
+                    -0.5756019689585636,
+                    -0.1073242389236565
+                  ],
+                  [
+                    -0.030561542290085803,
+                    0.5756591439059711,
+                    0.8171184382758075,
+                    0.23605032257833122
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ]
+                ],
+                "max_rotation_deviation_deg": 0.029001807955283183,
+                "max_translation_deviation_m": 6.542606727677819e-05,
+                "mean_rotation_sigma_rad": 0.00034906585039886593,
+                "mean_translation_sigma_m": 5e-05
+              }
+            },
+            "uncertainty": {
+              "available": true,
+              "method": "first_order_independent_pose_means_with_noise_floors",
+              "is_calibrated_confidence_interval": false,
+              "axis_direction_sigma_deg": 0.8098378881061902,
+              "closest_point_sigma_max_m": 0.00952702612697508,
+              "closest_point_covariance_m2": [
+                [
+                  6.951502483129604e-06,
+                  -3.870219563185538e-06,
+                  8.303707487392049e-06
+                ],
+                [
+                  -3.870219563185538e-06,
+                  9.049383485432093e-05,
+                  2.5465835142798703e-06
+                ],
+                [
+                  8.303707487392049e-06,
+                  2.5465835142798703e-06,
+                  3.89015252372555e-05
+                ]
+              ],
+              "screw_axial_sigma_m": 0.00022455671256066238,
+              "small_angle_amplification": 28.632093126319553,
+              "observable_singular_values": [
+                0.03492584337401332,
+                0.03492584337401332
+              ],
+              "observable_condition_number": 1.0,
+              "full_condition_number": null,
+              "full_condition_number_is_infinite": true,
+              "point_constraint_rank": 2,
+              "unobservable_dimensions": 1
+            },
+            "limits": {
+              "min_angle_deg": 0.5,
+              "near_pi_margin_deg": 0.5,
+              "max_encoder_error_deg": 0.5,
+              "rotation_noise_floor_deg": 0.02,
+              "translation_noise_floor_m": 5e-05,
+              "max_axis_sigma_deg": 5.0,
+              "max_point_sigma_m": 0.01,
+              "max_axial_residual_m": 0.001,
+              "max_window_rotation_deg": 0.3,
+              "max_window_translation_m": 0.002,
+              "max_axis_consistency_deg": 3.0,
+              "max_axis_line_offset_m": 0.01,
+              "max_rotation_closure_deg": 0.5,
+              "max_translation_closure_m": 0.002
+            }
+          },
+          {
+            "calibration_passed": false,
+            "T_base_cam": null,
+            "T_Wr_TCP": null,
+            "axis_origin_along_axis_identifiable": false,
+            "closest_point_is_wrist_center": false,
+            "accepted": true,
+            "rejection_reasons": [],
+            "warnings": [
+              "axis_along_line_origin_unobservable",
+              "single_pair_transverse_slip_unobservable",
+              "rigid_board_mount_not_verified"
+            ],
+            "eligible_measured_axis": false,
+            "provenance": {
+              "source": "measured",
+              "synchronized": true,
+              "rigid_mount_confirmed": false
+            },
+            "axis_direction_cam": [
+              -0.07162222484885536,
+              0.9779674203724331,
+              0.19608666858761348
+            ],
+            "axis_sign_convention": "positive_actual_encoder_delta",
+            "axis_sign_identifiable": true,
+            "closest_point_cam_m": [
+              0.018753996719234747,
+              -0.12777271325603373,
+              0.6441067853136428
+            ],
+            "visual_angle_rad": 0.03616756852283663,
+            "visual_angle_deg": 2.0722490316087443,
+            "encoder_delta_rad": 0.035281558121369745,
+            "encoder_delta_deg": 2.021484375,
+            "encoder_angle_error_deg": 0.05076465660874431,
+            "screw_axial_residual_m": 0.0007032534524314574,
+            "screw_pitch_m_per_rad": 0.01944431105418145,
+            "relative_transform": [
+              [
+                0.9993493795114364,
+                -0.007136239134793978,
+                0.03535380829724567,
+                -0.023721611290018027
+              ],
+              [
+                0.0070446247902699365,
+                0.9999714999402464,
+                0.002715247469180801,
+                -0.0011969067541302003
+              ],
+              [
+                -0.035372177366847085,
+                -0.0024644265591845715,
+                0.9993711701215243,
+                0.000891415448396965
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "translation_norm_m": 0.023768509618283473,
+            "windows": {
+              "before": {
+                "frame_count": 3,
+                "mean_pose": [
+                  [
+                    0.9977435628000946,
+                    0.03131743305967396,
+                    0.059388561840870796,
+                    -0.11093674545563821
+                  ],
+                  [
+                    0.018119056999205657,
+                    0.7261317630791667,
+                    -0.6873167846204552,
+                    -0.07406608613090042
+                  ],
+                  [
+                    -0.06464891850938918,
+                    0.6868419621966139,
+                    0.7239258500022449,
+                    0.23516121377739965
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ]
+                ],
+                "max_rotation_deviation_deg": 0.018483476422197862,
+                "max_translation_deviation_m": 2.9427272022976838e-05,
+                "mean_rotation_sigma_rad": 0.00034906585039886593,
+                "mean_translation_sigma_m": 5e-05
+              },
+              "after": {
+                "frame_count": 3,
+                "mean_pose": [
+                  [
+                    0.9946795230005556,
+                    0.050397686453376875,
+                    0.08984831508456001,
+                    -0.1257437812528861
+                  ],
+                  [
+                    0.02497173182946449,
+                    0.7281966337454107,
+                    -0.6849131880839275,
+                    -0.07540386885378025
+                  ],
+                  [
+                    -0.09994528069311026,
+                    0.683512791249732,
+                    0.7230637627935566,
+                    0.24001135749486824
+                  ],
+                  [
+                    0.0,
+                    0.0,
+                    0.0,
+                    1.0
+                  ]
+                ],
+                "max_rotation_deviation_deg": 0.016309905572885846,
+                "max_translation_deviation_m": 1.9492559629313616e-05,
+                "mean_rotation_sigma_rad": 0.00034906585039886593,
+                "mean_translation_sigma_m": 5e-05
+              }
+            },
+            "uncertainty": {
+              "available": true,
+              "method": "first_order_independent_pose_means_with_noise_floors",
+              "is_calibrated_confidence_interval": false,
+              "axis_direction_sigma_deg": 0.7820767072718446,
+              "closest_point_sigma_max_m": 0.008975771456795179,
+              "closest_point_covariance_m2": [
+                [
+                  7.584314092702728e-06,
+                  -4.96256278829532e-06,
+                  9.93031581870103e-06
+                ],
+                [
+                  -4.96256278829532e-06,
+                  7.919667251911004e-05,
+                  7.3247960956266e-06
+                ],
+                [
+                  9.93031581870103e-06,
+                  7.3247960956266e-06,
+                  3.629934055304183e-05
+                ]
+              ],
+              "screw_axial_sigma_m": 0.00022466416541518067,
+              "small_angle_amplification": 27.65058716412279,
+              "observable_singular_values": [
+                0.036165597282415786,
+                0.036165597282415786
+              ],
+              "observable_condition_number": 1.0,
+              "full_condition_number": null,
+              "full_condition_number_is_infinite": true,
+              "point_constraint_rank": 2,
+              "unobservable_dimensions": 1
+            },
+            "limits": {
+              "min_angle_deg": 0.5,
+              "near_pi_margin_deg": 0.5,
+              "max_encoder_error_deg": 0.5,
+              "rotation_noise_floor_deg": 0.02,
+              "translation_noise_floor_m": 5e-05,
+              "max_axis_sigma_deg": 5.0,
+              "max_point_sigma_m": 0.01,
+              "max_axial_residual_m": 0.001,
+              "max_window_rotation_deg": 0.3,
+              "max_window_translation_m": 0.002,
+              "max_axis_consistency_deg": 3.0,
+              "max_axis_line_offset_m": 0.01,
+              "max_rotation_closure_deg": 0.5,
+              "max_translation_closure_m": 0.002
+            }
+          }
+        ],
+        "training_closure": [
+          {
+            "accepted": false,
+            "rejection_reasons": [
+              "axis_line_inconsistent"
+            ],
+            "rotation_closure_deg": 0.115856560314181,
+            "translation_closure_m": 0.0005514826798000211,
+            "axis_direction_difference_deg": 1.1573114310419264,
+            "axis_line_offset_m": 0.016269899844974314,
+            "predicted_after_pose": [
+              [
+                0.9994044651971182,
+                0.008854737855972824,
+                0.03335129025333853,
+                -0.09550493082908211
+              ],
+              [
+                0.011937912700476318,
+                0.8181093921036511,
+                -0.5749387000299673,
+                -0.10779600141859412
+              ],
+              [
+                -0.03237593526705068,
+                0.5749944488160696,
+                0.8175164724005791,
+                0.23627866446524712
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "observed": {
+              "calibration_passed": false,
+              "T_base_cam": null,
+              "T_Wr_TCP": null,
+              "axis_origin_along_axis_identifiable": false,
+              "closest_point_is_wrist_center": false,
+              "accepted": true,
+              "rejection_reasons": [],
+              "warnings": [
+                "axis_along_line_origin_unobservable",
+                "single_pair_transverse_slip_unobservable",
+                "rigid_board_mount_not_verified"
+              ],
+              "eligible_measured_axis": false,
+              "provenance": {
+                "source": "measured",
+                "synchronized": true,
+                "rigid_mount_confirmed": false
+              },
+              "axis_direction_cam": [
+                -0.02969967929187071,
+                0.9808775503464787,
+                0.19234645896467958
+              ],
+              "axis_sign_convention": "positive_actual_encoder_delta",
+              "axis_sign_identifiable": true,
+              "closest_point_cam_m": [
+                0.013766224372059108,
+                -0.12844420786573743,
+                0.65713137167583
+              ],
+              "visual_angle_rad": 0.034927618744798716,
+              "visual_angle_deg": 2.0012051425189883,
+              "encoder_delta_rad": 0.03681553890925539,
+              "encoder_delta_deg": 2.109375,
+              "encoder_angle_error_deg": 0.10816985748101159,
+              "screw_axial_residual_m": 0.00010782142970582292,
+              "screw_pitch_m_per_rad": 0.0030869962963587165,
+              "relative_transform": [
+                [
+                  0.9993906307137885,
+                  -0.006734605568218178,
+                  0.03424926757368807,
+                  -0.023366102804651775
+                ],
+                [
+                  0.006699070237749273,
+                  0.9999768971815793,
+                  0.0011521983547050372,
+                  -0.0007465743926134555
+                ],
+                [
+                  -0.03425623592053404,
+                  -0.000922057991347373,
+                  0.999412657569242,
+                  0.0007598462288911645
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "translation_norm_m": 0.023390371948577942,
+              "windows": {
+                "before": {
+                  "frame_count": 3,
+                  "mean_pose": [
+                    [
+                      0.9999815518701823,
+                      -0.006069194902164254,
+                      -0.00024656143189547144,
+                      -0.08069754941787365
+                    ],
+                    [
+                      0.004816732550271785,
+                      0.817044107053692,
+                      -0.5765550504647172,
+                      -0.1063074825953575
+                    ],
+                    [
+                      0.0037006765380541364,
+                      0.5765432264818258,
+                      0.817058267806578,
+                      0.23256465548456606
+                    ],
+                    [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ]
+                  ],
+                  "max_rotation_deviation_deg": 0.011085209108475864,
+                  "max_translation_deviation_m": 3.234160858137131e-05,
+                  "mean_rotation_sigma_rad": 0.00034906585039886593,
+                  "mean_translation_sigma_m": 5e-05
+                },
+                "after": {
+                  "frame_count": 3,
+                  "mean_pose": [
+                    [
+                      0.9994665004927981,
+                      0.008178216917531218,
+                      0.031620106905714124,
+                      -0.0953333695363342
+                    ],
+                    [
+                      0.011519831836024688,
+                      0.8176488652260785,
+                      -0.5756019689585636,
+                      -0.1073242389236565
+                    ],
+                    [
+                      -0.030561542290085803,
+                      0.5756591439059711,
+                      0.8171184382758075,
+                      0.23605032257833122
+                    ],
+                    [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ]
+                  ],
+                  "max_rotation_deviation_deg": 0.029001807955283183,
+                  "max_translation_deviation_m": 6.542606727677819e-05,
+                  "mean_rotation_sigma_rad": 0.00034906585039886593,
+                  "mean_translation_sigma_m": 5e-05
+                }
+              },
+              "uncertainty": {
+                "available": true,
+                "method": "first_order_independent_pose_means_with_noise_floors",
+                "is_calibrated_confidence_interval": false,
+                "axis_direction_sigma_deg": 0.8098378881061902,
+                "closest_point_sigma_max_m": 0.00952702612697508,
+                "closest_point_covariance_m2": [
+                  [
+                    6.951502483129604e-06,
+                    -3.870219563185538e-06,
+                    8.303707487392049e-06
+                  ],
+                  [
+                    -3.870219563185538e-06,
+                    9.049383485432093e-05,
+                    2.5465835142798703e-06
+                  ],
+                  [
+                    8.303707487392049e-06,
+                    2.5465835142798703e-06,
+                    3.89015252372555e-05
+                  ]
+                ],
+                "screw_axial_sigma_m": 0.00022455671256066238,
+                "small_angle_amplification": 28.632093126319553,
+                "observable_singular_values": [
+                  0.03492584337401332,
+                  0.03492584337401332
+                ],
+                "observable_condition_number": 1.0,
+                "full_condition_number": null,
+                "full_condition_number_is_infinite": true,
+                "point_constraint_rank": 2,
+                "unobservable_dimensions": 1
+              },
+              "limits": {
+                "min_angle_deg": 0.5,
+                "near_pi_margin_deg": 0.5,
+                "max_encoder_error_deg": 0.5,
+                "rotation_noise_floor_deg": 0.02,
+                "translation_noise_floor_m": 5e-05,
+                "max_axis_sigma_deg": 5.0,
+                "max_point_sigma_m": 0.01,
+                "max_axial_residual_m": 0.001,
+                "max_window_rotation_deg": 0.3,
+                "max_window_translation_m": 0.002,
+                "max_axis_consistency_deg": 3.0,
+                "max_axis_line_offset_m": 0.01,
+                "max_rotation_closure_deg": 0.5,
+                "max_translation_closure_m": 0.002
+              }
+            }
+          },
+          {
+            "accepted": true,
+            "rejection_reasons": [],
+            "rotation_closure_deg": 0.06784609365916819,
+            "translation_closure_m": 0.0006560268409234142,
+            "axis_direction_difference_deg": 1.2601508477283436,
+            "axis_line_offset_m": 0.004327114265316857,
+            "predicted_after_pose": [
+              [
+                0.9947657546478936,
+                0.050034190614060385,
+                0.08909362013860996,
+                -0.1252434296950193
+              ],
+              [
+                0.024801247567802956,
+                0.7276145522367332,
+                -0.6855377170458379,
+                -0.07569275865041235
+              ],
+              [
+                -0.09912613933210361,
+                0.6841590773664666,
+                0.7225651288002892,
+                0.2397006128731061
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "observed": {
+              "calibration_passed": false,
+              "T_base_cam": null,
+              "T_Wr_TCP": null,
+              "axis_origin_along_axis_identifiable": false,
+              "closest_point_is_wrist_center": false,
+              "accepted": true,
+              "rejection_reasons": [],
+              "warnings": [
+                "axis_along_line_origin_unobservable",
+                "single_pair_transverse_slip_unobservable",
+                "rigid_board_mount_not_verified"
+              ],
+              "eligible_measured_axis": false,
+              "provenance": {
+                "source": "measured",
+                "synchronized": true,
+                "rigid_mount_confirmed": false
+              },
+              "axis_direction_cam": [
+                -0.07162222484885536,
+                0.9779674203724331,
+                0.19608666858761348
+              ],
+              "axis_sign_convention": "positive_actual_encoder_delta",
+              "axis_sign_identifiable": true,
+              "closest_point_cam_m": [
+                0.018753996719234747,
+                -0.12777271325603373,
+                0.6441067853136428
+              ],
+              "visual_angle_rad": 0.03616756852283663,
+              "visual_angle_deg": 2.0722490316087443,
+              "encoder_delta_rad": 0.035281558121369745,
+              "encoder_delta_deg": 2.021484375,
+              "encoder_angle_error_deg": 0.05076465660874431,
+              "screw_axial_residual_m": 0.0007032534524314574,
+              "screw_pitch_m_per_rad": 0.01944431105418145,
+              "relative_transform": [
+                [
+                  0.9993493795114364,
+                  -0.007136239134793978,
+                  0.03535380829724567,
+                  -0.023721611290018027
+                ],
+                [
+                  0.0070446247902699365,
+                  0.9999714999402464,
+                  0.002715247469180801,
+                  -0.0011969067541302003
+                ],
+                [
+                  -0.035372177366847085,
+                  -0.0024644265591845715,
+                  0.9993711701215243,
+                  0.000891415448396965
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "translation_norm_m": 0.023768509618283473,
+              "windows": {
+                "before": {
+                  "frame_count": 3,
+                  "mean_pose": [
+                    [
+                      0.9977435628000946,
+                      0.03131743305967396,
+                      0.059388561840870796,
+                      -0.11093674545563821
+                    ],
+                    [
+                      0.018119056999205657,
+                      0.7261317630791667,
+                      -0.6873167846204552,
+                      -0.07406608613090042
+                    ],
+                    [
+                      -0.06464891850938918,
+                      0.6868419621966139,
+                      0.7239258500022449,
+                      0.23516121377739965
+                    ],
+                    [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ]
+                  ],
+                  "max_rotation_deviation_deg": 0.018483476422197862,
+                  "max_translation_deviation_m": 2.9427272022976838e-05,
+                  "mean_rotation_sigma_rad": 0.00034906585039886593,
+                  "mean_translation_sigma_m": 5e-05
+                },
+                "after": {
+                  "frame_count": 3,
+                  "mean_pose": [
+                    [
+                      0.9946795230005556,
+                      0.050397686453376875,
+                      0.08984831508456001,
+                      -0.1257437812528861
+                    ],
+                    [
+                      0.02497173182946449,
+                      0.7281966337454107,
+                      -0.6849131880839275,
+                      -0.07540386885378025
+                    ],
+                    [
+                      -0.09994528069311026,
+                      0.683512791249732,
+                      0.7230637627935566,
+                      0.24001135749486824
+                    ],
+                    [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ]
+                  ],
+                  "max_rotation_deviation_deg": 0.016309905572885846,
+                  "max_translation_deviation_m": 1.9492559629313616e-05,
+                  "mean_rotation_sigma_rad": 0.00034906585039886593,
+                  "mean_translation_sigma_m": 5e-05
+                }
+              },
+              "uncertainty": {
+                "available": true,
+                "method": "first_order_independent_pose_means_with_noise_floors",
+                "is_calibrated_confidence_interval": false,
+                "axis_direction_sigma_deg": 0.7820767072718446,
+                "closest_point_sigma_max_m": 0.008975771456795179,
+                "closest_point_covariance_m2": [
+                  [
+                    7.584314092702728e-06,
+                    -4.96256278829532e-06,
+                    9.93031581870103e-06
+                  ],
+                  [
+                    -4.96256278829532e-06,
+                    7.919667251911004e-05,
+                    7.3247960956266e-06
+                  ],
+                  [
+                    9.93031581870103e-06,
+                    7.3247960956266e-06,
+                    3.629934055304183e-05
+                  ]
+                ],
+                "screw_axial_sigma_m": 0.00022466416541518067,
+                "small_angle_amplification": 27.65058716412279,
+                "observable_singular_values": [
+                  0.036165597282415786,
+                  0.036165597282415786
+                ],
+                "observable_condition_number": 1.0,
+                "full_condition_number": null,
+                "full_condition_number_is_infinite": true,
+                "point_constraint_rank": 2,
+                "unobservable_dimensions": 1
+              },
+              "limits": {
+                "min_angle_deg": 0.5,
+                "near_pi_margin_deg": 0.5,
+                "max_encoder_error_deg": 0.5,
+                "rotation_noise_floor_deg": 0.02,
+                "translation_noise_floor_m": 5e-05,
+                "max_axis_sigma_deg": 5.0,
+                "max_point_sigma_m": 0.01,
+                "max_axial_residual_m": 0.001,
+                "max_window_rotation_deg": 0.3,
+                "max_window_translation_m": 0.002,
+                "max_axis_consistency_deg": 3.0,
+                "max_axis_line_offset_m": 0.01,
+                "max_rotation_closure_deg": 0.5,
+                "max_translation_closure_m": 0.002
+              }
+            }
+          }
+        ],
+        "limits": {
+          "min_angle_deg": 0.5,
+          "near_pi_margin_deg": 0.5,
+          "max_encoder_error_deg": 0.5,
+          "rotation_noise_floor_deg": 0.02,
+          "translation_noise_floor_m": 5e-05,
+          "max_axis_sigma_deg": 5.0,
+          "max_point_sigma_m": 0.01,
+          "max_axial_residual_m": 0.001,
+          "max_window_rotation_deg": 0.3,
+          "max_window_translation_m": 0.002,
+          "max_axis_consistency_deg": 3.0,
+          "max_axis_line_offset_m": 0.01,
+          "max_rotation_closure_deg": 0.5,
+          "max_translation_closure_m": 0.002
+        }
+      },
+      "holdout": {
+        "calibration_passed": false,
+        "T_base_cam": null,
+        "T_Wr_TCP": null,
+        "axis_origin_along_axis_identifiable": false,
+        "closest_point_is_wrist_center": false,
+        "accepted": false,
+        "rejection_reasons": [
+          "training_model_rejected",
+          "holdout_inconsistent"
+        ],
+        "model_refitted": false,
+        "split_independence": "caller_must_ensure_disjoint_windows",
+        "holdout_motion_count": 1,
+        "motions": [
+          {
+            "accepted": false,
+            "rejection_reasons": [
+              "axis_line_inconsistent"
+            ],
+            "rotation_closure_deg": 0.07562019268080747,
+            "translation_closure_m": 0.0004886409367394433,
+            "axis_direction_difference_deg": 1.0830213507384268,
+            "axis_line_offset_m": 0.01705390853236375,
+            "predicted_after_pose": [
+              [
+                0.9976840625890144,
+                0.025582050702386845,
+                0.06302435987569041,
+                -0.11018173073681696
+              ],
+              [
+                0.01821391505095904,
+                0.79225934407608,
+                -0.6099126044136631,
+                -0.101746931085324
+              ],
+              [
+                -0.06553445318606395,
+                0.6096480053325869,
+                0.7899585717236082,
+                0.23648322325692112
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "observed": {
+              "calibration_passed": false,
+              "T_base_cam": null,
+              "T_Wr_TCP": null,
+              "axis_origin_along_axis_identifiable": false,
+              "closest_point_is_wrist_center": false,
+              "accepted": true,
+              "rejection_reasons": [],
+              "warnings": [
+                "axis_along_line_origin_unobservable",
+                "single_pair_transverse_slip_unobservable",
+                "rigid_board_mount_not_verified"
+              ],
+              "eligible_measured_axis": false,
+              "provenance": {
+                "source": "measured",
+                "synchronized": true,
+                "rigid_mount_confirmed": false
+              },
+              "axis_direction_cam": [
+                -0.03163416065580433,
+                0.9814327550631853,
+                0.1891798804542615
+              ],
+              "axis_sign_convention": "positive_actual_encoder_delta",
+              "axis_sign_identifiable": true,
+              "closest_point_cam_m": [
+                0.01583959106455692,
+                -0.12641352495694583,
+                0.6584603285776931
+              ],
+              "visual_angle_rad": 0.03568746151396043,
+              "visual_angle_deg": 2.044740926285488,
+              "encoder_delta_rad": 0.03681553890925539,
+              "encoder_delta_deg": 2.109375,
+              "encoder_angle_error_deg": 0.06463407371451194,
+              "screw_axial_residual_m": 0.0001364437643419624,
+              "screw_pitch_m_per_rad": 0.0038232969943403656,
+              "relative_transform": [
+                [
+                  0.9993639073160367,
+                  -0.006769685139336614,
+                  0.03501359903150138,
+                  -0.023905086520250737
+                ],
+                [
+                  0.006730148287492043,
+                  0.9999765748689056,
+                  0.0012469232063485876,
+                  -0.0007967031346859527
+                ],
+                [
+                  -0.03502122011085356,
+                  -0.0010104833340585765,
+                  0.9993860580703442,
+                  0.0008570518647249004
+                ],
+                [
+                  0.0,
+                  0.0,
+                  0.0,
+                  1.0
+                ]
+              ],
+              "translation_norm_m": 0.02393370918441854,
+              "windows": {
+                "before": {
+                  "frame_count": 3,
+                  "mean_pose": [
+                    [
+                      0.9995028777572295,
+                      0.009213071308332767,
+                      0.030151561685674483,
+                      -0.09532877229288117
+                    ],
+                    [
+                      0.011161398246369606,
+                      0.7910156282536857,
+                      -0.611694122129365,
+                      -0.10015354188917784
+                    ],
+                    [
+                      -0.029485938075688976,
+                      0.6117265689632063,
+                      0.7905195660325566,
+                      0.2322517933832061
+                    ],
+                    [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ]
+                  ],
+                  "max_rotation_deviation_deg": 0.026167220336506133,
+                  "max_translation_deviation_m": 5.534931702549165e-05,
+                  "mean_rotation_sigma_rad": 0.00034906585039886593,
+                  "mean_translation_sigma_m": 5e-05
+                },
+                "after": {
+                  "frame_count": 3,
+                  "mean_pose": [
+                    [
+                      0.9977591333243948,
+                      0.025271033000098433,
+                      0.061952294217894735,
+                      -0.11036324176645944
+                    ],
+                    [
+                      0.017851172669786412,
+                      0.7918218799997631,
+                      -0.6104911514411611,
+                      -0.10129987553672552
+                    ],
+                    [
+                      -0.06448292411224968,
+                      0.6102290432655179,
+                      0.7895963951622283,
+                      0.23640598953602768
+                    ],
+                    [
+                      0.0,
+                      0.0,
+                      0.0,
+                      1.0
+                    ]
+                  ],
+                  "max_rotation_deviation_deg": 0.013762844875272158,
+                  "max_translation_deviation_m": 2.489752472365282e-05,
+                  "mean_rotation_sigma_rad": 0.00034906585039886593,
+                  "mean_translation_sigma_m": 5e-05
+                }
+              },
+              "uncertainty": {
+                "available": true,
+                "method": "first_order_independent_pose_means_with_noise_floors",
+                "is_calibrated_confidence_interval": false,
+                "axis_direction_sigma_deg": 0.7925969245346561,
+                "closest_point_sigma_max_m": 0.00932642644662109,
+                "closest_point_covariance_m2": [
+                  [
+                    7.263363292056548e-06,
+                    -3.996372055524015e-06,
+                    9.323681505980157e-06
+                  ],
+                  [
+                    -3.996372055524015e-06,
+                    8.664669900758606e-05,
+                    3.0176261227256055e-06
+                  ],
+                  [
+                    9.323681505980157e-06,
+                    3.0176261227256055e-06,
+                    3.7784348579783354e-05
+                  ]
+                ],
+                "screw_axial_sigma_m": 0.0002276077195973683,
+                "small_angle_amplification": 28.022533013020503,
+                "observable_singular_values": [
+                  0.03568556773705489,
+                  0.03568556773705489
+                ],
+                "observable_condition_number": 1.0,
+                "full_condition_number": null,
+                "full_condition_number_is_infinite": true,
+                "point_constraint_rank": 2,
+                "unobservable_dimensions": 1
+              },
+              "limits": {
+                "min_angle_deg": 0.5,
+                "near_pi_margin_deg": 0.5,
+                "max_encoder_error_deg": 0.5,
+                "rotation_noise_floor_deg": 0.02,
+                "translation_noise_floor_m": 5e-05,
+                "max_axis_sigma_deg": 5.0,
+                "max_point_sigma_m": 0.01,
+                "max_axial_residual_m": 0.001,
+                "max_window_rotation_deg": 0.3,
+                "max_window_translation_m": 0.002,
+                "max_axis_consistency_deg": 3.0,
+                "max_axis_line_offset_m": 0.01,
+                "max_rotation_closure_deg": 0.5,
+                "max_translation_closure_m": 0.002
+              }
+            }
+          }
+        ],
+        "limits": {
+          "min_angle_deg": 0.5,
+          "near_pi_margin_deg": 0.5,
+          "max_encoder_error_deg": 0.5,
+          "rotation_noise_floor_deg": 0.02,
+          "translation_noise_floor_m": 5e-05,
+          "max_axis_sigma_deg": 5.0,
+          "max_point_sigma_m": 0.01,
+          "max_axial_residual_m": 0.001,
+          "max_window_rotation_deg": 0.3,
+          "max_window_translation_m": 0.002,
+          "max_axis_consistency_deg": 3.0,
+          "max_axis_line_offset_m": 0.01,
+          "max_rotation_closure_deg": 0.5,
+          "max_translation_closure_m": 0.002
+        }
+      },
+      "disjoint_training_and_holdout_windows": true
+    },
+    {
+      "group": "wrist:11=2066,12=2058,13=2029,14=2153",
+      "pair_ids": [
+        "sample-001__sample-003"
+      ],
+      "fit_pair_ids": [
+        "sample-001__sample-003"
+      ],
+      "heldout_pair_ids": [],
+      "split_rule": "preserve_existing_sample_005_heldout_role_before_axis_fitting",
+      "status": "insufficient_independent_same_spatial_axis_motions",
+      "model": null,
+      "holdout": null
+    },
+    {
+      "group": "wrist:11=2090,12=2058,13=2029,14=2153",
+      "pair_ids": [
+        "sample-004__sample-005"
+      ],
+      "fit_pair_ids": [],
+      "heldout_pair_ids": [
+        "sample-004__sample-005"
+      ],
+      "split_rule": "preserve_existing_sample_005_heldout_role_before_axis_fitting",
+      "status": "insufficient_independent_same_spatial_axis_motions",
+      "model": null,
+      "holdout": null
+    },
+    {
+      "group": "wrist:11=2114,12=2059,13=2029,14=2190",
+      "pair_ids": [
+        "sample-007__sample-008"
+      ],
+      "fit_pair_ids": [
+        "sample-007__sample-008"
+      ],
+      "heldout_pair_ids": [],
+      "split_rule": "preserve_existing_sample_005_heldout_role_before_axis_fitting",
+      "status": "insufficient_independent_same_spatial_axis_motions",
+      "model": null,
+      "holdout": null
+    }
+  ],
+  "multi_axis_directional_excitation": {
+    "calibration_passed": false,
+    "T_base_cam": null,
+    "T_Wr_TCP": null,
+    "axis_origin_along_axis_identifiable": false,
+    "closest_point_is_wrist_center": false,
+    "accepted": true,
+    "rejection_reasons": [],
+    "input_axis_count": 2,
+    "usable_axis_count": 2,
+    "rank": 3,
+    "direction_information_matrix": [
+      [
+        1.0007223987721885,
+        0.04176746011525051,
+        0.04368938676584529
+      ],
+      [
+        0.04176746011525051,
+        1.0377193134393132,
+        -0.18914895801421425
+      ],
+      [
+        0.04368938676584529,
+        -0.18914895801421425,
+        1.961558287788498
+      ]
+    ],
+    "eigenvalues": [
+      0.9506095535669965,
+      1.0493904464330033,
+      1.9999999999999998
+    ],
+    "min_max_eigenvalue_ratio": 0.4753047767834983,
+    "required_min_eigenvalue_ratio": 0.02,
+    "max_unoriented_axis_separation_deg": 87.16898407023255,
+    "sufficient_for_full_calibration": false,
+    "pair_ids": [
+      "sample-003__sample-004",
+      "sample-004__sample-005"
+    ],
+    "shared_window": "sample-004",
+    "interpretation": "Geometric directional rank only; shared-window errors are correlated, no holdout claim."
+  },
+  "wrist_axis_transport_diagnostic": {
+    "source_pair": "sample-001__sample-003",
+    "observed_transport_pair": "sample-003__sample-004",
+    "comparison_pair": "sample-004__sample-005",
+    "uses_fk": false,
+    "is_independent_holdout": false,
+    "axis_direction_difference_deg": 0.34917132766094,
+    "closest_point_difference_m": 0.007977940423138402,
+    "interpretation": "Cross-configuration consistency only; adjacent pairs share pose windows and no rigid-mount proof exists."
+  },
+  "physical_conclusions": {
+    "base": "Three positive encoder motions give camera-frame axis candidates; fixed-axis consistency rejected.",
+    "wrist": "Three positive encoder motions give three upstream-specific camera-frame axis candidates; no same-axis holdout.",
+    "shoulder": "No isolated paired-shoulder excitation; no measured axis direction.",
+    "elbow": "006->007 also changes ID12 by one tick; excluded. Failed reverse action has no usable post-action pose window.",
+    "cad": "Candidates constrain CAD axes after an independently established CAD-camera registration; no CAD-frame signed axes or joint zeros established.",
+    "origin": "Closest point is not wrist center; along-axis origin and original-HOME TCP remain unobservable here."
+  }
+}

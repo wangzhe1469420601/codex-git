@@ -1,0 +1,285 @@
+{
+  "schema": "cad-arm-axis-constraints/1",
+  "status": "nominal_cad_determined",
+  "device_access": false,
+  "physical_mapping_verified": false,
+  "source_path": "D:\\codex\\机械臂\\官方CAD\\微雪-RoArm-M2-Gripper-A-2026-12-11\\RoArm-M2-S_STEP\\RoArm-M2-S_STEP\\RoArm-M2-S ASM-TYPE-1(SP) WRIST.step",
+  "source_sha256": "ad15f71c0a28e397569f39bea0f57abdafd2b024c090b62025232567a854ca44",
+  "units": "mm",
+  "axes": {
+    "base": {
+      "line_point_C_mm": [
+        21.983438001478472,
+        -38.359754820683776,
+        0.0
+      ],
+      "direction_C": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "coaxial_residual_mm": 1.0306789158764915e-12,
+      "evidence": [
+        {
+          "source_instance": 15,
+          "name": "金属舵盘（驱动） v1",
+          "face_index": 111,
+          "radius_mm": 9.6,
+          "axis_origin_C_mm": [
+            21.9834380014785,
+            -38.359754820684806,
+            1.347699175737194
+          ],
+          "axis_direction_C": [
+            -1.866743025879644e-30,
+            -6.101486254523504e-14,
+            1.0
+          ],
+          "closest_point_C_mm": [
+            21.9834380014785,
+            -38.359754820684806,
+            0.0
+          ]
+        },
+        {
+          "source_instance": 16,
+          "name": "金属舵盘（从动） v1",
+          "face_index": 6,
+          "radius_mm": 9.6,
+          "axis_origin_C_mm": [
+            21.983438001478444,
+            -38.35975482068275,
+            -32.404300824262876
+          ],
+          "axis_direction_C": [
+            -7.147060721024442e-15,
+            -6.101486254523499e-14,
+            1.0
+          ],
+          "closest_point_C_mm": [
+            21.983438001478444,
+            -38.35975482068275,
+            0.0
+          ]
+        }
+      ]
+    },
+    "shoulder": {
+      "line_point_C_mm": [
+        21.983438251477352,
+        0.0,
+        53.45896963678376
+      ],
+      "direction_C": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "coaxial_residual_mm": 2.159138172753902e-12,
+      "evidence": [
+        {
+          "source_instance": 514,
+          "name": "金属舵盘（驱动） v1",
+          "face_index": 111,
+          "radius_mm": 9.6,
+          "axis_origin_C_mm": [
+            21.983438251477192,
+            -72.91775482068556,
+            53.45896963678162
+          ],
+          "axis_direction_C": [
+            3.705919265601145e-15,
+            -1.0,
+            -6.653006549366351e-14
+          ],
+          "closest_point_C_mm": [
+            21.983438251477192,
+            0.0,
+            53.45896963678162
+          ]
+        },
+        {
+          "source_instance": 521,
+          "name": "金属舵盘（驱动） v1",
+          "face_index": 111,
+          "radius_mm": 9.6,
+          "axis_origin_C_mm": [
+            21.983438251477516,
+            -3.8017548206841205,
+            53.458969636785916
+          ],
+          "axis_direction_C": [
+            -1.959598630554868e-14,
+            1.0,
+            5.549965959680653e-14
+          ],
+          "closest_point_C_mm": [
+            21.983438251477516,
+            0.0,
+            53.458969636785916
+          ]
+        }
+      ],
+      "intersection_with_declared_motion_plane_C_mm": [
+        21.983438251477352,
+        -38.359754820683776,
+        53.45896963678376
+      ]
+    },
+    "elbow": {
+      "line_point_C_mm": [
+        51.98583751851821,
+        0.0,
+        290.2741025588747
+      ],
+      "direction_C": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "coaxial_residual_mm": 3.1860929594299057e-12,
+      "evidence": [
+        {
+          "source_instance": 552,
+          "name": "金属舵盘（驱动） v1",
+          "face_index": 111,
+          "radius_mm": 9.6,
+          "axis_origin_C_mm": [
+            51.985837518518345,
+            -23.101754820717673,
+            290.27410255887787
+          ],
+          "axis_direction_C": [
+            5.946900137780652e-15,
+            1.0,
+            1.6321319296075529e-13
+          ],
+          "closest_point_C_mm": [
+            51.985837518518345,
+            0.0,
+            290.27410255887787
+          ]
+        },
+        {
+          "source_instance": 553,
+          "name": "金属舵盘（从动） v1",
+          "face_index": 6,
+          "radius_mm": 9.6,
+          "axis_origin_C_mm": [
+            51.985837518518075,
+            -56.853754820718045,
+            290.27410255887156
+          ],
+          "axis_direction_C": [
+            -1.0058715539344032e-15,
+            1.0,
+            1.6329992913455428e-13
+          ],
+          "closest_point_C_mm": [
+            51.985837518518075,
+            0.0,
+            290.27410255887156
+          ]
+        }
+      ],
+      "intersection_with_declared_motion_plane_C_mm": [
+        51.98583751851821,
+        -38.359754820683776,
+        290.2741025588747
+      ]
+    },
+    "wrist": {
+      "line_point_C_mm": [
+        267.97200816338034,
+        0.0,
+        290.2741025588781
+      ],
+      "direction_C": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "coaxial_residual_mm": 1.3935335428108445e-12,
+      "evidence": [
+        {
+          "source_instance": 562,
+          "name": "金属舵盘（驱动） v1",
+          "face_index": 111,
+          "radius_mm": 9.6,
+          "axis_origin_C_mm": [
+            267.97200816338005,
+            -54.797754820715554,
+            290.27410255887673
+          ],
+          "axis_direction_C": [
+            3.0578887451472536e-14,
+            -1.0,
+            -6.951383912934269e-14
+          ],
+          "closest_point_C_mm": [
+            267.97200816338005,
+            0.0,
+            290.27410255887673
+          ]
+        },
+        {
+          "source_instance": 563,
+          "name": "金属舵盘（从动） v1",
+          "face_index": 6,
+          "radius_mm": 9.6,
+          "axis_origin_C_mm": [
+            267.97200816338056,
+            -21.045754820715057,
+            290.27410255887946
+          ],
+          "axis_direction_C": [
+            3.8988826863008134e-14,
+            -1.0,
+            -6.945832797811166e-14
+          ],
+          "closest_point_C_mm": [
+            267.97200816338056,
+            0.0,
+            290.27410255887946
+          ]
+        }
+      ],
+      "intersection_with_declared_motion_plane_C_mm": [
+        267.97200816338034,
+        -38.359754820683776,
+        290.2741025588781
+      ]
+    }
+  },
+  "declared_motion_plane_y_C_mm": -38.359754820683776,
+  "nominal_planar_geometry_mm": {
+    "upper_a": 236.81513292209092,
+    "upper_b": 30.002399267040857,
+    "fore_a": 215.9861706448621,
+    "fore_b": 3.410605131648481e-12
+  },
+  "previous_reference_mm": {
+    "upper_a": 236.82,
+    "upper_b": 30.0,
+    "fore_a": 215.99,
+    "fore_b": 0.0
+  },
+  "cad_minus_previous_reference_mm": {
+    "upper_a": -0.004867077909068485,
+    "upper_b": 0.0023992670408574668,
+    "fore_a": -0.003829355137895618,
+    "fore_b": 3.410605131648481e-12
+  },
+  "Wc_mid_horns_minus_motion_plane_wrist_mm": [
+    -2.2737367544323206e-13,
+    -1.1650000000315117,
+    -6.252776074688882e-13
+  ],
+  "limitations": [
+    "Direction signs are CAD conventions, not encoder signs.",
+    "Axis-line positions do not define an axial origin without a datum.",
+    "The motion plane is declared through the base axis, not a physically surveyed plane.",
+    "The wrist horn midpoint differs from the planar model wrist along the wrist axis.",
+    "No encoder zero or program-wrist mounting rotation is inferred from the saved CAD pose."
+  ]
+}

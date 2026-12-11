@@ -1,0 +1,240 @@
+{
+  "calibration_passed": false,
+  "T_base_cam": null,
+  "T_Wr_TCP": null,
+  "axis_origin_along_axis_identifiable": false,
+  "closest_point_is_wrist_center": false,
+  "accepted": true,
+  "rejection_reasons": [],
+  "warnings": [
+    "axis_along_line_origin_unobservable",
+    "single_pair_transverse_slip_unobservable",
+    "camera_encoder_windows_not_verified_synchronized",
+    "rigid_board_mount_not_verified",
+    "not_verified_measured_source"
+  ],
+  "eligible_measured_axis": false,
+  "provenance": {
+    "source": "historical_unsynchronized",
+    "synchronized": false,
+    "rigid_mount_confirmed": false
+  },
+  "axis_direction_cam": [
+    -0.0389912816463437,
+    0.9808979550006616,
+    0.19057513434626122
+  ],
+  "axis_sign_convention": "positive_actual_encoder_delta",
+  "axis_sign_identifiable": true,
+  "closest_point_cam_m": [
+    0.012110013868183939,
+    -0.1279803387310915,
+    0.6611976842380077
+  ],
+  "visual_angle_rad": 0.03588343262181466,
+  "visual_angle_deg": 2.0559692436720383,
+  "encoder_delta_rad": 0.03834951969714103,
+  "encoder_delta_deg": 2.197265625,
+  "encoder_angle_error_deg": 0.14129638132796166,
+  "screw_axial_residual_m": 0.00028778205972798936,
+  "screw_pitch_m_per_rad": 0.008019914448012914,
+  "relative_transform": [
+    [
+      0.9993572374034233,
+      -0.006861643354501462,
+      0.03518564906141492,
+      -0.024146262245965014
+    ],
+    [
+      0.006812401692700513,
+      0.9999756413433957,
+      0.001519178409767105,
+      -0.0008078081207069238
+    ],
+    [
+      -0.0351952160467118,
+      -0.0012785031634832368,
+      0.9993796386744552,
+      0.0007276168630241941
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "translation_norm_m": 0.02417072528308062,
+  "windows": {
+    "before": {
+      "frame_count": 3,
+      "mean_pose": [
+        [
+          0.9992904409148812,
+          -0.018813594924872758,
+          -0.032629179305406424,
+          -0.06578570641598769
+        ],
+        [
+          -0.001699426068979348,
+          0.8429072014675826,
+          -0.5380562811315596,
+          -0.11248776358834583
+        ],
+        [
+          0.03762614313449674,
+          0.5377299492868985,
+          0.8422771366912027,
+          0.2337740241089539
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "max_rotation_deviation_deg": 0.03376998184852527,
+      "max_translation_deviation_m": 6.360511069955241e-05,
+      "mean_rotation_sigma_rad": 0.00034906585039886593,
+      "mean_translation_sigma_m": 5e-05
+    },
+    "after": {
+      "frame_count": 3,
+      "mean_pose": [
+        [
+          0.9999836955198029,
+          -0.00566485356173813,
+          0.0007198115604522593,
+          -0.08089234238301803
+        ],
+        [
+          0.00516534404223741,
+          0.8435754113438428,
+          -0.5369858886386037,
+          -0.1133858458658004
+        ],
+        [
+          0.002434731090658823,
+          0.5369808514371713,
+          0.843590918202849,
+          0.23681577472020102
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "max_rotation_deviation_deg": 0.011956800457581265,
+      "max_translation_deviation_m": 3.342160908553441e-05,
+      "mean_rotation_sigma_rad": 0.00034906585039886593,
+      "mean_translation_sigma_m": 5e-05
+    }
+  },
+  "uncertainty": {
+    "available": true,
+    "method": "first_order_independent_pose_means_with_noise_floors",
+    "is_calibrated_confidence_interval": false,
+    "axis_direction_sigma_deg": 0.788268755376541,
+    "closest_point_sigma_max_m": 0.009338306983492318,
+    "closest_point_covariance_m2": [
+      [
+        6.167163659493621e-06,
+        -3.58810602471742e-06,
+        6.760641573017859e-06
+      ],
+      [
+        -3.58810602471742e-06,
+        8.700543117222577e-05,
+        1.7024220231859438e-06
+      ],
+      [
+        6.760641573017859e-06,
+        1.7024220231859438e-06,
+        3.701967826085457e-05
+      ]
+    ],
+    "screw_axial_sigma_m": 0.00022379406974799384,
+    "small_angle_amplification": 27.86950912469353,
+    "observable_singular_values": [
+      0.03588150747563612,
+      0.03588150747563612
+    ],
+    "observable_condition_number": 1.0,
+    "full_condition_number": null,
+    "full_condition_number_is_infinite": true,
+    "point_constraint_rank": 2,
+    "unobservable_dimensions": 1
+  },
+  "limits": {
+    "min_angle_deg": 0.5,
+    "near_pi_margin_deg": 0.5,
+    "max_encoder_error_deg": 0.5,
+    "rotation_noise_floor_deg": 0.02,
+    "translation_noise_floor_m": 5e-05,
+    "max_axis_sigma_deg": 5.0,
+    "max_point_sigma_m": 0.01,
+    "max_axial_residual_m": 0.001,
+    "max_window_rotation_deg": 0.3,
+    "max_window_translation_m": 0.002,
+    "max_axis_consistency_deg": 3.0,
+    "max_axis_line_offset_m": 0.01,
+    "max_rotation_closure_deg": 0.5,
+    "max_translation_closure_m": 0.002
+  },
+  "historical_context": {
+    "actual_before_base_tick": 2041,
+    "actual_after_base_tick": 2066,
+    "actual_delta_tick": 25,
+    "actual_delta_deg": 2.197265625,
+    "other_joint_deltas_tick": [
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "robot_camera_feedback_synchronized": false,
+    "valid_paired_handeye_samples": 0,
+    "source_note": "D:\\codex\\机械臂\\eye_to_hand_20261211\\docs\\dev12-single-base-result.md",
+    "sources": [
+      {
+        "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\dev12-before-base-camera-01\\board-detections.json",
+        "sha256": "ce8b788ea4f8fc8ac4aad97ed415ee3f22eb901e2797e2ae80f794bff2199969",
+        "frame_count": 3,
+        "board": {
+          "type": "charuco",
+          "dictionary": "DICT_4X4_50",
+          "squares_x": 7,
+          "squares_y": 5,
+          "square_length_m": 0.025,
+          "marker_length_m": 0.018,
+          "physical_dimensions_confirmed": true,
+          "dimensions_confirmation_source": "user_confirmation_in_current_chat",
+          "dimensions_confirmation_date": "2026-12-11",
+          "rigid_mount_confirmed": false
+        }
+      },
+      {
+        "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\dev12-after-base-camera-01\\board-detections.json",
+        "sha256": "16c743dd960cdca65cadfea7499d962120b51e86bc85230916e3e1a8edb4948d",
+        "frame_count": 3,
+        "board": {
+          "type": "charuco",
+          "dictionary": "DICT_4X4_50",
+          "squares_x": 7,
+          "squares_y": 5,
+          "square_length_m": 0.025,
+          "marker_length_m": 0.018,
+          "physical_dimensions_confirmed": true,
+          "dimensions_confirmation_source": "user_confirmation_in_current_chat",
+          "dimensions_confirmation_date": "2026-12-11",
+          "rigid_mount_confirmed": false
+        }
+      }
+    ],
+    "interpretation": "Historical visual diagnostic only; not calibrated, no rigid-mount or same-window proof."
+  }
+}
