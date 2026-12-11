@@ -116,6 +116,14 @@ class FirmwareClient:
         self.manual_range_supported=False
         self.full_range_entry_supported=False
         self.manual_hold_recovery_supported=False
+        # No supported servo-console release currently implements an arbitrary
+        # synchronous pose command or a configurable acceleration contract.
+        # Never infer those capabilities from unrecognized advertisement fields.
+        self.pose_control_supported=False
+        self.pose_acceleration_supported=False
+        self.pose_control_reason="Firmware has no verified synchronized absolute pose and acceleration interface"
+        self.automatic_saved_home=None
+        self.startup_home_policy=None
         self.startup_home_status=None
         self.manual_range_confirmed=False
         self._continuous_wide=False
@@ -219,6 +227,10 @@ class FirmwareClient:
         self.manual_range_supported=False
         self.full_range_entry_supported=False
         self.manual_hold_recovery_supported=False
+        self.pose_control_supported=False
+        self.pose_acceleration_supported=False
+        self.automatic_saved_home=None
+        self.startup_home_policy=None
         self.startup_home_status=None
         self.manual_range_confirmed=False
         self._token=None
@@ -262,9 +274,17 @@ class FirmwareClient:
                 raise DeviceError('Invalid startup stop command token')
             self._token=reply['token']
         self.build=reply["build"]
+        self.automatic_saved_home=self.build in startup_home.FIRMWARES
+        self.startup_home_policy=(reply.get('startup_home_policy')
+                                  if self.automatic_saved_home else 'no_saved_home')
         return {"build":self.build,"protocol":2,"max_step_ticks":10,"max_from_start_ticks":32,
                 "continuous_supported":self.continuous_supported,
-                "manual_range_supported":self.manual_range_supported}
+                "manual_range_supported":self.manual_range_supported,
+                "pose_control_supported":self.pose_control_supported,
+                "pose_acceleration_supported":self.pose_acceleration_supported,
+                "pose_control_reason":self.pose_control_reason,
+                "automatic_saved_home":self.automatic_saved_home,
+                "startup_home_policy":self.startup_home_policy}
 
     def _feedback(self,reply):
         self._token = None
@@ -622,6 +642,23 @@ class FirmwareClient:
                     or abs(motor['position_ticks']-motor['goal_ticks']) > hold_tolerance(result)):
                 raise DeviceError('Manual recovery changed origin or reviewed hold position')
         return result
+
+    def move_pose(self, targets, speed, acceleration, cancelled, progress):
+        """Admit only a verified native synchronous-pose protocol.
+
+        Current servo-console releases provide single-axis T522/T530 and the
+        immutable saved-home T546. None can execute arbitrary six-target poses
+        with requested acceleration. Reject before *any* query or mutation;
+        sequential steps, saved HOME and continuous movement are not substitutes.
+        Mock pose execution belongs to the control service, not the serial link.
+        """
+        if cancelled():
+            raise ContinuousCancelled("Pose operation cancelled before serial access")
+        if self.closed or self.build not in SUPPORTED_FIRMWARE:
+            raise DeviceError("A live capability handshake is required for pose control")
+        # There is intentionally no wire implementation until a versioned board
+        # implementation and its protocol tests can establish these guarantees.
+        raise DeviceError(self.pose_control_reason)
 
     def move(self,axis,delta,speed,expected,cancelled,progress):
         if not (integer(axis,0,4) and integer(delta,-10,10) and delta and integer(speed,20,100) and integer(expected,0,4095)):
