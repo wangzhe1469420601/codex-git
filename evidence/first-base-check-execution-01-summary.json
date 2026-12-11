@@ -1,0 +1,26 @@
+{
+  "observed_at": "2026-12-11T21:45:03.096815+08:00",
+  "user_authorized_single_base_action": true,
+  "motion_dispatched": false,
+  "commands_sent": [
+    "hello",
+    "status"
+  ],
+  "port_closed": true,
+  "counter_delta": {
+    "target_writes": 0,
+    "hold_writes": 0,
+    "startup_attempts": 0
+  },
+  "firmware": "2.0.0-rc.9-dev.10",
+  "state": "waiting_power",
+  "reason": "waiting_stable_power",
+  "reported_supply_v": 0.044,
+  "powered": false,
+  "feedback_valid": false,
+  "all_servo_samples_invalid": true,
+  "positions_are_not_valid_measurements": true,
+  "physical_hold_verified": false,
+  "automatic_retry": false,
+  "next_action": "Wait for user inspection of power delivery; no auto reconnect or move"
+}
