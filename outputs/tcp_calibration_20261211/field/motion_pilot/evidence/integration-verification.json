@@ -1,0 +1,20 @@
+{
+  "offline_only": true,
+  "hardware_access": false,
+  "affected_tests_passed": 30,
+  "new_regression_tests": 9,
+  "reused_prior_test_evidence": "evidence/green-tests.log",
+  "unaffected_prior_tests_not_rerun": 4,
+  "successful_real_samples_replayed": 8,
+  "source_hashes_verified": true,
+  "source_mirror_unchanged": true,
+  "text_newlines": "LF",
+  "default_motion_vision_closed_loop": false,
+  "optional_vision_strict": true,
+  "snapshot_synthetic_requires_explicit_bool": true,
+  "integration_formatting_check": {
+    "removed_extra_eof_blank_line": true,
+    "copied_function_ast_unchanged": true,
+    "source_manifest_reverified": true
+  }
+}

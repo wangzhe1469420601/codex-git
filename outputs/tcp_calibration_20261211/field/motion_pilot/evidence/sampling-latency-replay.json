@@ -1,0 +1,105 @@
+{
+  "offline_replay": true,
+  "hardware_access": false,
+  "samples": [
+    {
+      "sample": "sample-001",
+      "source_file": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-001\\stationary-sample.json",
+      "source_sha256": "2e8bd980a042e550cdeae44a2950574a3c9b6c7a4f3fe3508dda4a2d024bf216",
+      "row_count": 16,
+      "observation_span_ns": 7939004800,
+      "max_request_latency_ns": 463077100,
+      "max_feedback_completion_gap_ns": 528100900,
+      "max_between_requests_gap_ns": 65638800,
+      "request_latency_limit_ns": 2000000000,
+      "window_verified": true
+    },
+    {
+      "sample": "sample-003",
+      "source_file": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-003\\stationary-sample.json",
+      "source_sha256": "00b36c73bad3d114cbb55de5f5ab26a3b0cd0e5ff8c321681182d0102e3b5b4f",
+      "row_count": 16,
+      "observation_span_ns": 7944849800,
+      "max_request_latency_ns": 462819300,
+      "max_feedback_completion_gap_ns": 525001500,
+      "max_between_requests_gap_ns": 63269200,
+      "request_latency_limit_ns": 2000000000,
+      "window_verified": true
+    },
+    {
+      "sample": "sample-004",
+      "source_file": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-004\\stationary-sample.json",
+      "source_sha256": "c26443bc236a5bb35d824d1ed3fa76df99da4f712a0f66754c99b438299862cc",
+      "row_count": 16,
+      "observation_span_ns": 7967239500,
+      "max_request_latency_ns": 463564700,
+      "max_feedback_completion_gap_ns": 527883700,
+      "max_between_requests_gap_ns": 64319000,
+      "request_latency_limit_ns": 2000000000,
+      "window_verified": true
+    },
+    {
+      "sample": "sample-005",
+      "source_file": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-005\\stationary-sample.json",
+      "source_sha256": "a53b6a5825fd5cff960600f86e26aede6b4f730772e87389488294310762548a",
+      "row_count": 15,
+      "observation_span_ns": 7501112300,
+      "max_request_latency_ns": 467629700,
+      "max_feedback_completion_gap_ns": 531251200,
+      "max_between_requests_gap_ns": 67489800,
+      "request_latency_limit_ns": 2000000000,
+      "window_verified": true
+    },
+    {
+      "sample": "sample-006",
+      "source_file": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-006\\stationary-sample.json",
+      "source_sha256": "59fe0764fc0557c2e664bd8c140236a05b5e3add0a6c930a61c6ed7752a3d2ca",
+      "row_count": 15,
+      "observation_span_ns": 7543891700,
+      "max_request_latency_ns": 482838900,
+      "max_feedback_completion_gap_ns": 555567700,
+      "max_between_requests_gap_ns": 72728800,
+      "request_latency_limit_ns": 2000000000,
+      "window_verified": true
+    },
+    {
+      "sample": "sample-007",
+      "source_file": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-007\\stationary-sample.json",
+      "source_sha256": "2cd48c15ee7c5a73e6b1cc2e2f5c31b487f9a1d588c3a177a493fa54730c5a7b",
+      "row_count": 15,
+      "observation_span_ns": 7487341400,
+      "max_request_latency_ns": 482390800,
+      "max_feedback_completion_gap_ns": 554366100,
+      "max_between_requests_gap_ns": 71975300,
+      "request_latency_limit_ns": 2000000000,
+      "window_verified": true
+    },
+    {
+      "sample": "sample-008",
+      "source_file": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-008\\stationary-sample.json",
+      "source_sha256": "807e09c22e1513e398a18bd4cbc9d84701ebf86cdf62a289246bab657d96a7d5",
+      "row_count": 15,
+      "observation_span_ns": 7479268900,
+      "max_request_latency_ns": 483085500,
+      "max_feedback_completion_gap_ns": 531382400,
+      "max_between_requests_gap_ns": 67901300,
+      "request_latency_limit_ns": 2000000000,
+      "window_verified": true
+    },
+    {
+      "sample": "sample-009",
+      "source_file": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-009\\stationary-sample.json",
+      "source_sha256": "4a52c011b1e9210f139be7b9b45d5df6122cdb590662419cdee5f91476546f59",
+      "row_count": 15,
+      "observation_span_ns": 7417629900,
+      "max_request_latency_ns": 464540900,
+      "max_feedback_completion_gap_ns": 524230000,
+      "max_between_requests_gap_ns": 61875100,
+      "request_latency_limit_ns": 2000000000,
+      "window_verified": true
+    }
+  ],
+  "max_request_latency_ns": 483085500,
+  "max_feedback_completion_gap_ns": 555567700,
+  "max_between_requests_gap_ns": 72728800
+}

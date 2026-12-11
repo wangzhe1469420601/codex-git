@@ -1,0 +1,26 @@
+{
+  "status": "blocked",
+  "device_access": false,
+  "executable": false,
+  "reason": "Fault snapshot cannot define a healthy batch origin",
+  "observed_fault": {
+    "firmware": "2.0.0-rc.9-dev.12",
+    "reason": "stalled",
+    "event_id": 2,
+    "positions_ticks": [
+      2137,
+      2059,
+      2029,
+      2195,
+      2663,
+      2510
+    ]
+  },
+  "origin_ticks": null,
+  "actions": [],
+  "missing": [
+    "Recovery and fresh healthy idle snapshot from the authorized hardware executor",
+    "Explicit batch actions and source-backed batch readiness",
+    "Current identity/HOME/capability/source matches and operator stop readiness"
+  ]
+}

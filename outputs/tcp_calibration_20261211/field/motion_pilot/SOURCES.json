@@ -1,0 +1,39 @@
+{
+  "license_note": "User-owned local projects; no standalone license found for these wrappers. Internal reuse authorized by user; no new third-party license asserted. Existing dependencies keep their own licenses.",
+  "acquisition_sha256": "579f3b50c7d4be9b69897bd5750bf7a8a2b99ef7df41aca968c62f360e5bf1ba",
+  "copied_functions": [
+    "run_camera_process",
+    "stable_feedback",
+    "transient_begin_reply",
+    "validate_move",
+    "validate_state"
+  ],
+  "client_root": "D:\\arms\\outputs\\full_range_correction_20261211\\motion_precision_candidate\\client",
+  "handeye_root": "D:\\codex\\机械臂\\eye_to_hand_20261211",
+  "files": {
+    "D:\\arms\\outputs\\full_range_correction_20261211\\motion_precision_candidate\\client\\control\\manual.py": "82883ffad0ea8903fcea30fb78f0bd167af6f91e6cc2c31e64d06938316b6b1e",
+    "D:\\arms\\outputs\\full_range_correction_20261211\\motion_precision_candidate\\client\\control\\service.py": "7e13672e872075561caa817ca2ef68ee77d44747d7e2cd2e98cf71a3199b92c6",
+    "D:\\arms\\outputs\\full_range_correction_20261211\\motion_precision_candidate\\client\\control\\__init__.py": "7f243f92d6f8deea220c047675b77b8877212cc6d49c413475e66bfbe68f1fd2",
+    "D:\\arms\\outputs\\full_range_correction_20261211\\motion_precision_candidate\\client\\arm_absolute_client\\home.py": "22ecac6508b18613f94ff2d7522ff69d5482855316ade7d863d0edf3fc36ff50",
+    "D:\\arms\\outputs\\full_range_correction_20261211\\motion_precision_candidate\\client\\arm_absolute_client\\protocol.py": "ee73bbd7dc7a3aae6e2b3f869d8a157ddfaef372aa09fc6cc89c483a77f74de3",
+    "D:\\arms\\outputs\\full_range_correction_20261211\\motion_precision_candidate\\client\\arm_absolute_client\\runner.py": "143b0b3e70c5a4f5643a51d194b957faae40a3ce0c7152e06f8e73489f0a475d",
+    "D:\\arms\\outputs\\full_range_correction_20261211\\motion_precision_candidate\\client\\arm_absolute_client\\transport.py": "822b8fa3ad6158377e0f9c24e32e49025be5bd0e7574619821d02dbe4a62e676",
+    "D:\\arms\\outputs\\full_range_correction_20261211\\motion_precision_candidate\\client\\arm_absolute_client\\__init__.py": "4900344b63fd00d36e9a3e0bceb6d00947af9eff44fc59c4a4bbf24a6223da7b",
+    "D:\\codex\\机械臂\\eye_to_hand_20261211\\handeye\\acquisition.py": "579f3b50c7d4be9b69897bd5750bf7a8a2b99ef7df41aca968c62f360e5bf1ba",
+    "D:\\codex\\机械臂\\eye_to_hand_20261211\\handeye\\api.py": "f8ce35f13992ffbc658af3912bd9ffad7a83dd11207ec6e19d4d7b6f899e4eae",
+    "D:\\codex\\机械臂\\eye_to_hand_20261211\\handeye\\batch_capture.py": "087c3196ace12df467f2c3806a2c3dcb7a1c98e36372bb6e8855eefbce540f30",
+    "D:\\codex\\机械臂\\eye_to_hand_20261211\\handeye\\board.py": "39a48f4335893032e3445bf4dcdc3e468f0c6440c2f6c584036a3cff457fb03d",
+    "D:\\codex\\机械臂\\eye_to_hand_20261211\\handeye\\camera.py": "1ffae2b8d34344e85a86e2455a65388e08caae8d30f1930e21ee257b3cee5e47",
+    "D:\\codex\\机械臂\\eye_to_hand_20261211\\handeye\\first_motion.py": "35c9a4b55f307ea55737313d805484bd284f9f3b1998868b77552db1c0a2070b",
+    "D:\\codex\\机械臂\\eye_to_hand_20261211\\handeye\\geometry.py": "eac184ce8204733568b8523996a0d134eacf2d794254f4969a5fc5aa9c2e2de1",
+    "D:\\codex\\机械臂\\eye_to_hand_20261211\\handeye\\robot_kinematics.py": "4f9078351d4ccd47b447dbc2fde96b8b6321dfa61a71f03a9ef5d5be86e4051f",
+    "D:\\codex\\机械臂\\eye_to_hand_20261211\\handeye\\session.py": "07b7e9d44bc496025fd5288686348df000d6760a8592e1f67135b587377b9cb6",
+    "D:\\codex\\机械臂\\eye_to_hand_20261211\\handeye\\solver.py": "b614adba5b70fb4483858baea26002e8761127dc44bb93c036e603f0d9e3c972",
+    "D:\\codex\\机械臂\\eye_to_hand_20261211\\handeye\\validation.py": "ec1fe23bb4b424cbb85230e1f73077952a917498c033f6200b91169319fe3464",
+    "D:\\codex\\机械臂\\eye_to_hand_20261211\\handeye\\__init__.py": "0313881f36d3c39331996694a481c0bc76ef93e6e5c1de5d29c3991d740cab17",
+    "D:\\codex\\机械臂\\eye_to_hand_20261211\\handeye\\__main__.py": "de2c9797939dca9cc149503cb0ab7534fd087beec75a3261d477e9d7226a38b0",
+    "D:\\codex\\机械臂\\eye_to_hand_20261211\\config\\board.json": "4dff89232f3a8e32371d03e9a13702c0ee7aceef725ee3f00128bff927fb10c9"
+  },
+  "handeye_commit": "eb3fb2a",
+  "copied_file_sha256": "19c621ce540bef32663d2ba29e18cd8addcde01ae8c1c0b45bc13f7acb6b4592"
+}

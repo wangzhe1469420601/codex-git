@@ -1,0 +1,15 @@
+{
+  "offline_only": true,
+  "hardware_access": false,
+  "device_factory_called": false,
+  "tests_passed": 25,
+  "test_exit_code": 0,
+  "fault_plan_exit_code": 2,
+  "source_hashes_verified": true,
+  "copied_functions_ast_equal": true,
+  "text_newlines": "LF",
+  "fault_input_path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\fault-after-sample010.json",
+  "fault_input_sha256": "4558d93153d75da942a85857599e269ed4825e2ce9b11debd4bfcd653c10f472",
+  "handeye_commit": "eb3fb2a",
+  "physical_execution_verified": false
+}
