@@ -1,0 +1,55 @@
+{
+  "status": "single_base_action_verified",
+  "firmware": "2.0.0-rc.9-dev.12",
+  "start_positions_ticks": [
+    2041,
+    2058,
+    2029,
+    2153,
+    2572,
+    2510
+  ],
+  "final_positions_ticks": [
+    2066,
+    2058,
+    2029,
+    2153,
+    2572,
+    2510
+  ],
+  "requested_target_ticks": 2073,
+  "command_speed_ticks_s": 22,
+  "actual_base_delta_ticks": 25,
+  "actual_base_delta_deg": 2.197265625,
+  "target_residual_ticks": -7,
+  "target_residual_deg": -0.615234375,
+  "other_axes_final_delta_ticks": [
+    0,
+    0,
+    0,
+    0,
+    0
+  ],
+  "counter_delta": {
+    "target_writes": 1,
+    "hold_writes": 0,
+    "startup_attempts": 0
+  },
+  "motion_attempts": 1,
+  "stop_verified": true,
+  "port_closed": true,
+  "return_to_start": false,
+  "post_motion_board_corner_counts": [
+    22,
+    22,
+    22
+  ],
+  "post_motion_reprojection_error_px": [
+    0.34799885749816895,
+    0.3349114954471588,
+    0.3283440172672272
+  ],
+  "synchronized_handeye_samples_added": 0,
+  "handeye_extrinsics_solved": false,
+  "note": "Camera frames acquired separately from robot feedback; not synchronized calibration samples"
+}
