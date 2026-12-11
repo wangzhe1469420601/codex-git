@@ -13,7 +13,7 @@ Each independent local project keeps its Git history on a `projects/<project>` b
 | Project | Source branch | Latest synchronized commit | Synced on |
 | --- | --- | --- | --- |
 | RoArm-M2 / Arm Studio | [projects/arms](https://github.com/wangzhe1469420601/codex-git/tree/projects/arms) | [`1fb8c1c`](https://github.com/wangzhe1469420601/codex-git/commit/1fb8c1ceebc11ad0723c97502c892520e38e1b79) | 2026-12-11 |
-| Gemini 2 Eye-to-Hand Calibration | [projects/eye-to-hand-calibration](https://github.com/wangzhe1469420601/codex-git/tree/projects/eye-to-hand-calibration) | [`d40b107`](https://github.com/wangzhe1469420601/codex-git/commit/d40b1078f164c25e2065ca73acf932352c3b221a) | 2026-12-11 |
+| Gemini 2 Eye-to-Hand Calibration | [projects/eye-to-hand-calibration](https://github.com/wangzhe1469420601/codex-git/tree/projects/eye-to-hand-calibration) | [`41ad081`](https://github.com/wangzhe1469420601/codex-git/commit/41ad081784262ab5926e2ee83fe555e40ea35a36) | 2026-12-11 |
 
 The arms branch preserves 30 existing commits. Its source, tests, configuration, and version records are available in that branch. Uncommitted local work is not included in this synchronization.
 
