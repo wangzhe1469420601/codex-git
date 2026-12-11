@@ -7,19 +7,18 @@ import sys
 import urllib.request
 import webbrowser
 ROOT=Path(__file__).resolve().parent
-for runtime in (ROOT/'data/runtime.json', ROOT/'dist/ArmStudio/data/runtime.json'):
+from studio_version import VERSION
+for runtime in (ROOT/'data/runtime.json',):
     try:
         state=json.loads(runtime.read_text(encoding='utf-8'))
         if state.get('running'):
             with urllib.request.urlopen(state['url']+'/api/status',timeout=2) as response:
-                if json.load(response).get('ok'):
+                reply=json.load(response)
+                if reply.get('ok') and reply.get('result',{}).get('version')==VERSION:
                     webbrowser.open(state['url']);raise SystemExit(0)
     except (OSError,ValueError,KeyError):
         pass
-exe=ROOT/'dist/ArmStudio/ArmStudio.exe'
-if exe.is_file():
-    subprocess.Popen([str(exe),'--open'],cwd=ROOT,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0));raise SystemExit(0)
-candidates=[ROOT/'.venv/Scripts/python.exe',Path(r'D:\orbbec-gemini2\.venv\Scripts\python.exe'),Path(sys.executable)]
+candidates=[ROOT/'.venv/Scripts/python.exe',Path(r'D:\arm-rebuild-20261129\.venv\Scripts\python.exe'),Path(r'D:\orbbec-gemini2\.venv\Scripts\python.exe'),Path(sys.executable)]
 for candidate in candidates:
     if candidate.is_file():
         check=subprocess.run([str(candidate),'-c','import numpy,cv2,serial'],capture_output=True,creationflags=getattr(subprocess,'CREATE_NO_WINDOW',0))

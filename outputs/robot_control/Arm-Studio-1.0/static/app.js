@@ -1,6 +1,7 @@
 import {Scene} from './scene.js';
 import {HoldControl} from './hold-control.js';
 import {ManualSetup, displayAngle} from './manual-setup.js';
+import {AngleControl} from './angle-control.js';
 const $=id=>document.getElementById(id);
 const axisNames={base:'底盘',shoulder:'肩部',elbow:'肘部',wrist:'腕部',gripper:'夹爪'};
 const axisIds={base:[11],shoulder:[12,13],elbow:[14],wrist:[15],gripper:[1]};
@@ -66,6 +67,15 @@ const setup=new ManualSetup({
   isBusy:()=>hold.busy||app.pendingControl>0||Boolean(app.status?.control.busy)||Boolean(app.status?.control.continuous?.active)||Boolean(app.status?.control.continuous?.stopping)||app.status?.jobs.some(j=>j.group==='control'),
   revision:()=>hold.revision, command:control, notify, invalidate, changed:()=>renderState(),
 });
+const anglePanel=new AngleControl({command:control,notify,
+  changed:()=>invalidate('关节目标已改变，请重新检查路径。'),
+  confirmSave:async()=>window.confirm('将当前六舵机实际姿态保存为安全初始姿态？这会更新电脑端配置，但不移动机械臂、不修改主板原 HOME。'),
+  confirmReset:async pose=>{
+    const positions=pose.positions||pose;
+    const targets=Object.entries(positions).filter(([id])=>['11','12','13','14','15','1'].includes(id)).map(([id,tick])=>`ID ${id}：${tick} tick`).join('；');
+    return confirmHardware('确认低速安全复位',targets+'。本次使用 40 tick/s、加速度 raw 3。',false,false,false,'移动到已保存的安全初始姿态；可随时点击顶部停止。不会重设双肩零点，异常后不重试。');
+  },
+});
 function renderContinuous(c,busy){
   const supported=c.continuous_supported===true;
   const continuous=continuousMode(),state=c.continuous||{},p=hold.press;
@@ -90,7 +100,7 @@ function renderContinuous(c,busy){
   $('continuous-state').textContent=text;$('continuous-state').dataset.state=kind;
 }
 
-function renderState(){if(!app.status)return;const c=app.status.control,v=app.status.camera,hardware=c.mode==='hardware',active=Boolean(c.session_id),deviceBusy=Boolean(c.busy)||Boolean(c.continuous?.active)||Boolean(c.continuous?.stopping)||hold.busy||app.pendingControl>0||app.status.jobs.some(j=>j.group==='control'),busy=deviceBusy||setup.busy;setup.render(c,deviceBusy);$('motion-warning').hidden=!c.motion_warning;$('motion-warning').textContent=c.motion_warning||'';document.body.classList.toggle('hardware',hardware);$('mode').value=c.mode||'simulation';$('mode').disabled=active||busy;$('port').disabled=active||busy;$('mode-badge').textContent=hardware?'实机模式':'离线仿真';$('mode-badge').className='badge '+(hardware?'amber':'blue');$('connection-state').textContent=active?`${c.owner==='codex'?'Codex':'手动'}控制中`:(hardware?'尚未建立控制会话':'模拟设备 · 无实机动作');const held=c.torque_enabled===true&&c.torque_verified===true;$('torque').className='torque-indicator'+(held?' verified':'');$('torque').lastElementChild.textContent=held?(hardware?'六只扭矩已确认开启':'模拟扭矩开启'):(c.torque_enabled===false?'扭矩未全部开启':'扭矩状态未确认');$('begin').disabled=active||busy;$('end').disabled=!active;$('owner').disabled=active;$('diagnose').disabled=active||busy;$('refresh').disabled=busy;$('refresh').textContent=active?'读取一次位置与扭矩':'只读检查位置与扭矩';renderContinuous(c,busy);$('geometry-import').disabled=busy;$('diagnose-again').disabled=active||busy;$('check-path').disabled=busy;$('execute').disabled=!app.plan||!c.motion_ready||busy||setup.active(c)||setup.blocksMotion(c)||app.plan.can_execute===false;
+function renderState(){if(!app.status)return;const c=app.status.control,v=app.status.camera,hardware=c.mode==='hardware',active=Boolean(c.session_id),deviceBusy=Boolean(c.busy)||Boolean(c.continuous?.active)||Boolean(c.continuous?.stopping)||hold.busy||app.pendingControl>0||app.status.jobs.some(j=>j.group==='control'),busy=deviceBusy||setup.busy;setup.render(c,deviceBusy);$('motion-warning').hidden=!c.motion_warning;$('motion-warning').textContent=c.motion_warning||'';document.body.classList.toggle('hardware',hardware);$('mode').value=c.mode||'simulation';$('mode').disabled=active||busy;$('port').disabled=active||busy;$('mode-badge').textContent=hardware?'实机模式':'离线仿真';$('mode-badge').className='badge '+(hardware?'amber':'blue');$('connection-state').textContent=active?`${c.owner==='codex'?'Codex':'手动'}控制中`:(hardware?'尚未建立控制会话':'模拟设备 · 无实机动作');const held=c.torque_enabled===true&&c.torque_verified===true;$('torque').className='torque-indicator'+(held?' verified':'');$('torque').lastElementChild.textContent=held?(hardware?'六只扭矩已确认开启':'模拟扭矩开启'):(c.torque_enabled===false?'扭矩未全部开启':'扭矩状态未确认');$('begin').disabled=active||busy;$('end').disabled=!active;$('owner').disabled=active;$('diagnose').disabled=active||busy;$('refresh').disabled=busy;$('refresh').textContent=active?'读取一次位置与扭矩':'只读检查位置与扭矩';renderContinuous(c,busy);anglePanel.render(c,busy);$('geometry-import').disabled=busy;$('diagnose-again').disabled=active||busy;$('check-path').disabled=busy;$('execute').disabled=!app.plan||!c.motion_ready||busy||setup.active(c)||setup.blocksMotion(c)||app.plan.can_execute===false;
   $('saved-home').disabled=!hardware||!active||busy||!c.motion_ready||(!c.full_range_entry_supported&&setup.active(c))||!c.startup_home?.request_supported;
   const pathBlocked=busy||setup.active(c)||setup.blocksMotion(c);
   for(const id of ['check-path','draw-tool','add-point','demo-path','path-import'])$(id).disabled=pathBlocked;
