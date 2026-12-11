@@ -1,0 +1,20 @@
+{
+  "schema": "tcp-stage1-camera-summary/1",
+  "date": "2026-12-11",
+  "live": true,
+  "passed": true,
+  "frame_count": 30,
+  "resolution": [
+    1280,
+    720
+  ],
+  "valid_depth_fraction": 0.8642371961805555,
+  "camera_released": true,
+  "serial_port_opened": false,
+  "image_sha256": "881348c0da32b4e1209e2d271d08a9713be1a106985bdaa0bb322c9744b9cc1d",
+  "depth_sha256": "8e72f5e2af850fd332ea7a0057999428f8c8aa3bc163312215324bf42caeaba3",
+  "tcp_measured": false,
+  "reason": "Wrist and selected fingertip references are obscured by calibration board; current 2510 ticks is not confirmed 2514 reference",
+  "source_script": "D:/arm-rebuild-20261129/tools/camera_probe.py",
+  "source_script_sha256": "472b1f17bfcd7bdf71cd7a2a8a5ef353e0b5587914969e8ec9f4d7e510a8356d"
+}

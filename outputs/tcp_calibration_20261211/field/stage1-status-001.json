@@ -1,0 +1,17 @@
+{
+  "stage": 1,
+  "date": "2026-12-11T22:58:51.361410+08:00",
+  "port": "COM3",
+  "operations": [
+    "status"
+  ],
+  "motion_commands": 0,
+  "reset_or_recovery_commands": 0,
+  "serial_closed": true,
+  "observations": [],
+  "read_completed": false,
+  "error": {
+    "type": "BoardRejected",
+    "message": "sequence_replayed"
+  }
+}
