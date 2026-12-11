@@ -1,0 +1,66 @@
+{
+  "scope": "config/acquisition-scope-20261212.json",
+  "initial_sample": "evidence/calibration-20261212/sample-004",
+  "steps": [
+    {
+      "axis": "wrist",
+      "delta_ticks": 30,
+      "output": "evidence/calibration-20261212/sample-005"
+    },
+    {
+      "axis": "base",
+      "delta_ticks": 30,
+      "output": "evidence/calibration-20261212/sample-006"
+    },
+    {
+      "axis": "elbow",
+      "delta_ticks": 30,
+      "output": "evidence/calibration-20261212/sample-007"
+    },
+    {
+      "axis": "wrist",
+      "delta_ticks": 30,
+      "output": "evidence/calibration-20261212/sample-008"
+    },
+    {
+      "axis": "base",
+      "delta_ticks": 30,
+      "output": "evidence/calibration-20261212/sample-009"
+    },
+    {
+      "axis": "elbow",
+      "delta_ticks": -30,
+      "output": "evidence/calibration-20261212/sample-010"
+    },
+    {
+      "axis": "wrist",
+      "delta_ticks": 30,
+      "output": "evidence/calibration-20261212/sample-011"
+    },
+    {
+      "axis": "base",
+      "delta_ticks": 30,
+      "output": "evidence/calibration-20261212/sample-012"
+    },
+    {
+      "axis": "wrist",
+      "delta_ticks": -30,
+      "output": "evidence/calibration-20261212/sample-013"
+    },
+    {
+      "axis": "elbow",
+      "delta_ticks": 30,
+      "output": "evidence/calibration-20261212/sample-014"
+    },
+    {
+      "axis": "base",
+      "delta_ticks": -30,
+      "output": "evidence/calibration-20261212/sample-015"
+    },
+    {
+      "axis": "wrist",
+      "delta_ticks": -30,
+      "output": "evidence/calibration-20261212/sample-016"
+    }
+  ]
+}

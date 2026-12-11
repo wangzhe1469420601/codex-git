@@ -78,6 +78,17 @@ def stable_feedback(rows, scope, max_drift=2):
     return np.median(positions,axis=0).tolist()
 
 
+def transient_begin_reply(op, error, raw):
+    """Identify dev12's unverified stopping ACK, never treat it as a valid pose."""
+    if op!="begin" or str(error)!="Stop residual disagrees with captured reference":return False
+    state=raw.get("status",{})
+    evidence=state.get("stop_evidence",{})
+    return (raw.get("ok") is True and state.get("firmware")=="2.0.0-rc.9-dev.12"
+            and state.get("state")=="stopping" and state.get("fault_active") is False
+            and evidence.get("active") is True and evidence.get("verified") is False
+            and evidence.get("stable_frames")==0)
+
+
 def run_camera_process(output, count, serial):
     """Isolate native SDK startup from the serial observer's Python GIL."""
     command=[sys.executable,"-B","-X","utf8","-m","handeye","camera",str(output),"--frames",str(count),"--serial",serial]
@@ -98,6 +109,8 @@ def build_service(scope, axis=None, target=None):
     sys.path.insert(0,str(source.parent.parent))
     from control.service import FIRMWARE,UnifiedControlService
     from arm_absolute_client.transport import SerialTransport
+    from arm_absolute_client.protocol import ProtocolError
+    import serial
     from serial.tools import list_ports
     if FIRMWARE!=scope["firmware"]:raise ValueError("Client firmware binding differs")
     with urllib.request.urlopen(scope["application_status_url"],timeout=5) as f:
@@ -108,10 +121,19 @@ def build_service(scope, axis=None, target=None):
              (p.vid,p.pid,p.serial_number)==(0x10C4,0xEA60,scope["usb_serial"])]
     if len(devices)!=1:raise ValueError("Robot USB identity mismatch")
 
+    class RecordedSerial(serial.Serial):
+        def read(self,size=1):
+            data=super().read(size)
+            self.received.extend(data)
+            return data
+    def factory(**kwargs):
+        device=RecordedSerial(**kwargs);device.received=bytearray();return device
+
     class BoundedTransport(SerialTransport):
         latest=None
         sent=False
         rejected_ack=None
+        protocol_observations=None
         def request(self,op,**fields):
             allowed={"hello","status"} if axis is None else {"hello","status","begin","heartbeat","move_axis","release","end"}
             if op not in allowed:raise ValueError("Operation outside approved acquisition")
@@ -120,7 +142,19 @@ def build_service(scope, axis=None, target=None):
                     raise ValueError("Only one bounded ordinary target may be sent")
                 expected,affected=validate_move(self.latest,scope,axis,target)
                 self.sent=True
-            value=super().request(op,**fields);self.latest=value
+            self._serial.received.clear()
+            try:
+                value=super().request(op,**fields)
+            except ProtocolError as exc:
+                try:raw=json.loads(bytes(self._serial.received).strip().split(b"\n")[-1])
+                except (ValueError,IndexError):raw={}
+                record={"op":op,"error":str(exc),"raw_reply":redact(raw)}
+                self.protocol_observations=(self.protocol_observations or [])+[record]
+                if not transient_begin_reply(op,exc,raw):raise
+                # Do not repair or accept malformed evidence, or resend begin.
+                # One fresh status must pass the original strict parser.
+                value=super().request("status")
+            self.latest=value
             if op=="move_axis":
                 b=value["board_compensation"]
                 if (b["requested_mask"]!=sum(1<<i for i in affected)
@@ -129,7 +163,7 @@ def build_service(scope, axis=None, target=None):
                     self.rejected_ack=redact(value)
                     raise ValueError("Unexpected compensation/drive; close session")
             return value
-    return UnifiedControlService(BoundedTransport(scope["port"],timeout=1.2),motion_timeout_s=12)
+    return UnifiedControlService(BoundedTransport(scope["port"],timeout=1.2,serial_factory=factory),motion_timeout_s=12)
 
 
 def move_once(service,scope,axis,target):
@@ -156,7 +190,8 @@ def move_once(service,scope,axis,target):
         except BaseException as exc:
             report["cleanup_error"]={"type":type(exc).__name__,"message":str(exc)};report["ok"]=False
         report.update(events=redact(service.events),port_closed=not service._opened,stop_verified=service._stop_verified,
-                      rejected_ack=redact(getattr(service.transport,"rejected_ack",None)))
+                      rejected_ack=redact(getattr(service.transport,"rejected_ack",None)),
+                      protocol_observations=redact(getattr(service.transport,"protocol_observations",None)))
         report["ok"]=report["ok"] and report["port_closed"] and report["stop_verified"]
     return report
 

@@ -1,5 +1,5 @@
 {
-  "status": "pending_physical_board_and_robot_pose",
+  "status": "blocked_by_active_elbow_fault_and_insufficient_pose_coverage",
   "T_base_cam": null,
   "T_ee_target": null,
   "T_ee_tcp": null,
@@ -7,6 +7,11 @@
   "transform_convention": "T_a_b maps column coordinates from frame b into frame a",
   "quaternion_order": "xyzw",
   "valid_sample_count": 0,
+  "stationary_capture_pose_count": 8,
+  "provisional_fk_fit_pose_count": 7,
+  "provisional_fk_heldout_pose_count": 1,
+  "active_fault_event_id": 2,
+  "active_fault_servo_id": 14,
   "calibrated_at": null,
   "physical_accuracy_verified": false
 }

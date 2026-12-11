@@ -3,7 +3,7 @@ import json
 from pathlib import Path
 import unittest
 
-from handeye.acquisition import validate_move,stable_feedback,validate_state
+from handeye.acquisition import validate_move,stable_feedback,validate_state,transient_begin_reply
 
 ROOT=Path(__file__).resolve().parents[1]
 SCOPE=json.loads((ROOT/'config/acquisition-scope-20261212.json').read_text())
@@ -11,6 +11,15 @@ STATE=json.loads((ROOT/'evidence/20261212-robot-preflight.json').read_text())['f
 
 
 class AcquisitionTests(unittest.TestCase):
+    def test_only_known_unverified_begin_transient_allows_fresh_read(self):
+        raw={'ok':True,'status':{'firmware':'2.0.0-rc.9-dev.12','state':'stopping','fault_active':False,
+                               'stop_evidence':{'active':True,'verified':False,'stable_frames':0}}}
+        err=ValueError('Stop residual disagrees with captured reference')
+        self.assertTrue(transient_begin_reply('begin',err,raw))
+        self.assertFalse(transient_begin_reply('move_axis',err,raw))
+        self.assertFalse(transient_begin_reply('begin',ValueError('bad protocol'),raw))
+        raw['status']['stop_evidence']['verified']=True
+        self.assertFalse(transient_begin_reply('begin',err,raw))
     def test_single_joint_bounded_target(self):
         expected,affected=validate_move(STATE,SCOPE,'base',STATE['positions'][0]+30)
         self.assertEqual(affected,[0]);self.assertEqual(expected[1:],STATE['positions'][1:])

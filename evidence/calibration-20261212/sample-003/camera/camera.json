@@ -1,0 +1,151 @@
+{
+  "status": "stream_verified",
+  "frame_count": 3,
+  "captured_at": "2026-12-12T01:24:55.846677+08:00",
+  "robot_io": false,
+  "physical_accuracy_verified": false,
+  "units": "m_rad",
+  "capture_id": "4cc85371-651f-4abd-a6b6-ddaf22be007a",
+  "host_clock_id": "54d22b1109cd90bfc0878d3ee678a7da7cecc1be1c5a6ba9f4ecbad2d447f8df",
+  "device_name": "Orbbec Gemini2",
+  "serial": "AY6M86300C8",
+  "sdk_python_version": "2.1.3",
+  "firmware_version": "1.4.92",
+  "connection_type": "USB3.0",
+  "color": {
+    "profile": "<VideoStreamProfile: 1280x720@30>",
+    "intrinsics": {
+      "fx": 688.1889038085938,
+      "fy": 688.0108642578125,
+      "cx": 643.146484375,
+      "cy": 359.22479248046875
+    },
+    "distortion_model": "OBCameraDistortionModel.BROWN_CONRADY_K6",
+    "distortion": {
+      "k1": 50.20095443725586,
+      "k2": -115.71287536621094,
+      "p1": -0.00019235769286751747,
+      "p2": 0.0005759245832450688,
+      "k3": 125.10147857666016,
+      "k4": 50.01414108276367,
+      "k5": -115.31328582763672,
+      "k6": 125.21016693115234
+    }
+  },
+  "raw_depth": {
+    "profile": "<VideoStreamProfile: 1280x800@30>",
+    "intrinsics": {
+      "fx": 612.71630859375,
+      "fy": 612.71630859375,
+      "cx": 637.9296264648438,
+      "cy": 392.6452331542969
+    },
+    "distortion_model": "OBCameraDistortionModel.BROWN_CONRADY_K6",
+    "distortion": {
+      "k1": 0.0,
+      "k2": 0.0,
+      "p1": 0.0,
+      "p2": 0.0,
+      "k3": 0.0,
+      "k4": 0.0,
+      "k5": 0.0,
+      "k6": 0.0
+    }
+  },
+  "raw_depth_to_color": "<OBD2CTransform rot=[0.99999, -0.00182203, -0.00409204, 0.00181632, 0.999997, -0.00139773, 0.00409458, 0.00139028, 0.999991]\ntransform=[-14.1326, -0.219592, -1.87502]",
+  "stream_started_monotonic_ns": 43980242752400,
+  "discarded_camera_timestamps_us": [
+    1797009897534913,
+    1797009897548968
+  ],
+  "buffer_flush_completed_monotonic_ns": 43981232930400,
+  "aligned_depth": {
+    "profile": "<VideoStreamProfile: 1280x720@30>",
+    "intrinsics": {
+      "fx": 688.1889038085938,
+      "fy": 688.0108642578125,
+      "cx": 643.146484375,
+      "cy": 359.22479248046875
+    },
+    "distortion_model": "OBCameraDistortionModel.BROWN_CONRADY_K6",
+    "distortion": {
+      "k1": 50.20095443725586,
+      "k2": -115.71287536621094,
+      "p1": -0.00019235769286751747,
+      "p2": 0.0005759245832450688,
+      "k3": 125.10147857666016,
+      "k4": 50.01414108276367,
+      "k5": -115.31328582763672,
+      "k6": 125.21016693115234
+    }
+  },
+  "aligned_to": "color",
+  "resolution": [
+    1280,
+    720
+  ],
+  "depth_scale_m_per_raw_unit": 0.001,
+  "frames": [
+    {
+      "file": "frame-000.npz",
+      "sha256": "bb99a75cf61060b462356e26b9cd361f70ef07f9d60a2038d32b3df2d05a5ffb",
+      "host_received_monotonic_ns": 43981266095700,
+      "host_received_at": "2026-12-12T01:24:59.174309+08:00",
+      "camera_timestamps_us": [
+        1797009897568315,
+        1797009897582368
+      ],
+      "rgb_depth_skew_us": 14053,
+      "valid_depth_fraction": 0.8548795572916666,
+      "depth_percentiles_m": [
+        0.224,
+        0.226,
+        0.662,
+        2.3000000000000003,
+        2.5460000000000003
+      ],
+      "saturated_fraction": 0.0
+    },
+    {
+      "file": "frame-001.npz",
+      "sha256": "1207711b863c569febc60b8e771e97c1d0324100aa7147e972fa8ef4d6252c3a",
+      "host_received_monotonic_ns": 43981457779800,
+      "host_received_at": "2026-12-12T01:24:59.365992+08:00",
+      "camera_timestamps_us": [
+        1797009897601718,
+        1797009897615768
+      ],
+      "rgb_depth_skew_us": 14050,
+      "valid_depth_fraction": 0.8523980034722223,
+      "depth_percentiles_m": [
+        0.224,
+        0.226,
+        0.662,
+        2.3000000000000003,
+        2.721
+      ],
+      "saturated_fraction": 0.0
+    },
+    {
+      "file": "frame-002.npz",
+      "sha256": "589f21483b78fdb664230fdaa2bd2e1c6e86479e2a13dc563637d8d89f327c6b",
+      "host_received_monotonic_ns": 43981639084300,
+      "host_received_at": "2026-12-12T01:24:59.547297+08:00",
+      "camera_timestamps_us": [
+        1797009897635121,
+        1797009897649168
+      ],
+      "rgb_depth_skew_us": 14047,
+      "valid_depth_fraction": 0.8539149305555556,
+      "depth_percentiles_m": [
+        0.224,
+        0.226,
+        0.663,
+        2.305,
+        2.797
+      ],
+      "saturated_fraction": 0.0
+    }
+  ],
+  "robot_camera_clock_sync_verified": false
+}

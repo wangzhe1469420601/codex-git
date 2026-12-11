@@ -1,0 +1,47 @@
+{
+  "steps": [
+    {
+      "axis": "wrist",
+      "delta": 30,
+      "target": 2633,
+      "output": "evidence\\calibration-20261212\\sample-005",
+      "exit_code": 0
+    },
+    {
+      "axis": "base",
+      "delta": 30,
+      "target": 2120,
+      "output": "evidence\\calibration-20261212\\sample-006",
+      "exit_code": 0
+    },
+    {
+      "axis": "elbow",
+      "delta": 30,
+      "target": 2183,
+      "output": "evidence\\calibration-20261212\\sample-007",
+      "exit_code": 0
+    },
+    {
+      "axis": "wrist",
+      "delta": 30,
+      "target": 2664,
+      "output": "evidence\\calibration-20261212\\sample-008",
+      "exit_code": 0
+    },
+    {
+      "axis": "base",
+      "delta": 30,
+      "target": 2144,
+      "output": "evidence\\calibration-20261212\\sample-009",
+      "exit_code": 0
+    },
+    {
+      "axis": "elbow",
+      "delta": -30,
+      "target": 2160,
+      "output": "evidence\\calibration-20261212\\sample-010",
+      "exit_code": 1
+    }
+  ],
+  "complete": false
+}
