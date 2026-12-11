@@ -1,0 +1,67 @@
+{
+  "schema_version": 1,
+  "model_id": "roarm-modified-virtual-wrist-provisional-v1",
+  "algorithm": "yaw-planar-shoulder-elbow-pitch-wrist-v1",
+  "status": "provisional",
+  "units": "m_rad",
+  "servo_ids": [11, 12, 13, 14, 15, 1],
+  "ticks_per_revolution": 4096,
+  "geometry_m": {
+    "upper_a": 0.23682,
+    "upper_b": 0.03,
+    "forearm_a": 0.21599,
+    "forearm_b": 0.0
+  },
+  "joint_mapping": {
+    "base": {"zero_tick": 2048, "direction": -1, "offset_rad": 0.0},
+    "shoulder": {"zero_tick": 2048, "direction": 1, "offset_rad": 0.0},
+    "elbow": {"zero_tick": 1024, "direction": 1, "offset_rad": 0.0},
+    "wrist": {"zero_tick": 0, "direction": 1, "offset_rad": 0.0}
+  },
+  "frame_definition": "shoulder_axis_model_base_to_virtual_wrist_v1; column_vectors; Rz(b)Ry(s+e+w-pi/2); wrist_origin_before_tool; right_handed; m_rad",
+  "base_frame": "shoulder_axis_model_base",
+  "ee_frame": "virtual_wrist",
+  "base_origin": "Nominal shoulder center on yaw axis; fixed model frame, not a measured mounting plate origin.",
+  "ee_definition": "Wrist rotation center at forearm endpoint, orientation attached to wrist output rigid body; not moving gripper fingers or TCP.",
+  "assumptions": [
+    "Shoulder center lies on the yaw axis.",
+    "Shoulder, elbow and modified wrist rotate about parallel tangential axes.",
+    "Wrist axis passes through the modeled forearm endpoint.",
+    "Encoder readings follow the specified zero, direction and one-to-one joint scale.",
+    "Target remains rigidly attached to wrist output throughout sampling."
+  ],
+  "verification": {
+    "geometry_measured": false,
+    "joint_mapping_measured": false,
+    "modified_wrist_axis_measured": false,
+    "physical_accuracy_verified": false,
+    "evidence": []
+  },
+  "sources": [
+    {
+      "path": "D:/arm-rebuild-20261129/desktop/spatial.py",
+      "sha256": "6b10d5820fa5d5237cdde5e4793b0ebf04502ef212798a224a211f182f16138e",
+      "role": "JointMap, chain and provisional_model; source parameters, not physical measurements."
+    },
+    {
+      "path": "D:/arms/outputs/robot_control/Arm-Studio-1.0/backend/kinematics.py",
+      "sha256": "792529e6d8f291ca0e0d7d4840d52308e83e2044e8bec3878881c1083934013f",
+      "role": "Independent legacy implementation of the same planar convention."
+    },
+    {
+      "path": "D:/arms/outputs/robot_control/Arm-Studio-1.0/profiles/robot.json",
+      "sha256": "bb7784aa69c8fc31434009189364027eb469b6d61df13ff93885f6fceda323a5",
+      "role": "Installed profile has unknown tool dimensions and geometry_verified=false."
+    },
+    {
+      "path": "D:/arms/outputs/depth_bottle_grasp/markerless_model/upstream/urdf/roarm_m2.xacro",
+      "sha256": "4144e6f20919554755c7dd515f7a236a9aa128fc5507bede3b66cba4ee751c2c",
+      "role": "Original robot geometry only; not a measured model of the modified wrist."
+    },
+    {
+      "path": "D:/arms/outputs/depth_bottle_grasp/markerless_model/known_links.urdf",
+      "sha256": "2034cce10752b306ae998def4b90831b569bc74c4eae669d5e5330d0704f0fb6",
+      "role": "Partial base/link1/link2 model; no elbow endpoint or modified wrist validation."
+    }
+  ]
+}

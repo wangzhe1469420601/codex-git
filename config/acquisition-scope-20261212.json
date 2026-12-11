@@ -1,0 +1,56 @@
+{
+  "firmware": "2.0.0-rc.9-dev.12",
+  "baseline_positions_ticks": [
+    2066,
+    2058,
+    2029,
+    2153,
+    2573,
+    2510
+  ],
+  "absolute_bounds_ticks": [
+    [
+      1953,
+      2179
+    ],
+    [
+      1967,
+      2149
+    ],
+    [
+      1938,
+      2120
+    ],
+    [
+      2040,
+      2266
+    ],
+    [
+      2437,
+      2709
+    ],
+    [
+      2508,
+      2512
+    ]
+  ],
+  "max_step_ticks": 34,
+  "speed_ticks_s": 22,
+  "acceleration_raw": 1,
+  "port": "COM3",
+  "usb_serial": "28304EDC926CEF11B738A3ADC169B110",
+  "camera_serial": "AY6M86300C8",
+  "application_status_url": "http://127.0.0.1:8766/api/status",
+  "service_source": "D:\\arms\\outputs\\full_range_correction_20261211\\motion_precision_candidate\\client\\control\\service.py",
+  "service_source_sha256": "7e13672e872075561caa817ca2ef68ee77d44747d7e2cd2e98cf71a3199b92c6",
+  "board_config": "config/board.json",
+  "user_authorized": true,
+  "authorization": "User requested completing all real and offline tasks, following previously described workspace limits and single-step speed",
+  "automatic_home": false,
+  "automatic_recovery": false,
+  "automatic_retry": false,
+  "gripper_motion": false,
+  "hold_caveat": "Existing begin/fallback hold may use 80 ticks/s and raw acceleration 5; previously disclosed",
+  "base_frame": "model shoulder axis origin; physical mounting offset unmeasured",
+  "robot_model_verified": false
+}
