@@ -1,0 +1,26 @@
+{
+  "read_at": "2026-12-11T19:48:01.358707+08:00",
+  "source": "http://127.0.0.1:8766/api/status",
+  "read_only_cached_status": true,
+  "version": "1.0.16-angle",
+  "control": {
+    "mode": "hardware",
+    "connected": false,
+    "port": "COM3",
+    "firmware": null,
+    "state": "disconnected",
+    "busy": false,
+    "message": "Device response timed out; no retry, reset or torque release",
+    "feedback_age_ms": null,
+    "geometry_verified": false,
+    "xyz_available": false,
+    "position_mm": null,
+    "pitch_deg": null
+  },
+  "camera": {
+    "mode": "off",
+    "running": false,
+    "calibrated": false
+  },
+  "robot_commands_sent": 0
+}

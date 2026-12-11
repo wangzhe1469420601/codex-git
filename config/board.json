@@ -5,6 +5,8 @@
   "squares_y": 5,
   "square_length_m": 0.025,
   "marker_length_m": 0.018,
-  "physical_dimensions_confirmed": false,
+  "physical_dimensions_confirmed": true,
+  "dimensions_confirmation_source": "user_confirmation_in_current_chat",
+  "dimensions_confirmation_date": "2026-12-11",
   "rigid_mount_confirmed": false
 }
