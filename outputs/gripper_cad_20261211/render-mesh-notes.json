@@ -1,0 +1,17 @@
+{
+  "arm_mesh_missing_faces": [
+    {
+      "part": "AL-BASE",
+      "missing_faces": 4
+    },
+    {
+      "part": "SOLID",
+      "missing_faces": 1
+    },
+    {
+      "part": "SOLID",
+      "missing_faces": 1
+    }
+  ],
+  "exact_step_geometry_retained": true
+}

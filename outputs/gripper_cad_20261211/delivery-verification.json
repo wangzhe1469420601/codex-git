@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-11",
+  "step_checks": [
+    {
+      "file": "RoArm-M2-S_Gripper-A_带基座总装.step",
+      "bytes": 147700530,
+      "read_ok": true,
+      "solid_count": 788,
+      "supplier_invalid_solids_preserved": [
+        {
+          "index": 775,
+          "volume_mm3": 11127.94639896181,
+          "bounds_mm": [
+            300.64320476770894,
+            -61.749761015594046,
+            301.31653122835985,
+            325.36320496771657,
+            -16.529760915576997,
+            315.4165313283602
+          ]
+        }
+      ],
+      "bounds_mm": [
+        -34.01656287444,
+        -119.83975964070018,
+        -234.600302895505,
+        376.50775455481073,
+        41.560240359279,
+        322.37409778941
+      ],
+      "sha256": "3ccac950c3e1382795687df1a1ed0c72008dfe087417ed1f80f83a38d1ee4aac"
+    },
+    {
+      "file": "RoArm-M2-S_Gripper-A_末端连接详图.step",
+      "bytes": 35380308,
+      "read_ok": true,
+      "solid_count": 94,
+      "supplier_invalid_solids_preserved": [
+        {
+          "index": 81,
+          "volume_mm3": 11127.94639896181,
+          "bounds_mm": [
+            300.64320476770894,
+            -61.749761015594046,
+            301.31653122835985,
+            325.36320496771657,
+            -16.529760915576997,
+            315.4165313283602
+          ]
+        }
+      ],
+      "bounds_mm": [
+        89.22892284120181,
+        -119.83975964070018,
+        259.8165313283599,
+        376.50775455481073,
+        41.560240359279,
+        322.37409778941
+      ],
+      "sha256": "f0d538018c860c50950f8d73605eab543ac63c0cb844f482877934dc8bf3e8e8"
+    }
+  ],
+  "pdf": {
+    "file": "RoArm-M2-S_Gripper-A_实机连接参考装配图.pdf",
+    "pages": 3,
+    "text_check": true,
+    "sha256": "a495271f25c581bdd8a6c880f8e566f33337f66bdf9cf2f991e7ef7b6a8555d7"
+  },
+  "hardware_access": false,
+  "physical_home_verified": false,
+  "known_limitation": "One original Gripper-A servo housing has BRepCheck_SubshapeNotInShape; retained and documented, not an all-valid CAD claim"
+}

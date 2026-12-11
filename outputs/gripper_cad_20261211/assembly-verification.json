@@ -1,0 +1,177 @@
+{
+  "date": "2026-12-11",
+  "units": "mm",
+  "configuration": "wrist conversion + independent Gripper-A",
+  "pose": "nominal CAD mounting pose, not measured HOME",
+  "source_sha256": {
+    "arm": "ad15f71c0a28e397569f39bea0f57abdafd2b024c090b62025232567a854ca44",
+    "original": "a63b4f1543e0c40b7686e521e2bcc294564c7dc43f9501b96192da2a4633ecd6",
+    "gripper": "89e8443e44f0c5573b031b82d40d035d120788dc07f26d27c7092d6887c55c62"
+  },
+  "rotation_source_to_arm_deg": [
+    0,
+    0,
+    -90
+  ],
+  "translation_source_to_arm_mm": [
+    -201.0027218366199,
+    -25.151214820716262,
+    5.67610255887746
+  ],
+  "wrist_axis_point_source_cad_mm": [
+    267.9720081633801,
+    -39.52475482071529,
+    290.2741025588775
+  ],
+  "wrist_axis_direction": [
+    0,
+    1,
+    0
+  ],
+  "output_horn_clocking_deg": 45,
+  "active_side_inner_face_contact": true,
+  "nominal_passive_side_gap_mm": 0.7699999999980456,
+  "gap_is_not_a_prescribed_spacer": true,
+  "ear_plate_thickness_mm": 1.5,
+  "ear_inner_spacing_mm": 38.019999999999996,
+  "ear_small_hole_diameter_mm": 3.2,
+  "ear_centre_hole_diameter_mm": 10.8,
+  "bolt_circle_diameter_mm": 14.0,
+  "adjacent_hole_pitch_mm": 9.899494936611665,
+  "removed_source_instances": [
+    {
+      "index": 4,
+      "name": "AL-轻量化夹头-活动侧"
+    },
+    {
+      "index": 625,
+      "name": "黑色金属杯头内六角螺丝 M3x4 v2"
+    },
+    {
+      "index": 626,
+      "name": "黑色金属杯头内六角螺丝 M3x4 v2"
+    },
+    {
+      "index": 628,
+      "name": "黑色金属杯头内六角螺丝 M3x4 v2"
+    },
+    {
+      "index": 629,
+      "name": "黑色金属杯头内六角螺丝 M3x4 v2"
+    },
+    {
+      "index": 630,
+      "name": "黑色金属杯头内六角螺丝 M3x4 v2"
+    },
+    {
+      "index": 631,
+      "name": "黑色金属杯头内六角螺丝 M3x4 v2"
+    },
+    {
+      "index": 632,
+      "name": "黑色金属杯头内六角螺丝 M3x4 v2"
+    },
+    {
+      "index": 633,
+      "name": "黑色金属杯头内六角螺丝 M3x4 v2"
+    }
+  ],
+  "retained_arm_instance_count": 659,
+  "gripper_instance_count": 67,
+  "new_interface_screws_modeled": false,
+  "interface_peripheral_screw_positions": 8,
+  "static_intersection_pairs_tested": 11,
+  "static_intersections": [],
+  "rotated_horn_checks": [
+    {
+      "horn": 0,
+      "part": "AL-轻量化夹头-底座",
+      "source_overlap_mm3": 0.0,
+      "new_overlap_mm3": 0.0
+    },
+    {
+      "horn": 0,
+      "part": "SG-ZIJI_15",
+      "source_overlap_mm3": 0.0,
+      "new_overlap_mm3": 0.0
+    },
+    {
+      "horn": 0,
+      "part": "GE_27",
+      "source_overlap_mm3": 1.8398901364458118,
+      "new_overlap_mm3": 1.233561652576495
+    },
+    {
+      "horn": 0,
+      "part": "黑色金属圆头尖尾自攻螺丝 PA2*5 v2",
+      "source_overlap_mm3": 0.0,
+      "new_overlap_mm3": 0.0
+    },
+    {
+      "horn": 0,
+      "part": "黑色金属杯头内六角螺丝 M3x4 v2",
+      "source_overlap_mm3": 0.0,
+      "new_overlap_mm3": 0.0
+    },
+    {
+      "horn": 1,
+      "part": "AL-轻量化夹头-底座",
+      "source_overlap_mm3": 0.0,
+      "new_overlap_mm3": 0.0
+    },
+    {
+      "horn": 1,
+      "part": "XG-ZIJI_16",
+      "source_overlap_mm3": 0.0,
+      "new_overlap_mm3": 0.0
+    },
+    {
+      "horn": 1,
+      "part": "黑色金属圆头尖尾自攻螺丝 PA2*5 v2",
+      "source_overlap_mm3": 0.0,
+      "new_overlap_mm3": 0.0
+    }
+  ],
+  "peripheral_hole_axis_residual_mm": [
+    8.753137514332413e-06,
+    3.833774871424943e-06,
+    1.992854029580838e-05,
+    2.0149763478027838e-05,
+    1.992854029580838e-05,
+    3.833774871424943e-06,
+    8.753137514332413e-06,
+    2.0149763478027838e-05
+  ],
+  "photo_evidence": "Photo shows one side with four peripheral heads; user explicitly confirms the opposite side is identical",
+  "screw_heads_modeled": 8,
+  "screw_shanks_and_threads_modeled": false,
+  "supplier_topology_repairs": [],
+  "supplier_topology_warnings": [
+    {
+      "name": "XG-ZIJI_16",
+      "status": "preserved_supplier_topology_warning",
+      "reason": "BRepCheck_SubshapeNotInShape on servo housing; original surfaces and dimensions retained",
+      "automatic_shape_fix_succeeded": false
+    }
+  ],
+  "assembly_bounds_source_cad_mm": [
+    -34.01656287444068,
+    -119.8397596407666,
+    -234.60030289552373,
+    376.50775455481903,
+    41.560240359278964,
+    322.37409778941156
+  ],
+  "gripper_bounds_source_cad_mm": [
+    255.63441009631381,
+    -119.8397596407666,
+    259.81653132836135,
+    376.50775455481903,
+    41.560240359278964,
+    322.37409778941156
+  ],
+  "physical_installation_angle_verified": false,
+  "physical_home_verified": false,
+  "dynamic_clearance_checked": false,
+  "hardware_access": false
+}
