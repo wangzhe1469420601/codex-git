@@ -1,0 +1,1230 @@
+{
+  "observed_at": "2026-12-11T22:15:31.452250+08:00",
+  "purpose": "Read-only inspection after user-reported power interruption",
+  "control_commands_sent": 0,
+  "commands": [
+    {
+      "op": "hello",
+      "host_started_monotonic_ns": 32615177459300,
+      "host_received_monotonic_ns": 32615638684200
+    },
+    {
+      "op": "status",
+      "host_started_monotonic_ns": 32615638685900,
+      "host_received_monotonic_ns": 32616097075100
+    }
+  ],
+  "ok": true,
+  "port_closed": true,
+  "hello": {
+    "protocol": "arm-rebuild/1",
+    "firmware": "2.0.0-rc.9-dev.12",
+    "board": "RoArm-M2",
+    "state": "fault",
+    "phase": "fault",
+    "motion_kind": "home",
+    "home_feedback": null,
+    "stop_evidence": {
+      "policy_id": "fresh-position-hold-v1",
+      "active": false,
+      "verified": true,
+      "observation_available": true,
+      "observation_fresh": true,
+      "observation_healthy": true,
+      "mask": 63,
+      "requested_at": 302766,
+      "observed_frame": 193,
+      "observed_at": 303249,
+      "verified_at": 303249,
+      "stable_frames": 3,
+      "goal": [
+        2041,
+        2055,
+        2034,
+        2146,
+        2571,
+        2510
+      ],
+      "reference_goal": [
+        2041,
+        2055,
+        2034,
+        2146,
+        2571,
+        2510
+      ],
+      "positions": [
+        2041,
+        2058,
+        2030,
+        2152,
+        2572,
+        2510
+      ],
+      "residual_ticks": [
+        0,
+        3,
+        -4,
+        6,
+        1,
+        0
+      ],
+      "source": "controller_feedback",
+      "observation_error": ""
+    },
+    "board_compensation": {
+      "table_id": "all-axis-self-weight-20261210-v1",
+      "table_hash": "f017097f8bc50e331c7140f6d992b4b1f2eb324bdbbcb73ce34e4a0214332e05",
+      "source_mode": "home_unmatched",
+      "home_table_id": "home-self-weight-20261210-v2",
+      "home_table_hash": "fedc2427c537564b3628e76baeb49c36120a19031cdd014b6226d19bf0a384d1",
+      "applied_offsets": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "matched_rule_ids": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "requested_mask": 63,
+      "requested_targets": [
+        2040,
+        2040,
+        2049,
+        2140,
+        2567,
+        2514
+      ],
+      "command_targets": [
+        2040,
+        2040,
+        2049,
+        2140,
+        2567,
+        2514
+      ]
+    },
+    "powered": true,
+    "supply_mv": 12112,
+    "stationary": true,
+    "reached": false,
+    "torque_on": true,
+    "lease": false,
+    "recoverable": true,
+    "reason": "stalled",
+    "feedback_valid": true,
+    "feedback_age_ms": 1,
+    "saved_at": "2026-12-03T16:29:44+08:00",
+    "home_hash": "636754105121faf1c892be1582907b2a5916fdef77d53ed8b554bb1dbf5cbb5b",
+    "profile_verified": true,
+    "profile_configured": true,
+    "hardware_verified": false,
+    "fault_active": true,
+    "fault_event_id": 1,
+    "gripper_contact_pending": false,
+    "target_writes": 1,
+    "hold_writes": 1,
+    "startup_attempts": 1,
+    "ids": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      1
+    ],
+    "home": [
+      2040,
+      2040,
+      2049,
+      2140,
+      2567,
+      2514
+    ],
+    "positions": [
+      2041,
+      2058,
+      2029,
+      2153,
+      2572,
+      2510
+    ],
+    "speeds": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "moving": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "torques": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "limits": [
+      [
+        0,
+        4095
+      ],
+      [
+        949,
+        3071
+      ],
+      [
+        1023,
+        3151
+      ],
+      [
+        512,
+        3097
+      ],
+      [
+        700,
+        3396
+      ],
+      [
+        2047,
+        3150
+      ]
+    ],
+    "samples": [
+      {
+        "id": 11,
+        "valid": true,
+        "error": 0,
+        "at_ms": 1695486,
+        "raw": [
+          249,
+          7,
+          0,
+          0,
+          0,
+          0,
+          121,
+          29,
+          0,
+          0,
+          0,
+          249,
+          7,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 12,
+        "valid": true,
+        "error": 0,
+        "at_ms": 1695490,
+        "raw": [
+          10,
+          8,
+          0,
+          0,
+          32,
+          0,
+          120,
+          32,
+          0,
+          0,
+          0,
+          7,
+          8,
+          1,
+          0
+        ]
+      },
+      {
+        "id": 13,
+        "valid": true,
+        "error": 0,
+        "at_ms": 1695493,
+        "raw": [
+          237,
+          7,
+          0,
+          0,
+          48,
+          4,
+          122,
+          31,
+          0,
+          0,
+          0,
+          242,
+          7,
+          1,
+          0
+        ]
+      },
+      {
+        "id": 14,
+        "valid": true,
+        "error": 0,
+        "at_ms": 1695496,
+        "raw": [
+          105,
+          8,
+          0,
+          0,
+          64,
+          0,
+          121,
+          31,
+          0,
+          0,
+          0,
+          98,
+          8,
+          3,
+          0
+        ]
+      },
+      {
+        "id": 15,
+        "valid": true,
+        "error": 0,
+        "at_ms": 1695499,
+        "raw": [
+          12,
+          10,
+          0,
+          0,
+          0,
+          0,
+          120,
+          31,
+          0,
+          0,
+          0,
+          11,
+          10,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 1,
+        "valid": true,
+        "error": 0,
+        "at_ms": 1695502,
+        "raw": [
+          206,
+          9,
+          0,
+          0,
+          0,
+          0,
+          122,
+          30,
+          0,
+          0,
+          0,
+          206,
+          9,
+          0,
+          0
+        ]
+      }
+    ],
+    "samples_format": "current_raw",
+    "fault": {
+      "terminal_feedback": {
+        "policy_id": "bounded-terminal-feedback-40-2-v1",
+        "active": false,
+        "trim_enabled": false,
+        "axis": -1,
+        "index": -1,
+        "sign": 0,
+        "trim_count": 0,
+        "offset_ticks": 0,
+        "waiting_acceptance": false,
+        "original_motion_since": 0,
+        "original_deadline_ms": 0,
+        "last_drive_write_ms": 0,
+        "last_drive_frame": 0,
+        "last_observed_frame": 0,
+        "quiet_tracking": false,
+        "quiet_since": 0,
+        "quiet_frames": 0,
+        "quiet_low": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "quiet_high": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "outcome": "none",
+        "empty_gripper_closing": false
+      },
+      "home_feedback": null,
+      "stop_evidence": null,
+      "reason": "stalled",
+      "axis_index": 1,
+      "id": 12,
+      "at_ms": 302766,
+      "supply_mv": 12088,
+      "recoverable_at_capture": true,
+      "initial": [
+        2041,
+        2559,
+        1522,
+        1948,
+        2562,
+        2510
+      ],
+      "target": [
+        2040,
+        2040,
+        2049,
+        2140,
+        2567,
+        2514
+      ],
+      "command_target": [
+        2040,
+        2040,
+        2049,
+        2140,
+        2567,
+        2514
+      ],
+      "compensation_ticks": 0,
+      "board_compensation": {
+        "table_id": "all-axis-self-weight-20261210-v1",
+        "table_hash": "f017097f8bc50e331c7140f6d992b4b1f2eb324bdbbcb73ce34e4a0214332e05",
+        "source_mode": "home_unmatched",
+        "home_table_id": "home-self-weight-20261210-v2",
+        "home_table_hash": "fedc2427c537564b3628e76baeb49c36120a19031cdd014b6226d19bf0a384d1",
+        "applied_offsets": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "matched_rule_ids": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "compensation_rule": "none",
+      "positions": [
+        2041,
+        2055,
+        2034,
+        2146,
+        2571,
+        2510
+      ],
+      "samples": [
+        {
+          "id": 11,
+          "valid": true,
+          "error": 0,
+          "at_ms": 302750,
+          "raw": [
+            249,
+            7,
+            0,
+            0,
+            0,
+            0,
+            121,
+            23,
+            0,
+            0,
+            0,
+            248,
+            7,
+            0,
+            0
+          ]
+        },
+        {
+          "id": 12,
+          "valid": true,
+          "error": 0,
+          "at_ms": 302754,
+          "raw": [
+            7,
+            8,
+            0,
+            0,
+            128,
+            0,
+            120,
+            25,
+            0,
+            0,
+            0,
+            248,
+            7,
+            8,
+            0
+          ]
+        },
+        {
+          "id": 13,
+          "valid": true,
+          "error": 0,
+          "at_ms": 302757,
+          "raw": [
+            242,
+            7,
+            0,
+            0,
+            128,
+            4,
+            122,
+            23,
+            0,
+            0,
+            0,
+            1,
+            8,
+            7,
+            0
+          ]
+        },
+        {
+          "id": 14,
+          "valid": true,
+          "error": 0,
+          "at_ms": 302760,
+          "raw": [
+            98,
+            8,
+            0,
+            0,
+            56,
+            0,
+            121,
+            24,
+            0,
+            0,
+            0,
+            92,
+            8,
+            1,
+            0
+          ]
+        },
+        {
+          "id": 15,
+          "valid": true,
+          "error": 0,
+          "at_ms": 302763,
+          "raw": [
+            11,
+            10,
+            0,
+            0,
+            40,
+            0,
+            120,
+            23,
+            0,
+            0,
+            0,
+            7,
+            10,
+            1,
+            0
+          ]
+        },
+        {
+          "id": 1,
+          "valid": true,
+          "error": 0,
+          "at_ms": 302766,
+          "raw": [
+            206,
+            9,
+            0,
+            0,
+            40,
+            4,
+            121,
+            23,
+            0,
+            0,
+            0,
+            210,
+            9,
+            2,
+            0
+          ]
+        }
+      ],
+      "samples_format": "captured_raw"
+    },
+    "capabilities": [
+      "saved_absolute_home",
+      "six_servo_sync",
+      "paired_shoulder",
+      "full_endpoint_press",
+      "single_hold_stop",
+      "explicit_recovery",
+      "persistent_power_cycle_guard",
+      "read_only_eeprom",
+      "feedback_completion",
+      "fault_events",
+      "absolute_pose_motion",
+      "bounded_visual_updates",
+      "settled_axis_probe",
+      "settled_visual_motion",
+      "absolute_axis_motion",
+      "verified_target_hold",
+      "explicit_shoulder_compensation",
+      "explicit_axis_compensation",
+      "board_measured_compensation",
+      "board_measured_home_compensation",
+      "bounded_terminal_feedback_correction",
+      "bounded_home_feedback_correction",
+      "verified_stop_position"
+    ]
+  },
+  "status": {
+    "protocol": "arm-rebuild/1",
+    "firmware": "2.0.0-rc.9-dev.12",
+    "board": "RoArm-M2",
+    "state": "fault",
+    "phase": "fault",
+    "motion_kind": "home",
+    "home_feedback": null,
+    "stop_evidence": {
+      "policy_id": "fresh-position-hold-v1",
+      "active": false,
+      "verified": true,
+      "observation_available": true,
+      "observation_fresh": true,
+      "observation_healthy": true,
+      "mask": 63,
+      "requested_at": 302766,
+      "observed_frame": 193,
+      "observed_at": 303249,
+      "verified_at": 303249,
+      "stable_frames": 3,
+      "goal": [
+        2041,
+        2055,
+        2034,
+        2146,
+        2571,
+        2510
+      ],
+      "reference_goal": [
+        2041,
+        2055,
+        2034,
+        2146,
+        2571,
+        2510
+      ],
+      "positions": [
+        2041,
+        2058,
+        2030,
+        2152,
+        2572,
+        2510
+      ],
+      "residual_ticks": [
+        0,
+        3,
+        -4,
+        6,
+        1,
+        0
+      ],
+      "source": "controller_feedback",
+      "observation_error": ""
+    },
+    "board_compensation": {
+      "table_id": "all-axis-self-weight-20261210-v1",
+      "table_hash": "f017097f8bc50e331c7140f6d992b4b1f2eb324bdbbcb73ce34e4a0214332e05",
+      "source_mode": "home_unmatched",
+      "home_table_id": "home-self-weight-20261210-v2",
+      "home_table_hash": "fedc2427c537564b3628e76baeb49c36120a19031cdd014b6226d19bf0a384d1",
+      "applied_offsets": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "matched_rule_ids": [
+        null,
+        null,
+        null,
+        null,
+        null,
+        null
+      ],
+      "requested_mask": 63,
+      "requested_targets": [
+        2040,
+        2040,
+        2049,
+        2140,
+        2567,
+        2514
+      ],
+      "command_targets": [
+        2040,
+        2040,
+        2049,
+        2140,
+        2567,
+        2514
+      ]
+    },
+    "powered": true,
+    "supply_mv": 12116,
+    "stationary": true,
+    "reached": false,
+    "torque_on": true,
+    "lease": false,
+    "recoverable": true,
+    "reason": "stalled",
+    "feedback_valid": true,
+    "feedback_age_ms": 34,
+    "saved_at": "2026-12-03T16:29:44+08:00",
+    "home_hash": "636754105121faf1c892be1582907b2a5916fdef77d53ed8b554bb1dbf5cbb5b",
+    "profile_verified": true,
+    "profile_configured": true,
+    "hardware_verified": false,
+    "fault_active": true,
+    "fault_event_id": 1,
+    "gripper_contact_pending": false,
+    "target_writes": 1,
+    "hold_writes": 1,
+    "startup_attempts": 1,
+    "ids": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      1
+    ],
+    "home": [
+      2040,
+      2040,
+      2049,
+      2140,
+      2567,
+      2514
+    ],
+    "positions": [
+      2041,
+      2058,
+      2029,
+      2153,
+      2572,
+      2510
+    ],
+    "speeds": [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ],
+    "moving": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "torques": [
+      true,
+      true,
+      true,
+      true,
+      true,
+      true
+    ],
+    "limits": [
+      [
+        0,
+        4095
+      ],
+      [
+        949,
+        3071
+      ],
+      [
+        1023,
+        3151
+      ],
+      [
+        512,
+        3097
+      ],
+      [
+        700,
+        3396
+      ],
+      [
+        2047,
+        3150
+      ]
+    ],
+    "samples": [
+      {
+        "id": 11,
+        "valid": true,
+        "error": 0,
+        "at_ms": 1695914,
+        "raw": [
+          249,
+          7,
+          0,
+          0,
+          0,
+          0,
+          121,
+          29,
+          0,
+          0,
+          0,
+          249,
+          7,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 12,
+        "valid": true,
+        "error": 0,
+        "at_ms": 1695918,
+        "raw": [
+          10,
+          8,
+          0,
+          0,
+          32,
+          0,
+          120,
+          32,
+          0,
+          0,
+          0,
+          7,
+          8,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 13,
+        "valid": true,
+        "error": 0,
+        "at_ms": 1695921,
+        "raw": [
+          237,
+          7,
+          0,
+          0,
+          48,
+          4,
+          122,
+          31,
+          0,
+          0,
+          0,
+          242,
+          7,
+          1,
+          0
+        ]
+      },
+      {
+        "id": 14,
+        "valid": true,
+        "error": 0,
+        "at_ms": 1695924,
+        "raw": [
+          105,
+          8,
+          0,
+          0,
+          64,
+          0,
+          121,
+          31,
+          0,
+          0,
+          0,
+          98,
+          8,
+          2,
+          0
+        ]
+      },
+      {
+        "id": 15,
+        "valid": true,
+        "error": 0,
+        "at_ms": 1695927,
+        "raw": [
+          12,
+          10,
+          0,
+          0,
+          0,
+          0,
+          120,
+          31,
+          0,
+          0,
+          0,
+          11,
+          10,
+          0,
+          0
+        ]
+      },
+      {
+        "id": 1,
+        "valid": true,
+        "error": 0,
+        "at_ms": 1695930,
+        "raw": [
+          206,
+          9,
+          0,
+          0,
+          0,
+          0,
+          121,
+          30,
+          0,
+          0,
+          0,
+          206,
+          9,
+          0,
+          0
+        ]
+      }
+    ],
+    "samples_format": "current_raw",
+    "fault": {
+      "terminal_feedback": {
+        "policy_id": "bounded-terminal-feedback-40-2-v1",
+        "active": false,
+        "trim_enabled": false,
+        "axis": -1,
+        "index": -1,
+        "sign": 0,
+        "trim_count": 0,
+        "offset_ticks": 0,
+        "waiting_acceptance": false,
+        "original_motion_since": 0,
+        "original_deadline_ms": 0,
+        "last_drive_write_ms": 0,
+        "last_drive_frame": 0,
+        "last_observed_frame": 0,
+        "quiet_tracking": false,
+        "quiet_since": 0,
+        "quiet_frames": 0,
+        "quiet_low": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "quiet_high": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "outcome": "none",
+        "empty_gripper_closing": false
+      },
+      "home_feedback": null,
+      "stop_evidence": null,
+      "reason": "stalled",
+      "axis_index": 1,
+      "id": 12,
+      "at_ms": 302766,
+      "supply_mv": 12088,
+      "recoverable_at_capture": true,
+      "initial": [
+        2041,
+        2559,
+        1522,
+        1948,
+        2562,
+        2510
+      ],
+      "target": [
+        2040,
+        2040,
+        2049,
+        2140,
+        2567,
+        2514
+      ],
+      "command_target": [
+        2040,
+        2040,
+        2049,
+        2140,
+        2567,
+        2514
+      ],
+      "compensation_ticks": 0,
+      "board_compensation": {
+        "table_id": "all-axis-self-weight-20261210-v1",
+        "table_hash": "f017097f8bc50e331c7140f6d992b4b1f2eb324bdbbcb73ce34e4a0214332e05",
+        "source_mode": "home_unmatched",
+        "home_table_id": "home-self-weight-20261210-v2",
+        "home_table_hash": "fedc2427c537564b3628e76baeb49c36120a19031cdd014b6226d19bf0a384d1",
+        "applied_offsets": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "matched_rule_ids": [
+          null,
+          null,
+          null,
+          null,
+          null,
+          null
+        ]
+      },
+      "compensation_rule": "none",
+      "positions": [
+        2041,
+        2055,
+        2034,
+        2146,
+        2571,
+        2510
+      ],
+      "samples": [
+        {
+          "id": 11,
+          "valid": true,
+          "error": 0,
+          "at_ms": 302750,
+          "raw": [
+            249,
+            7,
+            0,
+            0,
+            0,
+            0,
+            121,
+            23,
+            0,
+            0,
+            0,
+            248,
+            7,
+            0,
+            0
+          ]
+        },
+        {
+          "id": 12,
+          "valid": true,
+          "error": 0,
+          "at_ms": 302754,
+          "raw": [
+            7,
+            8,
+            0,
+            0,
+            128,
+            0,
+            120,
+            25,
+            0,
+            0,
+            0,
+            248,
+            7,
+            8,
+            0
+          ]
+        },
+        {
+          "id": 13,
+          "valid": true,
+          "error": 0,
+          "at_ms": 302757,
+          "raw": [
+            242,
+            7,
+            0,
+            0,
+            128,
+            4,
+            122,
+            23,
+            0,
+            0,
+            0,
+            1,
+            8,
+            7,
+            0
+          ]
+        },
+        {
+          "id": 14,
+          "valid": true,
+          "error": 0,
+          "at_ms": 302760,
+          "raw": [
+            98,
+            8,
+            0,
+            0,
+            56,
+            0,
+            121,
+            24,
+            0,
+            0,
+            0,
+            92,
+            8,
+            1,
+            0
+          ]
+        },
+        {
+          "id": 15,
+          "valid": true,
+          "error": 0,
+          "at_ms": 302763,
+          "raw": [
+            11,
+            10,
+            0,
+            0,
+            40,
+            0,
+            120,
+            23,
+            0,
+            0,
+            0,
+            7,
+            10,
+            1,
+            0
+          ]
+        },
+        {
+          "id": 1,
+          "valid": true,
+          "error": 0,
+          "at_ms": 302766,
+          "raw": [
+            206,
+            9,
+            0,
+            0,
+            40,
+            4,
+            121,
+            23,
+            0,
+            0,
+            0,
+            210,
+            9,
+            2,
+            0
+          ]
+        }
+      ],
+      "samples_format": "captured_raw"
+    },
+    "capabilities": [
+      "saved_absolute_home",
+      "six_servo_sync",
+      "paired_shoulder",
+      "full_endpoint_press",
+      "single_hold_stop",
+      "explicit_recovery",
+      "persistent_power_cycle_guard",
+      "read_only_eeprom",
+      "feedback_completion",
+      "fault_events",
+      "absolute_pose_motion",
+      "bounded_visual_updates",
+      "settled_axis_probe",
+      "settled_visual_motion",
+      "absolute_axis_motion",
+      "verified_target_hold",
+      "explicit_shoulder_compensation",
+      "explicit_axis_compensation",
+      "board_measured_compensation",
+      "board_measured_home_compensation",
+      "bounded_terminal_feedback_correction",
+      "bounded_home_feedback_correction",
+      "verified_stop_position"
+    ]
+  },
+  "counter_delta": {
+    "target_writes": 0,
+    "hold_writes": 0,
+    "startup_attempts": 0
+  }
+}
