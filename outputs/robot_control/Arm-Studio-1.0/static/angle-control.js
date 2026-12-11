@@ -23,7 +23,7 @@ export class AngleControl {
   async run(fn) {
     try { await fn(); }
     catch(error) {
-      if(error.message==='Motion cancelled; current position held with torque enabled') this.notify('动作已停止，保持当前位置与扭矩');
+      if(['Motion cancelled; current position held with torque enabled','Pose cancelled; measured stop verified and torque preserved'].includes(error.message)) this.notify('动作已停止，保持当前位置与扭矩');
       else this.notify(error.message,true);
     }
   }

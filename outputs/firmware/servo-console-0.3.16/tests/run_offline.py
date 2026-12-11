@@ -16,6 +16,7 @@ def main():
             '-o',str(executable)],check=True)
         subprocess.run([str(executable)],check=True)
     subprocess.run([sys.executable,str(HERE/'test_native_protocol.py')],check=True)
+    subprocess.run([sys.executable,str(HERE/'test_native_service.py')],check=True)
 
 
 if __name__=='__main__':main()
