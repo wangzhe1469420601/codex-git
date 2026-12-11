@@ -2,12 +2,37 @@
 from __future__ import annotations
 import argparse
 import json
+import math
 from pathlib import Path
 import tempfile
 import time
 
 from .controller import AngleController,ROOT,clean
-from .model import AXES,default_config,save_config,tick_to_angle
+from .model import AXES,HOME_TICKS,default_config,load_config,save_config,tick_to_angle,speed_to_ticks,validate_acceleration
+
+
+def finite_number(raw):
+    try:value=float(raw)
+    except ValueError:raise argparse.ArgumentTypeError('必须输入数字。') from None
+    if not math.isfinite(value):raise argparse.ArgumentTypeError('必须输入有限数值，不能是 NaN 或 Infinity。')
+    return value
+
+
+def offline_tool_plan(args):
+    """Plan with synthetic geometry only; never construct a controller/driver."""
+    try:
+        from .tool_frame import load_tool_model
+        model=load_tool_model(ROOT/'config/tool_frame_simulation.json',load_config(args.config),'simulation')
+        ticks=list(args.ticks if args.ticks is not None else HOME_TICKS)
+        plan=model.plan(ticks,[args.dx,args.dy,args.dz])
+        print(json.dumps(clean(dict(simulation_only=True,model='simulation',
+            device_access=False,ticks=ticks,
+            note='模拟尺寸仅供仿真；固定原HOME开度两指尖参考中心TCP，T开合不改变TCP。',
+            plan=plan)),ensure_ascii=False,indent=2,allow_nan=False))
+        return 0
+    except Exception as exc:
+        print(json.dumps(dict(ok=False,error=str(exc),simulation_only=True,
+            device_access=False),ensure_ascii=False));return 1
 
 def demo(output):
     from .mock_driver import MockDriver
@@ -81,11 +106,26 @@ def main(argv=None):
     p=sub.add_parser('reset');p.add_argument('--confirm',action='store_true')
     p=sub.add_parser('save-safe');p.add_argument('values',nargs=5,type=float);p.add_argument('--unit',choices=('deg','tick'),default='deg');p.add_argument('--confirm',action='store_true')
     p=sub.add_parser('use-home');p.add_argument('--confirm',action='store_true')
+    for command in ('tool-plan','tool-move'):
+        p=sub.add_parser(command,help='工具坐标增量：X前/Y左/Z上，单位mm；plan仅使用离线模拟模型')
+        for axis in ('dx','dy','dz'):p.add_argument(axis,type=finite_number)
+        if command=='tool-plan':
+            p.add_argument('--ticks',nargs=6,type=int,metavar='TICK',help='六舵机ID11/12/13/14/15/1；默认原HOME，仅为模拟起点')
+        else:
+            p.add_argument('--speed',type=finite_number);p.add_argument('--acceleration',type=int)
+    p=sub.add_parser('tool-gripper',help='独立T增量，单位度；正数张开（不是增加编码器tick），固定TCP不变')
+    p.add_argument('delta_deg',type=finite_number)
+    p.add_argument('--speed',type=finite_number);p.add_argument('--acceleration',type=int)
     args=parser.parse_args(argv)
     if args.command in (None,'gui'):
         from .gui import AngleWindow
         AngleWindow(args.config).run();return 0
     if args.command=='demo':return demo(args.output)
+    if args.command=='tool-plan':return offline_tool_plan(args)
+    if args.command=='tool-move' and args.driver=='hardware':
+        print(json.dumps({'ok':False,'error':'tool_geometry_unverified: 实际工具尺寸和轴向尚未标定。',
+                          'device_access':False},ensure_ascii=False))
+        return 1
     controller=AngleController(args.config)
     def angle(axis,value):
         if args.unit=='deg':return value
@@ -100,8 +140,15 @@ def main(argv=None):
             print('安全姿态已保存，无硬件访问。');return 0
         if args.command=='use-home':
             controller.use_board_home(confirmed=True);print('安全姿态已设为原HOME，无硬件访问。');return 0
+        if args.command in ('tool-move','tool-gripper'):
+            if args.speed is not None:speed_to_ticks(controller.config,args.speed)
+            if args.acceleration is not None:validate_acceleration(args.acceleration)
         controller.connect(args.driver,args.port,confirmed=args.site_ready).result(10)
-        if args.command=='move-axis':
+        if args.command=='tool-move':
+            result=controller.move_tool([args.dx,args.dy,args.dz],speed_deg_s=args.speed,acceleration_raw=args.acceleration).result(135)
+        elif args.command=='tool-gripper':
+            result=controller.move_gripper_tool(args.delta_deg,speed_deg_s=args.speed,acceleration_raw=args.acceleration).result(135)
+        elif args.command=='move-axis':
             result=controller.move_axis(args.axis,angle(args.axis,args.value),speed_deg_s=args.speed,acceleration_raw=args.acceleration).result(135)
         elif args.command=='move-pose':
             result=controller.move_pose({a:angle(a,v) for a,v in zip(AXES,args.values)},speed_deg_s=args.speed,acceleration_raw=args.acceleration).result(135)

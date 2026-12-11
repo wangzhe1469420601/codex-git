@@ -1,0 +1,3614 @@
+{
+  "schema": "tool-frame-offline-simulation/1",
+  "date": "2026-12-11",
+  "device_access": false,
+  "physical_validation": false,
+  "synthetic_geometry": true,
+  "reference_home_gripper_ticks": 2514,
+  "fixed_tcp": true,
+  "case_count": 120,
+  "passed_count": 120,
+  "max_position_error_mm": 0.507627468545233,
+  "cases": [
+    {
+      "yaw_deg": -120,
+      "legacy_pitch_deg": 120,
+      "axis": "X",
+      "direction": -1,
+      "start_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        3413,
+        2035,
+        2061,
+        2089,
+        1337,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -10.018209576881835,
+        -4.440892098500626e-15,
+        -0.08912705872225657
+      ],
+      "position_error_mm": 0.09096824328685282,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -120,
+      "legacy_pitch_deg": 120,
+      "axis": "X",
+      "direction": 1,
+      "start_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        3413,
+        2062,
+        2034,
+        2005,
+        1393,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        10.145627197708738,
+        1.3322676295501878e-14,
+        0.3882953844466879
+      ],
+      "position_error_mm": 0.41470542110647757,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -120,
+      "legacy_pitch_deg": 120,
+      "axis": "Y",
+      "direction": -1,
+      "start_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        3435,
+        2048,
+        2048,
+        2047,
+        1365,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.20263284564829437,
+        -9.981060822567757,
+        0.4650450346410562
+      ],
+      "position_error_mm": 0.5076274685452281,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -120,
+      "legacy_pitch_deg": 120,
+      "axis": "Y",
+      "direction": 1,
+      "start_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        3391,
+        2048,
+        2048,
+        2047,
+        1365,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.20263284564830192,
+        9.981060822567747,
+        0.4650450346410424
+      ],
+      "position_error_mm": 0.507627468545219,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -120,
+      "legacy_pitch_deg": 120,
+      "axis": "Z",
+      "direction": -1,
+      "start_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        3413,
+        2072,
+        2024,
+        2035,
+        1354,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.07631917922685583,
+        4.884981308350689e-15,
+        -9.959221805100979
+      ],
+      "position_error_mm": 0.08653021609289714,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -120,
+      "legacy_pitch_deg": 120,
+      "axis": "Z",
+      "direction": 1,
+      "start_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        3413,
+        2024,
+        2072,
+        2059,
+        1377,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.16235217606518648,
+        2.3092638912203256e-14,
+        10.382323442498361
+      ],
+      "position_error_mm": 0.4153666377513954,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -120,
+      "legacy_pitch_deg": 120,
+      "axis": "T",
+      "direction": -1,
+      "start_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        1365,
+        2571
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": 57,
+      "passed": true
+    },
+    {
+      "yaw_deg": -120,
+      "legacy_pitch_deg": 120,
+      "axis": "T",
+      "direction": 1,
+      "start_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        1365,
+        2457
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": -57,
+      "passed": true
+    },
+    {
+      "yaw_deg": -120,
+      "legacy_pitch_deg": 180,
+      "axis": "X",
+      "direction": -1,
+      "start_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        3413,
+        2021,
+        2075,
+        2079,
+        2045,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -9.835594939987597,
+        8.881784197001252e-16,
+        -0.4396109122759242
+      ],
+      "position_error_mm": 0.4693471827440237,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -120,
+      "legacy_pitch_deg": 180,
+      "axis": "X",
+      "direction": 1,
+      "start_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        3413,
+        2076,
+        2020,
+        2016,
+        2052,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        10.136903889201061,
+        1.1546319456101628e-14,
+        -0.18127049629586622
+      ],
+      "position_error_mm": 0.2271600046348964,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -120,
+      "legacy_pitch_deg": 180,
+      "axis": "Y",
+      "direction": -1,
+      "start_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        3432,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.14694332078521732,
+        -10.08267061732333,
+        0.0
+      ],
+      "position_error_mm": 0.16860240357719647,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -120,
+      "legacy_pitch_deg": 180,
+      "axis": "Y",
+      "direction": 1,
+      "start_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        3394,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.14694332078519778,
+        10.082670617323412,
+        0.0
+      ],
+      "position_error_mm": 0.1686024035772195,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -120,
+      "legacy_pitch_deg": 180,
+      "axis": "Z",
+      "direction": -1,
+      "start_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        3413,
+        2049,
+        2047,
+        2077,
+        2018,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.1345718066962854,
+        1.0755285551056204e-14,
+        -9.982525344212746
+      ],
+      "position_error_mm": 0.13570163872402355,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -120,
+      "legacy_pitch_deg": 180,
+      "axis": "Z",
+      "direction": 1,
+      "start_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        3413,
+        2049,
+        2047,
+        2017,
+        2078,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.1345718066962854,
+        1.0755285551056204e-14,
+        9.88992927269976
+      ],
+      "position_error_mm": 0.1738537781180098,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -120,
+      "legacy_pitch_deg": 180,
+      "axis": "T",
+      "direction": -1,
+      "start_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        2048,
+        2571
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": 57,
+      "passed": true
+    },
+    {
+      "yaw_deg": -120,
+      "legacy_pitch_deg": 180,
+      "axis": "T",
+      "direction": 1,
+      "start_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        2048,
+        2457
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": -57,
+      "passed": true
+    },
+    {
+      "yaw_deg": -120,
+      "legacy_pitch_deg": 240,
+      "axis": "X",
+      "direction": -1,
+      "start_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        3413,
+        2035,
+        2061,
+        2037,
+        2755,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -9.799505371679977,
+        4.440892098500626e-16,
+        0.024007525565866272
+      ],
+      "position_error_mm": 0.20192686118736097,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -120,
+      "legacy_pitch_deg": 240,
+      "axis": "X",
+      "direction": 1,
+      "start_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        3413,
+        2062,
+        2034,
+        2058,
+        2707,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        9.956234866070915,
+        -6.217248937900877e-15,
+        -0.04789698158720901
+      ],
+      "position_error_mm": 0.06488071973241515,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -120,
+      "legacy_pitch_deg": 240,
+      "axis": "Y",
+      "direction": -1,
+      "start_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        3435,
+        2048,
+        2048,
+        2047,
+        2731,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.37148275263956176,
+        -9.990028266576687,
+        0.17265081069592542
+      ],
+      "position_error_mm": 0.4097647781472826,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -120,
+      "legacy_pitch_deg": 240,
+      "axis": "Y",
+      "direction": 1,
+      "start_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        3391,
+        2048,
+        2048,
+        2047,
+        2731,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.3714827526395791,
+        9.990028266576683,
+        0.17265081069589522
+      ],
+      "position_error_mm": 0.4097647781472857,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -120,
+      "legacy_pitch_deg": 240,
+      "axis": "Z",
+      "direction": -1,
+      "start_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        3413,
+        2024,
+        2072,
+        2089,
+        2713,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.3402001422799661,
+        -9.325873406851315e-15,
+        -9.820919940221712
+      ],
+      "position_error_mm": 0.3844552049556676,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -120,
+      "legacy_pitch_deg": 240,
+      "axis": "Z",
+      "direction": 1,
+      "start_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        3413,
+        2072,
+        2024,
+        2005,
+        2750,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.05853135955460065,
+        -1.3322676295501878e-14,
+        9.966588766175814
+      ],
+      "position_error_mm": 0.06739607256335017,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -120,
+      "legacy_pitch_deg": 240,
+      "axis": "T",
+      "direction": -1,
+      "start_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        2731,
+        2571
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": 57,
+      "passed": true
+    },
+    {
+      "yaw_deg": -120,
+      "legacy_pitch_deg": 240,
+      "axis": "T",
+      "direction": 1,
+      "start_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        3413,
+        2048,
+        2048,
+        2048,
+        2731,
+        2457
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": -57,
+      "passed": true
+    },
+    {
+      "yaw_deg": -60,
+      "legacy_pitch_deg": 120,
+      "axis": "X",
+      "direction": -1,
+      "start_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        2731,
+        2035,
+        2061,
+        2089,
+        1337,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -10.018209576881823,
+        -9.325873406851315e-15,
+        -0.08912705872227811
+      ],
+      "position_error_mm": 0.09096824328687143,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -60,
+      "legacy_pitch_deg": 120,
+      "axis": "X",
+      "direction": 1,
+      "start_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        2731,
+        2062,
+        2034,
+        2005,
+        1393,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        10.145627197708745,
+        1.1102230246251565e-14,
+        0.3882953844466759
+      ],
+      "position_error_mm": 0.4147054211064688,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -60,
+      "legacy_pitch_deg": 120,
+      "axis": "Y",
+      "direction": -1,
+      "start_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        2753,
+        2048,
+        2048,
+        2047,
+        1365,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.20263284564833345,
+        -9.98106082256775,
+        0.4650450346409887
+      ],
+      "position_error_mm": 0.5076274685451821,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -60,
+      "legacy_pitch_deg": 120,
+      "axis": "Y",
+      "direction": 1,
+      "start_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        2709,
+        2048,
+        2048,
+        2047,
+        1365,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.20263284564831435,
+        9.981060822567766,
+        0.46504503464102154
+      ],
+      "position_error_mm": 0.507627468545204,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -60,
+      "legacy_pitch_deg": 120,
+      "axis": "Z",
+      "direction": -1,
+      "start_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        2731,
+        2072,
+        2024,
+        2035,
+        1354,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.0763191792268556,
+        -5.773159728050814e-15,
+        -9.959221805100979
+      ],
+      "position_error_mm": 0.08653021609289695,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -60,
+      "legacy_pitch_deg": 120,
+      "axis": "Z",
+      "direction": 1,
+      "start_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        2731,
+        2024,
+        2072,
+        2059,
+        1377,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.1623521760651938,
+        2.220446049250313e-15,
+        10.382323442498349
+      ],
+      "position_error_mm": 0.41536663775138677,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -60,
+      "legacy_pitch_deg": 120,
+      "axis": "T",
+      "direction": -1,
+      "start_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        1365,
+        2571
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": 57,
+      "passed": true
+    },
+    {
+      "yaw_deg": -60,
+      "legacy_pitch_deg": 120,
+      "axis": "T",
+      "direction": 1,
+      "start_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        1365,
+        2457
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": -57,
+      "passed": true
+    },
+    {
+      "yaw_deg": -60,
+      "legacy_pitch_deg": 180,
+      "axis": "X",
+      "direction": -1,
+      "start_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        2731,
+        2021,
+        2075,
+        2079,
+        2045,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -9.835594939987548,
+        -2.7533531010703882e-14,
+        -0.4396109122759242
+      ],
+      "position_error_mm": 0.46934718274404114,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -60,
+      "legacy_pitch_deg": 180,
+      "axis": "X",
+      "direction": 1,
+      "start_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        2731,
+        2076,
+        2020,
+        2016,
+        2052,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        10.136903889201074,
+        1.2434497875801753e-14,
+        -0.18127049629586622
+      ],
+      "position_error_mm": 0.2271600046349039,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -60,
+      "legacy_pitch_deg": 180,
+      "axis": "Y",
+      "direction": -1,
+      "start_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        2750,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.14694332078517025,
+        -10.082670617323362,
+        0.0
+      ],
+      "position_error_mm": 0.1686024035771711,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -60,
+      "legacy_pitch_deg": 180,
+      "axis": "Y",
+      "direction": 1,
+      "start_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        2712,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.14694332078515338,
+        10.082670617323327,
+        0.0
+      ],
+      "position_error_mm": 0.168602403577139,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -60,
+      "legacy_pitch_deg": 180,
+      "axis": "Z",
+      "direction": -1,
+      "start_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        2731,
+        2049,
+        2047,
+        2077,
+        2018,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.1345718066962854,
+        -1.0769163338864018e-14,
+        -9.982525344212746
+      ],
+      "position_error_mm": 0.13570163872402355,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -60,
+      "legacy_pitch_deg": 180,
+      "axis": "Z",
+      "direction": 1,
+      "start_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        2731,
+        2049,
+        2047,
+        2017,
+        2078,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.1345718066962854,
+        -1.0769163338864018e-14,
+        9.88992927269976
+      ],
+      "position_error_mm": 0.1738537781180098,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -60,
+      "legacy_pitch_deg": 180,
+      "axis": "T",
+      "direction": -1,
+      "start_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        2048,
+        2571
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": 57,
+      "passed": true
+    },
+    {
+      "yaw_deg": -60,
+      "legacy_pitch_deg": 180,
+      "axis": "T",
+      "direction": 1,
+      "start_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        2048,
+        2457
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": -57,
+      "passed": true
+    },
+    {
+      "yaw_deg": -60,
+      "legacy_pitch_deg": 240,
+      "axis": "X",
+      "direction": -1,
+      "start_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        2731,
+        2035,
+        2061,
+        2037,
+        2755,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -9.799505371679967,
+        -1.4210854715202004e-14,
+        0.024007525565888033
+      ],
+      "position_error_mm": 0.20192686118737413,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -60,
+      "legacy_pitch_deg": 240,
+      "axis": "X",
+      "direction": 1,
+      "start_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        2731,
+        2062,
+        2034,
+        2058,
+        2707,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        9.956234866070915,
+        5.773159728050814e-15,
+        -0.04789698158720945
+      ],
+      "position_error_mm": 0.06488071973241548,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -60,
+      "legacy_pitch_deg": 240,
+      "axis": "Y",
+      "direction": -1,
+      "start_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        2753,
+        2048,
+        2048,
+        2047,
+        2731,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.3714827526395409,
+        -9.990028266576662,
+        0.1726508106959614
+      ],
+      "position_error_mm": 0.40976477814727946,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -60,
+      "legacy_pitch_deg": 240,
+      "axis": "Y",
+      "direction": 1,
+      "start_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        2709,
+        2048,
+        2048,
+        2047,
+        2731,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.3714827526395418,
+        9.990028266576697,
+        0.1726508106959596
+      ],
+      "position_error_mm": 0.40976477814727863,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -60,
+      "legacy_pitch_deg": 240,
+      "axis": "Z",
+      "direction": -1,
+      "start_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        2731,
+        2024,
+        2072,
+        2089,
+        2713,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.3402001422799412,
+        -1.8207657603852567e-14,
+        -9.82091994022167
+      ],
+      "position_error_mm": 0.38445520495566543,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -60,
+      "legacy_pitch_deg": 240,
+      "axis": "Z",
+      "direction": 1,
+      "start_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        2731,
+        2072,
+        2024,
+        2005,
+        2750,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.058531359554576445,
+        -1.5987211554602254e-14,
+        9.966588766175855
+      ],
+      "position_error_mm": 0.0673960725633089,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": -60,
+      "legacy_pitch_deg": 240,
+      "axis": "T",
+      "direction": -1,
+      "start_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        2731,
+        2571
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": 57,
+      "passed": true
+    },
+    {
+      "yaw_deg": -60,
+      "legacy_pitch_deg": 240,
+      "axis": "T",
+      "direction": 1,
+      "start_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        2731,
+        2048,
+        2048,
+        2048,
+        2731,
+        2457
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": -57,
+      "passed": true
+    },
+    {
+      "yaw_deg": 0,
+      "legacy_pitch_deg": 120,
+      "axis": "X",
+      "direction": -1,
+      "start_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        2048,
+        2035,
+        2061,
+        2089,
+        1337,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -10.01820957688183,
+        0.0,
+        -0.0891270587222639
+      ],
+      "position_error_mm": 0.09096824328685893,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 0,
+      "legacy_pitch_deg": 120,
+      "axis": "X",
+      "direction": 1,
+      "start_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        2048,
+        2062,
+        2034,
+        2005,
+        1393,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        10.145627197708743,
+        0.0,
+        0.3882953844466792
+      ],
+      "position_error_mm": 0.4147054211064713,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 0,
+      "legacy_pitch_deg": 120,
+      "axis": "Y",
+      "direction": -1,
+      "start_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        2070,
+        2048,
+        2048,
+        2047,
+        1365,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.20263284564829037,
+        -9.981060822567752,
+        0.46504503464106295
+      ],
+      "position_error_mm": 0.507627468545233,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 0,
+      "legacy_pitch_deg": 120,
+      "axis": "Y",
+      "direction": 1,
+      "start_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        2026,
+        2048,
+        2048,
+        2047,
+        1365,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.20263284564829037,
+        9.981060822567752,
+        0.46504503464106295
+      ],
+      "position_error_mm": 0.507627468545233,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 0,
+      "legacy_pitch_deg": 120,
+      "axis": "Z",
+      "direction": -1,
+      "start_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        2048,
+        2072,
+        2024,
+        2035,
+        1354,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.0763191792268545,
+        0.0,
+        -9.959221805100976
+      ],
+      "position_error_mm": 0.08653021609289764,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 0,
+      "legacy_pitch_deg": 120,
+      "axis": "Z",
+      "direction": 1,
+      "start_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        2048,
+        2024,
+        2072,
+        2059,
+        1377,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.16235217606519026,
+        0.0,
+        10.382323442498356
+      ],
+      "position_error_mm": 0.41536663775139193,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 0,
+      "legacy_pitch_deg": 120,
+      "axis": "T",
+      "direction": -1,
+      "start_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        1365,
+        2571
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": 57,
+      "passed": true
+    },
+    {
+      "yaw_deg": 0,
+      "legacy_pitch_deg": 120,
+      "axis": "T",
+      "direction": 1,
+      "start_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        1365,
+        2457
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": -57,
+      "passed": true
+    },
+    {
+      "yaw_deg": 0,
+      "legacy_pitch_deg": 180,
+      "axis": "X",
+      "direction": -1,
+      "start_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        2048,
+        2021,
+        2075,
+        2079,
+        2045,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -9.835594939987573,
+        0.0,
+        -0.4396109122759242
+      ],
+      "position_error_mm": 0.4693471827440324,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 0,
+      "legacy_pitch_deg": 180,
+      "axis": "X",
+      "direction": 1,
+      "start_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        2048,
+        2076,
+        2020,
+        2016,
+        2052,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        10.13690388920105,
+        0.0,
+        -0.18127049629586622
+      ],
+      "position_error_mm": 0.22716000463489,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 0,
+      "legacy_pitch_deg": 180,
+      "axis": "Y",
+      "direction": -1,
+      "start_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        2067,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.1469433207852262,
+        -10.082670617323387,
+        0.0
+      ],
+      "position_error_mm": 0.16860240357723208,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 0,
+      "legacy_pitch_deg": 180,
+      "axis": "Y",
+      "direction": 1,
+      "start_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        2029,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.1469433207852262,
+        10.082670617323387,
+        0.0
+      ],
+      "position_error_mm": 0.16860240357723208,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 0,
+      "legacy_pitch_deg": 180,
+      "axis": "Z",
+      "direction": -1,
+      "start_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        2048,
+        2049,
+        2047,
+        2077,
+        2018,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.13457180669627178,
+        0.0,
+        -9.982525344212746
+      ],
+      "position_error_mm": 0.13570163872401003,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 0,
+      "legacy_pitch_deg": 180,
+      "axis": "Z",
+      "direction": 1,
+      "start_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        2048,
+        2049,
+        2047,
+        2017,
+        2078,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.13457180669627178,
+        0.0,
+        9.88992927269976
+      ],
+      "position_error_mm": 0.17385377811799926,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 0,
+      "legacy_pitch_deg": 180,
+      "axis": "T",
+      "direction": -1,
+      "start_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2571
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": 57,
+      "passed": true
+    },
+    {
+      "yaw_deg": 0,
+      "legacy_pitch_deg": 180,
+      "axis": "T",
+      "direction": 1,
+      "start_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2457
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": -57,
+      "passed": true
+    },
+    {
+      "yaw_deg": 0,
+      "legacy_pitch_deg": 240,
+      "axis": "X",
+      "direction": -1,
+      "start_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        2048,
+        2035,
+        2061,
+        2037,
+        2755,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -9.799505371679963,
+        0.0,
+        0.024007525565890475
+      ],
+      "position_error_mm": 0.20192686118737796,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 0,
+      "legacy_pitch_deg": 240,
+      "axis": "X",
+      "direction": 1,
+      "start_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        2048,
+        2062,
+        2034,
+        2058,
+        2707,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        9.956234866070906,
+        0.0,
+        -0.04789698158722455
+      ],
+      "position_error_mm": 0.06488071973243262,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 0,
+      "legacy_pitch_deg": 240,
+      "axis": "Y",
+      "direction": -1,
+      "start_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        2070,
+        2048,
+        2048,
+        2047,
+        2731,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.3714827526395431,
+        -9.990028266576687,
+        0.1726508106959575
+      ],
+      "position_error_mm": 0.40976477814727924,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 0,
+      "legacy_pitch_deg": 240,
+      "axis": "Y",
+      "direction": 1,
+      "start_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        2026,
+        2048,
+        2048,
+        2047,
+        2731,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.3714827526395431,
+        9.990028266576687,
+        0.1726508106959575
+      ],
+      "position_error_mm": 0.40976477814727924,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 0,
+      "legacy_pitch_deg": 240,
+      "axis": "Z",
+      "direction": -1,
+      "start_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        2048,
+        2024,
+        2072,
+        2089,
+        2713,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.34020014227996453,
+        0.0,
+        -9.820919940221708
+      ],
+      "position_error_mm": 0.3844552049556679,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 0,
+      "legacy_pitch_deg": 240,
+      "axis": "Z",
+      "direction": 1,
+      "start_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        2048,
+        2072,
+        2024,
+        2005,
+        2750,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.058531359554567786,
+        0.0,
+        9.966588766175871
+      ],
+      "position_error_mm": 0.06739607256329345,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 0,
+      "legacy_pitch_deg": 240,
+      "axis": "T",
+      "direction": -1,
+      "start_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2731,
+        2571
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": 57,
+      "passed": true
+    },
+    {
+      "yaw_deg": 0,
+      "legacy_pitch_deg": 240,
+      "axis": "T",
+      "direction": 1,
+      "start_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2731,
+        2457
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": -57,
+      "passed": true
+    },
+    {
+      "yaw_deg": 60,
+      "legacy_pitch_deg": 120,
+      "axis": "X",
+      "direction": -1,
+      "start_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        1365,
+        2035,
+        2061,
+        2089,
+        1337,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -10.018209576881823,
+        9.325873406851315e-15,
+        -0.08912705872227811
+      ],
+      "position_error_mm": 0.09096824328687143,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 60,
+      "legacy_pitch_deg": 120,
+      "axis": "X",
+      "direction": 1,
+      "start_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        1365,
+        2062,
+        2034,
+        2005,
+        1393,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        10.145627197708745,
+        -1.1102230246251565e-14,
+        0.3882953844466759
+      ],
+      "position_error_mm": 0.4147054211064688,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 60,
+      "legacy_pitch_deg": 120,
+      "axis": "Y",
+      "direction": -1,
+      "start_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        1387,
+        2048,
+        2048,
+        2047,
+        1365,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.20263284564831435,
+        -9.981060822567766,
+        0.46504503464102154
+      ],
+      "position_error_mm": 0.507627468545204,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 60,
+      "legacy_pitch_deg": 120,
+      "axis": "Y",
+      "direction": 1,
+      "start_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        1343,
+        2048,
+        2048,
+        2047,
+        1365,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.20263284564833345,
+        9.98106082256775,
+        0.4650450346409887
+      ],
+      "position_error_mm": 0.5076274685451821,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 60,
+      "legacy_pitch_deg": 120,
+      "axis": "Z",
+      "direction": -1,
+      "start_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        1365,
+        2072,
+        2024,
+        2035,
+        1354,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.0763191792268556,
+        5.773159728050814e-15,
+        -9.959221805100979
+      ],
+      "position_error_mm": 0.08653021609289695,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 60,
+      "legacy_pitch_deg": 120,
+      "axis": "Z",
+      "direction": 1,
+      "start_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        1365,
+        2024,
+        2072,
+        2059,
+        1377,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.1623521760651938,
+        -2.220446049250313e-15,
+        10.382323442498349
+      ],
+      "position_error_mm": 0.41536663775138677,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 60,
+      "legacy_pitch_deg": 120,
+      "axis": "T",
+      "direction": -1,
+      "start_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        1365,
+        2571
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": 57,
+      "passed": true
+    },
+    {
+      "yaw_deg": 60,
+      "legacy_pitch_deg": 120,
+      "axis": "T",
+      "direction": 1,
+      "start_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        1365,
+        2457
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": -57,
+      "passed": true
+    },
+    {
+      "yaw_deg": 60,
+      "legacy_pitch_deg": 180,
+      "axis": "X",
+      "direction": -1,
+      "start_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        1365,
+        2021,
+        2075,
+        2079,
+        2045,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -9.835594939987548,
+        2.7533531010703882e-14,
+        -0.4396109122759242
+      ],
+      "position_error_mm": 0.46934718274404114,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 60,
+      "legacy_pitch_deg": 180,
+      "axis": "X",
+      "direction": 1,
+      "start_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        1365,
+        2076,
+        2020,
+        2016,
+        2052,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        10.136903889201074,
+        -1.2434497875801753e-14,
+        -0.18127049629586622
+      ],
+      "position_error_mm": 0.2271600046349039,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 60,
+      "legacy_pitch_deg": 180,
+      "axis": "Y",
+      "direction": -1,
+      "start_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        1384,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.14694332078515338,
+        -10.082670617323327,
+        0.0
+      ],
+      "position_error_mm": 0.168602403577139,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 60,
+      "legacy_pitch_deg": 180,
+      "axis": "Y",
+      "direction": 1,
+      "start_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        1346,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.14694332078517025,
+        10.082670617323362,
+        0.0
+      ],
+      "position_error_mm": 0.1686024035771711,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 60,
+      "legacy_pitch_deg": 180,
+      "axis": "Z",
+      "direction": -1,
+      "start_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        1365,
+        2049,
+        2047,
+        2077,
+        2018,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.1345718066962854,
+        1.0769163338864018e-14,
+        -9.982525344212746
+      ],
+      "position_error_mm": 0.13570163872402355,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 60,
+      "legacy_pitch_deg": 180,
+      "axis": "Z",
+      "direction": 1,
+      "start_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        1365,
+        2049,
+        2047,
+        2017,
+        2078,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.1345718066962854,
+        1.0769163338864018e-14,
+        9.88992927269976
+      ],
+      "position_error_mm": 0.1738537781180098,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 60,
+      "legacy_pitch_deg": 180,
+      "axis": "T",
+      "direction": -1,
+      "start_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        2048,
+        2571
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": 57,
+      "passed": true
+    },
+    {
+      "yaw_deg": 60,
+      "legacy_pitch_deg": 180,
+      "axis": "T",
+      "direction": 1,
+      "start_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        2048,
+        2457
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": -57,
+      "passed": true
+    },
+    {
+      "yaw_deg": 60,
+      "legacy_pitch_deg": 240,
+      "axis": "X",
+      "direction": -1,
+      "start_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        1365,
+        2035,
+        2061,
+        2037,
+        2755,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -9.799505371679967,
+        1.4210854715202004e-14,
+        0.024007525565888033
+      ],
+      "position_error_mm": 0.20192686118737413,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 60,
+      "legacy_pitch_deg": 240,
+      "axis": "X",
+      "direction": 1,
+      "start_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        1365,
+        2062,
+        2034,
+        2058,
+        2707,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        9.956234866070915,
+        -5.773159728050814e-15,
+        -0.04789698158720945
+      ],
+      "position_error_mm": 0.06488071973241548,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 60,
+      "legacy_pitch_deg": 240,
+      "axis": "Y",
+      "direction": -1,
+      "start_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        1387,
+        2048,
+        2048,
+        2047,
+        2731,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.3714827526395418,
+        -9.990028266576697,
+        0.1726508106959596
+      ],
+      "position_error_mm": 0.40976477814727863,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 60,
+      "legacy_pitch_deg": 240,
+      "axis": "Y",
+      "direction": 1,
+      "start_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        1343,
+        2048,
+        2048,
+        2047,
+        2731,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.3714827526395409,
+        9.990028266576662,
+        0.1726508106959614
+      ],
+      "position_error_mm": 0.40976477814727946,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 60,
+      "legacy_pitch_deg": 240,
+      "axis": "Z",
+      "direction": -1,
+      "start_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        1365,
+        2024,
+        2072,
+        2089,
+        2713,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.3402001422799412,
+        1.8207657603852567e-14,
+        -9.82091994022167
+      ],
+      "position_error_mm": 0.38445520495566543,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 60,
+      "legacy_pitch_deg": 240,
+      "axis": "Z",
+      "direction": 1,
+      "start_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        1365,
+        2072,
+        2024,
+        2005,
+        2750,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.058531359554576445,
+        1.5987211554602254e-14,
+        9.966588766175855
+      ],
+      "position_error_mm": 0.0673960725633089,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 60,
+      "legacy_pitch_deg": 240,
+      "axis": "T",
+      "direction": -1,
+      "start_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        2731,
+        2571
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": 57,
+      "passed": true
+    },
+    {
+      "yaw_deg": 60,
+      "legacy_pitch_deg": 240,
+      "axis": "T",
+      "direction": 1,
+      "start_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        1365,
+        2048,
+        2048,
+        2048,
+        2731,
+        2457
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": -57,
+      "passed": true
+    },
+    {
+      "yaw_deg": 120,
+      "legacy_pitch_deg": 120,
+      "axis": "X",
+      "direction": -1,
+      "start_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        683,
+        2035,
+        2061,
+        2089,
+        1337,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -10.018209576881835,
+        4.440892098500626e-15,
+        -0.08912705872225657
+      ],
+      "position_error_mm": 0.09096824328685282,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 120,
+      "legacy_pitch_deg": 120,
+      "axis": "X",
+      "direction": 1,
+      "start_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        683,
+        2062,
+        2034,
+        2005,
+        1393,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        10.145627197708738,
+        -1.3322676295501878e-14,
+        0.3882953844466879
+      ],
+      "position_error_mm": 0.41470542110647757,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 120,
+      "legacy_pitch_deg": 120,
+      "axis": "Y",
+      "direction": -1,
+      "start_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        705,
+        2048,
+        2048,
+        2047,
+        1365,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.20263284564830192,
+        -9.981060822567747,
+        0.4650450346410424
+      ],
+      "position_error_mm": 0.507627468545219,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 120,
+      "legacy_pitch_deg": 120,
+      "axis": "Y",
+      "direction": 1,
+      "start_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        661,
+        2048,
+        2048,
+        2047,
+        1365,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.20263284564829437,
+        9.981060822567757,
+        0.4650450346410562
+      ],
+      "position_error_mm": 0.5076274685452281,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 120,
+      "legacy_pitch_deg": 120,
+      "axis": "Z",
+      "direction": -1,
+      "start_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        683,
+        2072,
+        2024,
+        2035,
+        1354,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.07631917922685583,
+        -4.884981308350689e-15,
+        -9.959221805100979
+      ],
+      "position_error_mm": 0.08653021609289714,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 120,
+      "legacy_pitch_deg": 120,
+      "axis": "Z",
+      "direction": 1,
+      "start_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        683,
+        2024,
+        2072,
+        2059,
+        1377,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.16235217606518648,
+        -2.3092638912203256e-14,
+        10.382323442498361
+      ],
+      "position_error_mm": 0.4153666377513954,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 120,
+      "legacy_pitch_deg": 120,
+      "axis": "T",
+      "direction": -1,
+      "start_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        1365,
+        2571
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": 57,
+      "passed": true
+    },
+    {
+      "yaw_deg": 120,
+      "legacy_pitch_deg": 120,
+      "axis": "T",
+      "direction": 1,
+      "start_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        1365,
+        2514
+      ],
+      "feedback_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        1365,
+        2457
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": -57,
+      "passed": true
+    },
+    {
+      "yaw_deg": 120,
+      "legacy_pitch_deg": 180,
+      "axis": "X",
+      "direction": -1,
+      "start_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        683,
+        2021,
+        2075,
+        2079,
+        2045,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -9.835594939987597,
+        -8.881784197001252e-16,
+        -0.4396109122759242
+      ],
+      "position_error_mm": 0.4693471827440237,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 120,
+      "legacy_pitch_deg": 180,
+      "axis": "X",
+      "direction": 1,
+      "start_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        683,
+        2076,
+        2020,
+        2016,
+        2052,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        10.136903889201061,
+        -1.1546319456101628e-14,
+        -0.18127049629586622
+      ],
+      "position_error_mm": 0.2271600046348964,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 120,
+      "legacy_pitch_deg": 180,
+      "axis": "Y",
+      "direction": -1,
+      "start_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        702,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.14694332078519778,
+        -10.082670617323412,
+        0.0
+      ],
+      "position_error_mm": 0.1686024035772195,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 120,
+      "legacy_pitch_deg": 180,
+      "axis": "Y",
+      "direction": 1,
+      "start_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        664,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.14694332078521732,
+        10.08267061732333,
+        0.0
+      ],
+      "position_error_mm": 0.16860240357719647,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 120,
+      "legacy_pitch_deg": 180,
+      "axis": "Z",
+      "direction": -1,
+      "start_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        683,
+        2049,
+        2047,
+        2077,
+        2018,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.1345718066962854,
+        -1.0755285551056204e-14,
+        -9.982525344212746
+      ],
+      "position_error_mm": 0.13570163872402355,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 120,
+      "legacy_pitch_deg": 180,
+      "axis": "Z",
+      "direction": 1,
+      "start_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        683,
+        2049,
+        2047,
+        2017,
+        2078,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        0.1345718066962854,
+        -1.0755285551056204e-14,
+        9.88992927269976
+      ],
+      "position_error_mm": 0.1738537781180098,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 120,
+      "legacy_pitch_deg": 180,
+      "axis": "T",
+      "direction": -1,
+      "start_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        2048,
+        2571
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": 57,
+      "passed": true
+    },
+    {
+      "yaw_deg": 120,
+      "legacy_pitch_deg": 180,
+      "axis": "T",
+      "direction": 1,
+      "start_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "feedback_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        2048,
+        2457
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": -57,
+      "passed": true
+    },
+    {
+      "yaw_deg": 120,
+      "legacy_pitch_deg": 240,
+      "axis": "X",
+      "direction": -1,
+      "start_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        683,
+        2035,
+        2061,
+        2037,
+        2755,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -9.799505371679977,
+        -4.440892098500626e-16,
+        0.024007525565866272
+      ],
+      "position_error_mm": 0.20192686118736097,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 120,
+      "legacy_pitch_deg": 240,
+      "axis": "X",
+      "direction": 1,
+      "start_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        683,
+        2062,
+        2034,
+        2058,
+        2707,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        9.956234866070915,
+        6.217248937900877e-15,
+        -0.04789698158720901
+      ],
+      "position_error_mm": 0.06488071973241515,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 120,
+      "legacy_pitch_deg": 240,
+      "axis": "Y",
+      "direction": -1,
+      "start_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        705,
+        2048,
+        2048,
+        2047,
+        2731,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.3714827526395791,
+        -9.990028266576683,
+        0.17265081069589522
+      ],
+      "position_error_mm": 0.4097647781472857,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 120,
+      "legacy_pitch_deg": 240,
+      "axis": "Y",
+      "direction": 1,
+      "start_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        661,
+        2048,
+        2048,
+        2047,
+        2731,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.37148275263956176,
+        9.990028266576687,
+        0.17265081069592542
+      ],
+      "position_error_mm": 0.4097647781472826,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 120,
+      "legacy_pitch_deg": 240,
+      "axis": "Z",
+      "direction": -1,
+      "start_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        683,
+        2024,
+        2072,
+        2089,
+        2713,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.3402001422799661,
+        9.325873406851315e-15,
+        -9.820919940221712
+      ],
+      "position_error_mm": 0.3844552049556676,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 120,
+      "legacy_pitch_deg": 240,
+      "axis": "Z",
+      "direction": 1,
+      "start_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        683,
+        2072,
+        2024,
+        2005,
+        2750,
+        2514
+      ],
+      "actual_local_delta_mm": [
+        -0.05853135955460065,
+        1.3322676295501878e-14,
+        9.966588766175814
+      ],
+      "position_error_mm": 0.06739607256335017,
+      "gripper_tick_delta": 0,
+      "passed": true
+    },
+    {
+      "yaw_deg": 120,
+      "legacy_pitch_deg": 240,
+      "axis": "T",
+      "direction": -1,
+      "start_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        2731,
+        2571
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": 57,
+      "passed": true
+    },
+    {
+      "yaw_deg": 120,
+      "legacy_pitch_deg": 240,
+      "axis": "T",
+      "direction": 1,
+      "start_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        2731,
+        2514
+      ],
+      "feedback_ticks": [
+        683,
+        2048,
+        2048,
+        2048,
+        2731,
+        2457
+      ],
+      "actual_local_delta_mm": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "position_error_mm": 0.0,
+      "gripper_tick_delta": -57,
+      "passed": true
+    }
+  ]
+}

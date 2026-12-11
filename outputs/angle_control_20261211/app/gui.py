@@ -1,6 +1,7 @@
 """Tk angle/tick panel. All device operations run outside the GUI thread."""
 from __future__ import annotations
 import json
+import math
 from pathlib import Path
 import queue
 import tkinter as tk
@@ -20,15 +21,18 @@ def error_text(error):
 class AngleWindow:
     def __init__(self, config_path=ROOT/'config/arm.json', *, controller=None):
         self.controller=controller or AngleController(config_path)
+        self.tool_held=None
+        self.tool_pointer_down=False
+        self.tool_futures=[]
         self.root=tk.Tk();self.root.title('机械臂角度控制 · dev9')
-        self.root.geometry('1150x790');self.root.minsize(1000,730)
+        self.root.geometry('1150x900');self.root.minsize(1000,820)
         self.root.option_add('*Font',('Microsoft YaHei UI',11))
         self.root.configure(bg='#edf2f6')
         style=ttk.Style(self.root);style.theme_use('clam')
         style.configure('TFrame',background='#edf2f6');style.configure('TLabel',background='#edf2f6',foreground='#213f57')
         style.configure('TCheckbutton',background='#edf2f6');style.configure('TButton',padding=(10,7))
         style.configure('Go.TButton',background='#116d83',foreground='white')
-        body=ttk.Frame(self.root,padding=22);body.pack(fill='both',expand=True)
+        body=ttk.Frame(self.root,padding=16);body.pack(fill='both',expand=True)
         head=ttk.Frame(body);head.pack(fill='x')
         ttk.Label(head,text='关节角度控制',font=('Microsoft YaHei UI',22,'bold')).pack(side='left')
         ttk.Label(head,text='原HOME参考角度 · 六舵机 / 五通道').pack(side='right')
@@ -42,8 +46,8 @@ class AngleWindow:
         ttk.Label(bar,text='串口').pack(side='left',padx=(12,4))
         self.port_entry=ttk.Entry(bar,textvariable=self.port,width=9);self.port_entry.pack(side='left')
         self.connect_button=ttk.Button(bar,text='连接',style='Go.TButton',command=self.connect);self.connect_button.pack(side='left',padx=9)
-        self.disconnect_button=ttk.Button(bar,text='断开并释放端口',command=lambda:self.invoke(self.controller.disconnect));self.disconnect_button.pack(side='left')
-        self.stop_button=tk.Button(bar,text='停止  [空格 / Esc]',command=lambda:self.invoke(self.controller.stop),
+        self.disconnect_button=ttk.Button(bar,text='断开并释放端口',command=self.disconnect);self.disconnect_button.pack(side='left')
+        self.stop_button=tk.Button(bar,text='停止  [空格 / Esc]',command=self.stop,
             bg='#bf3532',fg='white',relief='flat',padx=20,pady=8,font=('Microsoft YaHei UI',12,'bold'))
         self.stop_button.pack(side='right')
         self.site_ready=tk.BooleanVar(value=False)
@@ -55,10 +59,15 @@ class AngleWindow:
         self.units.pack(side='left',padx=(6,18));self.units.bind('<<ComboboxSelected>>',self.change_unit)
         self.speed=tk.StringVar(value=f"{self.controller.config['motion']['speed_deg_s']:.6f}")
         self.acceleration=tk.StringVar(value=str(self.controller.config['motion']['acceleration_raw']))
-        ttk.Label(settings,text='速度 °/秒').pack(side='left');ttk.Entry(settings,textvariable=self.speed,width=10).pack(side='left',padx=(5,14))
+        ttk.Label(settings,text='关节速度上限 °/秒').pack(side='left');ttk.Entry(settings,textvariable=self.speed,width=10).pack(side='left',padx=(5,14))
         ttk.Label(settings,text='加速度原始值 1–20').pack(side='left');ttk.Entry(settings,textvariable=self.acceleration,width=6).pack(side='left',padx=5)
-        ttk.Label(settings,text='复位使用单独保存的低速参数',font=('Microsoft YaHei UI',10)).pack(side='right')
-        table=ttk.Frame(body);table.pack(fill='x')
+        ttk.Label(settings,text='非TCP mm/s；复位另用低速参数',font=('Microsoft YaHei UI',10)).pack(side='right')
+        self.notebook=ttk.Notebook(body);self.notebook.pack(fill='x')
+        joint_tab=ttk.Frame(self.notebook,padding=8)
+        self.tool_tab=ttk.Frame(self.notebook,padding=8)
+        self.notebook.add(joint_tab,text='关节角度 / tick')
+        self.notebook.add(self.tool_tab,text='工具坐标 / 固定TCP')
+        table=ttk.Frame(joint_tab);table.pack(fill='x')
         for col,label in enumerate(('关节','实际角度 °','实际 tick','目标输入','当前目标 °','软限位 °','')):
             ttk.Label(table,text=label,font=('Microsoft YaHei UI',10,'bold')).grid(row=0,column=col,sticky='w',padx=6,pady=(0,8))
         table.columnconfigure(3,weight=1);table.columnconfigure(5,weight=1)
@@ -77,14 +86,15 @@ class AngleWindow:
             button=ttk.Button(table,text='移动此关节',command=lambda a=axis:self.move_axis(a));button.grid(row=row,column=6,padx=6)
             self.axis_buttons.append(button)
         self.follower=tk.StringVar(value='肩部两舵机联动；夹爪为舵机角度，不是毫米开度。')
-        ttk.Label(body,textvariable=self.follower,font=('Microsoft YaHei UI',10)).pack(anchor='w',pady=(10,14))
-        actions=ttk.Frame(body);actions.pack(fill='x')
+        ttk.Label(joint_tab,textvariable=self.follower,font=('Microsoft YaHei UI',10)).pack(anchor='w',pady=(10,14))
+        actions=ttk.Frame(joint_tab);actions.pack(fill='x')
         self.pose_button=ttk.Button(actions,text='多关节同步移动',style='Go.TButton',command=self.move_pose);self.pose_button.pack(side='left')
         self.fill_button=ttk.Button(actions,text='填入当前位置',command=self.fill);self.fill_button.pack(side='left',padx=8)
         self.save_button=ttk.Button(actions,text='保存输入为安全姿态',command=self.save_safe);self.save_button.pack(side='left')
         self.reset_button=ttk.Button(actions,text='确认并低速复位',command=self.reset);self.reset_button.pack(side='right')
-        self.safe_text=tk.StringVar();ttk.Label(body,textvariable=self.safe_text,wraplength=1060,font=('Microsoft YaHei UI',10)).pack(anchor='w',pady=(12,5))
-        lower=ttk.Frame(body);lower.pack(fill='x',pady=(2,10))
+        self.build_tool_tab()
+        self.safe_text=tk.StringVar();ttk.Label(joint_tab,textvariable=self.safe_text,wraplength=1030,font=('Microsoft YaHei UI',10)).pack(anchor='w',pady=(12,5))
+        lower=ttk.Frame(joint_tab);lower.pack(fill='x',pady=(2,10))
         self.default_button=ttk.Button(lower,text='安全姿态设为原HOME',command=self.use_home);self.default_button.pack(side='left')
         self.error_kind=tk.StringVar(value='timeout')
         ttk.Label(lower,text='Mock异常').pack(side='left',padx=(20,5))
@@ -94,12 +104,152 @@ class AngleWindow:
         self.inject_button.pack(side='left',padx=6)
         self.state_text=tk.StringVar(value='未连接；没有后台串口读取。')
         ttk.Label(body,textvariable=self.state_text,font=('Microsoft YaHei UI',10)).pack(anchor='w',pady=(4,7))
-        self.log=tk.Text(body,height=6,wrap='word',relief='flat',bg='white',fg='#213f57',state='disabled')
+        self.log=tk.Text(body,height=4,wrap='word',relief='flat',bg='white',fg='#213f57',state='disabled')
         self.log.pack(fill='both',expand=True)
-        self.root.bind('<Escape>',lambda e:self.invoke(self.controller.stop))
-        self.root.bind('<space>',lambda e:self.invoke(self.controller.stop))
-        self.root.protocol('WM_DELETE_WINDOW',lambda:self.invoke(lambda:self.controller.disconnect(close_window=True)))
+        self.root.bind('<Escape>',self.stop)
+        self.root.bind('<space>',self.stop)
+        self.root.bind('<ButtonRelease-1>',self.release_tool,add='+')
+        self.root.bind('<FocusOut>',self.cancel_tool,add='+')
+        self.root.bind('<Unmap>',self.cancel_tool,add='+')
+        self.notebook.bind('<<NotebookTabChanged>>',self.tool_tab_changed)
+        # Stop keys must precede ttk class bindings (Space can otherwise invoke a button).
+        stop_tag='ToolStop'+str(id(self))
+        self.root.bind_class(stop_tag,'<Escape>',self.stop)
+        self.root.bind_class(stop_tag,'<space>',self.stop)
+        def bind_stop_first(widget):
+            widget.bindtags((stop_tag,)+widget.bindtags())
+            for child in widget.winfo_children():bind_stop_first(child)
+        bind_stop_first(self.root)
+        self.root.protocol('WM_DELETE_WINDOW',lambda:self.disconnect(close_window=True))
         self.poll()
+
+    def build_tool_tab(self):
+        tab=self.tool_tab
+        self.tool_description=tk.StringVar(value='TCP：原HOME开度两指尖参考中心，固定在夹爪本体；T开合不改变TCP。')
+        ttk.Label(tab,textvariable=self.tool_description,wraplength=1030).pack(anchor='w')
+        ttk.Label(tab,text='工具自身方向：+X 前 / +Y 左 / +Z 上；+T 张开（角度°，不是增加编码器tick）。').pack(anchor='w',pady=4)
+        self.tool_status=tk.StringVar()
+        ttk.Label(tab,textvariable=self.tool_status,wraplength=1030).pack(anchor='w',pady=4)
+        ttk.Label(tab,text='模拟尺寸仅供仿真；实机未标定，禁用XYZ。当前驱动使用有界位置目标。\nXYZ按住运动仅在Mock插值；T按住向合法端点运动，松开停止，不自动重发。',wraplength=1030).pack(anchor='w',pady=4)
+        row=ttk.Frame(tab);row.pack(fill='x',pady=6)
+        self.tool_inputs={}
+        for axis in ('X','Y','Z'):
+            ttk.Label(row,text='d'+axis.lower()+' mm').pack(side='left',padx=(0,4))
+            value=tk.StringVar(value='0');self.tool_inputs[axis]=value
+            ttk.Entry(row,textvariable=value,width=8).pack(side='left',padx=(0,12))
+        self.tool_preview_button=ttk.Button(row,text='预览增量',command=self.preview_tool);self.tool_preview_button.pack(side='left',padx=4)
+        self.tool_move_button=ttk.Button(row,text='执行增量',command=self.move_tool);self.tool_move_button.pack(side='left',padx=4)
+        row=ttk.Frame(tab);row.pack(fill='x',pady=6)
+        self.tool_gripper_delta=tk.StringVar(value='1')
+        ttk.Label(row,text='独立T增量 °（正数张开）').pack(side='left')
+        ttk.Entry(row,textvariable=self.tool_gripper_delta,width=8).pack(side='left',padx=8)
+        self.tool_gripper_button=ttk.Button(row,text='执行T增量',command=self.move_tool_gripper);self.tool_gripper_button.pack(side='left')
+        hold=ttk.Frame(tab);hold.pack(fill='x',pady=6)
+        self.tool_hold_buttons={}
+        for index,(axis,positive,negative) in enumerate((('X','前','后'),('Y','左','右'),('Z','上','下'),('T','张开','闭合'))):
+            for column,(direction,label) in enumerate(((1,positive),(-1,negative))):
+                button=ttk.Button(hold,text=f'按住 {axis}{"+" if direction>0 else "−"} {label}')
+                button.grid(row=column,column=index,padx=5,pady=3,sticky='ew')
+                button.bind('<ButtonPress-1>',lambda e,a=axis,d=direction:self.press_tool(a,d))
+                button.bind('<ButtonRelease-1>',self.release_tool)
+                button.bind('<Leave>',self.cancel_tool)
+                self.tool_hold_buttons[axis,direction]=button
+            hold.columnconfigure(index,weight=1)
+        self.tool_preview=tk.Text(tab,height=3,wrap='word',state='disabled',font=('Consolas',10))
+        self.tool_preview.pack(fill='x',pady=4)
+
+    @staticmethod
+    def finite_value(raw,label):
+        try:value=float(raw)
+        except (ValueError,TypeError):raise ValueError(label+'必须是数字。') from None
+        if not math.isfinite(value):raise ValueError(label+'必须是有限数值，不能是NaN或Infinity。')
+        return value
+
+    def tool_delta(self):
+        return [self.finite_value(self.tool_inputs[axis].get(),'d'+axis.lower()+' mm') for axis in ('X','Y','Z')]
+
+    def require_tool(self,axis='X'):
+        if (self.controller.phase!='ready' or self.controller.driver is None or self.controller.failure is not None
+                or self.controller.stop_pending or self.controller.closing or self.tool_held is not None):
+            raise RuntimeError('当前状态不允许工具运动；请先连接并等待停止完成。')
+        if axis!='T':
+            if self.controller.mode!='mock':raise RuntimeError('tool_geometry_unverified：实机未标定，XYZ禁用。')
+            info=self.controller.tool_info()
+            if not info['enabled']:raise RuntimeError(str(info['reason']))
+
+    def preview_tool(self):
+        self.tool_preview.configure(state='normal');self.tool_preview.delete('1.0','end');self.tool_preview.configure(state='disabled')
+        def action():
+            self.require_tool()
+            plan=self.controller.preview_tool(self.tool_delta())
+            self.tool_preview.configure(state='normal')
+            requested=', '.join(f'{v:.2f}' for v in plan['requested_position_mm'])
+            actual=', '.join(f'{v:.2f}' for v in plan['actual_position_mm'])
+            self.tool_preview.insert('1.0',
+                f'基座系目标位置 (mm)：{requested}\n'
+                f'量化后模拟位置 (mm)：{actual}\n'
+                f"位置误差：{plan['position_error_mm']:.3f} mm；仅预览，未发送动作。")
+            self.tool_preview.configure(state='disabled')
+            return plan
+        return self.invoke(action)
+
+    def watch_tool(self,future):
+        if future is not None:self.tool_futures.append(future)
+        return future
+
+    def move_tool(self):
+        def action():
+            self.require_tool()
+            return self.watch_tool(self.controller.move_tool(self.tool_delta(),**self.parameters()))
+        return self.invoke(action)
+
+    def move_tool_gripper(self):
+        def action():
+            self.require_tool('T')
+            delta=self.finite_value(self.tool_gripper_delta.get(),'T增量°')
+            return self.watch_tool(self.controller.move_gripper_tool(delta,**self.parameters()))
+        return self.invoke(action)
+
+    def press_tool(self,axis,direction):
+        if self.tool_pointer_down:return 'break'
+        self.tool_pointer_down=True
+        def action():
+            self.require_tool(axis)
+            parameters=self.parameters()
+            self.tool_held=(axis,direction)
+            try:return self.watch_tool(self.controller.tool_press(axis,direction,**parameters))
+            except Exception:
+                self.cancel_tool()
+                raise
+        self.invoke(action)
+        return 'break'
+
+    def cancel_tool(self,event=None):
+        if self.tool_held is None:return None
+        self.tool_held=None
+        def action():
+            try:return self.watch_tool(self.controller.tool_release())
+            except Exception:
+                self.controller.stop()
+                raise
+        return self.invoke(action)
+
+    def release_tool(self,event=None):
+        self.cancel_tool()
+        self.tool_pointer_down=False
+        return 'break'
+
+    def tool_tab_changed(self,event=None):
+        if self.notebook.select()!=str(self.tool_tab):self.cancel_tool()
+
+    def stop(self,event=None):
+        if self.tool_held is not None:self.cancel_tool()
+        else:self.invoke(self.controller.stop)
+        return 'break'
+
+    def disconnect(self,*,close_window=False):
+        self.cancel_tool()
+        return self.invoke(lambda:self.controller.disconnect(close_window=close_window))
 
     def invoke(self,callback):
         try:return callback()
@@ -136,7 +286,12 @@ class AngleWindow:
         except Exception as exc:
             self.unit.set(old);self.notice.set('单位未切换：'+str(exc))
 
-    def parameters(self):return dict(speed_deg_s=float(self.speed.get()),acceleration_raw=int(self.acceleration.get()))
+    def parameters(self):
+        speed=self.finite_value(self.speed.get(),'速度°/秒')
+        try:acceleration=int(self.acceleration.get())
+        except ValueError:raise ValueError('加速度原始值必须是1–20的整数。') from None
+        if not 1<=acceleration<=20:raise ValueError('加速度原始值必须是1–20的整数。')
+        return dict(speed_deg_s=speed,acceleration_raw=acceleration)
     def move_axis(self,axis):
         def action():
             raw=self.inputs[axis].get().strip()
@@ -181,6 +336,10 @@ class AngleWindow:
             if row['kind']=='closed':
                 self.controller.shutdown();self.root.destroy();return
         state=self.controller.check_health()
+        pending=self.tool_futures;self.tool_futures=[]
+        for future in pending:
+            if future.done():self.invoke(future.result)
+            else:self.tool_futures.append(future)
         failure=self.controller.failure
         if failure is not None:
             prefix='已断开；上次故障：' if self.controller.phase=='idle' and self.controller.driver is None else '操作失败；已禁止新目标。 '
@@ -198,6 +357,25 @@ class AngleWindow:
                 ('扭矩开启' if all(state.get('torques',[])) else '扭矩未全开')+
                 f"    {'Mock插值，非实机动力学' if self.controller.mode=='mock' else '真实dev9'}")
         phase=self.controller.phase;ready=phase=='ready' and failure is None and not self.controller.stop_pending
+        info=self.controller.tool_info()
+        reason=str(info['reason']) if not info['enabled'] else '可用'
+        if self.controller.mode=='hardware':reason='tool_geometry_unverified：实机未标定，XYZ禁用'
+        self.tool_description.set('TCP：原HOME开度两指尖参考中心，固定在夹爪本体；T开合不改变TCP。')
+        position=info.get('position_mm')
+        position_text=', '.join(f'{v:.2f}' for v in position) if position is not None else '无有效反馈'
+        pitch=info.get('pitch_deg')
+        pitch_text=f'{pitch:.2f}' if pitch is not None else '—'
+        self.tool_status.set(f"{'仿真' if self.controller.mode=='mock' else '实机'} · XYZ：{reason}；基座系位置 mm：{position_text}；模型俯仰 °：{pitch_text}")
+        tool_ready=ready and self.controller.driver is not None and not self.controller.closing and self.tool_held is None
+        xyz_ready=tool_ready and self.controller.mode=='mock' and info['enabled']
+        for button in (self.tool_preview_button,self.tool_move_button):button.configure(state='normal' if xyz_ready else 'disabled')
+        self.tool_gripper_button.configure(state='normal' if tool_ready else 'disabled')
+        for (axis,direction),button in self.tool_hold_buttons.items():
+            button.configure(state='normal' if (tool_ready if axis=='T' else xyz_ready) else 'disabled')
+        if self.tool_held is not None and (failure is not None or self.controller.stop_pending or self.controller.closing
+                or self.controller.driver is None or phase in ('idle','fault','disconnecting')
+                or (self.tool_held[0]!='T' and (self.controller.mode!='mock' or not info['enabled']))):
+            self.cancel_tool()
         for button in self.axis_buttons+[self.pose_button,self.reset_button,self.fill_button]:button.configure(state='normal' if ready else 'disabled')
         self.connect_button.configure(state='normal' if phase in ('idle','fault') and self.controller.driver is None else 'disabled')
         self.disconnect_button.configure(state='normal' if self.controller.driver is not None and not self.controller.closing else 'disabled')

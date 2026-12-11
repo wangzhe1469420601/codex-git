@@ -1,0 +1,72 @@
+{
+  "date": "2026-12-11",
+  "scope": "offline_tool_frame_implementation",
+  "tcp_reference_gripper_ticks": 2514,
+  "tcp_fixed_to_gripper_body": true,
+  "hardware_serial_opened": false,
+  "hardware_motion_executed": false,
+  "firmware_modified": false,
+  "active_application_restarted": false,
+  "hardware_xyz_available": false,
+  "hardware_xyz_reason": "tool_geometry_unverified",
+  "simulation_cases": 120,
+  "simulation_passed": 120,
+  "simulation_max_position_error_mm": 0.507627468545233,
+  "baseline_tests": {
+    "passed": 118,
+    "subtests_passed": 5
+  },
+  "tests": {
+    "passed": 216,
+    "subtests_passed": 27,
+    "command": "D:/arm-rebuild-20261129/.venv/Scripts/python.exe -B -m pytest tests -q --capture=sys -p no:cacheprovider --tb=short",
+    "elapsed_seconds": 3.75
+  },
+  "observed_failures": [
+    "New tool APIs absent before implementation (test-first)",
+    "Tool model integration used mock instead of simulation mode; corrected",
+    "Stop during fresh gripper status allowed call after cancellation; regression fixed",
+    "Hold target display stale, replanning cancellation misclassified, final mock shoulder pair unchecked; regressions fixed",
+    "Idle hardware cache age blocked explicit fresh T read; regression fixed",
+    "GUI preview test used old raw-plan fixture after readable summary change; fixture corrected",
+    "Initial worktree copy command selected a not-yet-created directory; corrected",
+    "CRLF files reported by whitespace check; original newline conventions preserved and cr-at-eol check used",
+    "Sub-resolution XYZ/rotation requests reported success without TCP movement; 10 failing numerical regressions fixed",
+    "Default GUI required 956 pixels within a 790-pixel window; failing layout regression fixed by relocating joint-only settings and fitting the initial window",
+    "Standalone patched Tk layout harness teardown raised TclError; actual GUI test lifecycle passes"
+  ],
+  "limitations": [
+    "Synthetic tool dimensions and installation only",
+    "TCP-only floor; no full-arm collision certification",
+    "Mock synchronized joint interpolation, no physical servo dynamics or measured TCP precision",
+    "Four spatial DOF; full orientation requests may be unreachable",
+    "Hardware XYZ remains unavailable pending measured model and execution validation"
+  ],
+  "validation_sources": {
+    "app/__init__.py": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "app/cli.py": "787d442c64263728c16c14471f25eaf8beca60a7371894a45b2c63322404b1b7",
+    "app/controller.py": "8a4b2ca93b5b3f59a10fb53990c1a98323a42d22e224776ed14b8798aaac6ad6",
+    "app/drivers.py": "360cc40b8c30cdde0e9eb1e204d6297b663e3dcc3aaab6be46636ba36d133db9",
+    "app/gui.py": "da7a3fe1df339b78e366b3df6106aa20447c23e03b5ef22acc87ed8e7004bc83",
+    "app/mock_driver.py": "c49ed1eba7ed8aed1202216851a502dc873defc3b5d40343fdf93c2bb2eb1204",
+    "app/model.py": "249b7eafbb4037fa97fc66eddcd57065365d68a5b2f2a03d84430c471940d613",
+    "app/tool_control.py": "112a6a4c26fd17d4af660454e92fcc4fc5676b58a17dc79c0e561cf0c322dfe1",
+    "app/tool_frame.py": "553c4b8f8a98877e0c6ee000d0e84bc5f73b55a6e3d82dc1c5bbd41de34d7820",
+    "config/arm.json": "2140f0f45309f58dff00b9fe42391de30dc89684b08b2dfa8d41dd0e8c570a74",
+    "config/tool_frame.json": "0734a916eaadac43661af342d7420a3a59402dea0e2f3a8d21336e9825b66f4b",
+    "config/tool_frame_simulation.json": "51c33b619640fc9d9f06ece9a03a1e2c343fc0963ab1f0e98b89a69758ee8401",
+    "tests/test_controller.py": "c5fdae04fe7a6d962caff8351b32b35a13deabd70d8c92e47d77e15a51b8c612",
+    "tests/test_gui.py": "73fb032847905f885f4cc3ef26279ae2ad59d409e44c6f6ef793d6b092fe6fa3",
+    "tests/test_hardware_driver.py": "c61f809949b4681c914cd223de325b2144db97825d21aa03549ab775e65921e0",
+    "tests/test_home_feedback.py": "da3a2fc3478c46188bf055c9244685dfc3a1ce05afbbc95896b11cad4ca70254",
+    "tests/test_mock_driver.py": "f373e67c43146dc86105b436cb1a3654b164b9acc0d453b875d4bc8dee67ea9a",
+    "tests/test_model.py": "7c115d68c7fdfd4b1576061e14a747b128144cff574554260a5f99224d609db3",
+    "tests/test_tool_cli.py": "6a7fdf09dd1bdfb9f6443625a34d377edc3c3ff7e6105f63e98df060e1b2b623",
+    "tests/test_tool_controller.py": "2c0e856719b4cb33392ae884edb24c9d7eb70da98aba6f86817aeff0c9fb753b",
+    "tests/test_tool_driver.py": "30f3ba97fb7a92198d252a8435c993ab535ea73476a12943e41759c84f371bae",
+    "tests/test_tool_frame.py": "619b6699e5cbef19fe1ab4fab1cbb6c36a1be98bbf3355d9a822c50350aaaf40",
+    "tests/test_tool_gui.py": "d688fd191d9bcaba1623f96fa3d2b505c50b68a9ea4317adb0ead75f09b3a4b2",
+    "tests/test_tool_mock.py": "0080e31866cd2d1c7b70014d1815d64aca5ef5e708087fee6d606e155f58d154",
+    "tools/validate_tool_simulation.py": "5fe13a1b18984c364538c573ef03aa83d382f7b11c54b0078656bd91cdc6342a"
+  }
+}

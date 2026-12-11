@@ -1,0 +1,25 @@
+{
+  "schema": "arm-tool-frame/1",
+  "synthetic": true,
+  "verified": false,
+  "tcp_definition": "Body-fixed fingertip reference midpoint at original HOME gripper 2514 ticks; T independent",
+  "geometry_mm": {"upper_a": 236.82, "upper_b": 30.0, "fore_a": 215.99, "fore_b": 0.0},
+  "tool_offset_mm": [100.0, 0.0, 0.0],
+  "installation_deg": {"yaw": 0.0, "pitch": 0.0, "roll": 180.0},
+  "angle_mapping": {
+    "base": {"scale_deg_per_tick": -0.087890625, "offset_deg": 180.0},
+    "shoulder": {"scale_deg_per_tick": 0.087890625, "offset_deg": -180.0},
+    "elbow": {"scale_deg_per_tick": 0.087890625, "offset_deg": -90.0},
+    "wrist": {"scale_deg_per_tick": 0.087890625, "offset_deg": 0.0}
+  },
+  "tcp_floor_z_mm": -1000.0,
+  "floor_constraint": "tcp_only",
+  "max_delta_mm": 100.0,
+  "max_rotation_deg": 15.0,
+  "max_sample_ticks": 4,
+  "min_axis_radius_mm": 2.0,
+  "min_elbow_sine": 0.02,
+  "position_tolerance_mm": 1.0,
+  "orientation_tolerance_deg": 0.3,
+  "evidence": "Synthetic numerical test fixture only; no measured TCP, mounting or collision evidence"
+}

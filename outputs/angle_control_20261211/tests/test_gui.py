@@ -3,6 +3,7 @@ import sys
 from pathlib import Path
 import tempfile
 import unittest
+import tkinter as tk
 from unittest.mock import patch
 
 sys.path.insert(0,str(Path(__file__).resolve().parents[1]))
@@ -11,15 +12,23 @@ from app.controller import AngleController
 from app.model import default_config,save_config,HOME_TICKS
 
 class GuiTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tk_root=tk.Tk();cls.tk_root.withdraw()
+        cls.addClassCleanup(cls.tk_root.destroy)
+
     def setUp(self):
         self.directory=tempfile.TemporaryDirectory();self.addCleanup(self.directory.cleanup)
         p=Path(self.directory.name)/'arm.json';save_config(p,default_config())
         self.calls=[]
         def forbidden(*args):self.calls.append(args);raise AssertionError('Hardware access forbidden')
         self.controller=AngleController(p,driver_factory=forbidden,log_directory=self.directory.name)
-        self.window=AngleWindow(p,controller=self.controller);self.window.root.withdraw()
+        root=tk.Toplevel(self.tk_root);root.withdraw()
+        with patch('app.gui.tk.Tk',return_value=root):
+            self.window=AngleWindow(p,controller=self.controller)
         self.addCleanup(self.finish)
     def finish(self):
+        for timer in self.tk_root.tk.call('after','info'):self.tk_root.after_cancel(timer)
         try:self.window.root.destroy()
         except Exception:pass
         self.controller.shutdown()
@@ -40,7 +49,7 @@ class GuiTests(unittest.TestCase):
         self.assertFalse(self.calls);self.assertIsNone(self.controller.driver)
     def test_close_disconnected_exits_without_port_access(self):
         self.window.root.after(20,lambda:self.controller.disconnect(close_window=True))
-        self.window.run();self.assertFalse(self.calls)
+        self.window.root.wait_window();self.assertFalse(self.calls)
 
     def test_structured_error_details_reach_notice_and_visible_log(self):
         error={'code':'home_goal_register_mismatch','message':'servo 12 goal 2100 differs from 2048'}

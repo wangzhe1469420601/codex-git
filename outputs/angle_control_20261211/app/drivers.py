@@ -289,6 +289,28 @@ class HardwareDriver:
         return self._run(lambda service: service.move_pose(targets, speed_ticks_s=speed_ticks_s,
                          acceleration_raw=acceleration_raw), token=token, cancelled=cancelled)
 
+    def read_tool_feedback(self, *, token=None, cancelled=None):
+        result=self._run(lambda service: {'status':'feedback','feedback':service.status()},
+                         token=token,cancelled=cancelled)
+        return result.get('feedback',self.snapshot())
+
+    def move_gripper_tool(self, target_tick, *, expected_tick, speed_ticks_s=40,
+                          acceleration_raw=2, token=None, cancelled=None):
+        self._parameters(speed_ticks_s, acceleration_raw)
+        self._target(5, target_tick)
+        def invoke(service):
+            fresh = service.status()
+            if self._cancelled(self._active_token, self._active_cancelled):
+                return {'status': 'cancelled_before_dispatch'}
+            if fresh['positions'][5] != expected_tick:
+                raise DriverError('tool_start_pose_changed', fresh)
+            method = service.open_gripper if target_tick < expected_tick else service.close_gripper
+            return method(target_tick, speed_ticks_s=speed_ticks_s, acceleration_raw=acceleration_raw)
+        return self._run(invoke, token=token, cancelled=cancelled)
+
+    def follow_tool_plan(self, *args, **kwargs):
+        raise DriverError('tool_geometry_unverified')
+
     def reset(self, safe_pose_config, confirmed=False, *, token=None, cancelled=None):
         if confirmed is not True:
             raise DriverError("reset_confirmation_required")

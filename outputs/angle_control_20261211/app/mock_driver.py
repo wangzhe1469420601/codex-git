@@ -94,6 +94,7 @@ class MockDriver:
             "reason": self._reason, "reached": self._reached,
             "state": "fault" if self._fault else ("manual" if self._active else ("ready" if self._connected else "disconnected")),
             "limits": copy.deepcopy(self.config["servo_limits"]),
+            "tool_stream_active": self._active is not None and self._active.get('tool_stream', False),
             "feedback_number": self._feedback_number,
         }
 
@@ -246,6 +247,101 @@ class MockDriver:
         self._motion_parameters(speed_ticks_s, acceleration_raw)
         self._check_ticks(targets_ticks, paired=True, axes=AXES)
         return self._move(targets_ticks, speed_ticks_s, acceleration_raw, "move_pose", token=token, cancelled=cancelled)
+
+    def move_gripper_tool(self, target_tick, *, expected_tick, speed_ticks_s, acceleration_raw,
+                          token=None, cancelled=None):
+        with self._lock:
+            if self._positions[5] != expected_tick:
+                raise ConfigError('tool_start_pose_changed')
+        return self.move_axis('gripper', target_tick, speed_ticks_s, acceleration_raw,
+                              token=token, cancelled=cancelled)
+
+    def follow_tool_plan(self, plan, *, speed_ticks_s, acceleration_raw,
+                         token=None, cancelled=None, continuation=None):
+        """Continuous mock interpolation through validated waypoints, no hardware.
+
+        One active operation and stop generation span the entire hold. Duration
+        respects the largest joint displacement/speed; dynamics and acceleration
+        are not physically simulated. A planner rejection ends the operation.
+        """
+        self._motion_parameters(speed_ticks_s, acceleration_raw)
+        samples = list(plan['samples_ticks'][1:])
+        for sample in samples:
+            self._check_ticks(sample, paired=False, axes=AXES)
+        if samples:
+            self._check_ticks(samples[-1], paired=True, axes=AXES)
+        with self._lock:
+            token = self._epoch if token is None else token
+            if self._cancelled(token, cancelled):
+                return dict(self._snapshot(), status='cancelled_before_dispatch')
+            if not self._connected or not self._feedback_valid or self._fault or self._active:
+                raise MockError('tool_stream_not_ready', self._snapshot())
+            if self._positions != list(plan['start_ticks']):
+                raise ConfigError('tool_start_pose_changed')
+            if not samples:
+                return dict(self._snapshot(), status='reached', samples_reached=[])
+            self._motion_id += 1
+            active_id = self._motion_id
+            self._stationary = False; self._reached = False; self._interrupted = False
+            self._stop_verified = False
+            wake = threading.Event()
+            self._active = dict(id=active_id, initial=self._positions.copy(),
+                                targets=self._positions.copy(), started=time.monotonic(), duration=0.,
+                                wake=wake, tool_stream=True)
+            self.motion_log.append(dict(op='tool_stream', speed_ticks_s=speed_ticks_s,
+                                        acceleration_raw=acceleration_raw, targets_ticks=list(plan['targets_ticks'])))
+            failure = self._pending_error; self._pending_error = None
+            if failure in ('timeout', 'disconnect', 'servo_error', 'stale'):
+                self._latch_error(failure)
+        visited = []
+        while True:
+            for target in samples:
+                with self._lock:
+                    if self._cancelled(token, cancelled) or self._active is None or self._active['id'] != active_id:
+                        return dict(self._snapshot(), status='interrupted', samples_reached=visited)
+                    self._targets = list(target)
+                    duration = max(.02, max(abs(a-b) for a,b in zip(target, self._positions))/speed_ticks_s)
+                    self._active.update(initial=self._positions.copy(), targets=list(target),
+                                        started=time.monotonic(), duration=duration)
+                while True:
+                    with self._lock:
+                        if self._cancelled(token, cancelled) or self._active is None or self._active['id'] != active_id:
+                            return dict(self._snapshot(), status='interrupted', samples_reached=visited)
+                        self._advance()
+                        if time.monotonic() - self._active['started'] >= duration:
+                            if failure == 'arrival_timeout':
+                                self._latch_error(failure)
+                            self._positions = list(target)
+                            visited.append(list(target))
+                            break
+                    wake.wait(.01)
+            with self._lock:
+                if self._cancelled(token, cancelled) or self._active is None:
+                    return dict(self._snapshot(), status='interrupted', samples_reached=visited)
+                if continuation is None:
+                    self._active = None; self._stationary = True; self._reached = True
+                    self._reason = 'mock_tool_arrived'
+                    return dict(self._snapshot(), status='reached', samples_reached=visited)
+                current = self._positions.copy()
+            # All of the next horizon is checked before exposing any new target.
+            try:
+                plan = continuation(current)
+            except Exception:
+                with self._lock:
+                    if self._cancelled(token, cancelled):
+                        return dict(self._snapshot(), status='interrupted', samples_reached=visited)
+                    if self._active is not None and self._active['id'] == active_id:
+                        self._freeze('tool_plan_rejected')
+                raise
+            samples = list(plan['samples_ticks'][1:])
+            if not samples or samples[-1] == current:
+                raise ConfigError('tool_stream_below_resolution')
+            for sample in samples:
+                self._check_ticks(sample, paired=False, axes=AXES)
+            self._check_ticks(samples[-1], paired=True, axes=AXES)
+            # Keep held-mode memory bounded; the live snapshots show current position.
+            if len(visited) > 256:
+                visited = visited[-256:]
 
     def reset(self, safe_pose_config, confirmed=False, *, token=None, cancelled=None):
         if confirmed is not True:

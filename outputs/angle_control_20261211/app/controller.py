@@ -13,6 +13,7 @@ import uuid
 from .model import (AXES, AXIS_INDEX, HOME_TICKS, TICKS_PER_DEGREE, ConfigError,
                     angle_to_tick, tick_to_angle, load_config, save_config,
                     speed_to_ticks, validate_pose, validate_acceleration, validate_safe_pose)
+from .tool_control import ToolControlMixin
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -32,7 +33,7 @@ def make_driver(mode, config):
         return HardwareDriver(config)
     raise ValueError('Unknown driver mode')
 
-class AngleController:
+class AngleController(ToolControlMixin):
     def __init__(self, config_path, *, driver_factory=make_driver, log_directory=None):
         self.config_path=Path(config_path)
         self.config=load_config(self.config_path)
@@ -85,6 +86,8 @@ class AngleController:
                 value['feedback_valid']=False;value['error']='invalid_angle_feedback: '+str(exc)
         value.update(controller_phase=self.phase,mode=self.mode,target_angles_deg=copy.deepcopy(self.target_angles),
                      controller_error=self.failure)
+        if value.get('tool_stream_active'):
+            value['target_angles_deg']={axis:tick_to_angle(self.config,axis,value['targets'][AXIS_INDEX[axis]]) for axis in AXES}
         return clean(value)
 
     def check_health(self):
