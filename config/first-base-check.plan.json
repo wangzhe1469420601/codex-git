@@ -1,0 +1,85 @@
+{
+  "schema": "arm-absolute-move-plan/1",
+  "mode": "plan",
+  "device_access": false,
+  "command": {
+    "op": "move_axis",
+    "axis": "base",
+    "target": 2073,
+    "speed": 22,
+    "acceleration": 1
+  },
+  "affected_indices": {
+    "0": 2073
+  },
+  "required_capability": "absolute_axis_motion",
+  "arrival_tolerance_ticks": 8,
+  "automatic_retry": false,
+  "automatic_recovery": false,
+  "home_command": false,
+  "execution_requirements": [
+    "--execute",
+    "--confirm-motion",
+    "--workspace-clear",
+    "--physical-stop-ready",
+    "--board-secured",
+    "--output"
+  ],
+  "hardware_acceptance": "pending",
+  "user_motion_approved": false,
+  "purpose": "Single loaded-board direction and stationary feedback check; not a solved hand-eye sample",
+  "firmware_expected": "2.0.0-rc.9-dev.10",
+  "expected_start_positions_ticks": [
+    2039,
+    2032,
+    2057,
+    2137,
+    2568,
+    2510
+  ],
+  "expected_ids": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    1
+  ],
+  "target_delta_ticks": 34,
+  "target_delta_deg": 2.98828125,
+  "normal_speed_deg_s": 1.93359375,
+  "acceleration_units": "servo raw register",
+  "requested_target_ticks": 2073,
+  "expected_drive_target_ticks": 2073,
+  "expected_static_compensation_ticks": 0,
+  "dynamic_terminal_correction": false,
+  "accepted_target_interval_ticks": [
+    2065,
+    2081
+  ],
+  "accepted_relative_position_interval_deg": [
+    2.28515625,
+    3.69140625
+  ],
+  "actual_path_hard_bound_guaranteed": false,
+  "return_to_start": false,
+  "gripper_motion": false,
+  "hold_caveat": {
+    "begin_or_end_may_write_current_position_hold": true,
+    "fallback_hold_speed_ticks_s": 80,
+    "fallback_hold_speed_deg_s": 7.03125,
+    "fallback_acceleration_raw": 5
+  },
+  "service_source": "D:\\arms\\outputs\\full_range_correction_20261211\\terminal_feedback_candidate\\client\\control\\service.py",
+  "service_source_sha256": "47f7c8e78a77384e1f220c9f9ec036d8c9fcd19366eb58ba5abcaf1b0f907764",
+  "execution_method": "UnifiedControlService.move_axis; do not use feedback_control.py or runner.execute",
+  "execution_readiness": "offline_wrapper_verified; awaiting_user_motion_confirmation",
+  "required_checks": [
+    "fresh hello/status and same firmware, healthy feedback, no lease or fault",
+    "before and after begin: base exactly 2039; if changed abort and replan",
+    "ordinary move_axis only: speed 22, acceleration 1, no host compensation argument, maximum_displacement_ticks 34",
+    "on ack verify requested and drive 2073, zero offset, mask1; mismatch ends session",
+    "failure always calls close/end once; no automatic recovery or motion retry",
+    "verify final six-axis feedback, stop state and lease release; close serial"
+  ]
+}
