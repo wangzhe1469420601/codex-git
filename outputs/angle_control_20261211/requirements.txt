@@ -1,0 +1,2 @@
+# Real serial mode only; Mock and GUI use the Python standard library.
+pyserial==3.5

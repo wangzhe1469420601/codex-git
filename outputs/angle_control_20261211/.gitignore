@@ -1,0 +1,7 @@
+__pycache__/
+.pytest_cache/
+runs/
+reports/*.zip
+reports/*.png
+.env
+.env.*

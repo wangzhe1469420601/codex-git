@@ -1,0 +1,76 @@
+{
+  "schema": "arm-angle-control/1",
+  "identity": {
+    "firmware": "2.0.0-rc.9-dev.9",
+    "home_hash": "636754105121faf1c892be1582907b2a5916fdef77d53ed8b554bb1dbf5cbb5b",
+    "ordinary_table_id": "all-axis-self-weight-20261210-v1",
+    "ordinary_table_hash": "f017097f8bc50e331c7140f6d992b4b1f2eb324bdbbcb73ce34e4a0214332e05",
+    "home_table_id": "home-self-weight-20261210-v2",
+    "home_table_hash": "fedc2427c537564b3628e76baeb49c36120a19031cdd014b6226d19bf0a384d1"
+  },
+  "servo_limits": [
+    [
+      0,
+      4095
+    ],
+    [
+      949,
+      3071
+    ],
+    [
+      1023,
+      3151
+    ],
+    [
+      512,
+      3097
+    ],
+    [
+      700,
+      3396
+    ],
+    [
+      2047,
+      3150
+    ]
+  ],
+  "axes": {
+    "base": {
+      "min_deg": -179.296875,
+      "max_deg": 180.615234375
+    },
+    "shoulder": {
+      "min_deg": -95.888671875,
+      "max_deg": 90.615234375
+    },
+    "elbow": {
+      "min_deg": -143.0859375,
+      "max_deg": 84.111328125
+    },
+    "wrist": {
+      "min_deg": -164.091796875,
+      "max_deg": 72.861328125
+    },
+    "gripper": {
+      "min_deg": -41.044921875,
+      "max_deg": 55.8984375
+    }
+  },
+  "motion": {
+    "speed_deg_s": 3.515625,
+    "acceleration_raw": 2
+  },
+  "safe_pose": {
+    "type": "board_home",
+    "targets_ticks": [
+      2040,
+      2040,
+      2049,
+      2140,
+      2567,
+      2514
+    ],
+    "speed_ticks_s": 40,
+    "acceleration_raw": 2
+  }
+}
