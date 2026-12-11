@@ -1,6 +1,6 @@
 """Validated board startup metadata; no device access and no motion planning."""
 import re
-from .kinematics import IDS, RANGE_FIRMWARE, RANGE_FIRMWARES, SUPPLY_FIRMWARE, JOINT_LIMITS_PROFILE, bounds_for_firmware
+from .kinematics import IDS, RANGE_FIRMWARE, RANGE_FIRMWARES, SUPPLY_FIRMWARE, POSE_FIRMWARE, JOINT_LIMITS_PROFILE, bounds_for_firmware
 
 FIRMWARE = 'roarm-servo-console-0.3.9'
 REAL_FEEDBACK_FIRMWARE = 'roarm-servo-console-0.3.10'
@@ -15,13 +15,13 @@ GROUP_POLICY = dict(hold_tolerance_ticks=8, group_near_ticks=24, group_progress_
 POLICY = 'voltage_cycle_full_target-v1'
 
 def metadata(reply):
-    if (reply.get('startup_home') is not True or reply.get('startup_home_policy') != POLICY
+    if (reply.get('startup_home') is not True or reply.get('startup_home_policy') != ('explicit_only_saved_pose-v1' if reply.get('build',reply.get('firmware'))==POSE_FIRMWARE else POLICY)
             or type(reply.get('startup_home_active')) is not bool
             or reply.get('startup_home_phase') not in {'waiting_power','checking_pose','verifying_hold_target',
-                'settling_hold','moving_to_saved_pose','complete','stopping','stopped','fault','emergency_released'}):
+                'settling_hold','waiting_confirmation','moving_to_saved_pose','complete','stopping','stopped','fault','emergency_released'}):
         raise ValueError('Invalid startup home capabilities or phase')
     build = reply.get('build', reply.get('firmware'))
-    if build == SUPPLY_FIRMWARE:
+    if build in (SUPPLY_FIRMWARE,POSE_FIRMWARE):
         power_diag = reply.get('startup_diagnostic') or {}
         if (reply.get('startup_supply_policy') != 'qualified_power_explicit_hold-v1'
                 or type(reply.get('startup_power_qualified')) is not bool
@@ -71,7 +71,7 @@ def metadata(reply):
     residuals = None
     if reply.get('feedback_valid') is True and all(type(measured.get(i)) is int for i in IDS):
         residuals = [measured[i]-goal for i,goal in zip(IDS,positions)]
-    return dict(supported=True,residuals=residuals,active=reply['startup_home_active'],phase=reply['startup_home_phase'],
+    return dict(supported=True,automatic_saved_home=build!=POSE_FIRMWARE,policy=reply['startup_home_policy'],residuals=residuals,active=reply['startup_home_active'],phase=reply['startup_home_phase'],
                 request_supported=build in RANGE_FIRMWARES,request_id=reply.get('saved_home_request_id'),
                 trigger=reply.get('startup_trigger','power_cycle'),previous_diagnostic=reply.get('previous_startup_diagnostic'),
                 profile=dict(profile),diagnostic=reply.get('startup_diagnostic'),failure=reply.get('startup_home_failure','none'),
@@ -153,7 +153,12 @@ def display_status(mode, board, reference, known):
     result['matches_reference']=reference.get('positions')==positions if reference else None
     match='与电脑端参考记录一致。' if result['matches_reference'] is True else (
           '与电脑端参考记录不同；下次上电使用下列板端目标。' if reference else '电脑端尚无参考记录。')
-    result['message']='板端目标已固化，断电保留；保存电脑端参考不会更新板端目标。'+match
+    if board.get('automatic_saved_home') is False:
+        match='与电脑端参考记录一致。' if result['matches_reference'] is True else (
+              '与电脑端参考记录不同。' if reference else '电脑端尚无参考记录。')
+        result['message']='等待显式当前位置保持接管；上电、重新连接及故障后均不自动 HOME。原板端保存姿态保留，仅在明确确认后回位。'+match
+    else:
+        result['message']='板端目标已固化，断电保留；保存电脑端参考不会更新板端目标。'+match
     if board.get('phase')=='fault' and board.get('stop_verified'):
         result['message'] += ' 本次回位未完成。'
         if board.get('stop_writes')==1:

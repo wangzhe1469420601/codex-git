@@ -4,7 +4,7 @@ import math
 import secrets
 import threading
 import time
-from .kinematics import IDS, LEADERS, MANUAL_PROFILE, bounds_for_firmware, ENVELOPE_FIRMWARE, ENVELOPE_FIRMWARES, SUPPLY_FIRMWARE
+from .kinematics import IDS, LEADERS, MANUAL_PROFILE, bounds_for_firmware, ENVELOPE_FIRMWARE, ENVELOPE_FIRMWARES, SUPPLY_FIRMWARE, POSE_FIRMWARE
 from . import startup_home
 
 FIRMWARE = "roarm-servo-console-0.3.3"
@@ -116,9 +116,8 @@ class FirmwareClient:
         self.manual_range_supported=False
         self.full_range_entry_supported=False
         self.manual_hold_recovery_supported=False
-        # No supported servo-console release currently implements an arbitrary
-        # synchronous pose command or a configurable acceleration contract.
-        # Never infer those capabilities from unrecognized advertisement fields.
+        # Admit synchronous poses only after exact-version metadata validation.
+        # Never infer capabilities from unrecognized advertisement fields.
         self.pose_control_supported=False
         self.pose_acceleration_supported=False
         self.pose_control_reason="Firmware has no verified synchronized absolute pose and acceleration interface"
@@ -134,9 +133,12 @@ class FirmwareClient:
     def _request(self,command,timeout=5,cancelled=None,**fields):
         allowed={510:set(),520:set(),521:{"confirm"},522:{"axis","delta","speed","expected","confirm"},523:set(),
                  530:{"axis","direction","speed","expected","confirm"},531:set(),532:set(),
-                 540:{"expected","confirm"},541:set(),542:{"expected","confirm"},545:set(),546:{"expected","confirm","request_id"}}
+                 540:{"expected","confirm"},541:set(),542:{"expected","confirm"},545:set(),546:{"expected","confirm","request_id"},
+                 550:{"targets","expected","speed","acceleration","confirm"},551:set(),552:set()}
         if command not in allowed or set(fields)!=allowed[command]:
             raise DeviceError("Command is outside this client's allowlist")
+        if command in (550,551,552) and not self.pose_control_supported:
+            raise DeviceError(self.pose_control_reason)
         if command == 545 and not self.startup_home_status:
             raise DeviceError('Verified startup home capabilities are required')
         if command == 546 and not (self.startup_home_status or {}).get('request_supported'):
@@ -154,7 +156,7 @@ class FirmwareClient:
         self._sequence=(self._sequence+1)%2147483648
         message=dict(T=command,req=self._sequence,**fields)
         compact = (self.build in startup_home.SNAPSHOT_FIRMWARES
-                   and command in (520,530,531,532,540,541) and timeout <= STOP_ACK_TIMEOUT)
+                   and command in (520,530,531,532,540,541,550,551,552) and timeout <= STOP_ACK_TIMEOUT)
         if compact:
             message['servo_rows_v1'] = True
         if command>=521:
@@ -191,7 +193,7 @@ class FirmwareClient:
                 raise DeviceError("Device rejected operation: "+str(reply.get("error","unknown")))
             if reply.get("T")!=command*10+1:
                 raise DeviceError("Unexpected error response")
-            if command in (530,531,532,540,541,542,545) and reply.get("token") == message["token"]:
+            if command in (530,531,532,540,541,542,545,550,551,552) and reply.get("token") == message["token"]:
                 raise DeviceError("Device reused a consumed command token")
             if compact:
                 rows = reply.get('servo_rows_v1')
@@ -223,6 +225,7 @@ class FirmwareClient:
 
     def handshake(self):
         self.build=None
+        self.pose_control_reason="Firmware has no verified synchronized absolute pose and acceleration interface"
         self.continuous_supported=False
         self.manual_range_supported=False
         self.full_range_entry_supported=False
@@ -273,10 +276,14 @@ class FirmwareClient:
             if not integer(reply.get('token'),1,4294967295):
                 raise DeviceError('Invalid startup stop command token')
             self._token=reply['token']
+        if reply["build"] == POSE_FIRMWARE:
+            self._validate_pose_metadata(reply)
+            self.pose_control_supported=True
+            self.pose_acceleration_supported=True
+            self.pose_control_reason=""
         self.build=reply["build"]
-        self.automatic_saved_home=self.build in startup_home.FIRMWARES
-        self.startup_home_policy=(reply.get('startup_home_policy')
-                                  if self.automatic_saved_home else 'no_saved_home')
+        self.automatic_saved_home=self.build in startup_home.FIRMWARES and self.build != POSE_FIRMWARE
+        self.startup_home_policy=reply.get('startup_home_policy','no_saved_home')
         return {"build":self.build,"protocol":2,"max_step_ticks":10,"max_from_start_ticks":32,
                 "continuous_supported":self.continuous_supported,
                 "manual_range_supported":self.manual_range_supported,
@@ -286,9 +293,25 @@ class FirmwareClient:
                 "automatic_saved_home":self.automatic_saved_home,
                 "startup_home_policy":self.startup_home_policy}
 
+    def _validate_pose_metadata(self, reply):
+        if (reply.get('pose_control_supported') is not True
+                or reply.get('pose_acceleration_supported') is not True
+                or reply.get('pose_control_policy') != 'sync_absolute_targets-v1'
+                or not integer(reply.get('pose_watchdog_ms'),500,500)
+                or not integer(reply.get('pose_tolerance_ticks'),8,8)
+                or reply.get('automatic_saved_home') is not False
+                or reply.get('startup_home_policy') != 'explicit_only_saved_pose-v1'
+                or type(reply.get('pose_active')) is not bool
+                or type(reply.get('pose_stop_verified')) is not bool
+                or not isinstance(reply.get('pose_reason'),str)
+                or len(reply['pose_reason']) > 128):
+            raise DeviceError('Invalid synchronized pose and explicit reset capability')
+
     def _feedback(self,reply):
         self._token = None
         self.snapshot = None
+        if self.build == POSE_FIRMWARE:
+            self._validate_pose_metadata(reply)
         if self.full_range_entry_supported and reply.get('manual_entry_policy')!='explicit_full_range-v1':
             raise DeviceError('Invalid full range manual entry policy')
         if self.full_range_entry_supported:
@@ -644,21 +667,78 @@ class FirmwareClient:
         return result
 
     def move_pose(self, targets, speed, acceleration, cancelled, progress):
-        """Admit only a verified native synchronous-pose protocol.
-
-        Current servo-console releases provide single-axis T522/T530 and the
-        immutable saved-home T546. None can execute arbitrary six-target poses
-        with requested acceleration. Reject before *any* query or mutation;
-        sequential steps, saved HOME and continuous movement are not substitutes.
-        Mock pose execution belongs to the control service, not the serial link.
-        """
+        """One native synchronized pose, bounded lease, measured stop, no retry."""
         if cancelled():
             raise ContinuousCancelled("Pose operation cancelled before serial access")
         if self.closed or self.build not in SUPPORTED_FIRMWARE:
             raise DeviceError("A live capability handshake is required for pose control")
-        # There is intentionally no wire implementation until a versioned board
-        # implementation and its protocol tests can establish these guarantees.
-        raise DeviceError(self.pose_control_reason)
+        if not self.pose_control_supported or self.build != POSE_FIRMWARE:
+            raise DeviceError(self.pose_control_reason)
+        if (not isinstance(targets,dict) or set(targets)!={str(i) for i in IDS}
+                or any(type(k) is not str or not integer(v,*bounds_for_firmware(self.build)[int(k)])
+                       for k,v in targets.items())
+                or not integer(speed,20,100) or not integer(acceleration,1,10)):
+            raise DeviceError('Pose target or motion settings exceed soft limits')
+        targets={int(k):v for k,v in targets.items()}
+        if abs(targets[12]+targets[13]-4096)>24:
+            raise DeviceError('Pose shoulder pair exceeds the existing alignment limit')
+        current=self.refresh(timeout=CONTINUOUS_TIMEOUT)
+        assert_ready(current);assert_fresh(current);assert_manual_pose(current)
+        if not self.manual_range_confirmed or not current.get('manual_range_enabled'):
+            raise DeviceError('Pose requires explicitly confirmed full-range control')
+        for motor in current['servos']:
+            low,high=manual_bounds(motor,self.build)
+            if not low<=targets[motor['id']]<=high:
+                raise DeviceError('Pose target exceeds EEPROM and soft limit intersection')
+        expected={m['id']:m['position_ticks'] for m in current['servos']}
+        span=max(abs(targets[i]-expected[i]) for i in IDS)
+        deadline=time.monotonic()+span/speed+12
+        submitted=False;stop_attempted=False
+        writes_before=self.command_counts.get("550",0)
+        try:
+            if cancelled():
+                raise ContinuousCancelled('Pose cancelled immediately before command write')
+            submitted=True
+            current=self._feedback(self._request(550,timeout=SNAPSHOT_START_ACK_TIMEOUT,
+                cancelled=cancelled,targets=[targets[i] for i in IDS],expected=[expected[i] for i in IDS],
+                speed=speed,acceleration=acceleration,confirm='workspace_clear'))
+            progress(current)
+            while current.get('pose_active'):
+                if cancelled():
+                    stop_attempted=True
+                    current=self._feedback(self._request(552,timeout=STOP_ACK_TIMEOUT))
+                    progress(current)
+                    if current.get('pose_active') or current.get('pose_stop_verified') is not True:
+                        raise DeviceError('Pose stop was not verified')
+                    assert_ready(current)
+                    raise ContinuousCancelled('Pose cancelled; measured stop verified and torque preserved')
+                if time.monotonic()>=deadline:
+                    raise DeviceError('Pose feedback deadline exceeded; no retry')
+                time.sleep(.08)
+                current=self._feedback(self._request(551,timeout=CONTINUOUS_TIMEOUT))
+                progress(current)
+                if current['state']=='fault':
+                    raise DeviceError('Pose fault: '+str(current.get('pose_reason',current.get('reason'))))
+            assert_ready(current)
+            if current.get('pose_reason')!='pose_arrived':
+                raise DeviceError('Pose ended without verified arrival')
+            for motor in current['servos']:
+                if motor['goal_ticks']!=targets[motor['id']] or abs(motor['position_ticks']-targets[motor['id']])>8:
+                    raise DeviceError('Pose final goal identity or arrival check failed')
+            return current
+        except Exception:
+            if submitted and self.command_counts.get("550",0)>writes_before and not stop_attempted:
+                stop_attempted=True
+                try:
+                    # A lost mutation acknowledgement consumes the token. One read
+                    # may recover it solely for one measured stop; no target retry.
+                    if self._token is None:
+                        self.refresh(timeout=CONTINUOUS_TIMEOUT)
+                    stopped=self._feedback(self._request(552,timeout=STOP_ACK_TIMEOUT))
+                    progress(stopped)
+                except Exception:
+                    self._token=None;self.snapshot=None
+            raise
 
     def move(self,axis,delta,speed,expected,cancelled,progress):
         if not (integer(axis,0,4) and integer(delta,-10,10) and delta and integer(speed,20,100) and integer(expected,0,4095)):
