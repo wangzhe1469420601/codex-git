@@ -1,0 +1,27 @@
+{
+  "authorization_message": 840,
+  "board_present": false,
+  "robot_io": false,
+  "attempt_count": 1,
+  "camera_output": "D:\\arms\\outputs\\c_c1_static_capture_20261213\\capture-827-01",
+  "command": [
+    "D:/orbbec-gemini2/.venv/Scripts/python.exe",
+    "-B",
+    "-X",
+    "utf8",
+    "-m",
+    "handeye",
+    "camera",
+    "D:\\arms\\outputs\\c_c1_static_capture_20261213\\capture-827-01",
+    "--frames",
+    "30",
+    "--serial",
+    "AY6M86300C8"
+  ],
+  "pid": 42312,
+  "exit_code": 0,
+  "timed_out": false,
+  "started_at": "2026-12-13T01:14:09.554560+08:00",
+  "ended_at": "2026-12-13T01:14:19.908108+08:00",
+  "process_exited": true
+}
