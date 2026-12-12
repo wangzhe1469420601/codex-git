@@ -1,0 +1,85 @@
+{
+  "schema": "power-return-acceptance/1",
+  "date": "2026-12-12T07:24:38.578796+00:00",
+  "home_feedback_accepted": true,
+  "acceptance_scope": "Controller feedback, requested HOME residual, actual goal-register readback and stationary torque hold; not independent geometric accuracy",
+  "physical_tool_motion_accepted": false,
+  "actual_encoder_mapping_complete": false,
+  "firmware": "2.0.0-rc.9-dev.14",
+  "fresh_observation_count": 6,
+  "positions_ticks": [
+    2037,
+    2041,
+    2048,
+    2146,
+    2568,
+    2510
+  ],
+  "saved_home_ticks": [
+    2040,
+    2040,
+    2049,
+    2140,
+    2567,
+    2514
+  ],
+  "requested_residual_ticks": [
+    -3,
+    1,
+    -1,
+    6,
+    1,
+    -4
+  ],
+  "goal_registers": [
+    2040,
+    2026,
+    2063,
+    2140,
+    2567,
+    2514
+  ],
+  "goal_residual_ticks": [
+    -3,
+    15,
+    -15,
+    6,
+    1,
+    -4
+  ],
+  "startup_attempts": 1,
+  "home_trim_count": 1,
+  "home_trim_offsets_ticks": [
+    0,
+    -14,
+    14,
+    0,
+    0,
+    0
+  ],
+  "torque_on": true,
+  "fault_active": false,
+  "host_motion_commands": 0,
+  "host_recovery_commands": 0,
+  "serial_closed": true,
+  "nominal_partial_angles_deg": {
+    "base": 0.966796875,
+    "shoulder": -0.615234375,
+    "elbow": 8.61328125,
+    "wrist": null
+  },
+  "current_tcp": null,
+  "sources": [
+    {
+      "path": "reports\\power-return-001.json",
+      "sha256": "dbf4ed4d7370f67d503fab94c196866c11c13703f477319bbf5b41fdb79a0e0b"
+    },
+    {
+      "path": "reports\\power-return-goals-001.json",
+      "sha256": "fc43a4774e8ace6defb3c588712f34020bf3446878e9f4e7eb4e857695201e2c"
+    }
+  ],
+  "analysis_notes": [
+    "Initial ad-hoc parsing expected goal_position in compact current_raw samples and raised KeyError. Raw observations were retained. Read-only safety.motion_precision supplied actual goal registers; no raw-byte inference used."
+  ]
+}
