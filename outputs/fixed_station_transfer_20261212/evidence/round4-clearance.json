@@ -1,0 +1,1055 @@
+{
+  "schema": "fixed-station-clearance-revision/1",
+  "baseline": {
+    "physical_verified": false,
+    "scene": {
+      "provenance": "synthetic dimensions for offline checks",
+      "support_centers_B_mm": {
+        "A": [
+          310,
+          -65,
+          -95
+        ],
+        "B": [
+          310,
+          65,
+          -95
+        ]
+      },
+      "initial_axis_reference_B_mm": [
+        290,
+        0,
+        55
+      ],
+      "tcp_to_bottle_contact_mm": [
+        12,
+        0,
+        0
+      ],
+      "bottle_height_mm": 96,
+      "bottle_base_diameter_mm": 44,
+      "max_diameter_in_jaw_sweep_mm": 48,
+      "grip_height_mm": 45,
+      "holder_seat_diameter_mm": 54,
+      "holder_entry_diameter_mm": 60,
+      "holder_outer_diameter_mm": 72,
+      "holder_rim_above_support_mm": 12,
+      "open_jaw_width_mm": 65,
+      "fingers_down_from_grip_mm": 14,
+      "open_fingers_projected_half_width_mm": 48,
+      "tool_and_cable_down_from_grip_mm": 30,
+      "tool_and_cable_up_from_grip_mm": 30,
+      "tool_and_load_projected_corridor_half_width_mm": 48,
+      "transfer_lift_mm": 50,
+      "open_depart_extra_mm": 4,
+      "corridor_half_width_mm": 85,
+      "corridor_obstacle_top_above_support_mm": 18,
+      "corridor_overhead_above_support_mm": 175,
+      "vertical_allowance_mm": 4,
+      "lateral_allowance_mm": 5,
+      "insertion_radial_error_mm": 3
+    },
+    "centered_bottle": {
+      "nominal_mm": {
+        "open_jaw_side": 3.5,
+        "finger_over_holder_rim": 15,
+        "holder_entry_radial": 5.0,
+        "holder_seat_radial": 2.0,
+        "open_fingers_to_neighbor_holder": 41.0,
+        "loaded_cross_corridor": 32,
+        "loaded_above_obstacles": 28,
+        "loaded_below_overhead": 25,
+        "wrist_and_cable_above_support": 11,
+        "empty_below_overhead": 23,
+        "empty_depart_above_bottle": 4
+      },
+      "minimum_nominal_mm": 2.0,
+      "minimum_nominal_check": "holder_seat_radial",
+      "nominal_rejections": [],
+      "additional_error_status": "applied",
+      "adjusted_checks": {
+        "open_jaw_side": {
+          "sampled_residual_mm": -0.3869489494152174,
+          "bounded_residual_mm": -0.38694895041516375
+        },
+        "holder_entry_radial": {
+          "sampled_residual_mm": -1.5160467405917952,
+          "bounded_residual_mm": -1.830828448733385
+        },
+        "holder_seat_radial": {
+          "sampled_residual_mm": -4.516046740591795,
+          "bounded_residual_mm": -4.830828448733385
+        }
+      },
+      "pending_checks": [
+        "empty_below_overhead",
+        "empty_depart_above_bottle",
+        "finger_over_holder_rim",
+        "loaded_above_obstacles",
+        "loaded_below_overhead",
+        "loaded_cross_corridor",
+        "open_fingers_to_neighbor_holder",
+        "wrist_and_cable_above_support"
+      ],
+      "minimum_adjusted_mm": -4.830828448733385,
+      "adjusted_rejections": [
+        "open_jaw_side",
+        "holder_entry_radial",
+        "holder_seat_radial"
+      ],
+      "additional_error": {
+        "schema": "fixed-station-additional-error/1",
+        "source": "Group B 7afaba3 assess(), synthetic scene and unchanged paired \u00b18 tick box",
+        "model_profile_sha256": "37b7fd289968360d9864a67a236bfa6eba5befc3877b3dca35c5c0b1dbe7b8af",
+        "scene_fingerprint": "8bafd018608cc9001b63362ef1bac9b08e06b1976bd3b9ba2531dca18bb838af",
+        "checks": {
+          "open_jaw_side": {
+            "sampled_max_mm": 3.8869489494152174,
+            "upper_bound_mm": 3.8869489504151638,
+            "sample_witness": {
+              "direction": "A_to_B",
+              "phase": "descend_open",
+              "index": 10,
+              "mm": 3.8869489494152174,
+              "residual_ticks": [
+                8,
+                0,
+                0,
+                -8,
+                8,
+                0
+              ],
+              "tcp_delta_mm": [
+                1.7059067295751902,
+                -4.204268997843556,
+                0.7022507062463887
+              ],
+              "jaw_signed_mm": -3.8869489494152174,
+              "seat_delta_mm": [
+                1.6751573180629862,
+                -4.348284080449602,
+                0.7022507062463887
+              ]
+            },
+            "upper_at": {
+              "direction": "A_to_B",
+              "phase": "descend_open",
+              "index": 13
+            }
+          },
+          "holder_entry_radial": {
+            "sampled_max_mm": 6.516046740591795,
+            "upper_bound_mm": 6.830828448733385,
+            "sample_witness": {
+              "direction": "A_to_B",
+              "phase": "lower_loaded",
+              "index": 10,
+              "mm": 6.516046740591795,
+              "residual_ticks": [
+                8,
+                8,
+                -8,
+                8,
+                8,
+                0
+              ],
+              "tcp_delta_mm": [
+                -2.7658270034680754,
+                -4.365018891541865,
+                -6.743292807952351
+              ],
+              "jaw_signed_mm": -3.886948949415178,
+              "seat_delta_mm": [
+                -4.368440279172489,
+                -4.834831398599164,
+                -7.154486789724402
+              ]
+            },
+            "upper_at": {
+              "direction": "A_to_B",
+              "phase": "lower_loaded",
+              "index": 10
+            }
+          },
+          "holder_seat_radial": {
+            "sampled_max_mm": 6.516046740591795,
+            "upper_bound_mm": 6.830828448733385,
+            "sample_witness": {
+              "direction": "A_to_B",
+              "phase": "lower_loaded",
+              "index": 10,
+              "mm": 6.516046740591795,
+              "residual_ticks": [
+                8,
+                8,
+                -8,
+                8,
+                8,
+                0
+              ],
+              "tcp_delta_mm": [
+                -2.7658270034680754,
+                -4.365018891541865,
+                -6.743292807952351
+              ],
+              "jaw_signed_mm": -3.886948949415178,
+              "seat_delta_mm": [
+                -4.368440279172489,
+                -4.834831398599164,
+                -7.154486789724402
+              ]
+            },
+            "upper_at": {
+              "direction": "A_to_B",
+              "phase": "lower_loaded",
+              "index": 10
+            }
+          }
+        }
+      },
+      "minimum_adjusted_check": "holder_seat_radial"
+    },
+    "loose_bottle": {
+      "nominal_mm": {
+        "open_jaw_side": 3.5,
+        "finger_over_holder_rim": 15,
+        "holder_entry_radial": 5.0,
+        "holder_seat_radial": 2.0,
+        "open_fingers_to_neighbor_holder": 41.0,
+        "loaded_cross_corridor": 32,
+        "loaded_above_obstacles": 28,
+        "loaded_below_overhead": 25,
+        "wrist_and_cable_above_support": 11,
+        "empty_below_overhead": 23,
+        "empty_depart_above_bottle": 4
+      },
+      "minimum_nominal_mm": 2.0,
+      "minimum_nominal_check": "holder_seat_radial",
+      "nominal_rejections": [],
+      "additional_error_status": "applied",
+      "adjusted_checks": {
+        "open_jaw_side": {
+          "sampled_residual_mm": -4.337675277706554,
+          "bounded_residual_mm": -7.217777399148549
+        },
+        "holder_entry_radial": {
+          "sampled_residual_mm": -1.5160467405917952,
+          "bounded_residual_mm": -1.830828448733385
+        },
+        "holder_seat_radial": {
+          "sampled_residual_mm": -4.516046740591795,
+          "bounded_residual_mm": -4.830828448733385
+        }
+      },
+      "pending_checks": [
+        "empty_below_overhead",
+        "empty_depart_above_bottle",
+        "finger_over_holder_rim",
+        "loaded_above_obstacles",
+        "loaded_below_overhead",
+        "loaded_cross_corridor",
+        "open_fingers_to_neighbor_holder",
+        "wrist_and_cable_above_support"
+      ],
+      "minimum_adjusted_mm": -7.217777399148549,
+      "adjusted_rejections": [
+        "open_jaw_side",
+        "holder_entry_radial",
+        "holder_seat_radial"
+      ],
+      "additional_error": {
+        "schema": "fixed-station-additional-error/1",
+        "source": "Group B 7afaba3 plus independent placement/open residuals for a loose bottle",
+        "model_profile_sha256": "37b7fd289968360d9864a67a236bfa6eba5befc3877b3dca35c5c0b1dbe7b8af",
+        "scene_fingerprint": "8bafd018608cc9001b63362ef1bac9b08e06b1976bd3b9ba2531dca18bb838af",
+        "checks": {
+          "open_jaw_side": {
+            "sampled_max_mm": 7.837675277706554,
+            "upper_bound_mm": 10.717777399148549,
+            "witness": {
+              "mm": 7.837675277706554,
+              "place_direction": "B_to_A",
+              "open_direction": "A_to_B",
+              "open_phase": "descend_open",
+              "place_ticks": [
+                -8,
+                0,
+                0,
+                -8,
+                8,
+                0
+              ],
+              "open_ticks": [
+                8,
+                0,
+                0,
+                -8,
+                8,
+                0
+              ],
+              "bottle_center_shift_mm": [
+                3.344079952618756,
+                3.309657947165533
+              ],
+              "bottle_bottom_above_support_mm": 0.41494555800002786
+            }
+          },
+          "holder_entry_radial": {
+            "sampled_max_mm": 6.516046740591795,
+            "upper_bound_mm": 6.830828448733385,
+            "sample_witness": {
+              "direction": "A_to_B",
+              "phase": "lower_loaded",
+              "index": 10,
+              "mm": 6.516046740591795,
+              "residual_ticks": [
+                8,
+                8,
+                -8,
+                8,
+                8,
+                0
+              ],
+              "tcp_delta_mm": [
+                -2.7658270034680754,
+                -4.365018891541865,
+                -6.743292807952351
+              ],
+              "jaw_signed_mm": -3.886948949415178,
+              "seat_delta_mm": [
+                -4.368440279172489,
+                -4.834831398599164,
+                -7.154486789724402
+              ]
+            },
+            "upper_at": {
+              "direction": "A_to_B",
+              "phase": "lower_loaded",
+              "index": 10
+            }
+          },
+          "holder_seat_radial": {
+            "sampled_max_mm": 6.516046740591795,
+            "upper_bound_mm": 6.830828448733385,
+            "sample_witness": {
+              "direction": "A_to_B",
+              "phase": "lower_loaded",
+              "index": 10,
+              "mm": 6.516046740591795,
+              "residual_ticks": [
+                8,
+                8,
+                -8,
+                8,
+                8,
+                0
+              ],
+              "tcp_delta_mm": [
+                -2.7658270034680754,
+                -4.365018891541865,
+                -6.743292807952351
+              ],
+              "jaw_signed_mm": -3.886948949415178,
+              "seat_delta_mm": [
+                -4.368440279172489,
+                -4.834831398599164,
+                -7.154486789724402
+              ]
+            },
+            "upper_at": {
+              "direction": "A_to_B",
+              "phase": "lower_loaded",
+              "index": 10
+            }
+          }
+        }
+      },
+      "minimum_adjusted_check": "open_jaw_side"
+    },
+    "segments": 18,
+    "samples": 242,
+    "perturbations_per_sample": 81,
+    "residual_limit_ticks": 8,
+    "max_sample_spacing_mm": 5,
+    "vertical_open_approach_mm": 73,
+    "segments_by_direction": {
+      "A_to_B": {
+        "approach_open": {
+          "samples": 17,
+          "max_analytic_mm": {
+            "jaw_lateral": 3.886948950415155,
+            "seat_radial": 5.913493226325735,
+            "tcp_z": 8.058888542622208
+          }
+        },
+        "descend_open": {
+          "samples": 16,
+          "max_analytic_mm": {
+            "jaw_lateral": 3.8869489504151638,
+            "seat_radial": 6.830828448733383,
+            "tcp_z": 8.058888542622208
+          }
+        },
+        "lift_loaded": {
+          "samples": 11,
+          "max_analytic_mm": {
+            "jaw_lateral": 3.8869489504151638,
+            "seat_radial": 6.830828448733383,
+            "tcp_z": 7.764720891537902
+          }
+        },
+        "transfer_loaded": {
+          "samples": 27,
+          "max_analytic_mm": {
+            "jaw_lateral": 3.8869489504151566,
+            "seat_radial": 6.224126495319298,
+            "tcp_z": 7.764720891537903
+          }
+        },
+        "lower_loaded": {
+          "samples": 11,
+          "max_analytic_mm": {
+            "jaw_lateral": 3.8869489504151638,
+            "seat_radial": 6.830828448733385,
+            "tcp_z": 7.764720891537903
+          }
+        },
+        "retreat_open": {
+          "samples": 16,
+          "max_analytic_mm": {
+            "jaw_lateral": 3.8869489504151638,
+            "seat_radial": 6.830828448733385,
+            "tcp_z": 8.058888542622206
+          }
+        },
+        "return_open": {
+          "samples": 17,
+          "max_analytic_mm": {
+            "jaw_lateral": 3.886948950415154,
+            "seat_radial": 5.913493226325734,
+            "tcp_z": 8.058888542622206
+          }
+        },
+        "retry_rise_10mm": {
+          "samples": 3,
+          "max_analytic_mm": {
+            "jaw_lateral": 3.886948950415163,
+            "seat_radial": 6.830828448733383,
+            "tcp_z": 7.266923378197693
+          }
+        },
+        "retry_descend_open": {
+          "samples": 3,
+          "max_analytic_mm": {
+            "jaw_lateral": 3.886948950415163,
+            "seat_radial": 6.830828448733383,
+            "tcp_z": 7.266923378197693
+          }
+        }
+      },
+      "B_to_A": {
+        "approach_open": {
+          "samples": 17,
+          "max_analytic_mm": {
+            "jaw_lateral": 3.886948950415154,
+            "seat_radial": 5.913493226325734,
+            "tcp_z": 8.058888542622206
+          }
+        },
+        "descend_open": {
+          "samples": 16,
+          "max_analytic_mm": {
+            "jaw_lateral": 3.8869489504151638,
+            "seat_radial": 6.830828448733385,
+            "tcp_z": 8.058888542622206
+          }
+        },
+        "lift_loaded": {
+          "samples": 11,
+          "max_analytic_mm": {
+            "jaw_lateral": 3.8869489504151638,
+            "seat_radial": 6.830828448733385,
+            "tcp_z": 7.764720891537903
+          }
+        },
+        "transfer_loaded": {
+          "samples": 27,
+          "max_analytic_mm": {
+            "jaw_lateral": 3.8869489504151566,
+            "seat_radial": 6.224126495319298,
+            "tcp_z": 7.764720891537903
+          }
+        },
+        "lower_loaded": {
+          "samples": 11,
+          "max_analytic_mm": {
+            "jaw_lateral": 3.8869489504151638,
+            "seat_radial": 6.830828448733383,
+            "tcp_z": 7.764720891537902
+          }
+        },
+        "retreat_open": {
+          "samples": 16,
+          "max_analytic_mm": {
+            "jaw_lateral": 3.8869489504151638,
+            "seat_radial": 6.830828448733383,
+            "tcp_z": 8.058888542622208
+          }
+        },
+        "return_open": {
+          "samples": 17,
+          "max_analytic_mm": {
+            "jaw_lateral": 3.886948950415155,
+            "seat_radial": 5.913493226325735,
+            "tcp_z": 8.058888542622208
+          }
+        },
+        "retry_rise_10mm": {
+          "samples": 3,
+          "max_analytic_mm": {
+            "jaw_lateral": 3.8869489504151638,
+            "seat_radial": 6.830828448733385,
+            "tcp_z": 7.266923378197699
+          }
+        },
+        "retry_descend_open": {
+          "samples": 3,
+          "max_analytic_mm": {
+            "jaw_lateral": 3.8869489504151638,
+            "seat_radial": 6.830828448733385,
+            "tcp_z": 7.266923378197699
+          }
+        }
+      }
+    },
+    "design_boundaries": {
+      "max_additional_recenter_error_mm_exclusive": -0.38694895041516375,
+      "loose_min_open_width_witness_mm_exclusive": 73.6753505554131,
+      "loose_sufficient_open_width_bound_mm_exclusive": 79.43555479829709,
+      "min_seat_diameter_mm_exclusive": 63.66165689746677
+    }
+  },
+  "revised": {
+    "physical_verified": false,
+    "scene": {
+      "provenance": "synthetic dimensions for offline checks",
+      "support_centers_B_mm": {
+        "A": [
+          225,
+          -65,
+          -95
+        ],
+        "B": [
+          225,
+          65,
+          -95
+        ]
+      },
+      "initial_axis_reference_B_mm": [
+        290,
+        0,
+        55
+      ],
+      "tcp_to_bottle_contact_mm": [
+        12,
+        0,
+        0
+      ],
+      "bottle_height_mm": 96,
+      "bottle_base_diameter_mm": 44,
+      "max_diameter_in_jaw_sweep_mm": 48,
+      "grip_height_mm": 45,
+      "holder_seat_diameter_mm": 68,
+      "holder_entry_diameter_mm": 74,
+      "holder_outer_diameter_mm": 84,
+      "holder_rim_above_support_mm": 12,
+      "open_jaw_width_mm": 65,
+      "fingers_down_from_grip_mm": 14,
+      "open_fingers_projected_half_width_mm": 48,
+      "tool_and_cable_down_from_grip_mm": 30,
+      "tool_and_cable_up_from_grip_mm": 30,
+      "tool_and_load_projected_corridor_half_width_mm": 48,
+      "transfer_lift_mm": 50,
+      "open_depart_extra_mm": 12,
+      "corridor_half_width_mm": 85,
+      "corridor_obstacle_top_above_support_mm": 18,
+      "corridor_overhead_above_support_mm": 175,
+      "vertical_allowance_mm": 4,
+      "lateral_allowance_mm": 5,
+      "insertion_radial_error_mm": 3
+    },
+    "centered_bottle": {
+      "nominal_mm": {
+        "open_jaw_side": 3.5,
+        "finger_over_holder_rim": 15,
+        "holder_entry_radial": 12.0,
+        "holder_seat_radial": 9.0,
+        "open_fingers_to_neighbor_holder": 35.0,
+        "loaded_cross_corridor": 32,
+        "loaded_above_obstacles": 28,
+        "loaded_below_overhead": 25,
+        "wrist_and_cable_above_support": 11,
+        "empty_below_overhead": 15,
+        "empty_depart_above_bottle": 12
+      },
+      "minimum_nominal_mm": 3.5,
+      "minimum_nominal_check": "open_jaw_side",
+      "nominal_rejections": [],
+      "additional_error_status": "applied",
+      "adjusted_checks": {
+        "open_jaw_side": {
+          "sampled_residual_mm": 0.6259535054850494,
+          "bounded_residual_mm": 0.6259535044851168
+        },
+        "holder_entry_radial": {
+          "sampled_residual_mm": 6.099225387530778,
+          "bounded_residual_mm": 5.772940007336621
+        },
+        "holder_seat_radial": {
+          "sampled_residual_mm": 3.099225387530778,
+          "bounded_residual_mm": 2.7729400073366213
+        }
+      },
+      "pending_checks": [
+        "empty_below_overhead",
+        "empty_depart_above_bottle",
+        "finger_over_holder_rim",
+        "loaded_above_obstacles",
+        "loaded_below_overhead",
+        "loaded_cross_corridor",
+        "open_fingers_to_neighbor_holder",
+        "wrist_and_cable_above_support"
+      ],
+      "minimum_adjusted_mm": 0.6259535044851168,
+      "adjusted_rejections": [],
+      "additional_error": {
+        "schema": "fixed-station-additional-error/1",
+        "source": "Group B 7afaba3 assess(), synthetic scene and unchanged paired \u00b18 tick box",
+        "model_profile_sha256": "37b7fd289968360d9864a67a236bfa6eba5befc3877b3dca35c5c0b1dbe7b8af",
+        "scene_fingerprint": "d6572598ab2fc0ade2d97ca7f4b76119ee4d5bec1b2f59eac81f5853c3e07319",
+        "checks": {
+          "open_jaw_side": {
+            "sampled_max_mm": 2.8740464945149506,
+            "upper_bound_mm": 2.8740464955148832,
+            "sample_witness": {
+              "direction": "A_to_B",
+              "phase": "retreat_open",
+              "index": 11,
+              "mm": 2.8740464945149506,
+              "residual_ticks": [
+                8,
+                0,
+                0,
+                8,
+                8,
+                0
+              ],
+              "tcp_delta_mm": [
+                -2.0527704875204336,
+                -3.404280036794667,
+                -3.0829942070426073
+              ],
+              "jaw_signed_mm": -2.8740464945149506,
+              "seat_delta_mm": [
+                -3.0794456157363186,
+                -3.8438458457424716,
+                -3.3639357906467424
+              ]
+            },
+            "upper_at": {
+              "direction": "A_to_B",
+              "phase": "retreat_open",
+              "index": 5
+            }
+          },
+          "holder_entry_radial": {
+            "sampled_max_mm": 5.900774612469222,
+            "upper_bound_mm": 6.227059992663379,
+            "sample_witness": {
+              "direction": "A_to_B",
+              "phase": "lower_loaded",
+              "index": 10,
+              "mm": 5.900774612469222,
+              "residual_ticks": [
+                8,
+                8,
+                -8,
+                8,
+                8,
+                0
+              ],
+              "tcp_delta_mm": [
+                -2.6280703172967037,
+                -3.5649187251812435,
+                -4.6603501205390785
+              ],
+              "jaw_signed_mm": -2.8740464945149085,
+              "seat_delta_mm": [
+                -4.190729934971756,
+                -4.154145356062173,
+                -5.0715441023111225
+              ]
+            },
+            "upper_at": {
+              "direction": "A_to_B",
+              "phase": "lower_loaded",
+              "index": 10
+            }
+          },
+          "holder_seat_radial": {
+            "sampled_max_mm": 5.900774612469222,
+            "upper_bound_mm": 6.227059992663379,
+            "sample_witness": {
+              "direction": "A_to_B",
+              "phase": "lower_loaded",
+              "index": 10,
+              "mm": 5.900774612469222,
+              "residual_ticks": [
+                8,
+                8,
+                -8,
+                8,
+                8,
+                0
+              ],
+              "tcp_delta_mm": [
+                -2.6280703172967037,
+                -3.5649187251812435,
+                -4.6603501205390785
+              ],
+              "jaw_signed_mm": -2.8740464945149085,
+              "seat_delta_mm": [
+                -4.190729934971756,
+                -4.154145356062173,
+                -5.0715441023111225
+              ]
+            },
+            "upper_at": {
+              "direction": "A_to_B",
+              "phase": "lower_loaded",
+              "index": 10
+            }
+          }
+        }
+      },
+      "minimum_adjusted_check": "open_jaw_side"
+    },
+    "loose_bottle": {
+      "nominal_mm": {
+        "open_jaw_side": 3.5,
+        "finger_over_holder_rim": 15,
+        "holder_entry_radial": 12.0,
+        "holder_seat_radial": 9.0,
+        "open_fingers_to_neighbor_holder": 35.0,
+        "loaded_cross_corridor": 32,
+        "loaded_above_obstacles": 28,
+        "loaded_below_overhead": 25,
+        "wrist_and_cable_above_support": 11,
+        "empty_below_overhead": 15,
+        "empty_depart_above_bottle": 12
+      },
+      "minimum_nominal_mm": 3.5,
+      "minimum_nominal_check": "open_jaw_side",
+      "nominal_rejections": [],
+      "additional_error_status": "applied",
+      "adjusted_checks": {
+        "open_jaw_side": {
+          "sampled_residual_mm": -2.370628250505746,
+          "bounded_residual_mm": -5.601106488178262
+        },
+        "holder_entry_radial": {
+          "sampled_residual_mm": 6.099225387530778,
+          "bounded_residual_mm": 5.772940007336621
+        },
+        "holder_seat_radial": {
+          "sampled_residual_mm": 3.099225387530778,
+          "bounded_residual_mm": 2.7729400073366213
+        }
+      },
+      "pending_checks": [
+        "empty_below_overhead",
+        "empty_depart_above_bottle",
+        "finger_over_holder_rim",
+        "loaded_above_obstacles",
+        "loaded_below_overhead",
+        "loaded_cross_corridor",
+        "open_fingers_to_neighbor_holder",
+        "wrist_and_cable_above_support"
+      ],
+      "minimum_adjusted_mm": -5.601106488178262,
+      "adjusted_rejections": [
+        "open_jaw_side"
+      ],
+      "additional_error": {
+        "schema": "fixed-station-additional-error/1",
+        "source": "Group B 7afaba3 plus independent placement/open residuals for a loose bottle",
+        "model_profile_sha256": "37b7fd289968360d9864a67a236bfa6eba5befc3877b3dca35c5c0b1dbe7b8af",
+        "scene_fingerprint": "d6572598ab2fc0ade2d97ca7f4b76119ee4d5bec1b2f59eac81f5853c3e07319",
+        "checks": {
+          "open_jaw_side": {
+            "sampled_max_mm": 5.870628250505746,
+            "upper_bound_mm": 9.101106488178262,
+            "witness": {
+              "mm": 5.870628250505746,
+              "place_direction": "A_to_B",
+              "open_direction": "B_to_A",
+              "open_phase": "descend_open",
+              "place_ticks": [
+                -8,
+                -8,
+                8,
+                -8,
+                -8,
+                0
+              ],
+              "open_ticks": [
+                8,
+                8,
+                -8,
+                8,
+                8,
+                0
+              ],
+              "bottle_center_shift_mm": [
+                3.9723734718656942,
+                4.220397028609611
+              ],
+              "bottle_bottom_above_support_mm": 5.24673910453356
+            }
+          },
+          "holder_entry_radial": {
+            "sampled_max_mm": 5.900774612469222,
+            "upper_bound_mm": 6.227059992663379,
+            "sample_witness": {
+              "direction": "A_to_B",
+              "phase": "lower_loaded",
+              "index": 10,
+              "mm": 5.900774612469222,
+              "residual_ticks": [
+                8,
+                8,
+                -8,
+                8,
+                8,
+                0
+              ],
+              "tcp_delta_mm": [
+                -2.6280703172967037,
+                -3.5649187251812435,
+                -4.6603501205390785
+              ],
+              "jaw_signed_mm": -2.8740464945149085,
+              "seat_delta_mm": [
+                -4.190729934971756,
+                -4.154145356062173,
+                -5.0715441023111225
+              ]
+            },
+            "upper_at": {
+              "direction": "A_to_B",
+              "phase": "lower_loaded",
+              "index": 10
+            }
+          },
+          "holder_seat_radial": {
+            "sampled_max_mm": 5.900774612469222,
+            "upper_bound_mm": 6.227059992663379,
+            "sample_witness": {
+              "direction": "A_to_B",
+              "phase": "lower_loaded",
+              "index": 10,
+              "mm": 5.900774612469222,
+              "residual_ticks": [
+                8,
+                8,
+                -8,
+                8,
+                8,
+                0
+              ],
+              "tcp_delta_mm": [
+                -2.6280703172967037,
+                -3.5649187251812435,
+                -4.6603501205390785
+              ],
+              "jaw_signed_mm": -2.8740464945149085,
+              "seat_delta_mm": [
+                -4.190729934971756,
+                -4.154145356062173,
+                -5.0715441023111225
+              ]
+            },
+            "upper_at": {
+              "direction": "A_to_B",
+              "phase": "lower_loaded",
+              "index": 10
+            }
+          }
+        }
+      },
+      "minimum_adjusted_check": "open_jaw_side"
+    },
+    "segments": 18,
+    "samples": 266,
+    "perturbations_per_sample": 81,
+    "residual_limit_ticks": 8,
+    "max_sample_spacing_mm": 5,
+    "vertical_open_approach_mm": 81,
+    "segments_by_direction": {
+      "A_to_B": {
+        "approach_open": {
+          "samples": 21,
+          "max_analytic_mm": {
+            "jaw_lateral": 3.558791967252246,
+            "seat_radial": 5.426654922264517,
+            "tcp_z": 8.05037248559682
+          }
+        },
+        "descend_open": {
+          "samples": 18,
+          "max_analytic_mm": {
+            "jaw_lateral": 2.874046495514883,
+            "seat_radial": 6.227059992663378,
+            "tcp_z": 6.845116505649126
+          }
+        },
+        "lift_loaded": {
+          "samples": 11,
+          "max_analytic_mm": {
+            "jaw_lateral": 2.8740464955148854,
+            "seat_radial": 6.227059992663378,
+            "tcp_z": 6.12116915128477
+          }
+        },
+        "transfer_loaded": {
+          "samples": 27,
+          "max_analytic_mm": {
+            "jaw_lateral": 2.8740464955148823,
+            "seat_radial": 5.751116804273659,
+            "tcp_z": 6.121169151284773
+          }
+        },
+        "lower_loaded": {
+          "samples": 11,
+          "max_analytic_mm": {
+            "jaw_lateral": 2.8740464955148846,
+            "seat_radial": 6.227059992663379,
+            "tcp_z": 6.121169151284773
+          }
+        },
+        "retreat_open": {
+          "samples": 18,
+          "max_analytic_mm": {
+            "jaw_lateral": 2.8740464955148832,
+            "seat_radial": 6.227059992663379,
+            "tcp_z": 6.845116505649129
+          }
+        },
+        "return_open": {
+          "samples": 21,
+          "max_analytic_mm": {
+            "jaw_lateral": 3.558791967252246,
+            "seat_radial": 5.426654922264517,
+            "tcp_z": 8.05037248559682
+          }
+        },
+        "retry_rise_10mm": {
+          "samples": 3,
+          "max_analytic_mm": {
+            "jaw_lateral": 2.8740464955148832,
+            "seat_radial": 6.227059992663378,
+            "tcp_z": 5.245378750256217
+          }
+        },
+        "retry_descend_open": {
+          "samples": 3,
+          "max_analytic_mm": {
+            "jaw_lateral": 2.8740464955148832,
+            "seat_radial": 6.227059992663378,
+            "tcp_z": 5.245378750256217
+          }
+        }
+      },
+      "B_to_A": {
+        "approach_open": {
+          "samples": 21,
+          "max_analytic_mm": {
+            "jaw_lateral": 3.558791967252246,
+            "seat_radial": 5.426654922264517,
+            "tcp_z": 8.05037248559682
+          }
+        },
+        "descend_open": {
+          "samples": 18,
+          "max_analytic_mm": {
+            "jaw_lateral": 2.8740464955148832,
+            "seat_radial": 6.227059992663379,
+            "tcp_z": 6.845116505649129
+          }
+        },
+        "lift_loaded": {
+          "samples": 11,
+          "max_analytic_mm": {
+            "jaw_lateral": 2.8740464955148846,
+            "seat_radial": 6.227059992663379,
+            "tcp_z": 6.121169151284773
+          }
+        },
+        "transfer_loaded": {
+          "samples": 27,
+          "max_analytic_mm": {
+            "jaw_lateral": 2.8740464955148823,
+            "seat_radial": 5.751116804273659,
+            "tcp_z": 6.121169151284773
+          }
+        },
+        "lower_loaded": {
+          "samples": 11,
+          "max_analytic_mm": {
+            "jaw_lateral": 2.8740464955148854,
+            "seat_radial": 6.227059992663378,
+            "tcp_z": 6.12116915128477
+          }
+        },
+        "retreat_open": {
+          "samples": 18,
+          "max_analytic_mm": {
+            "jaw_lateral": 2.874046495514883,
+            "seat_radial": 6.227059992663378,
+            "tcp_z": 6.845116505649126
+          }
+        },
+        "return_open": {
+          "samples": 21,
+          "max_analytic_mm": {
+            "jaw_lateral": 3.558791967252246,
+            "seat_radial": 5.426654922264517,
+            "tcp_z": 8.05037248559682
+          }
+        },
+        "retry_rise_10mm": {
+          "samples": 3,
+          "max_analytic_mm": {
+            "jaw_lateral": 2.874046495514883,
+            "seat_radial": 6.227059992663379,
+            "tcp_z": 5.245378750256214
+          }
+        },
+        "retry_descend_open": {
+          "samples": 3,
+          "max_analytic_mm": {
+            "jaw_lateral": 2.874046495514883,
+            "seat_radial": 6.227059992663379,
+            "tcp_z": 5.245378750256214
+          }
+        }
+      }
+    },
+    "design_boundaries": {
+      "max_additional_recenter_error_mm_exclusive": 0.6259535044851168,
+      "loose_min_open_width_witness_mm_exclusive": 69.74125650101149,
+      "loose_sufficient_open_width_bound_mm_exclusive": 76.20221297635652,
+      "min_seat_diameter_mm_exclusive": 62.454119985326756
+    }
+  }
+}

@@ -1,0 +1,14 @@
+{
+  "centered_bottle": {
+    "status": "passed",
+    "attempted_runs": 9,
+    "adjusted_rejections": []
+  },
+  "loose_bottle": {
+    "status": "clearance_rejected",
+    "attempted_runs": 0,
+    "adjusted_rejections": [
+      "open_jaw_side"
+    ]
+  }
+}
