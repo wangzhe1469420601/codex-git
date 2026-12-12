@@ -10,6 +10,12 @@
 !/releases/
 !/outputs/
 !/collaboration/
+!/vision/
+/vision/*
+!/vision/c_review/
+/vision/c_review/*
+!/vision/c_review/*.py
+!/vision/c_review/*.md
 
 /outputs/*
 !/outputs/tool_trajectory_20261212/
