@@ -1,0 +1,188 @@
+{
+  "observed_at": "2026-12-12T16:12:22.913374+08:00",
+  "control_commands_sent": 0,
+  "port_closed": true,
+  "source_original": {
+    "path": "D:\\arms\\worktrees\\dev14-precision-20261212\\outputs\\motion_precision_acceptance_20261212\\reports\\stage-a-safety-final-readonly.json",
+    "sha256": "3ea78afa9853dec41882f8027ba51a1cf43c01f4b4cecc7a9a2c988c4f87b9ad"
+  },
+  "replies": [
+    {
+      "op": "hello",
+      "reply": {
+        "seq": 1,
+        "ok": false,
+        "error": "terminal_reply_too_large",
+        "fault_event_id": 1
+      }
+    },
+    {
+      "op": "safety",
+      "reply": {
+        "seq": 2,
+        "ok": true,
+        "error": null,
+        "motion_precision": {
+          "feedback_valid": true,
+          "axes": [
+            {
+              "id": 11,
+              "valid": true,
+              "sample_at_ms": 3808944,
+              "position": 2047,
+              "goal_register": 2047
+            },
+            {
+              "id": 12,
+              "valid": true,
+              "sample_at_ms": 3808948,
+              "position": 2049,
+              "goal_register": 2044
+            },
+            {
+              "id": 13,
+              "valid": true,
+              "sample_at_ms": 3808951,
+              "position": 2041,
+              "goal_register": 2045
+            },
+            {
+              "id": 14,
+              "valid": true,
+              "sample_at_ms": 3808954,
+              "position": 2171,
+              "goal_register": 2163
+            },
+            {
+              "id": 15,
+              "valid": true,
+              "sample_at_ms": 3808957,
+              "position": 2568,
+              "goal_register": 2568
+            },
+            {
+              "id": 1,
+              "valid": true,
+              "sample_at_ms": 3808960,
+              "position": 2512,
+              "goal_register": 2512
+            }
+          ]
+        }
+      },
+      "strict_decode": "passed"
+    },
+    {
+      "op": "safety",
+      "reply": {
+        "seq": 3,
+        "ok": true,
+        "error": null,
+        "motion_precision": {
+          "feedback_valid": true,
+          "axes": [
+            {
+              "id": 11,
+              "valid": true,
+              "sample_at_ms": 3809165,
+              "position": 2047,
+              "goal_register": 2047
+            },
+            {
+              "id": 12,
+              "valid": true,
+              "sample_at_ms": 3809169,
+              "position": 2049,
+              "goal_register": 2044
+            },
+            {
+              "id": 13,
+              "valid": true,
+              "sample_at_ms": 3809172,
+              "position": 2041,
+              "goal_register": 2045
+            },
+            {
+              "id": 14,
+              "valid": true,
+              "sample_at_ms": 3809175,
+              "position": 2171,
+              "goal_register": 2163
+            },
+            {
+              "id": 15,
+              "valid": true,
+              "sample_at_ms": 3809178,
+              "position": 2568,
+              "goal_register": 2568
+            },
+            {
+              "id": 1,
+              "valid": true,
+              "sample_at_ms": 3809181,
+              "position": 2512,
+              "goal_register": 2512
+            }
+          ]
+        }
+      },
+      "strict_decode": "passed"
+    },
+    {
+      "op": "safety",
+      "reply": {
+        "seq": 4,
+        "ok": true,
+        "error": null,
+        "motion_precision": {
+          "feedback_valid": true,
+          "axes": [
+            {
+              "id": 11,
+              "valid": true,
+              "sample_at_ms": 3809423,
+              "position": 2047,
+              "goal_register": 2047
+            },
+            {
+              "id": 12,
+              "valid": true,
+              "sample_at_ms": 3809427,
+              "position": 2049,
+              "goal_register": 2044
+            },
+            {
+              "id": 13,
+              "valid": true,
+              "sample_at_ms": 3809430,
+              "position": 2041,
+              "goal_register": 2045
+            },
+            {
+              "id": 14,
+              "valid": true,
+              "sample_at_ms": 3809433,
+              "position": 2171,
+              "goal_register": 2163
+            },
+            {
+              "id": 15,
+              "valid": true,
+              "sample_at_ms": 3809436,
+              "position": 2568,
+              "goal_register": 2568
+            },
+            {
+              "id": 1,
+              "valid": true,
+              "sample_at_ms": 3809439,
+              "position": 2512,
+              "goal_register": 2512
+            }
+          ]
+        }
+      },
+      "strict_decode": "passed"
+    }
+  ]
+}

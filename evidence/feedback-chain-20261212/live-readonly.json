@@ -1,0 +1,16 @@
+{
+  "schema": "power-return-observation/1",
+  "date": "2026-12-12T08:25:45.029823+00:00",
+  "operations": [
+    "hello"
+  ],
+  "observations": [],
+  "motion_commands": 0,
+  "recovery_commands": 0,
+  "serial_closed": true,
+  "read_completed": false,
+  "error": {
+    "type": "ProtocolError",
+    "message": "Read-only observation failed; no retry or control command was sent"
+  }
+}
