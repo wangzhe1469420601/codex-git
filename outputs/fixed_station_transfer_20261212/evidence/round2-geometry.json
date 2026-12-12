@@ -1,0 +1,156 @@
+{
+  "scope": "nominal sampled CAD and synthetic scalar clearance budgets",
+  "model_profile_sha256": "37b7fd289968360d9864a67a236bfa6eba5befc3877b3dca35c5c0b1dbe7b8af",
+  "physical_verified": false,
+  "case": "synthetic dimensions for offline checks",
+  "max_sample_spacing_mm": 5,
+  "open_approach_height_mm": 73,
+  "loaded_lift_height_mm": 50,
+  "retry_lift_height_mm": 10,
+  "synthetic_clearance_mm": {
+    "open_jaw_side": 3.5,
+    "finger_over_holder_rim": 15,
+    "holder_entry_radial": 5.0,
+    "holder_seat_radial": 2.0,
+    "open_fingers_to_neighbor_holder": 41.0,
+    "loaded_cross_corridor": 32,
+    "loaded_above_obstacles": 28,
+    "loaded_below_overhead": 25,
+    "wrist_and_cable_above_support": 11,
+    "empty_below_overhead": 23,
+    "empty_depart_above_bottle": 4
+  },
+  "synthetic_clearance_positive": true,
+  "paths": {
+    "A_to_B": [
+      {
+        "phase": "approach_open",
+        "distance_mm": 75.15983,
+        "samples": 17,
+        "contact_error_max_mm": 3.4172599772577567e-13,
+        "max_sample_joint_change_deg": 0.843634
+      },
+      {
+        "phase": "descend_open",
+        "distance_mm": 73.0,
+        "samples": 16,
+        "contact_error_max_mm": 4.079901492547035e-13,
+        "max_sample_joint_change_deg": 1.521154
+      },
+      {
+        "phase": "lift_loaded",
+        "distance_mm": 50.0,
+        "samples": 11,
+        "contact_error_max_mm": 3.1296161105196403e-13,
+        "max_sample_joint_change_deg": 1.5068
+      },
+      {
+        "phase": "transfer_loaded",
+        "distance_mm": 130.0,
+        "samples": 27,
+        "contact_error_max_mm": 2.7798849461147766e-13,
+        "max_sample_joint_change_deg": 0.924064
+      },
+      {
+        "phase": "lower_loaded",
+        "distance_mm": 50.0,
+        "samples": 11,
+        "contact_error_max_mm": 3.2061149604142196e-13,
+        "max_sample_joint_change_deg": 1.5068
+      },
+      {
+        "phase": "retreat_open",
+        "distance_mm": 73.0,
+        "samples": 16,
+        "contact_error_max_mm": 4.0625401308383306e-13,
+        "max_sample_joint_change_deg": 1.521154
+      },
+      {
+        "phase": "return_open",
+        "distance_mm": 75.15983,
+        "samples": 17,
+        "contact_error_max_mm": 4.1341437841657557e-13,
+        "max_sample_joint_change_deg": 0.843634
+      },
+      {
+        "phase": "retry_rise_10mm",
+        "distance_mm": 10.0,
+        "samples": 3,
+        "contact_error_max_mm": 1.6156060668353793e-13,
+        "max_sample_joint_change_deg": 1.5068
+      },
+      {
+        "phase": "retry_descend_open",
+        "distance_mm": 10.0,
+        "samples": 3,
+        "contact_error_max_mm": 1.6156060668353793e-13,
+        "max_sample_joint_change_deg": 1.5068
+      }
+    ],
+    "B_to_A": [
+      {
+        "phase": "approach_open",
+        "distance_mm": 75.15983,
+        "samples": 17,
+        "contact_error_max_mm": 4.1341437841657557e-13,
+        "max_sample_joint_change_deg": 0.843634
+      },
+      {
+        "phase": "descend_open",
+        "distance_mm": 73.0,
+        "samples": 16,
+        "contact_error_max_mm": 4.0625401308383306e-13,
+        "max_sample_joint_change_deg": 1.521154
+      },
+      {
+        "phase": "lift_loaded",
+        "distance_mm": 50.0,
+        "samples": 11,
+        "contact_error_max_mm": 3.2061149604142196e-13,
+        "max_sample_joint_change_deg": 1.5068
+      },
+      {
+        "phase": "transfer_loaded",
+        "distance_mm": 130.0,
+        "samples": 27,
+        "contact_error_max_mm": 2.7798849461147766e-13,
+        "max_sample_joint_change_deg": 0.924064
+      },
+      {
+        "phase": "lower_loaded",
+        "distance_mm": 50.0,
+        "samples": 11,
+        "contact_error_max_mm": 3.1296161105196403e-13,
+        "max_sample_joint_change_deg": 1.5068
+      },
+      {
+        "phase": "retreat_open",
+        "distance_mm": 73.0,
+        "samples": 16,
+        "contact_error_max_mm": 4.079901492547035e-13,
+        "max_sample_joint_change_deg": 1.521154
+      },
+      {
+        "phase": "return_open",
+        "distance_mm": 75.15983,
+        "samples": 17,
+        "contact_error_max_mm": 3.4172599772577567e-13,
+        "max_sample_joint_change_deg": 0.843634
+      },
+      {
+        "phase": "retry_rise_10mm",
+        "distance_mm": 10.0,
+        "samples": 3,
+        "contact_error_max_mm": 1.6587787186393757e-13,
+        "max_sample_joint_change_deg": 1.5068
+      },
+      {
+        "phase": "retry_descend_open",
+        "distance_mm": 10.0,
+        "samples": 3,
+        "contact_error_max_mm": 1.6587787186393757e-13,
+        "max_sample_joint_change_deg": 1.5068
+      }
+    ]
+  }
+}

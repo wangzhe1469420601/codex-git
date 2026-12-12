@@ -1,0 +1,31 @@
+{
+  "provenance": "synthetic dimensions for offline checks",
+  "support_centers_B_mm": {
+    "A": [310, -65, -95],
+    "B": [310, 65, -95]
+  },
+  "initial_axis_reference_B_mm": [290, 0, 55],
+  "tcp_to_bottle_contact_mm": [12, 0, 0],
+  "bottle_height_mm": 96,
+  "bottle_base_diameter_mm": 44,
+  "max_diameter_in_jaw_sweep_mm": 48,
+  "grip_height_mm": 45,
+  "holder_seat_diameter_mm": 54,
+  "holder_entry_diameter_mm": 60,
+  "holder_outer_diameter_mm": 72,
+  "holder_rim_above_support_mm": 12,
+  "open_jaw_width_mm": 65,
+  "fingers_down_from_grip_mm": 14,
+  "open_fingers_projected_half_width_mm": 48,
+  "tool_and_cable_down_from_grip_mm": 30,
+  "tool_and_cable_up_from_grip_mm": 30,
+  "tool_and_load_projected_corridor_half_width_mm": 48,
+  "transfer_lift_mm": 50,
+  "open_depart_extra_mm": 4,
+  "corridor_half_width_mm": 85,
+  "corridor_obstacle_top_above_support_mm": 18,
+  "corridor_overhead_above_support_mm": 175,
+  "vertical_allowance_mm": 4,
+  "lateral_allowance_mm": 5,
+  "insertion_radial_error_mm": 3
+}
