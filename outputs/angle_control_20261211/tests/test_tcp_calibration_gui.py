@@ -13,10 +13,20 @@ from app.model import default_config, save_config
 ROOT = Path(__file__).resolve().parents[1]
 
 
-@pytest.fixture
-def window(tmp_path):
+@pytest.fixture(scope='module')
+def tk_root():
+    # Reuse one interpreter; repeatedly destroying/recreating Tk on Windows
+    # can race Tcl's shared library teardown despite the scripts being present.
     gc.collect()
     root = tk.Tk(); root.withdraw()
+    yield root
+    gc.collect()
+    root.destroy()
+
+
+@pytest.fixture
+def window(tmp_path, tk_root):
+    root = tk_root
     config = tmp_path / 'arm.json'; save_config(config, default_config())
     factory = Mock(side_effect=AssertionError('Device access forbidden'))
     controller = AngleController(config, driver_factory=factory, log_directory=tmp_path)
@@ -27,14 +37,15 @@ def window(tmp_path):
     finally:
         factory.assert_not_called()
         for timer in root.tk.call('after', 'info'): root.after_cancel(timer)
-        root.destroy(); controller.shutdown()
+        controller.shutdown()
+        for widget in root.winfo_children(): widget.destroy()
 
 
 def test_import_incomplete_record_displays_missing_and_keeps_motion_disabled(window):
     with patch('app.gui.filedialog.askopenfilename', return_value=str(ROOT / 'config/tcp_measurements.template.json')):
         window.tool_calibration_button.invoke()
     assert '资料不完整' in window.tool_calibration_summary.get()
-    assert 'synthetic 100 mm' in window.tool_calibration_summary.get()
+    assert '已确认CAD固定TCP' in window.tool_calibration_summary.get()
     assert 'wrist_cad_frame.name' in window.tool_preview.get('1.0', 'end')
     assert window.controller.driver is None
     window.poll()

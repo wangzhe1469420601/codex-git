@@ -308,8 +308,34 @@ class HardwareDriver:
             return method(target_tick, speed_ticks_s=speed_ticks_s, acceleration_raw=acceleration_raw)
         return self._run(invoke, token=token, cancelled=cancelled)
 
-    def follow_tool_plan(self, *args, **kwargs):
-        raise DriverError('tool_geometry_unverified')
+    def follow_tool_plan(self, plan, *, continuation=None, speed_ticks_s=40,
+                         acceleration_raw=2, token=None, cancelled=None):
+        """Explain the current hardware boundary without acquiring a lease.
+
+        The bound service only offers blocking poses and single-axis press.
+        CAD geometry does not supply a commissioned encoder-to-joint mapping,
+        and sequential poses cannot implement synchronized TCP trajectories.
+        See tool_control/driver-capabilities.md for the firmware evidence.
+        """
+        token = self.prepare_motion() if token is None else token
+        if self._cancelled(token, cancelled):
+            return self._cancelled_result()
+        # Do not enter _run: even a rejected operation could acquire a lease
+        # there. Plan flags and injected service methods cannot add a native
+        # trajectory contract to the production service.
+        raise DriverError('tool_trajectory_unsupported', {
+            'tool_capabilities': {
+                'service': 'runtime/control/service.py',
+                'continuous_synchronized_xyz': False,
+                'blockers': ['synchronized_trajectory_unavailable',
+                             'encoder_joint_mapping_unverified'],
+                'encoder_mapping_required': [
+                    'joint_servo_assignment', 'cad_reference_encoder_ticks',
+                    'joint_positive_directions', 'ticks_per_radian',
+                    'installation_frame_transform', 'physical_mapping_validation',
+                ],
+            },
+        })
 
     def reset(self, safe_pose_config, confirmed=False, *, token=None, cancelled=None):
         if confirmed is not True:

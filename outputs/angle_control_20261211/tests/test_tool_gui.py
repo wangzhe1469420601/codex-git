@@ -102,13 +102,13 @@ class ToolGuiTests(unittest.TestCase):
 
     def test_hardware_xyz_disabled_even_if_info_claims_enabled(self):
         self.ready('hardware')
-        self.assertIn('tool_geometry_unverified',self.window.tool_status.get())
+        self.assertIn('encoder_mapping_unverified',self.window.tool_status.get())
         self.assertEqual(str(self.window.tool_move_button['state']),'disabled')
         self.assertEqual(str(self.window.tool_gripper_button['state']),'normal')
         self.window.move_tool();self.window.preview_tool();self.window.press_tool('X',1)
         self.controller.move_tool.assert_not_called();self.controller.preview_tool.assert_not_called()
         self.controller.tool_press.assert_not_called()
-        self.assertIn('tool_geometry_unverified',self.window.notice.get())
+        self.assertIn('encoder_mapping_unverified',self.window.notice.get())
         self.window.release_tool();self.window.press_tool('T',1)
         self.controller.tool_press.assert_called_once()
         self.assertEqual(self.controller.tool_press.call_args.args,('T',1))

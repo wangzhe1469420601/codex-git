@@ -1,0 +1,75 @@
+{
+  "schema": "arm-tool-frame/1",
+  "model_kind": "cad_nominal",
+  "synthetic": false,
+  "verified": false,
+  "tcp_definition": "已确认CAD固定虚拟TCP：本体前固定铰轴中点向前42.600 mm；T开合不改变原点",
+  "tcp_definition_id": "body_fixed_front_projection_v1",
+  "geometry_mm": {
+    "upper_a": 236.81513292209092,
+    "upper_b": 30.002399267040857,
+    "fore_a": 215.9861706448621,
+    "fore_b": 3.410605131648481e-12
+  },
+  "tool_offset_mm": [
+    108.53574639143613,
+    -0.7800048200615706,
+    -10.207571230511519
+  ],
+  "body_to_tcp_mm": [
+    108.53574445850342,
+    4.334310688136611e-13,
+    -10.207566461047406
+  ],
+  "installation_deg": {
+    "yaw": 180.0,
+    "pitch": 0.0,
+    "roll": 0.0
+  },
+  "angle_mapping": {
+    "base": {
+      "scale_deg_per_tick": -0.087890625,
+      "offset_deg": 180.0
+    },
+    "shoulder": {
+      "scale_deg_per_tick": 0.087890625,
+      "offset_deg": -180.0
+    },
+    "elbow": {
+      "scale_deg_per_tick": 0.087890625,
+      "offset_deg": -90.0
+    },
+    "wrist": {
+      "scale_deg_per_tick": 0.087890625,
+      "offset_deg": -180.0
+    }
+  },
+  "angle_mapping_status": "simulation_only",
+  "cad_reference_ticks": [
+    2048,
+    2048,
+    2048,
+    2048,
+    2048,
+    2514
+  ],
+  "cad_reference_joint_angles_deg": {
+    "base": 0.0,
+    "shoulder": 0.0,
+    "elbow": 90.0,
+    "wrist": 0.0
+  },
+  "tcp_floor_z_mm": null,
+  "floor_constraint": "tcp_only",
+  "max_delta_mm": 100.0,
+  "max_rotation_deg": 15.0,
+  "max_sample_ticks": 4,
+  "min_axis_radius_mm": 2.0,
+  "min_elbow_sine": 0.02,
+  "position_tolerance_mm": 1.0,
+  "orientation_tolerance_deg": 0.3,
+  "source_cad_sha256": "37b7fd289968360d9864a67a236bfa6eba5befc3877b3dca35c5c0b1dbe7b8af",
+  "base_frame": "B: base rotation axis at shoulder-axis height; +X CAD forward, +Y left, +Z up; not bottom mounting face",
+  "geometry_units": "mm",
+  "hardware_available": false
+}

@@ -65,6 +65,8 @@ def main():
         'status': 'cad_nominal', 'hardware_xyz_ready': False,
         'definition': 'Body front fixed-pivot midpoint plus rigid finger front-pivot-to-end length along +G.X, on the central finger plate mid-plane',
         'selection_authority': '2026-12-12 user requested CAD-derived aperture-independent TCP',
+        'selection_confirmed': True,
+        'selection_confirmation': '2026-12-12 user explicitly accepted this TCP',
         'replaces_original_home_reference_for_this_profile': True,
         'is_original_home_tip_midpoint': False,
         'camera_calibration_required_for_definition': False,

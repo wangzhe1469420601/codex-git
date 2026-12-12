@@ -1,0 +1,136 @@
+{
+  "position_mm": [
+    354.5243163033391,
+    -0.7800048200615839,
+    226.607561691576
+  ],
+  "rotation": [
+    [
+      1.0,
+      1.2246467991473532e-16,
+      0.0
+    ],
+    [
+      -1.2246467991473532e-16,
+      1.0,
+      0.0
+    ],
+    [
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "pitch_deg": 0.0,
+  "yaw_deg": 0.0,
+  "joint_angles_deg": {
+    "base": 0.0,
+    "shoulder": 0.0,
+    "elbow": 90.0,
+    "wrist": 0.0
+  },
+  "T_base_tcp": [
+    [
+      1.0,
+      1.2246467991473532e-16,
+      0.0,
+      354.5243163033391
+    ],
+    [
+      -1.2246467991473532e-16,
+      1.0,
+      0.0,
+      -0.7800048200615839
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      226.607561691576
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "T_base_ee": [
+    [
+      1.0,
+      1.2246467991473532e-16,
+      0.0,
+      245.9885718448357
+    ],
+    [
+      -1.2246467991473532e-16,
+      1.0,
+      0.0,
+      -0.780004820062004
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      236.8151281526234
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "T_ee_tcp": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      108.53574445850342
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      4.334310688136611e-13
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      -10.207566461047406
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "ee_frame": "G_body",
+  "tool_frame": "TCP",
+  "units": {
+    "length": "mm",
+    "angle": "deg"
+  },
+  "input_kind": "geometric_joint_deltas_from_STEP",
+  "angle_mapping_status": "simulation_only",
+  "model_kind": "cad_nominal",
+  "device_access": false,
+  "hardware_available": false,
+  "gripper": {
+    "angle_deg": 0.0,
+    "opening_angle_deg": -0.0,
+    "tick": 2514.0,
+    "positive_command": "open_decrease_tick",
+    "spatially_decoupled": true
+  },
+  "tcp_definition_id": "body_fixed_front_projection_v1",
+  "joint_deltas_deg": [
+    0,
+    0,
+    0,
+    0
+  ],
+  "geometric_angle_units": "deg"
+}

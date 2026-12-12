@@ -1,0 +1,205 @@
+{
+  "schema": "confirmed-cad-tool-control-verification/1",
+  "date": "2026-12-12",
+  "device_access": false,
+  "tcp_selection_confirmed": true,
+  "tests": {
+    "passed": 413,
+    "subtests_passed": 27,
+    "duration_seconds": 5.63,
+    "command": "D:/arm-rebuild-20261129/.venv/Scripts/python.exe -B -m pytest -q"
+  },
+  "independent_cases": 502,
+  "independent_total": 502,
+  "mock_cases": 120,
+  "mock_total": 120,
+  "max_poe_position_error_mm": 2.5000538777226905e-07,
+  "max_mock_position_error_mm": 0.5592982303129637,
+  "hold_pitch": {
+    "device_access": false,
+    "before_fix_X_max_drift_deg": 0.703125,
+    "allowed_drift_deg": 0.3,
+    "cases": [
+      {
+        "axis": "X",
+        "horizons": 60,
+        "initial_pitch_deg": 52.998046875,
+        "max_pitch_drift_deg": 0.0878906250000071,
+        "yaw_change_deg": 0.0,
+        "passed": true
+      },
+      {
+        "axis": "Y",
+        "horizons": 60,
+        "initial_pitch_deg": 52.998046875,
+        "max_pitch_drift_deg": 0.0,
+        "yaw_change_deg": 21.09375,
+        "passed": true
+      }
+    ]
+  },
+  "gui_visual_review": "passed; application-window-only capture",
+  "hardware_continuous_xyz_implemented": false,
+  "hardware_blockers": [
+    "physical_encoder_mapping_unverified",
+    "firmware_service_continuous_synchronized_trajectory_missing"
+  ],
+  "source_hashes": [
+    {
+      "path": "outputs/angle_control_20261211/app/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "outputs/angle_control_20261211/app/cad_tcp.py",
+      "sha256": "3af45b699558db4bf9edcffe2644f2fef9b0bfcfdd3f4f1d877a6f2869ef34bb"
+    },
+    {
+      "path": "outputs/angle_control_20261211/app/cad_tool.py",
+      "sha256": "b9a290277382e5d3fa3d0f9c63611097dd83b2b29dd4bbb9d00bbba5669920ac"
+    },
+    {
+      "path": "outputs/angle_control_20261211/app/cli.py",
+      "sha256": "df6513f07a3511e079ee7a9a456674cac3539057ebe9e7e4cfcc9dd0549b79fa"
+    },
+    {
+      "path": "outputs/angle_control_20261211/app/controller.py",
+      "sha256": "8a4b2ca93b5b3f59a10fb53990c1a98323a42d22e224776ed14b8798aaac6ad6"
+    },
+    {
+      "path": "outputs/angle_control_20261211/app/drivers.py",
+      "sha256": "f67b2f085d5a91268bef08cb743a4df8ab4f6f4a3014c096c14c4a96a1614cbb"
+    },
+    {
+      "path": "outputs/angle_control_20261211/app/gui.py",
+      "sha256": "e5192c556d49720c075fd4ac58a78a3fa6c37b4dca0ea4abce316cdb0536e369"
+    },
+    {
+      "path": "outputs/angle_control_20261211/app/mock_driver.py",
+      "sha256": "c49ed1eba7ed8aed1202216851a502dc873defc3b5d40343fdf93c2bb2eb1204"
+    },
+    {
+      "path": "outputs/angle_control_20261211/app/model.py",
+      "sha256": "249b7eafbb4037fa97fc66eddcd57065365d68a5b2f2a03d84430c471940d613"
+    },
+    {
+      "path": "outputs/angle_control_20261211/app/tcp_calibration.py",
+      "sha256": "0e414fab10731b90be263b9602a65c7ee41222b8f9cfebe0fee1db30927dd706"
+    },
+    {
+      "path": "outputs/angle_control_20261211/app/tool_control.py",
+      "sha256": "29c83fdf117f847ed22f47cf0eebbf2985171e4555c00c8b2b655bf6f32f5963"
+    },
+    {
+      "path": "outputs/angle_control_20261211/app/tool_frame.py",
+      "sha256": "1fbdbd7b847bad8cb33d2d5a0c8aab19b2fae4cd38e58c022f5610df6b640600"
+    },
+    {
+      "path": "outputs/angle_control_20261211/config/arm.json",
+      "sha256": "2140f0f45309f58dff00b9fe42391de30dc89684b08b2dfa8d41dd0e8c570a74"
+    },
+    {
+      "path": "outputs/angle_control_20261211/config/tcp_cad_fixed.json",
+      "sha256": "37b7fd289968360d9864a67a236bfa6eba5befc3877b3dca35c5c0b1dbe7b8af"
+    },
+    {
+      "path": "outputs/angle_control_20261211/config/tcp_measurements.json",
+      "sha256": "3c9fb6f2aa529aadf758d610f6f3da74238b5081f6e631ecc7a0e6ddd4c04252"
+    },
+    {
+      "path": "outputs/angle_control_20261211/config/tcp_measurements.template.json",
+      "sha256": "4ef7e712d03b93f16bcf89ecf70acbc7ee15ae40fe6944d0be36691f0bb1656e"
+    },
+    {
+      "path": "outputs/angle_control_20261211/config/tool_frame.json",
+      "sha256": "b0cd7bec7896872a1e3e7523c5d2dbf3d2879cdda8ea6a79cb6dea8bddc46a10"
+    },
+    {
+      "path": "outputs/angle_control_20261211/config/tool_frame_simulation.json",
+      "sha256": "51c33b619640fc9d9f06ece9a03a1e2c343fc0963ab1f0e98b89a69758ee8401"
+    },
+    {
+      "path": "outputs/angle_control_20261211/config/tool_geometry_cad.json",
+      "sha256": "5c9357e224134152fae02f3de66ac5b6eb195d8f61d5b6a46e87544fc1e3741d"
+    },
+    {
+      "path": "outputs/angle_control_20261211/tests/test_cad_tcp.py",
+      "sha256": "b258e63107f553db8e3a9fb7ebd904d3bed7e0c67f5827a0e12d3fbf3dd6ede0"
+    },
+    {
+      "path": "outputs/angle_control_20261211/tests/test_cad_tool_motion.py",
+      "sha256": "fc46094efe8c4ace5e5df3f1a1d23a07c81dac660677f0071e57552a985aa189"
+    },
+    {
+      "path": "outputs/angle_control_20261211/tests/test_controller.py",
+      "sha256": "c5fdae04fe7a6d962caff8351b32b35a13deabd70d8c92e47d77e15a51b8c612"
+    },
+    {
+      "path": "outputs/angle_control_20261211/tests/test_gui.py",
+      "sha256": "73fb032847905f885f4cc3ef26279ae2ad59d409e44c6f6ef793d6b092fe6fa3"
+    },
+    {
+      "path": "outputs/angle_control_20261211/tests/test_hardware_driver.py",
+      "sha256": "c61f809949b4681c914cd223de325b2144db97825d21aa03549ab775e65921e0"
+    },
+    {
+      "path": "outputs/angle_control_20261211/tests/test_home_feedback.py",
+      "sha256": "da3a2fc3478c46188bf055c9244685dfc3a1ce05afbbc95896b11cad4ca70254"
+    },
+    {
+      "path": "outputs/angle_control_20261211/tests/test_mock_driver.py",
+      "sha256": "f373e67c43146dc86105b436cb1a3654b164b9acc0d453b875d4bc8dee67ea9a"
+    },
+    {
+      "path": "outputs/angle_control_20261211/tests/test_model.py",
+      "sha256": "7c115d68c7fdfd4b1576061e14a747b128144cff574554260a5f99224d609db3"
+    },
+    {
+      "path": "outputs/angle_control_20261211/tests/test_tcp_calibration.py",
+      "sha256": "168ad3bd60a9be1e246e4685965b81c5095dba68bb79566842e8bfb90375ab24"
+    },
+    {
+      "path": "outputs/angle_control_20261211/tests/test_tcp_calibration_gui.py",
+      "sha256": "7ba9cd2309bf92ec39662b8f2b9e451ab0092eab632246eb5970c4efac799870"
+    },
+    {
+      "path": "outputs/angle_control_20261211/tests/test_tool_cli.py",
+      "sha256": "78dcace4aca1cbd441c97f1e6b54a48517d9c1ab77b4b3089645bbc4282cd14c"
+    },
+    {
+      "path": "outputs/angle_control_20261211/tests/test_tool_controller.py",
+      "sha256": "d7b269b70b8d28d85503f885efcdd0dcff4af74e24b56a7d998fd2fbedbe99a7"
+    },
+    {
+      "path": "outputs/angle_control_20261211/tests/test_tool_driver.py",
+      "sha256": "0a5cc00ef4755ffbafa32bc4ec5237dce79d78cbfe1f6686a2d1331ee7475164"
+    },
+    {
+      "path": "outputs/angle_control_20261211/tests/test_tool_frame.py",
+      "sha256": "619b6699e5cbef19fe1ab4fab1cbb6c36a1be98bbf3355d9a822c50350aaaf40"
+    },
+    {
+      "path": "outputs/angle_control_20261211/tests/test_tool_gui.py",
+      "sha256": "5428f2e6d565bc74f1572ebb6ed2994a0704f6a664e13b400eabf19a1c51c754"
+    },
+    {
+      "path": "outputs/angle_control_20261211/tests/test_tool_hardware_contract.py",
+      "sha256": "762ac1dd6700f5bbb3d228fed97268ae815e8e8a5b14945b5b077ab9727a5931"
+    },
+    {
+      "path": "outputs/angle_control_20261211/tests/test_tool_hold_pitch.py",
+      "sha256": "2e25203781b0b93f1a16290c78b341a24b1c2c50727e16100f5bda01c63aeaf7"
+    },
+    {
+      "path": "outputs/angle_control_20261211/tests/test_tool_mock.py",
+      "sha256": "0080e31866cd2d1c7b70014d1815d64aca5ef5e708087fee6d606e155f58d154"
+    },
+    {
+      "path": "outputs/angle_control_20261211/tools/validate_cad_tool.py",
+      "sha256": "a67d1905422f9402ac56bf54198a796964c20313a3f5e24d15342576e5ef3f2f"
+    },
+    {
+      "path": "outputs/angle_control_20261211/tools/validate_tool_simulation.py",
+      "sha256": "48c42dfcd1886b00f9987d8792399016695ab910e4aaf8555d26501b19816257"
+    }
+  ]
+}

@@ -96,7 +96,7 @@ def _report(status, issues=()):
         'hardware_unavailable_reason': 'tool_geometry_unverified',
         'hardware_requirements': ['physical_measurement_and_axis_commissioning',
                                   'hardware_synchronized_trajectory_capability'],
-        'active_model_kind': 'synthetic', 'active_model_tool_length_mm': 100,
+        'active_model_kind': None, 'active_model_tool_length_mm': None,
     }
 
 
@@ -104,8 +104,8 @@ def calibration_summary(report):
     labels = {'missing': '未载入', 'incomplete': '资料不完整', 'invalid': '资料无效', 'complete': '离线变换可计算'}
     kinds = '/'.join(report['source_kinds']) or '来源待补'
     detail = f"；缺失{len(report['missing'])}项" if report['missing'] else ''
-    return (f"TCP标定：{labels[report['status']]}；来源 {kinds}{detail}。"
-            '运动模型仍为 synthetic 100 mm，与CAD/实测资料独立；实机XYZ不可用。')
+    return (f"旧HOME参考资料：{labels[report['status']]}；来源 {kinds}{detail}。"
+            '仅独立计算旧参考变换，不替换已确认CAD运动模型，不开启实机XYZ。')
 
 
 def _finish(report):

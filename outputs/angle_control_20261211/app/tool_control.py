@@ -8,7 +8,7 @@ from pathlib import Path
 from .model import AXES, AXIS_INDEX, HOME_TICKS, TICKS_PER_DEGREE, angle_to_tick, tick_to_angle
 
 ROOT = Path(__file__).resolve().parents[1]
-TCP_DEFINITION = '原HOME开度下的两指尖参考中心，固定于夹爪本体；张合不改变原点'
+from .cad_tool import TCP_DEFINITION, load_cad_tool_model
 
 
 class ToolControlMixin:
@@ -16,6 +16,10 @@ class ToolControlMixin:
         """Load evidence for offline display only; never replace the motion model."""
         from .tcp_calibration import read_calibration
         self._tcp_calibration = read_calibration(path)
+        self._tcp_calibration['calibration_summary'] = (
+            '当前运动模型：已确认CAD固定TCP；编码器映射仅用于离线仿真。'
+            + self._tcp_calibration['calibration_summary']
+        )
         return copy.deepcopy(self._tcp_calibration)
 
     def tcp_calibration_info(self):
@@ -24,12 +28,9 @@ class ToolControlMixin:
         return copy.deepcopy(self._tcp_calibration)
 
     def _tool_model(self):
-        # No measured geometry/axis commissioning is available for this release.
-        # A user-editable verification boolean cannot bypass that missing evidence.
         if self.mode != 'mock':
-            raise ValueError('tool_geometry_unverified: 实际工具偏移和轴向尚未标定，实机XYZ不可用。')
-        from .tool_frame import load_tool_model
-        return load_tool_model(ROOT / 'config/tool_frame_simulation.json', self.config, mode='simulation')
+            raise ValueError('encoder_mapping_unverified: CAD工具几何已确定；实机编码器映射和同步轨迹能力待验收。')
+        return load_cad_tool_model(self.config)
 
     def _tool_feedback(self, *, require_stationary=True, state=None, allow_cached_age=False):
         if state is None:
@@ -65,13 +66,14 @@ class ToolControlMixin:
         calibration = self.tcp_calibration_info()
         info = dict(enabled=False, reason='', tcp_definition=TCP_DEFINITION, mode=self.mode,
                     position_mm=None, rotation=None, pitch_deg=None, simulation_only=True,
-                    active_model_kind='synthetic', active_model_tool_length_mm=100,
+                    active_model_kind='cad_nominal', active_model_tool_length_mm=None,
+                    angle_mapping_status='simulation_only',
                     calibration=calibration, calibration_summary=calibration['calibration_summary'])
         try:
             model = self._tool_model()
             state = self._tool_feedback(require_stationary=False)
-            info.update(model.forward(state['positions']))
-            info.update(enabled=True, reason='仿真工具尺寸；实际工具偏移和安装方向待标定。')
+            info.update(model.state(state['positions']))
+            info.update(enabled=True, reason='CAD名义几何 / 模拟编码器映射；位置优先、保持俯仰。')
         except (ValueError, TypeError) as exc:
             info['reason'] = str(exc)
         return info
@@ -172,14 +174,15 @@ class ToolControlMixin:
             speed, acc = self._parameters(speed_deg_s, acceleration_raw)
             start = self._tool_feedback()['positions']
             delta = [0., 0., 0.]; delta['XYZ'.index(axis)] = 2. * direction
-            first = model.plan(start, delta)
+            hold_pitch = model.forward(start)['pitch_deg']
+            first = model.plan(start, delta, hold_pitch_deg=hold_pitch)
             def execute(driver, token, cancelled):
                 if cancelled():
                     return {'status': 'cancelled_before_dispatch'}
                 self._tool_check_start(start)
                 # The mock keeps one active motion across replanned waypoints;
                 # this is not a series of stop-and-restart button clicks.
-                return driver.follow_tool_plan(first, continuation=lambda ticks: model.plan(ticks, delta),
+                return driver.follow_tool_plan(first, continuation=lambda ticks: model.plan(ticks, delta, hold_pitch_deg=hold_pitch),
                                                speed_ticks_s=speed, acceleration_raw=acc,
                                                token=token, cancelled=cancelled)
             return self._submit_motion('按住工具' + axis, execute, targets=self._tool_angles(first['targets_ticks']))

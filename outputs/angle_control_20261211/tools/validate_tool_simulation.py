@@ -1,7 +1,7 @@
 """Offline direction matrix through controller and MockDriver feedback.
 
 No serial module is imported. Each case gets its own mock and temporary log.
-This is kinematic simulation, not evidence of physical tool dimensions.
+CAD nominal geometry and explicit simulated encoder mapping; no physical execution.
 """
 from __future__ import annotations
 
@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT))
 from app.controller import AngleController
 from app.mock_driver import MockDriver
 from app.model import default_config, save_config
-from app.tool_frame import load_tool_model
+from app.cad_tool import load_cad_tool_model
 
 
 def expected_axes(ticks):
@@ -36,7 +36,7 @@ def expected_axes(ticks):
 
 def run():
     config=default_config()
-    model=load_tool_model(ROOT/'config/tool_frame_simulation.json',config,mode='simulation')
+    model=load_cad_tool_model(config)
     cases=[]
     for yaw in (-120,-60,0,60,120):
         for pitch in (120,180,240):
@@ -77,8 +77,8 @@ def run():
                                               direction=direction,passed=False,error=str(exc)))
                         finally:
                             controller.disconnect().result(3);controller.shutdown()
-    return dict(schema='tool-frame-offline-simulation/1',date='2026-12-11',device_access=False,
-                physical_validation=False,synthetic_geometry=True,reference_home_gripper_ticks=2514,
+    return dict(schema='tool-frame-offline-simulation/1',date='2026-12-12',device_access=False,
+                physical_validation=False,synthetic_geometry=False,geometry_kind='cad_nominal',encoder_mapping='simulation_only',reference_home_gripper_ticks=2514,
                 fixed_tcp=True,case_count=len(cases),passed_count=sum(c['passed'] for c in cases),
                 max_position_error_mm=max(c.get('position_error_mm',0.) for c in cases),cases=cases)
 

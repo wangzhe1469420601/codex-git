@@ -1,0 +1,23 @@
+{
+  "device_access": false,
+  "before_fix_X_max_drift_deg": 0.703125,
+  "allowed_drift_deg": 0.3,
+  "cases": [
+    {
+      "axis": "X",
+      "horizons": 60,
+      "initial_pitch_deg": 52.998046875,
+      "max_pitch_drift_deg": 0.0878906250000071,
+      "yaw_change_deg": 0.0,
+      "passed": true
+    },
+    {
+      "axis": "Y",
+      "horizons": 60,
+      "initial_pitch_deg": 52.998046875,
+      "max_pitch_drift_deg": 0.0,
+      "yaw_change_deg": 21.09375,
+      "passed": true
+    }
+  ]
+}

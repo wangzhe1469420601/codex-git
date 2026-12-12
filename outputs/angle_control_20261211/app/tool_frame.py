@@ -1,4 +1,4 @@
-"""Pure numerical four-DOF tool frame, for synthetic simulation only.
+"""Pure numerical four-DOF tool frame for synthetic or nominal CAD simulation.
 
 R columns are body axes in base coordinates. Mounting is Rz(yaw) Ry(pitch)
 Rx(roll), postmultiplied onto the supplied wrist basis. TCP = wrist + R offset.
@@ -81,8 +81,12 @@ class ToolFrameModel:
     def __init__(self, profile, arm_config):
         if not isinstance(profile, dict) or profile.get('schema') != 'arm-tool-frame/1':
             _fail('invalid_profile', 'Unsupported tool profile schema')
-        # No measured evidence exists in this release. A verified flag is not a gate.
-        if profile.get('synthetic') is not True:
+        # CAD geometry is real nominal geometry; its simulated encoder map is
+        # explicit. Neither a model kind nor a verified flag enables hardware.
+        self.kind = profile.get('model_kind', 'synthetic')
+        cad_simulation = (self.kind == 'cad_nominal' and profile.get('synthetic') is False
+                          and profile.get('angle_mapping_status') == 'simulation_only')
+        if profile.get('synthetic') is not True and not cad_simulation:
             _fail('tool_geometry_unverified', 'XYZ is available only as synthetic simulation')
         self.profile = copy.deepcopy(profile)
         try:
@@ -109,7 +113,8 @@ class ToolFrameModel:
         if min(self.lu, self.lf) < 1e-6:
             _fail('invalid_profile', 'Link lengths must be nonzero')
         self.au, self.af = math.atan2(self.ub, self.ua), math.atan2(self.fb, self.fa)
-        self.floor = _number(profile.get('tcp_floor_z_mm'), 'tcp_floor_z_mm')
+        self.floor = (None if cad_simulation and profile.get('tcp_floor_z_mm') is None
+                      else _number(profile.get('tcp_floor_z_mm'), 'tcp_floor_z_mm'))
         if profile.get('floor_constraint') != 'tcp_only':
             _fail('invalid_profile', 'Only a tcp_only floor constraint is implemented')
         settings = {'max_delta_mm': (100., 100.), 'max_rotation_deg': (15., 30.),
@@ -125,8 +130,9 @@ class ToolFrameModel:
             _fail('invalid_profile', 'max_sample_ticks must be an integer in 1..4')
 
     def info(self):
-        return {'schema': 'arm-tool-frame/1', 'synthetic': True, 'verified': False,
-                'hardware_available': False, 'hardware_unavailable_reason': 'tool_geometry_unverified',
+        return {'schema': 'arm-tool-frame/1', 'synthetic': self.kind == 'synthetic', 'verified': False,
+                'model_kind': self.kind, 'hardware_available': False,
+                'hardware_unavailable_reason': ('encoder_mapping_unverified' if self.kind == 'cad_nominal' else 'tool_geometry_unverified'),
                 'rotation_convention': 'body_rotation_vector_degrees',
                 'tcp_floor_z_mm': self.floor, 'floor_constraint': 'tcp_only', 'collision_verified': False,
                 'physical_axes_verified': False,
@@ -185,7 +191,7 @@ class ToolFrameModel:
         current_branch = (math.floor(beta/math.pi), 1 if radial > 0 else -1)
         if branch is not None and current_branch != branch:
             _fail('branch_change', 'Path leaves the starting elbow/radial branch')
-        if p[2] < self.floor:
+        if self.floor is not None and p[2] < self.floor:
             _fail('floor_limit', 'TCP below synthetic TCP floor; links are not collision checked')
         return f, current_branch
 
@@ -245,11 +251,11 @@ class ToolFrameModel:
                  for f,angles in ((fa,a),(fb,b))]
         if min(abs(r) for r in radii)-radial_curvature/8 <= self.min_axis_radius_mm:
             _fail('singularity', 'Joint segment cannot clear base-axis margin')
-        if min(fa['position_mm'][2],fb['position_mm'][2])-curvature/8 < self.floor:
+        if self.floor is not None and min(fa['position_mm'][2],fb['position_mm'][2])-curvature/8 < self.floor:
             _fail('floor_limit', 'Joint segment TCP cannot clear synthetic TCP floor')
         return curvature
 
-    def plan(self, positions_ticks, delta_mm, rotation_deg=None, preserve_orientation=False):
+    def plan(self, positions_ticks, delta_mm, rotation_deg=None, preserve_orientation=False, *, hold_pitch_deg=None):
         start = [int(x) for x in self._check_ticks(positions_ticks, integer=True)]
         delta = _vector(delta_mm, 'delta_mm')
         if type(preserve_orientation) is not bool:
@@ -265,6 +271,12 @@ class ToolFrameModel:
         world_delta = _mv(first['rotation'], delta)
         requested = [x+d for x,d in zip(first['position_mm'],world_delta)]
         strict = preserve_orientation or rotation_deg is not None
+        reference_pitch = first['pitch_deg'] if hold_pitch_deg is None else _number(hold_pitch_deg, 'hold_pitch_deg')
+        if hold_pitch_deg is not None:
+            if strict:
+                _fail('invalid_input', 'A held pitch reference cannot be combined with a full orientation request')
+            if abs(first['pitch_deg']-reference_pitch) > self.orientation_tolerance_deg:
+                _fail('hold_pitch_lost', 'Current pitch departed from the original press reference')
         samples = [start]
         steps = [{'targets_ticks': start[:], 'requested_position_mm': first['position_mm'][:], 'actual_position_mm': first['position_mm'][:]}]
         count = max(1, math.ceil(_norm(delta)), math.ceil(_norm(rot)/.5))
@@ -277,7 +289,7 @@ class ToolFrameModel:
             fraction = j/count
             position = [a+d*fraction for a,d in zip(first['position_mm'],world_delta)]
             desired = _mm(first['rotation'],_rotation_vector([x*fraction for x in rot])) if strict else None
-            pitch = math.radians(first['pitch_deg'])
+            pitch = math.radians(reference_pitch)
             if desired is not None:
                 unmounted = _mm(desired, _transpose(self.mount))
                 pitch = _lift_near(math.atan2(unmounted[2][0],unmounted[2][2]),pitch)
@@ -305,7 +317,7 @@ class ToolFrameModel:
                 checked = before
                 checked_expected = before_position
                 checked_rotation = (_mm(first['rotation'],_rotation_vector([x*segment_fraction for x in rot]))
-                                    if strict else self._basis(self._angles(before)[0],math.radians(first['pitch_deg'])))
+                                    if strict else self._basis(self._angles(before)[0],math.radians(reference_pitch)))
                 for n in range(1,9):
                     check = [a+(b-a)*n/8 for a,b in zip(before,rounded)]
                     curvature = self._check_segment(checked,check,branch)
@@ -316,7 +328,7 @@ class ToolFrameModel:
                         _fail('path_deviation', 'Continuous joint interpolation exceeds Cartesian tolerance')
                     part_fraction = segment_fraction+(path_fraction-segment_fraction)*n/8
                     expected_rotation = (_mm(first['rotation'],_rotation_vector([x*part_fraction for x in rot]))
-                                         if strict else self._basis(self._angles(check)[0],math.radians(first['pitch_deg'])))
+                                         if strict else self._basis(self._angles(check)[0],math.radians(reference_pitch)))
                     if strict:
                         da = [abs(v-u) for u,v in zip(self._angles(checked),self._angles(check))]
                         angular_bound = math.degrees(sum(da)) + _norm(rot)*abs(path_fraction-segment_fraction)/8
@@ -356,11 +368,14 @@ class ToolFrameModel:
                 'position_error_mm': _norm([a-b for a,b in zip(actual['position_mm'],requested)]),
                 'requested_rotation': requested_rotation, 'actual_rotation': actual['rotation'],
                 'orientation_error_deg': _rotation_error(actual['rotation'],requested_rotation),
+                'pitch_reference_deg': reference_pitch,
                 'branch': {'elbow_interval': branch[0], 'radial_sign': branch[1]},
                 'path_checked': True, 'path_check_method': 'linear_joint_segments_with_curvature_bounds',
                 'collision_verified': False, 'floor_constraint': 'tcp_only',
                 'tcp_floor_z_mm': self.floor, 'physical_axes_verified': False,
-                'hardware_available': False, 'hardware_unavailable_reason': 'tool_geometry_unverified'}
+                'model_kind': self.kind,
+                'angle_mapping_status': self.profile.get('angle_mapping_status', 'simulation_only'),
+                'hardware_available': False, 'hardware_unavailable_reason': self.info()['hardware_unavailable_reason']}
 
 
 def load_tool_model(path, arm_config, mode):

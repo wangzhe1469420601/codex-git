@@ -62,6 +62,6 @@ def test_stop_while_fresh_status_in_flight_wins_before_gripper_dispatch():
 
 def test_xyz_refusal_does_not_construct_service_or_enumerate_ports():
     d,s,factories,scans=driver(GripperService())
-    with pytest.raises(DriverError,match='tool_geometry_unverified'):
+    with pytest.raises(DriverError,match='tool_trajectory_unsupported'):
         d.follow_tool_plan({})
     assert not factories and not scans and not s.ops

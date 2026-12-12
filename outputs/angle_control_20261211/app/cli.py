@@ -19,15 +19,16 @@ def finite_number(raw):
 
 
 def offline_tool_plan(args):
-    """Plan with synthetic geometry only; never construct a controller/driver."""
+    """Plan with confirmed CAD geometry and simulated encoders; no driver."""
     try:
-        from .tool_frame import load_tool_model
-        model=load_tool_model(ROOT/'config/tool_frame_simulation.json',load_config(args.config),'simulation')
+        from .cad_tool import load_cad_tool_model
+        model=load_cad_tool_model(load_config(args.config))
         ticks=list(args.ticks if args.ticks is not None else HOME_TICKS)
-        plan=model.plan(ticks,[args.dx,args.dy,args.dz])
-        print(json.dumps(clean(dict(simulation_only=True,model='simulation',
+        plan=model.plan(ticks,[args.dx,args.dy,args.dz],rotation_deg=args.rotation_deg,
+                        preserve_orientation=args.preserve_orientation)
+        print(json.dumps(clean(dict(simulation_only=True,model='cad_nominal',angle_mapping_status='simulation_only',
             device_access=False,ticks=ticks,
-            note='模拟尺寸仅供仿真；固定原HOME开度两指尖参考中心TCP，T开合不改变TCP。',
+            note='已确认CAD固定TCP；T开合不改变空间位姿。当前tick映射仅供仿真。',
             plan=plan)),ensure_ascii=False,indent=2,allow_nan=False))
         return 0
     except Exception as exc:
@@ -114,6 +115,14 @@ def main(argv=None):
     p.add_argument('--joint-deltas-deg',nargs=4,type=finite_number,default=[0,0,0,0],
                    metavar=('BASE','SHOULDER','ELBOW','WRIST'),
                    help='相对STEP装配姿态的右手几何转角，不是编码器角度')
+    p=sub.add_parser('tcp-state',help='直接解析完整TCP状态：四个CAD几何角和独立夹爪角；离线')
+    p.add_argument('--joint-deltas-deg',nargs=4,type=finite_number,default=[0,0,0,0])
+    p.add_argument('--gripper-angle-deg',type=finite_number,default=0.,help='沿用现有夹爪角：正值为tick增加；正T张开使该角减小')
+    p=sub.add_parser('tcp-ik',help='基座目标位置的解析逆解；CAD几何角输入，离线')
+    p.add_argument('position_mm',nargs=3,type=finite_number)
+    p.add_argument('--seed-deg',nargs=4,type=finite_number,default=[0,0,0,0])
+    p.add_argument('--pitch-deg',type=finite_number)
+    p.add_argument('--gripper-angle-deg',type=finite_number,default=0.)
     p=sub.add_parser('move-axis');p.add_argument('axis',choices=AXES);p.add_argument('value',type=float);p.add_argument('--unit',choices=('deg','tick'),default='deg')
     p.add_argument('--speed',type=float);p.add_argument('--acceleration',type=int)
     p=sub.add_parser('move-pose');p.add_argument('values',nargs=5,type=float,metavar='ANGLE');p.add_argument('--unit',choices=('deg','tick'),default='deg')
@@ -122,12 +131,14 @@ def main(argv=None):
     p=sub.add_parser('save-safe');p.add_argument('values',nargs=5,type=float);p.add_argument('--unit',choices=('deg','tick'),default='deg');p.add_argument('--confirm',action='store_true')
     p=sub.add_parser('use-home');p.add_argument('--confirm',action='store_true')
     for command in ('tool-plan','tool-move'):
-        p=sub.add_parser(command,help='工具坐标增量：X前/Y左/Z上，单位mm；plan仅使用离线模拟模型')
+        p=sub.add_parser(command,help='工具坐标增量：X前/Y左/Z上，单位mm；CAD几何、模拟编码器映射')
         for axis in ('dx','dy','dz'):p.add_argument(axis,type=finite_number)
         if command=='tool-plan':
             p.add_argument('--ticks',nargs=6,type=int,metavar='TICK',help='六舵机ID11/12/13/14/15/1；默认原HOME，仅为模拟起点')
         else:
             p.add_argument('--speed',type=finite_number);p.add_argument('--acceleration',type=int)
+        p.add_argument('--rotation-deg',nargs=3,type=finite_number,help='工具系右手旋转向量；不可达姿态拒绝')
+        p.add_argument('--preserve-orientation',action='store_true')
     p=sub.add_parser('tool-gripper',help='独立T增量，单位度；正数张开（不是增加编码器tick），固定TCP不变')
     p.add_argument('delta_deg',type=finite_number)
     p.add_argument('--speed',type=finite_number);p.add_argument('--acceleration',type=int)
@@ -137,13 +148,23 @@ def main(argv=None):
         AngleWindow(args.config).run();return 0
     if args.command=='demo':return demo(args.output)
     if args.command=='tool-plan':return offline_tool_plan(args)
+    if args.command in ('tcp-state','tcp-ik'):
+        from .cad_tool import load_cad_tool_model
+        try:
+            model=load_cad_tool_model(load_config(args.config))
+            result=(model.forward_geometric(args.joint_deltas_deg,args.gripper_angle_deg) if args.command=='tcp-state'
+                    else model.inverse_geometric(args.position_mm,args.seed_deg,pitch_deg=args.pitch_deg,
+                                                 gripper_angle_deg=args.gripper_angle_deg))
+            print(json.dumps(result,ensure_ascii=False,indent=2,allow_nan=False));return 0
+        except ValueError as exc:
+            print(json.dumps(dict(ok=False,error=str(exc),device_access=False),ensure_ascii=False));return 1
     if args.command=='tcp-cad':
         from .cad_tcp import report
         print(json.dumps(report(args.joint_deltas_deg),ensure_ascii=False,indent=2,allow_nan=False))
         return 0
     if args.command in ('tool-calibration','tcp-calibration'):return offline_tool_calibration(args.record)
     if args.command=='tool-move' and args.driver=='hardware':
-        print(json.dumps({'ok':False,'error':'tool_geometry_unverified: 实际工具尺寸和轴向尚未标定。',
+        print(json.dumps({'ok':False,'error':'encoder_mapping_unverified: CAD几何已确定；实机映射和连续同步轨迹待验收。',
                           'device_access':False},ensure_ascii=False))
         return 1
     controller=AngleController(args.config)
@@ -165,7 +186,11 @@ def main(argv=None):
             if args.acceleration is not None:validate_acceleration(args.acceleration)
         controller.connect(args.driver,args.port,confirmed=args.site_ready).result(10)
         if args.command=='tool-move':
-            result=controller.move_tool([args.dx,args.dy,args.dz],speed_deg_s=args.speed,acceleration_raw=args.acceleration).result(135)
+            options={}
+            if args.rotation_deg is not None:options['rotation_deg']=args.rotation_deg
+            if args.preserve_orientation:options['preserve_orientation']=True
+            result=controller.move_tool([args.dx,args.dy,args.dz],speed_deg_s=args.speed,
+                                        acceleration_raw=args.acceleration,**options).result(135)
         elif args.command=='tool-gripper':
             result=controller.move_gripper_tool(args.delta_deg,speed_deg_s=args.speed,acceleration_raw=args.acceleration).result(135)
         elif args.command=='move-axis':

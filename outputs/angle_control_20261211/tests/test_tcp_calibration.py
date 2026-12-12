@@ -207,7 +207,7 @@ def test_cli_four_states_with_missing_paths_and_no_driver(tmp_path, status):
     assert report['status'] == status
     assert rc == (0 if status == 'complete' else 1)
     assert bool(report['missing']) == (status in ('missing', 'incomplete'))
-    assert 'synthetic 100 mm' in report['calibration_summary']
+    assert '不替换已确认CAD运动模型' in report['calibration_summary']
 
 
 def test_missing_tool_orientation_cannot_be_inferred_from_two_tips():
@@ -237,10 +237,10 @@ def test_tool_info_includes_calibration_while_hardware_stays_disabled(tmp_path):
     info = controller.tool_info()
     assert info['calibration']['status'] == 'complete'
     assert info['calibration_summary'] == info['calibration']['calibration_summary']
-    assert info['active_model_kind'] == 'synthetic'
+    assert info['active_model_kind'] == 'cad_nominal'
     assert info['enabled'] is False
     controller.driver.snapshot.assert_not_called()
-    with pytest.raises(ValueError, match='tool_geometry_unverified'):
+    with pytest.raises(ValueError, match='encoder_mapping_unverified'):
         controller._tool_model()
 
 

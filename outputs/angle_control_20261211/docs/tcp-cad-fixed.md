@@ -52,7 +52,7 @@ Set-Location 'D:\arms\outputs\angle_control_20261211'
 
 核心文件为 `app/cad_tcp.py`，参数为 `config/tcp_cad_fixed.json`。界面“工具坐标 / 固定TCP”页有“CAD固定TCP坐标”按钮。该入口在构造控制器之前返回，不打开串口。按住持续运动、松开停止、T 正负方向和扭矩保持未修改。
 
-目前接入的是 CAD 坐标计算与查看；`tool-plan` / Mock 持续运动仍用独立旧模拟模型，真实 XYZ 驱动尚未完成。新 CAD 参数不通过 `synthetic=true` 冒充模拟数据，也不通过 `verified=true` 冒充实机验收。
+用户已确认采用此TCP。`tool-plan`、Mock执行和持续按压已经切换到同一CAD名义运动模型；完整状态及正逆解接口详见 [工具控制说明](tool-control-cad.md)。编码器映射仍明确属于离线仿真约定，实机同步轨迹驱动尚不具备协议支持。新CAD参数没有被标成synthetic，也未冒充实机验收。
 
 ## 来源和状态
 

@@ -30,33 +30,32 @@ class ToolCliTests(unittest.TestCase):
             return cli.main(['--config',str(self.config),*arguments])
 
     def model_module(self):
-        module=ModuleType('app.tool_frame')
+        module=ModuleType('app.cad_tool')
         model=Mock();model.plan.return_value={'targets_ticks':list(HOME_TICKS),'path_checked':True}
-        module.load_tool_model=Mock(return_value=model)
+        module.load_cad_tool_model=Mock(return_value=model)
         return module,model
 
     def test_plan_uses_simulation_home_and_never_constructs_controller(self):
         module,model=self.model_module()
-        with patch.dict(sys.modules,{'app.tool_frame':module}),patch.object(cli,'AngleController') as constructor:
+        with patch.dict(sys.modules,{'app.cad_tool':module}),patch.object(cli,'AngleController') as constructor:
             self.assertEqual(self.run_cli('--driver','hardware','tool-plan','1','-2','3'),0)
         constructor.assert_not_called()
-        model.plan.assert_called_once_with(list(HOME_TICKS),[1.,-2.,3.])
-        args=module.load_tool_model.call_args.args
-        self.assertEqual(args[0],cli.ROOT/'config/tool_frame_simulation.json')
-        self.assertEqual(args[1],default_config());self.assertEqual(args[2],'simulation')
+        model.plan.assert_called_once_with(list(HOME_TICKS),[1.,-2.,3.],rotation_deg=None,preserve_orientation=False)
+        args=module.load_cad_tool_model.call_args.args
+        self.assertEqual(args,(default_config(),))
         report=json.loads(self.output.getvalue())
         self.assertFalse(report['device_access']);self.assertTrue(report['simulation_only'])
-        self.assertEqual(report['model'],'simulation')
+        self.assertEqual(report['model'],'cad_nominal')
 
     def test_explicit_ticks_are_forwarded_in_six_servo_order(self):
         module,model=self.model_module();ticks=[2040,2040,2056,2200,2500,2400]
-        with patch.dict(sys.modules,{'app.tool_frame':module}),patch.object(cli,'AngleController') as constructor:
+        with patch.dict(sys.modules,{'app.cad_tool':module}),patch.object(cli,'AngleController') as constructor:
             self.assertEqual(self.run_cli('tool-plan','0','0','0','--ticks',*map(str,ticks)),0)
-        model.plan.assert_called_once_with(ticks,[0.,0.,0.]);constructor.assert_not_called()
+        model.plan.assert_called_once_with(ticks,[0.,0.,0.],rotation_deg=None,preserve_orientation=False);constructor.assert_not_called()
 
     def test_plan_failure_keeps_specific_error_and_zero_device_access(self):
-        module,_=self.model_module();module.load_tool_model.side_effect=ValueError('invalid_profile: missing calibration')
-        with patch.dict(sys.modules,{'app.tool_frame':module}),patch.object(cli,'AngleController') as constructor:
+        module,_=self.model_module();module.load_cad_tool_model.side_effect=ValueError('invalid_profile: missing calibration')
+        with patch.dict(sys.modules,{'app.cad_tool':module}),patch.object(cli,'AngleController') as constructor:
             self.assertEqual(self.run_cli('tool-plan','0','0','0'),1)
         constructor.assert_not_called()
         report=json.loads(self.output.getvalue());self.assertFalse(report['device_access'])
@@ -107,7 +106,7 @@ class ToolCliTests(unittest.TestCase):
         constructor.assert_not_called()
         value=json.loads(self.output.getvalue())
         self.assertFalse(value['device_access'])
-        self.assertIn('tool_geometry_unverified',value['error'])
+        self.assertIn('encoder_mapping_unverified',value['error'])
 
     def test_future_failure_reports_error_and_disconnects(self):
         controller=self.controller();controller.driver=object()

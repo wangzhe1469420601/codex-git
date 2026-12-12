@@ -1,33 +1,34 @@
-# 机械臂角度控制与安全复位
+# 机械臂角度控制与 CAD 工具坐标控制
 
-**2026-12-12 新增 CAD 固定虚拟 TCP**：按照最新要求，直接从刚性本体基准和 CAD 尺寸定义 TCP，不依赖相机或原 HOME 开度。运行 `main.py tcp-cad`，或在工具页点击“CAD固定TCP坐标”，查看已交付 STEP 姿态下的基座坐标 **(354.524, -0.780, 226.608) mm**。B 原点是底座回转轴于肩关节轴高度处，非底板底面。`main.py tcp-cad --joint-deltas-deg 0 0 0 10` 可离线计算相对 CAD 姿态腕部右手旋转 10° 后的坐标，不连接设备、不接受编码器角度。此入口使用真实 CAD 名义几何；原 HOME 测量记录、下方 Mock 运动模型和硬件驱动保持独立，未冒充已经完成实机映射。详见 [CAD固定TCP说明](docs/tcp-cad-fixed.md)。
+2026-12-12，用户确认采用 CAD 固定虚拟 TCP：夹爪本体 G 中 **(108.535744, 0, -10.207566) mm**。工具轴为 X 前、Y 左、Z 上；T 开合不改变 TCP 原点。当前 `tool-plan`、Mock执行和按住持续控制已经使用 **CAD 名义尺寸**，原100 mm合成配置仅保留作历史算法测试。
 
-新增固定 TCP **离线资料入口**：`main.py tool-calibration <record.json>` 输出 missing/incomplete/invalid/complete 四种状态、待补字段及坐标换算结果；GUI 工具页可“载入TCP资料”。输入包含明确腕 CAD 参考系、原 HOME 左右指尖参考点、工具轴方向和独立 CAD 腕系到程序腕系变换，逐项区分 cad/measured/synthetic 来源。详见 [输入与坐标约定](docs/tcp-calibration.md) 和 [空测量模板](config/tcp_measurements.template.json)。当前运动模型仍是 **synthetic 100 mm**，与导入的 CAD/实测资料独立；完整 measured 记录也不会开启实机 XYZ，仍需测量验收与硬件同步轨迹能力。
+空间状态由四关节几何角直接解析计算，独立T沿用当前夹爪角度与限位；+T张开使tick减小。默认XYZ策略为位置优先、保持俯仰，偏航随底座转动。四自由度不能任意指定六维位姿；完整姿态或旋转请求不可达时明确拒绝。
 
-2026-12-11 增加**工具坐标 / 固定TCP**页签，支持工具系 XYZ 增量预览、Mock执行、按住连续插值与独立 T 控制。TCP 按用户确认定义为原 HOME 夹爪开度（ID1=2514 tick）下的两指尖参考中心，固定于夹爪本体；后续张合不移动坐标原点。
+**当前编码器映射明确标记为离线仿真约定，实机XYZ仍未启用。** CAD几何已确定，剩余实机条件是编码器与几何角的映射，以及固件连续同步轨迹能力；普通move_pose必须等待到位，不能把它循环调用冒充连续轨迹。未连接设备、未刷机、未修改设备参数。
 
-工具方向为 X 前、Y 左、Z 上，标准右手系。仿真水平向前、底座几何角0°时，工具坐标与基座坐标同向；腕部俯仰后局部“上”随工具一起转动。`+T` 张开对应夹爪 tick 减小，`-T` 闭合对应 tick 增大，夹爪角度沿用原定义。
-
-**本次空间控制通过离线验证，实机XYZ尚不可用。** 实际工具偏移、安装朝向和几何零位尚未测定；不能通过修改 `verified` 标记开启实机XYZ。模拟工具长度100 mm、安装roll=180°仅用于明确的数值验证，不是实际夹爪测量结果。独立 T 沿用已有硬件服务和限位；本次未连接设备、重启活动控制窗口或驱动实机。详见 [工具坐标交付说明](docs/tool-frame-delivery.md)。
-
-可直接离线运行：
+详细模型、接口和验证见 [已确认TCP工具控制说明](docs/tool-control-cad.md)。基准图纸及尺寸定义见 [CAD固定TCP说明](docs/tcp-cad-fixed.md)。旧HOME参考记录继续由 `tool-calibration` 和“旧HOME资料”按钮独立查看，不替换当前运动模型。
 
 ```powershell
-$toolPython = 'D:\arm-rebuild-20261129\.venv\Scripts\python.exe'
 Set-Location 'D:\arms\outputs\angle_control_20261211'
-# 默认未连接的Mock窗口，切换到“工具坐标 / 固定TCP”页签。
+$toolPython = 'D:\arm-rebuild-20261129\.venv\Scripts\python.exe'
+# 默认Mock、未连接；工具页按住持续，松开停止。
 & $toolPython main.py gui
-# 纯数值预览，不构造控制器、不连接设备。
+# 四个几何角相对保存CAD姿态；夹爪角沿用现有定义。
+& $toolPython main.py tcp-state --joint-deltas-deg 0 0 0 0 --gripper-angle-deg 5
+# 解析逆解：基座目标XYZ，种子为CAD几何角。
+& $toolPython main.py tcp-ik 354.524316 -0.780005 226.607562 --seed-deg 0 0 0 0
+# 当前模拟tick姿态的工具系前移10mm，纯离线预览。
 & $toolPython main.py tool-plan 10 0 0
-# 默认Mock：沿当前工具前方移动10mm。
+# 默认Mock执行，沿用同一CAD模型。
 & $toolPython main.py tool-move 10 0 0
-# 默认Mock：夹爪张开3度，固定TCP不动。
 & $toolPython main.py tool-gripper 3
-# 120场景方向矩阵；只创建Mock，结果写入reports。
+# 工具Y右手旋转2度；完整姿态请求会检查4DOF可达性。
+& $toolPython main.py tool-plan 0 0 0 --rotation-deg 0 2 0 --ticks 2048 2048 2048 2048 2048 2514
+& $toolPython tools/validate_cad_tool.py
 & $toolPython tools/validate_tool_simulation.py
 ```
 
-图形窗口保留关节控制页。工具页按住期间持续运动，松开、移出、失焦、隐藏、切换页签、Esc或空格停止；停止后的同一次鼠标按压不会重新启动。XYZ连续运动目前是Mock中的单一活动轨迹插值，未宣称现有固件支持连续笛卡尔伺服。速度输入仍为关节角速度上限°/秒，不是TCP毫米/秒。
+图形窗口保留关节控制页。工具页按住期间维持单一活动轨迹，松开、移出、失焦、隐藏、切换页签、Esc或空格停止；同一次已取消的鼠标按压不会重新启动。速度输入仍是关节角速度上限（度/秒），不是TCP毫米/秒。软件不自动回零或重试拒绝的运动。
 
 本项目适配当前 RoArm-M2 改装机械臂及主板 `2.0.0-rc.9-dev.9`，提供 Python + Tk 图形窗口、命令行、Mock 驱动、真实串口驱动和单元测试。默认 Mock、默认未连接；导入模块、打开窗口、连接或发生故障都不主动发送复位指令。
 

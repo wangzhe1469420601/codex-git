@@ -12,7 +12,7 @@ from .model import AXES,AXIS_INDEX,HOME_TICKS,TICKS_PER_DEGREE,angle_to_tick,tic
 
 NAMES={'base':'底座 J1','shoulder':'肩部 J2','elbow':'肘部 J3','wrist':'腕部 J4','gripper':'夹爪'}
 ROOT=Path(__file__).resolve().parents[1]
-TOOL_DESCRIPTION='新定义：CAD固定虚拟TCP，T开合不改变TCP；坐标见右侧按钮。下方Mock运动仍使用旧参考模型。'
+TOOL_DESCRIPTION='已确认CAD固定TCP：G中(108.536, 0, -10.208) mm，T开合不改变TCP。Mock使用CAD尺寸和模拟编码器映射。'
 
 def error_text(error):
     if isinstance(error,dict):
@@ -132,13 +132,13 @@ class AngleWindow:
         self.tool_status=tk.StringVar()
         ttk.Label(tab,textvariable=self.tool_status,wraplength=1030).pack(anchor='w',pady=4)
         row=ttk.Frame(tab);row.pack(fill='x',pady=4)
-        self.tool_calibration_summary=tk.StringVar(value='运动模型：synthetic 100 mm，与CAD资料独立。')
+        self.tool_calibration_summary=tk.StringVar(value='运动模型：已确认CAD固定TCP；实机编码器映射待验收。')
         ttk.Label(row,textvariable=self.tool_calibration_summary,wraplength=860).pack(side='left',fill='x',expand=True)
-        self.tool_calibration_button=ttk.Button(row,text='载入TCP资料',command=self.load_tool_calibration)
+        self.tool_calibration_button=ttk.Button(row,text='旧HOME资料',command=self.load_tool_calibration)
         self.tool_calibration_button.pack(side='right')
         self.cad_tcp_button=ttk.Button(row,text='CAD固定TCP坐标',command=self.show_cad_tcp)
         self.cad_tcp_button.pack(side='right',padx=4)
-        ttk.Label(tab,text='XYZ按住仅在Mock插值；实机XYZ需完成测量验收及硬件同步轨迹能力。T按住运动、松开停止。',wraplength=1030).pack(anchor='w',pady=4)
+        ttk.Label(tab,text='XYZ：位置优先、保持俯仰，偏航随底座变化。按住持续、松开停止；实机XYZ待编码器映射及同步轨迹验收。',wraplength=1030).pack(anchor='w',pady=4)
         row=ttk.Frame(tab);row.pack(fill='x',pady=6)
         self.tool_inputs={}
         for axis in ('X','Y','Z'):
@@ -197,7 +197,7 @@ class AngleWindow:
                 '固定虚拟TCP：本体前固定铰轴中点向前延伸42.6 mm。\n'
                 '夹爪张合不改变此点；不要求相机或原HOME开度。\n\n'
                 '这里显示CAD计算坐标，尚未映射实机编码器。\n'
-                '原HOME参考及Mock运动预览仍是独立的旧配置。',parent=self.root)
+                '当前Mock工具控制已使用此CAD几何；编码器映射仅用于仿真。',parent=self.root)
             return pose
         return self.invoke(action)
 
@@ -209,7 +209,7 @@ class AngleWindow:
                 or self.controller.stop_pending or self.controller.closing or self.tool_held is not None):
             raise RuntimeError('当前状态不允许工具运动；请先连接并等待停止完成。')
         if axis!='T':
-            if self.controller.mode!='mock':raise RuntimeError('tool_geometry_unverified：实机未标定，XYZ禁用。')
+            if self.controller.mode!='mock':raise RuntimeError('encoder_mapping_unverified：CAD几何已确定，实机映射和同步轨迹待验收。')
             info=self.controller.tool_info()
             if not info['enabled']:raise RuntimeError(str(info['reason']))
 
@@ -395,15 +395,17 @@ class AngleWindow:
         phase=self.controller.phase;ready=phase=='ready' and failure is None and not self.controller.stop_pending
         info=self.controller.tool_info()
         self.tool_calibration_summary.set(info.get('calibration_summary',
-            '运动模型：synthetic 100 mm，与CAD/实测资料独立；实机XYZ不可用。'))
+            '运动模型：CAD名义几何，编码器映射仅用于仿真；实机XYZ不可用。'))
         reason=str(info['reason']) if not info['enabled'] else '可用'
-        if self.controller.mode=='hardware':reason='tool_geometry_unverified：实机未标定，XYZ禁用'
+        if self.controller.mode=='hardware':reason='encoder_mapping_unverified：实机映射/同步轨迹待验收，XYZ禁用'
         self.tool_description.set(TOOL_DESCRIPTION)
         position=info.get('position_mm')
         position_text=', '.join(f'{v:.2f}' for v in position) if position is not None else '无有效反馈'
         pitch=info.get('pitch_deg')
         pitch_text=f'{pitch:.2f}' if pitch is not None else '—'
-        self.tool_status.set(f"{'仿真' if self.controller.mode=='mock' else '实机'} · XYZ：{reason}；基座系位置 mm：{position_text}；模型俯仰 °：{pitch_text}")
+        t_angle=info.get('gripper',{}).get('angle_deg')
+        t_text=f'{t_angle:.2f}' if t_angle is not None else '—'
+        self.tool_status.set(f"{'CAD仿真' if self.controller.mode=='mock' else '实机'} · XYZ：{reason}；基座系位置 mm：{position_text}；俯仰 °：{pitch_text}；夹爪角 °：{t_text}")
         tool_ready=ready and self.controller.driver is not None and not self.controller.closing and self.tool_held is None
         xyz_ready=tool_ready and self.controller.mode=='mock' and info['enabled']
         for button in (self.tool_preview_button,self.tool_move_button):button.configure(state='normal' if xyz_ready else 'disabled')

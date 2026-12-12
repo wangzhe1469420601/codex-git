@@ -45,7 +45,7 @@ class ToolControllerTests(unittest.TestCase):
 
     def test_xyz_hardware_gate_precedes_planning_or_dispatch(self):
         self.controller.mode = 'hardware'
-        with self.assertRaisesRegex(ValueError, 'tool_geometry_unverified'):
+        with self.assertRaisesRegex(ValueError, 'encoder_mapping_unverified'):
             self.controller.move_tool([1, 0, 0])
         self.assertFalse(self.driver.motion_log)
         self.assertFalse(self.controller.tool_info()['enabled'])
