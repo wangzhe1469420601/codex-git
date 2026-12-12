@@ -117,6 +117,7 @@ def main():
     vectors.add_argument("--point-base", nargs=3, type=float)
     vectors.add_argument("--direction-base", nargs=3, type=float)
     robot.add_argument("--gripper-rad", type=float, default=0.)
+    robot.add_argument("--model", help="Optional explicit model config; defaults to user-selected wrist45")
     cam = commands.add_parser("camera")
     cam.add_argument("output")
     cam.add_argument("--frames", type=int, default=20)
@@ -140,18 +141,26 @@ def main():
     args = parser.parse_args()
     if args.command == "robot-state":
         from .api import robot_coordinates
-        from .robot_kinematics import pose_from_ticks, MissingEncoderMapping
+        from .robot_kinematics import pose_from_ticks, MissingEncoderMapping, load_model
+        from .geometry import base_ee_tcp_coordinates
+        model = load_model(args.model) if args.model else load_model()
         if args.actual_ticks is not None:
             try:
-                pose_from_ticks(args.actual_ticks)
+                pose = pose_from_ticks(args.actual_ticks, model)
             except MissingEncoderMapping as exc:
                 print(json.dumps({"status": "actual_encoder_mapping_unavailable",
                                   "missing_fields": exc.missing_fields,
                                   "T_base_ee": None, "T_base_tcp": None,
                                   "hardware_xyz_ready": False, "device_access": False}, indent=2))
                 raise SystemExit(2)
-        result = robot_coordinates(args.joint_rad, point_base=args.point_base,
-                                   direction_base=args.direction_base, gripper_angle_rad=args.gripper_rad)
+            if args.gripper_rad != 0.:
+                raise ValueError("Do not mix --gripper-rad with actual ticks; gripper tick is preserved")
+            result = {**pose, **base_ee_tcp_coordinates(pose["T_base_ee"], pose["T_ee_tcp"],
+                        point_base=args.point_base, direction_base=args.direction_base)}
+        else:
+            result = robot_coordinates(args.joint_rad, point_base=args.point_base,
+                                       direction_base=args.direction_base, gripper_angle_rad=args.gripper_rad,
+                                       model=model)
         result = {k: v.tolist() if isinstance(v, np.ndarray) else v for k, v in result.items()}
     elif args.command == "camera":
         result = capture(args.output, args.frames, args.serial)
@@ -193,7 +202,8 @@ def main():
                       transform_convention="T_a_b maps column coordinates b into a",
                       physical_accuracy_verified=False)
         write_json(args.output, result)
-    print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
+    # ASCII JSON escapes keep redirected output portable across Windows codepages.
+    print(json.dumps(result, ensure_ascii=True, indent=2, allow_nan=False))
 
 
 if __name__ == "__main__":

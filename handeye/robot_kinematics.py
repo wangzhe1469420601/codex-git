@@ -14,7 +14,7 @@ from .geometry import invert_transform, validate_transform
 from .vendor.cad_tcp import CadTcpModel
 
 ROOT = Path(__file__).resolve().parents[1]
-DEFAULT_MODEL_PATH = ROOT / "config/robot_cad.json"
+DEFAULT_MODEL_PATH = ROOT / "config/robot_cad.wrist45.json"
 SERVO_IDS = (11, 12, 13, 14, 15, 1)
 JOINTS = ("base", "shoulder", "elbow", "wrist")
 
@@ -43,7 +43,7 @@ def _validate_model(model):
 def load_model(path=DEFAULT_MODEL_PATH):
     model = json.loads(Path(path).read_text(encoding="utf-8"))
     if model.get("schema") != "handeye-cad-model/1":
-        raise ValueError("Legacy virtual_wrist model is historical only; use config/robot_cad.json")
+        raise ValueError("Legacy virtual_wrist model is historical only; use config/robot_cad.wrist45.json")
     for source in model["sources"]:
         raw = (ROOT / source["path"]).read_bytes()
         if hashlib.sha256(raw).hexdigest() != source["sha256"]:
@@ -121,10 +121,10 @@ class MissingEncoderMapping(ValueError):
 
 
 def pose_from_ticks(ticks, model=None, *, servo_ids=None):
-    """Reject actual feedback until an owner-validated mapping is delivered.
+    """Compute nominal G/TCP poses using the user's selected +45 degree phase.
 
-    Changing a JSON flag or injecting a simulation mapping does not implement
-    physical commissioning. No pose is emitted on this path in this release.
+    This is an explicit calculation assumption, not measured commissioning.
+    Old profiles with missing mapping still reject; no simulation fallback.
     """
     model = load_model() if model is None else model
     _validate_model(model)
@@ -134,7 +134,31 @@ def pose_from_ticks(ticks, model=None, *, servo_ids=None):
             or any(isinstance(t, (bool, np.bool_)) or not isinstance(t, (int, np.integer))
                    or not 0 <= t < 4096 for t in ticks)):
         raise ValueError("Six observed integer single-turn ticks are required")
-    raise MissingEncoderMapping(model)
+    mapping = model.get("encoder_mapping")
+    if mapping is None:
+        raise MissingEncoderMapping(model)
+    expected = {"schema": "user-nominal-wrist45/1", "wrist_installation_phase_deg": 45.,
+                "reference_midpoint_tick": 2048, "ticks_per_revolution": 4096,
+                "wrist_direction": 1, "wrist_zero_tick": 2560,
+                "authority": "user_instruction_2026-12-12"}
+    if not isinstance(mapping, dict) or any(mapping.get(k) != v for k, v in expected.items()):
+        raise ValueError("Unsupported encoder mapping; require explicit user-selected wrist45 profile")
+    from .vendor.official_nominal_mapping import map_actual_ticks
+    observed = [int(t) for t in ticks]
+    official = map_actual_ticks(observed)
+    angles_deg = [official["joints"][name]["angle_deg"] for name in JOINTS[:3]]
+    wrist_deg = ((observed[4]-mapping["reference_midpoint_tick"])*360
+                 / mapping["ticks_per_revolution"] - mapping["wrist_installation_phase_deg"])
+    angles_deg.append(wrist_deg)
+    pose = pose_from_joint_angles(np.radians(angles_deg), model)
+    pose.update(input_kind="encoder_ticks_with_user_nominal_mapping", raw_ticks=observed,
+                servo_ids=list(SERVO_IDS), joint_angles_deg=dict(zip(JOINTS, angles_deg)),
+                gripper_angle_rad=None, gripper_tick=observed[5],
+                shoulder_pair=official["shoulder_follower"],
+                model_status=model["status"], encoder_mapping_status=model["encoder_mapping_status"],
+                encoder_mapping_assumptions={**mapping, "physical_mapping_verified": False}, physical_mapping_verified=False,
+                fk_verified=False, physical_accuracy_verified=False, hardware_xyz_ready=False)
+    return pose
 
 
 def T_base_ee_from_ticks(ticks, model=None, *, servo_ids=None):

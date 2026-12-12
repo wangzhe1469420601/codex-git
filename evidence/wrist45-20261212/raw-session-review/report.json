@@ -1,0 +1,532 @@
+{
+  "base_frame": "B_shoulder_height",
+  "ee_frame": "G_body",
+  "tcp_frame": "TCP",
+  "frame_definition": "B_shoulder_height_from_G_body; right_handed; column_vectors; m_rad; STEP_geometric_joint_deltas",
+  "tcp_definition_id": "body_fixed_front_projection_v1",
+  "units": "m_rad",
+  "T_ee_tcp": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.10853574445850342
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      4.334310688136611e-16
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      -0.010207566461047406
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "fk_model_sha256": "cda59d7ad7bc7331cebadce619bcfc7f829e222ea2e17fc4d6adab0006225b2a",
+  "model_id": "cad-body-fixed-front-projection-wrist45-v1",
+  "created_at": "2026-12-12T16:16:20.959163+08:00",
+  "status": "insufficient_data",
+  "sample_count": 8,
+  "fit_count": 7,
+  "heldout_count": 1,
+  "excluded": [
+    {
+      "sample": "sample-000",
+      "reason": {
+        "type": "RuntimeError",
+        "message": "ServiceError: transport_timeout"
+      }
+    },
+    {
+      "sample": "sample-002",
+      "reason": "no_stationary_capture"
+    },
+    {
+      "sample": "sample-010",
+      "reason": "no_stationary_capture"
+    }
+  ],
+  "model_sha256": "cda59d7ad7bc7331cebadce619bcfc7f829e222ea2e17fc4d6adab0006225b2a",
+  "model_status": "cad_nominal_user_wrist45",
+  "sampling_split": "sample numeric suffix divisible by 5 held out, before solving",
+  "angle_invariants": {
+    "pair_count": 28,
+    "max_difference_deg": 0.5102827919734896,
+    "mean_difference_deg": 0.2402839232409097,
+    "max_robot_relative_angle_deg": 12.859930531122146,
+    "pairs": [
+      {
+        "left": "sample-003",
+        "right": "sample-001",
+        "robot_deg": 2.6367187499999742,
+        "vision_deg": 2.7211172254600546,
+        "absolute_difference_deg": 0.08439847546008039
+      },
+      {
+        "left": "sample-004",
+        "right": "sample-001",
+        "robot_deg": 3.3765312615786733,
+        "vision_deg": 3.2957078426088118,
+        "absolute_difference_deg": 0.08082341896986156
+      },
+      {
+        "left": "sample-004",
+        "right": "sample-003",
+        "robot_deg": 2.109374999999761,
+        "vision_deg": 2.014212056313242,
+        "absolute_difference_deg": 0.0951629436865189
+      },
+      {
+        "left": "sample-005",
+        "right": "sample-001",
+        "robot_deg": 5.761081064284866,
+        "vision_deg": 5.547376410126704,
+        "absolute_difference_deg": 0.2137046541581622
+      },
+      {
+        "left": "sample-005",
+        "right": "sample-003",
+        "robot_deg": 3.4455943772410773,
+        "vision_deg": 3.174983202639724,
+        "absolute_difference_deg": 0.27061117460135353
+      },
+      {
+        "left": "sample-005",
+        "right": "sample-004",
+        "robot_deg": 2.724609374999898,
+        "vision_deg": 2.5520708682564996,
+        "absolute_difference_deg": 0.1725385067433982
+      },
+      {
+        "left": "sample-006",
+        "right": "sample-001",
+        "robot_deg": 6.821195015937376,
+        "vision_deg": 6.473351934277213,
+        "absolute_difference_deg": 0.3478430816601632
+      },
+      {
+        "left": "sample-006",
+        "right": "sample-003",
+        "robot_deg": 5.021752033263573,
+        "vision_deg": 4.667522909767751,
+        "absolute_difference_deg": 0.3542291234958217
+      },
+      {
+        "left": "sample-006",
+        "right": "sample-004",
+        "robot_deg": 3.4455943772410773,
+        "vision_deg": 3.1793605970667786,
+        "absolute_difference_deg": 0.26623378017429866
+      },
+      {
+        "left": "sample-006",
+        "right": "sample-005",
+        "robot_deg": 2.1093749999997606,
+        "vision_deg": 2.0138926006508835,
+        "absolute_difference_deg": 0.09548239934887714
+      },
+      {
+        "left": "sample-007",
+        "right": "sample-001",
+        "robot_deg": 9.668196407241307,
+        "vision_deg": 9.306605669961483,
+        "absolute_difference_deg": 0.3615907372798244
+      },
+      {
+        "left": "sample-007",
+        "right": "sample-003",
+        "robot_deg": 7.386394434708154,
+        "vision_deg": 6.984583529849178,
+        "absolute_difference_deg": 0.4018109048589764
+      },
+      {
+        "left": "sample-007",
+        "right": "sample-004",
+        "robot_deg": 6.420506190844259,
+        "vision_deg": 6.102482016024768,
+        "absolute_difference_deg": 0.31802417481949075
+      },
+      {
+        "left": "sample-007",
+        "right": "sample-005",
+        "robot_deg": 3.950032806579764,
+        "vision_deg": 3.817486872115519,
+        "absolute_difference_deg": 0.132545934464245
+      },
+      {
+        "left": "sample-007",
+        "right": "sample-006",
+        "robot_deg": 3.3398437500000586,
+        "vision_deg": 3.2572823370474837,
+        "absolute_difference_deg": 0.08256141295257491
+      },
+      {
+        "left": "sample-008",
+        "right": "sample-001",
+        "robot_deg": 12.012623750498042,
+        "vision_deg": 11.637902553292344,
+        "absolute_difference_deg": 0.3747211972056981
+      },
+      {
+        "left": "sample-008",
+        "right": "sample-003",
+        "robot_deg": 9.589209132099793,
+        "vision_deg": 9.154601773926634,
+        "absolute_difference_deg": 0.43460735817315843
+      },
+      {
+        "left": "sample-008",
+        "right": "sample-004",
+        "robot_deg": 8.86733860472459,
+        "vision_deg": 8.528117369279357,
+        "absolute_difference_deg": 0.3392212354452333
+      },
+      {
+        "left": "sample-008",
+        "right": "sample-005",
+        "robot_deg": 6.254758341027614,
+        "vision_deg": 6.0918292582415035,
+        "absolute_difference_deg": 0.1629290827861105
+      },
+      {
+        "left": "sample-008",
+        "right": "sample-006",
+        "robot_deg": 5.888671875000022,
+        "vision_deg": 5.7941697231286335,
+        "absolute_difference_deg": 0.09450215187138866
+      },
+      {
+        "left": "sample-008",
+        "right": "sample-007",
+        "robot_deg": 2.5488281249997993,
+        "vision_deg": 2.5380271365391964,
+        "absolute_difference_deg": 0.010800988460602845
+      },
+      {
+        "left": "sample-009",
+        "right": "sample-001",
+        "robot_deg": 12.859930531122146,
+        "vision_deg": 12.371078121557513,
+        "absolute_difference_deg": 0.4888524095646325
+      },
+      {
+        "left": "sample-009",
+        "right": "sample-003",
+        "robot_deg": 10.632768294825247,
+        "vision_deg": 10.122485502851758,
+        "absolute_difference_deg": 0.5102827919734896
+      },
+      {
+        "left": "sample-009",
+        "right": "sample-004",
+        "robot_deg": 9.550940382716908,
+        "vision_deg": 9.111942106968058,
+        "absolute_difference_deg": 0.4389982757488493
+      },
+      {
+        "left": "sample-009",
+        "right": "sample-005",
+        "robot_deg": 7.192039420176996,
+        "vision_deg": 6.950726532765931,
+        "absolute_difference_deg": 0.24131288741106438
+      },
+      {
+        "left": "sample-009",
+        "right": "sample-006",
+        "robot_deg": 6.225693355043601,
+        "vision_deg": 6.033876660161318,
+        "absolute_difference_deg": 0.19181669488228348
+      },
+      {
+        "left": "sample-009",
+        "right": "sample-007",
+        "robot_deg": 3.2530370353085525,
+        "vision_deg": 3.1491643412454375,
+        "absolute_difference_deg": 0.10387269406311495
+      },
+      {
+        "left": "sample-009",
+        "right": "sample-008",
+        "robot_deg": 2.0214843750000537,
+        "vision_deg": 2.079955735486252,
+        "absolute_difference_deg": 0.058471360486198165
+      }
+    ],
+    "meaning": "Rotation-angle conjugacy consistency only; no absolute metrology"
+  },
+  "depth_consistency": [
+    {
+      "sample_id": "sample-001",
+      "corner_count": 22,
+      "valid_count": 22,
+      "invalid_count": 0,
+      "residuals": {
+        "corner_error_mm": {
+          "count": 22,
+          "mean": 3.3751816308324227,
+          "median": 3.395763074021043,
+          "rms": 3.4380346814001386,
+          "p95": 4.292389759664231,
+          "max": 4.67413682244154
+        },
+        "depth_error_mm": {
+          "count": 22,
+          "mean": 3.2255942930458796,
+          "median": 3.2838843860215903,
+          "rms": 3.2928681759045695,
+          "p95": 4.183959016211405,
+          "max": 4.5610468439352125
+        }
+      },
+      "depth_bias_mm": -3.2255942930458796,
+      "depth_scale_m": 0.001,
+      "reference_frame": "camera",
+      "reference": "T_cam_target physical board corners",
+      "depth_channel_independent": true,
+      "independent_mechanical_reference": false,
+      "physical_verified": false,
+      "status": "sensor_consistency_only"
+    },
+    {
+      "sample_id": "sample-003",
+      "corner_count": 22,
+      "valid_count": 22,
+      "invalid_count": 0,
+      "residuals": {
+        "corner_error_mm": {
+          "count": 22,
+          "mean": 3.340317384241771,
+          "median": 3.3210808359029214,
+          "rms": 3.399415017352274,
+          "p95": 4.400593576889281,
+          "max": 4.7559077979633955
+        },
+        "depth_error_mm": {
+          "count": 22,
+          "mean": 3.2075798558711552,
+          "median": 3.1468626920792553,
+          "rms": 3.271138257802014,
+          "p95": 4.287588464463155,
+          "max": 4.662684414784623
+        }
+      },
+      "depth_bias_mm": -3.2075798558711552,
+      "depth_scale_m": 0.001,
+      "reference_frame": "camera",
+      "reference": "T_cam_target physical board corners",
+      "depth_channel_independent": true,
+      "independent_mechanical_reference": false,
+      "physical_verified": false,
+      "status": "sensor_consistency_only"
+    },
+    {
+      "sample_id": "sample-004",
+      "corner_count": 22,
+      "valid_count": 22,
+      "invalid_count": 0,
+      "residuals": {
+        "corner_error_mm": {
+          "count": 22,
+          "mean": 3.4957832020881185,
+          "median": 3.367033567791063,
+          "rms": 3.5474836054216774,
+          "p95": 4.6341291688650115,
+          "max": 5.019517619984821
+        },
+        "depth_error_mm": {
+          "count": 22,
+          "mean": 3.362019261772636,
+          "median": 3.2137970166990213,
+          "rms": 3.415771194781473,
+          "p95": 4.4760998804624474,
+          "max": 4.889121976588973
+        }
+      },
+      "depth_bias_mm": -3.362019261772636,
+      "depth_scale_m": 0.001,
+      "reference_frame": "camera",
+      "reference": "T_cam_target physical board corners",
+      "depth_channel_independent": true,
+      "independent_mechanical_reference": false,
+      "physical_verified": false,
+      "status": "sensor_consistency_only"
+    },
+    {
+      "sample_id": "sample-005",
+      "corner_count": 22,
+      "valid_count": 22,
+      "invalid_count": 0,
+      "residuals": {
+        "corner_error_mm": {
+          "count": 22,
+          "mean": 3.3330824770361476,
+          "median": 3.2232624919283746,
+          "rms": 3.4112841636820512,
+          "p95": 4.767183765143722,
+          "max": 4.807423531490192
+        },
+        "depth_error_mm": {
+          "count": 22,
+          "mean": 3.2048956339646555,
+          "median": 3.0730878973629085,
+          "rms": 3.2814166311437214,
+          "p95": 4.633091384742596,
+          "max": 4.682077701296306
+        }
+      },
+      "depth_bias_mm": -3.2048956339646555,
+      "depth_scale_m": 0.001,
+      "reference_frame": "camera",
+      "reference": "T_cam_target physical board corners",
+      "depth_channel_independent": true,
+      "independent_mechanical_reference": false,
+      "physical_verified": false,
+      "status": "sensor_consistency_only"
+    },
+    {
+      "sample_id": "sample-006",
+      "corner_count": 22,
+      "valid_count": 22,
+      "invalid_count": 0,
+      "residuals": {
+        "corner_error_mm": {
+          "count": 22,
+          "mean": 3.565880127502514,
+          "median": 3.425148836371089,
+          "rms": 3.6086393029015555,
+          "p95": 4.59200927722395,
+          "max": 4.826916668200758
+        },
+        "depth_error_mm": {
+          "count": 22,
+          "mean": 3.4257931901305327,
+          "median": 3.365800906296373,
+          "rms": 3.4652030273343977,
+          "p95": 4.3051244097056935,
+          "max": 4.5652268009885315
+        }
+      },
+      "depth_bias_mm": -3.4257931901305327,
+      "depth_scale_m": 0.001,
+      "reference_frame": "camera",
+      "reference": "T_cam_target physical board corners",
+      "depth_channel_independent": true,
+      "independent_mechanical_reference": false,
+      "physical_verified": false,
+      "status": "sensor_consistency_only"
+    },
+    {
+      "sample_id": "sample-007",
+      "corner_count": 22,
+      "valid_count": 22,
+      "invalid_count": 0,
+      "residuals": {
+        "corner_error_mm": {
+          "count": 22,
+          "mean": 3.703530656947988,
+          "median": 3.500055004949054,
+          "rms": 3.8014937180188038,
+          "p95": 5.068183404585283,
+          "max": 5.0998963533076145
+        },
+        "depth_error_mm": {
+          "count": 22,
+          "mean": 3.5868755018603165,
+          "median": 3.4606567116015894,
+          "rms": 3.678819318357349,
+          "p95": 4.942178617525124,
+          "max": 4.9786025665041205
+        }
+      },
+      "depth_bias_mm": -3.5868755018603165,
+      "depth_scale_m": 0.001,
+      "reference_frame": "camera",
+      "reference": "T_cam_target physical board corners",
+      "depth_channel_independent": true,
+      "independent_mechanical_reference": false,
+      "physical_verified": false,
+      "status": "sensor_consistency_only"
+    },
+    {
+      "sample_id": "sample-008",
+      "corner_count": 22,
+      "valid_count": 22,
+      "invalid_count": 0,
+      "residuals": {
+        "corner_error_mm": {
+          "count": 22,
+          "mean": 3.552290392124874,
+          "median": 3.3606560608821825,
+          "rms": 3.70176841064495,
+          "p95": 5.499007954111971,
+          "max": 6.456308704131959
+        },
+        "depth_error_mm": {
+          "count": 22,
+          "mean": 3.4540191564734304,
+          "median": 3.2613437135759065,
+          "rms": 3.597755598726863,
+          "p95": 5.3880243220017405,
+          "max": 6.208270574351471
+        }
+      },
+      "depth_bias_mm": -3.4540191564734304,
+      "depth_scale_m": 0.001,
+      "reference_frame": "camera",
+      "reference": "T_cam_target physical board corners",
+      "depth_channel_independent": true,
+      "independent_mechanical_reference": false,
+      "physical_verified": false,
+      "status": "sensor_consistency_only"
+    },
+    {
+      "sample_id": "sample-009",
+      "corner_count": 22,
+      "valid_count": 22,
+      "invalid_count": 0,
+      "residuals": {
+        "corner_error_mm": {
+          "count": 22,
+          "mean": 3.6016481629483237,
+          "median": 3.383583311008369,
+          "rms": 3.708333201004518,
+          "p95": 4.856021486296402,
+          "max": 6.1571207458164805
+        },
+        "depth_error_mm": {
+          "count": 22,
+          "mean": 3.4871204529312574,
+          "median": 3.3424975365898835,
+          "rms": 3.5852811563628784,
+          "p95": 4.782515318727215,
+          "max": 5.8698589084323345
+        }
+      },
+      "depth_bias_mm": -3.4871204529312574,
+      "depth_scale_m": 0.001,
+      "reference_frame": "camera",
+      "reference": "T_cam_target physical board corners",
+      "depth_channel_independent": true,
+      "independent_mechanical_reference": false,
+      "physical_verified": false,
+      "status": "sensor_consistency_only"
+    }
+  ],
+  "T_base_cam": null,
+  "physical_accuracy_verified": false,
+  "grasp_ready": false,
+  "blocking_reasons": [
+    "fewer_than_15_fit_poses",
+    "fewer_than_5_independent_heldout_poses",
+    "physical_fk_unverified"
+  ]
+}

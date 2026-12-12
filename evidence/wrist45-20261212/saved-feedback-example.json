@@ -1,0 +1,261 @@
+{
+  "base_frame": "B_shoulder_height",
+  "ee_frame": "G_body",
+  "tcp_frame": "TCP",
+  "frame_definition": "B_shoulder_height_from_G_body; right_handed; column_vectors; m_rad; STEP_geometric_joint_deltas",
+  "tcp_definition_id": "body_fixed_front_projection_v1",
+  "units": "m_rad",
+  "T_ee_tcp": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.10853574445850342
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      4.334310688136611e-16
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      -0.010207566461047406
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "fk_model_sha256": "cda59d7ad7bc7331cebadce619bcfc7f829e222ea2e17fc4d6adab0006225b2a",
+  "model_id": "cad-body-fixed-front-projection-wrist45-v1",
+  "T_base_ee": [
+    [
+      0.9883500722976738,
+      -0.016872987947281714,
+      0.15125950174092867,
+      0.24132186716738513
+    ],
+    [
+      0.016678793233802492,
+      0.9998576410058239,
+      0.0025525631301062997,
+      0.0032922848224246643
+    ],
+    [
+      -0.15128103795733022,
+      0.0,
+      0.9884907928526967,
+      0.2070714568515188
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "T_ee_base": [
+    [
+      0.9883500722976738,
+      0.016678793233802492,
+      -0.15128103795733022,
+      -0.20723941127588044
+    ],
+    [
+      -0.016872987947281714,
+      0.9998576410058239,
+      0.0,
+      0.0007800048200620057
+    ],
+    [
+      0.15125950174092867,
+      0.0025525631301062997,
+      0.9884907928526967,
+      -0.24119885771210156
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "T_base_tcp": [
+    [
+      0.9883500722976738,
+      -0.016872987947281714,
+      0.15125950174092867,
+      0.3470491866329434
+    ],
+    [
+      0.016678793233802492,
+      0.9998576410058239,
+      0.0025525631301062997,
+      0.005076474604928722
+    ],
+    [
+      -0.15128103795733022,
+      0.0,
+      0.9884907928526967,
+      0.1805619713101875
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "T_tcp_base": [
+    [
+      0.9883500722976738,
+      0.016678793233802492,
+      -0.15128103795733022,
+      -0.31577515573438386
+    ],
+    [
+      -0.016872987947281714,
+      0.9998576410058239,
+      0.0,
+      0.0007800048200615724
+    ],
+    [
+      0.15125950174092867,
+      0.0025525631301062997,
+      0.9884907928526967,
+      -0.23099129125105416
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "joint_angles_rad": {
+    "base": 0.016873788666742055,
+    "shoulder": -0.010737865515199488,
+    "elbow": 0.15033011721279282,
+    "wrist": 0.01227184630308513
+  },
+  "gripper_angle_rad": null,
+  "gripper_spatially_decoupled": true,
+  "input_kind": "encoder_ticks_with_user_nominal_mapping",
+  "model_status": "cad_nominal_user_wrist45",
+  "fk_verified": false,
+  "physical_accuracy_verified": false,
+  "hardware_xyz_ready": false,
+  "device_access": false,
+  "source_records": [
+    {
+      "source_path": "D:/arms/outputs/angle_control_20261211/app/cad_tcp.py",
+      "repository": "https://github.com/wangzhe1469420601/codex-git",
+      "source_commit": "4d308a905823e0f7b4fb20301fa2bf04ade68d52",
+      "path": "handeye/vendor/cad_tcp.py",
+      "sha256": "3af45b699558db4bf9edcffe2644f2fef9b0bfcfdd3f4f1d877a6f2869ef34bb"
+    },
+    {
+      "source_path": "D:/arms/outputs/angle_control_20261211/config/tcp_cad_fixed.json",
+      "repository": "https://github.com/wangzhe1469420601/codex-git",
+      "source_commit": "9a69b291047da2064fc163a9797686fdc9952813",
+      "path": "config/tcp_cad_fixed.source.json",
+      "sha256": "37b7fd289968360d9864a67a236bfa6eba5befc3877b3dca35c5c0b1dbe7b8af"
+    },
+    {
+      "source_path": "D:/arms/outputs/tool_trajectory_20261212/calibration/official_nominal_mapping.py",
+      "repository": "https://github.com/wangzhe1469420601/codex-git",
+      "source_commit": "414db2b6b6d7cc5200f80a6262d134e02adb0013",
+      "path": "handeye/vendor/official_nominal_mapping.py",
+      "sha256": "bb344b2821ba3db72dd2a13e9b7810aa6e667bd5be1d343677d415b88fdd8885"
+    }
+  ],
+  "raw_ticks": [
+    2037,
+    2041,
+    2048,
+    2146,
+    2568,
+    2510
+  ],
+  "servo_ids": [
+    11,
+    12,
+    13,
+    14,
+    15,
+    1
+  ],
+  "joint_angles_deg": {
+    "base": 0.966796875,
+    "shoulder": -0.615234375,
+    "elbow": 8.61328125,
+    "wrist": 0.703125
+  },
+  "gripper_tick": 2510,
+  "shoulder_pair": {
+    "servo_id": 13,
+    "actual_tick": 2048,
+    "pair_sum_ticks": 4089,
+    "pairing_verified": false
+  },
+  "encoder_mapping_status": "user_specified_nominal_not_metrologically_verified",
+  "encoder_mapping_assumptions": {
+    "schema": "user-nominal-wrist45/1",
+    "wrist_installation_phase_deg": 45.0,
+    "reference_midpoint_tick": 2048,
+    "ticks_per_revolution": 4096,
+    "wrist_direction": 1,
+    "wrist_zero_tick": 2560,
+    "authority": "user_instruction_2026-12-12",
+    "user_instruction": "腕部安装的情况就是这样，你可以按45°计算",
+    "photo_sha256": "c146a424999a34a965882b5149518018f392cc2a96658ddd41040153392453e8",
+    "photo_local_reference": "evidence/wrist45-20261212/user-wrist-mount.jpg",
+    "interpretation": "Use existing CAD +Y/+45 convention as nominal encoder phase; subtract once when converting ticks to STEP-relative wrist angle.",
+    "physical_mapping_verified": false,
+    "conditions": [
+      "First three joints retain official mounting, midpoint and direction conventions.",
+      "Wrist uses retained positive tick direction and user-selected +45 degree phase relative to feedback midpoint 2048.",
+      "The photograph and selected angle are not an independent measurement of electrical indexing."
+    ]
+  },
+  "physical_mapping_verified": false,
+  "point_base": [
+    0.3,
+    0.1,
+    0.2
+  ],
+  "point_ee": [
+    0.06067728214533594,
+    0.09570387253645989,
+    0.002132407693727023
+  ],
+  "point_base_from_ee": [
+    0.30000000000000004,
+    0.10000000000000002,
+    0.2
+  ],
+  "roundtrip_error_ee": 5.721958498152797e-17,
+  "point_tcp": [
+    -0.04785846231316748,
+    0.09570387253645946,
+    0.012339974154774419
+  ],
+  "point_base_from_tcp": [
+    0.30000000000000004,
+    0.1,
+    0.2
+  ],
+  "roundtrip_error_tcp": 5.551115123125783e-17,
+  "roundtrip_error_units": "m",
+  "source_observation": {
+    "path": "D:/arms/outputs/tool_trajectory_20261212/reports/power-return-acceptance.json",
+    "sha256": "a300f449161446b543a30162d5fdfc767b2adbf78e0484548230760172cfa454",
+    "recorded_at": "2026-12-12T07:24:38.578796+00:00",
+    "kind": "historical_saved_feedback_not_live_read"
+  }
+}

@@ -1,0 +1,59 @@
+{
+  "schema": "handeye-cad-model/1",
+  "model_id": "cad-body-fixed-front-projection-wrist45-v1",
+  "status": "cad_nominal_user_wrist45",
+  "units": "m_rad",
+  "base_frame": "B_shoulder_height",
+  "ee_frame": "G_body",
+  "tcp_frame": "TCP",
+  "frame_definition": "B_shoulder_height_from_G_body; right_handed; column_vectors; m_rad; STEP_geometric_joint_deltas",
+  "tcp_definition_id": "body_fixed_front_projection_v1",
+  "encoder_mapping": {
+    "schema": "user-nominal-wrist45/1",
+    "wrist_installation_phase_deg": 45.0,
+    "reference_midpoint_tick": 2048,
+    "ticks_per_revolution": 4096,
+    "wrist_direction": 1,
+    "wrist_zero_tick": 2560,
+    "authority": "user_instruction_2026-12-12",
+    "user_instruction": "腕部安装的情况就是这样，你可以按45°计算",
+    "photo_sha256": "c146a424999a34a965882b5149518018f392cc2a96658ddd41040153392453e8",
+    "photo_local_reference": "evidence/wrist45-20261212/user-wrist-mount.jpg",
+    "interpretation": "Use existing CAD +Y/+45 convention as nominal encoder phase; subtract once when converting ticks to STEP-relative wrist angle.",
+    "physical_mapping_verified": false,
+    "conditions": [
+      "First three joints retain official mounting, midpoint and direction conventions.",
+      "Wrist uses retained positive tick direction and user-selected +45 degree phase relative to feedback midpoint 2048.",
+      "The photograph and selected angle are not an independent measurement of electrical indexing."
+    ]
+  },
+  "encoder_mapping_status": "user_specified_nominal_not_metrologically_verified",
+  "missing_mapping_fields": [],
+  "fk_verified": false,
+  "physical_accuracy_verified": false,
+  "hardware_xyz_ready": false,
+  "sources": [
+    {
+      "source_path": "D:/arms/outputs/angle_control_20261211/app/cad_tcp.py",
+      "repository": "https://github.com/wangzhe1469420601/codex-git",
+      "source_commit": "4d308a905823e0f7b4fb20301fa2bf04ade68d52",
+      "path": "handeye/vendor/cad_tcp.py",
+      "sha256": "3af45b699558db4bf9edcffe2644f2fef9b0bfcfdd3f4f1d877a6f2869ef34bb"
+    },
+    {
+      "source_path": "D:/arms/outputs/angle_control_20261211/config/tcp_cad_fixed.json",
+      "repository": "https://github.com/wangzhe1469420601/codex-git",
+      "source_commit": "9a69b291047da2064fc163a9797686fdc9952813",
+      "path": "config/tcp_cad_fixed.source.json",
+      "sha256": "37b7fd289968360d9864a67a236bfa6eba5befc3877b3dca35c5c0b1dbe7b8af"
+    },
+    {
+      "source_path": "D:/arms/outputs/tool_trajectory_20261212/calibration/official_nominal_mapping.py",
+      "repository": "https://github.com/wangzhe1469420601/codex-git",
+      "source_commit": "414db2b6b6d7cc5200f80a6262d134e02adb0013",
+      "path": "handeye/vendor/official_nominal_mapping.py",
+      "sha256": "bb344b2821ba3db72dd2a13e9b7810aa6e667bd5be1d343677d415b88fdd8885"
+    }
+  ],
+  "profile_canonical_sha256": "ad210551fb4624769be9c02636c341dcf129e672a3d1945dcb5ece8a7d2b6008"
+}

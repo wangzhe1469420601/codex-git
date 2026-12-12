@@ -26,10 +26,10 @@ class CadDefaultRegressionTests(unittest.TestCase):
 
     def test_actual_ticks_without_wrist_mapping_are_rejected(self):
         with self.assertRaisesRegex(ValueError, 'encoder.*mapping|wrist'):
-            pose_from_ticks([2037, 2041, 2048, 2146, 2568, 2510], load_model())
+            pose_from_ticks([2037, 2041, 2048, 2146, 2568, 2510], load_model(ROOT/'config/robot_cad.json'))
 
     def test_flags_or_simulation_map_cannot_enable_actual_feedback(self):
-        model = load_model()
+        model = load_model(ROOT/'config/robot_cad.json')
         model.update(encoder_mapping={'wrist': {'zero_tick': 2048}}, fk_verified=True,
                      hardware_xyz_ready=True, physical_accuracy_verified=True)
         with self.assertRaisesRegex(ValueError, 'encoder mapping'):
@@ -102,7 +102,7 @@ class CadDefaultRegressionTests(unittest.TestCase):
                                np.eye(4), point_cam=[.1,.2,.3])
 
     def test_cli_actual_ticks_exits_without_pose_and_geometric_command_works(self):
-        prefix = [sys.executable, '-B', '-m', 'handeye', 'robot-state']
+        prefix = [sys.executable, '-B', '-m', 'handeye', 'robot-state', '--model', 'config/robot_cad.json']
         run = subprocess.run(prefix+['--actual-ticks','2037','2041','2048','2146','2568','2510',
                                      '--point-base','.3','.1','.2'], cwd=ROOT, capture_output=True, text=True)
         self.assertEqual(run.returncode, 2, run.stderr)
@@ -116,7 +116,7 @@ class CadDefaultRegressionTests(unittest.TestCase):
 
     def test_pending_cad_config_matches_current_model(self):
         pending = json.loads((ROOT/'config/calibration.cad.pending.json').read_text())
-        validate_frame_contract(pending)
+        validate_frame_contract(pending, load_model(ROOT/'config/robot_cad.json'))
         self.assertIsNone(pending['T_base_cam'])
 
     def test_raw_session_excludes_missing_mapping_without_solving_or_overwriting(self):
@@ -125,7 +125,7 @@ class CadDefaultRegressionTests(unittest.TestCase):
         if not root.exists():
             self.skipTest('Local original RGB-D data is not distributed')
         with tempfile.TemporaryDirectory() as directory, patch('handeye.session.solve_samples') as solve:
-            report = analyze(root, Path(directory)/'derived')
+            report = analyze(root, Path(directory)/'derived', model_path=ROOT/'config/robot_cad.json')
             self.assertEqual(report['status'],'mapping_unavailable')
             self.assertEqual(report['sample_count'],0)
             blocked = [r for r in report['excluded'] if r['reason']=='actual_encoder_mapping_unavailable']

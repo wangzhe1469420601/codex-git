@@ -1,3 +1,4 @@
 # Preserve frozen upstream bytes used by the source-integrity manifest.
 handeye/vendor/cad_tcp.py -text
 config/tcp_cad_fixed.source.json -text
+handeye/vendor/official_nominal_mapping.py -text
