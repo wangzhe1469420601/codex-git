@@ -1,5 +1,7 @@
 # 机械臂角度控制与安全复位
 
+**2026-12-12 新增 CAD 固定虚拟 TCP**：按照最新要求，直接从刚性本体基准和 CAD 尺寸定义 TCP，不依赖相机或原 HOME 开度。运行 `main.py tcp-cad`，或在工具页点击“CAD固定TCP坐标”，查看已交付 STEP 姿态下的基座坐标 **(354.524, -0.780, 226.608) mm**。B 原点是底座回转轴于肩关节轴高度处，非底板底面。`main.py tcp-cad --joint-deltas-deg 0 0 0 10` 可离线计算相对 CAD 姿态腕部右手旋转 10° 后的坐标，不连接设备、不接受编码器角度。此入口使用真实 CAD 名义几何；原 HOME 测量记录、下方 Mock 运动模型和硬件驱动保持独立，未冒充已经完成实机映射。详见 [CAD固定TCP说明](docs/tcp-cad-fixed.md)。
+
 新增固定 TCP **离线资料入口**：`main.py tool-calibration <record.json>` 输出 missing/incomplete/invalid/complete 四种状态、待补字段及坐标换算结果；GUI 工具页可“载入TCP资料”。输入包含明确腕 CAD 参考系、原 HOME 左右指尖参考点、工具轴方向和独立 CAD 腕系到程序腕系变换，逐项区分 cad/measured/synthetic 来源。详见 [输入与坐标约定](docs/tcp-calibration.md) 和 [空测量模板](config/tcp_measurements.template.json)。当前运动模型仍是 **synthetic 100 mm**，与导入的 CAD/实测资料独立；完整 measured 记录也不会开启实机 XYZ，仍需测量验收与硬件同步轨迹能力。
 
 2026-12-11 增加**工具坐标 / 固定TCP**页签，支持工具系 XYZ 增量预览、Mock执行、按住连续插值与独立 T 控制。TCP 按用户确认定义为原 HOME 夹爪开度（ID1=2514 tick）下的两指尖参考中心，固定于夹爪本体；后续张合不移动坐标原点。

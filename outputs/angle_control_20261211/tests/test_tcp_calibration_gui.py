@@ -55,3 +55,13 @@ def test_import_cancel_preserves_current_record_and_does_not_stop_or_connect(win
     window.controller.load_tcp_calibration.assert_not_called()
     window.controller.stop.assert_not_called()
     assert window.tool_calibration_summary.get() == before
+
+
+def test_cad_coordinates_available_without_driver_or_home(window):
+    with patch('app.gui.messagebox.showinfo') as show:
+        window.cad_tcp_button.invoke()
+    assert show.call_count == 1
+    message = show.call_args.args[1]
+    assert '354.524' in message and '-0.780' in message and '226.608' in message
+    assert '不要求相机或原HOME开度' in message
+    assert window.controller.driver is None

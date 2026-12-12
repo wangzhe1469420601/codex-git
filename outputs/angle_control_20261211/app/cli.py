@@ -110,6 +110,10 @@ def main(argv=None):
     sub.add_parser('status')
     p=sub.add_parser('tool-calibration',aliases=['tcp-calibration'],help='离线固定TCP资料状态与坐标变换，不连接设备')
     p.add_argument('record',type=Path,nargs='?',default=ROOT/'config/tcp_measurements.json')
+    p=sub.add_parser('tcp-cad',help='CAD固定虚拟TCP基座坐标；不连接设备，不依赖夹爪开度')
+    p.add_argument('--joint-deltas-deg',nargs=4,type=finite_number,default=[0,0,0,0],
+                   metavar=('BASE','SHOULDER','ELBOW','WRIST'),
+                   help='相对STEP装配姿态的右手几何转角，不是编码器角度')
     p=sub.add_parser('move-axis');p.add_argument('axis',choices=AXES);p.add_argument('value',type=float);p.add_argument('--unit',choices=('deg','tick'),default='deg')
     p.add_argument('--speed',type=float);p.add_argument('--acceleration',type=int)
     p=sub.add_parser('move-pose');p.add_argument('values',nargs=5,type=float,metavar='ANGLE');p.add_argument('--unit',choices=('deg','tick'),default='deg')
@@ -133,6 +137,10 @@ def main(argv=None):
         AngleWindow(args.config).run();return 0
     if args.command=='demo':return demo(args.output)
     if args.command=='tool-plan':return offline_tool_plan(args)
+    if args.command=='tcp-cad':
+        from .cad_tcp import report
+        print(json.dumps(report(args.joint_deltas_deg),ensure_ascii=False,indent=2,allow_nan=False))
+        return 0
     if args.command in ('tool-calibration','tcp-calibration'):return offline_tool_calibration(args.record)
     if args.command=='tool-move' and args.driver=='hardware':
         print(json.dumps({'ok':False,'error':'tool_geometry_unverified: 实际工具尺寸和轴向尚未标定。',

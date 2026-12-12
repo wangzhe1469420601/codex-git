@@ -12,6 +12,7 @@ from .model import AXES,AXIS_INDEX,HOME_TICKS,TICKS_PER_DEGREE,angle_to_tick,tic
 
 NAMES={'base':'底座 J1','shoulder':'肩部 J2','elbow':'肘部 J3','wrist':'腕部 J4','gripper':'夹爪'}
 ROOT=Path(__file__).resolve().parents[1]
+TOOL_DESCRIPTION='新定义：CAD固定虚拟TCP，T开合不改变TCP；坐标见右侧按钮。下方Mock运动仍使用旧参考模型。'
 
 def error_text(error):
     if isinstance(error,dict):
@@ -125,7 +126,7 @@ class AngleWindow:
 
     def build_tool_tab(self):
         tab=self.tool_tab
-        self.tool_description=tk.StringVar(value='TCP：原HOME开度两指尖参考中心，固定在夹爪本体；T开合不改变TCP。')
+        self.tool_description=tk.StringVar(value=TOOL_DESCRIPTION)
         ttk.Label(tab,textvariable=self.tool_description,wraplength=1030).pack(anchor='w')
         ttk.Label(tab,text='工具自身方向：+X 前 / +Y 左 / +Z 上；+T 张开（角度°，不是增加编码器tick）。').pack(anchor='w',pady=4)
         self.tool_status=tk.StringVar()
@@ -135,6 +136,8 @@ class AngleWindow:
         ttk.Label(row,textvariable=self.tool_calibration_summary,wraplength=860).pack(side='left',fill='x',expand=True)
         self.tool_calibration_button=ttk.Button(row,text='载入TCP资料',command=self.load_tool_calibration)
         self.tool_calibration_button.pack(side='right')
+        self.cad_tcp_button=ttk.Button(row,text='CAD固定TCP坐标',command=self.show_cad_tcp)
+        self.cad_tcp_button.pack(side='right',padx=4)
         ttk.Label(tab,text='XYZ按住仅在Mock插值；实机XYZ需完成测量验收及硬件同步轨迹能力。T按住运动、松开停止。',wraplength=1030).pack(anchor='w',pady=4)
         row=ttk.Frame(tab);row.pack(fill='x',pady=6)
         self.tool_inputs={}
@@ -181,6 +184,21 @@ class AngleWindow:
             self.tool_preview.insert('1.0',json.dumps(report,ensure_ascii=False,indent=2,allow_nan=False))
             self.tool_preview.configure(state='disabled')
             return report
+        return self.invoke(action)
+
+    def show_cad_tcp(self):
+        from .cad_tcp import report
+        def action():
+            pose=report()
+            x,y,z=pose['position_B_mm']
+            messagebox.showinfo('CAD固定TCP（离线）',
+                f'CAD装配姿态：X={x:.3f}，Y={y:.3f}，Z={z:.3f} mm\n\n'
+                '基座原点：底座回转轴与肩轴高度平面的交点。\n'
+                '固定虚拟TCP：本体前固定铰轴中点向前延伸42.6 mm。\n'
+                '夹爪张合不改变此点；不要求相机或原HOME开度。\n\n'
+                '这里显示CAD计算坐标，尚未映射实机编码器。\n'
+                '原HOME参考及Mock运动预览仍是独立的旧配置。',parent=self.root)
+            return pose
         return self.invoke(action)
 
     def tool_delta(self):
@@ -380,7 +398,7 @@ class AngleWindow:
             '运动模型：synthetic 100 mm，与CAD/实测资料独立；实机XYZ不可用。'))
         reason=str(info['reason']) if not info['enabled'] else '可用'
         if self.controller.mode=='hardware':reason='tool_geometry_unverified：实机未标定，XYZ禁用'
-        self.tool_description.set('TCP：原HOME开度两指尖参考中心，固定在夹爪本体；T开合不改变TCP。')
+        self.tool_description.set(TOOL_DESCRIPTION)
         position=info.get('position_mm')
         position_text=', '.join(f'{v:.2f}' for v in position) if position is not None else '无有效反馈'
         pitch=info.get('pitch_deg')

@@ -1,0 +1,195 @@
+{
+  "schema": "cad-fixed-tcp-verification/1",
+  "date": "2026-12-12",
+  "device_access": false,
+  "source_hash_checks": [
+    {
+      "source": "source_gripper",
+      "path": "D:\\codex\\机械臂\\官方CAD\\微雪-RoArm-M2-Gripper-A-2026-12-11\\Gripper-A_STEP\\Gripper-A_带隔离柱 v1.step",
+      "sha256": "89e8443e44f0c5573b031b82d40d035d120788dc07f26d27c7092d6887c55c62",
+      "matches_previous_extraction": true
+    },
+    {
+      "source": "delivered_assembly",
+      "path": "D:\\codex\\机械臂\\交付CAD\\RoArm-M2-S_Gripper-A_双侧安装_2026-12-11\\RoArm-M2-S_Gripper-A_带基座总装.step",
+      "sha256": "3ccac950c3e1382795687df1a1ed0c72008dfe087417ed1f80f83a38d1ee4aac",
+      "matches_previous_extraction": true
+    },
+    {
+      "source": "delivered_detail",
+      "path": "D:\\codex\\机械臂\\交付CAD\\RoArm-M2-S_Gripper-A_双侧安装_2026-12-11\\RoArm-M2-S_Gripper-A_末端连接详图.step",
+      "sha256": "f0d538018c860c50950f8d73605eab543ac63c0cb844f482877934dc8bf3e8e8",
+      "matches_previous_extraction": true
+    },
+    {
+      "source": "legacy_reader",
+      "path": "D:\\arms-worktrees\\gripper-cad-01a2645c\\outputs\\gripper_cad_20261211\\cad_common.py",
+      "sha256": "b0ad948eb0ec60d2dc17857232a0a08ae481223e7ee876c251c5eb1bbba37469",
+      "matches_previous_extraction": true
+    },
+    {
+      "source": "legacy_build",
+      "path": "D:\\arms-worktrees\\gripper-cad-01a2645c\\outputs\\gripper_cad_20261211\\build_assembly.py",
+      "sha256": "927d88c5a8b6ca0e50bd723b963b30a34eb1ceae341ab60a673b42dc112de576",
+      "matches_previous_extraction": true
+    },
+    {
+      "source": "legacy_report",
+      "path": "D:\\codex\\机械臂\\交付CAD\\RoArm-M2-S_Gripper-A_双侧安装_2026-12-11\\assembly-verification.json",
+      "sha256": "f32504cfd29820c57deb8c1a7c38d7600f4a2619c463d0ec8f19cc08dcfa139c",
+      "matches_previous_extraction": true
+    },
+    {
+      "source": "official_arm",
+      "path": "D:\\codex\\机械臂\\官方CAD\\微雪-RoArm-M2-Gripper-A-2026-12-11\\RoArm-M2-S_STEP\\RoArm-M2-S_STEP\\RoArm-M2-S ASM-TYPE-1(SP) WRIST.step",
+      "sha256": "ad15f71c0a28e397569f39bea0f57abdafd2b024c090b62025232567a854ca44",
+      "matches_previous_extraction": true
+    }
+  ],
+  "test_command": "D:/arm-rebuild-20261129/.venv/Scripts/python.exe -B -m pytest -q",
+  "test_workdir": "outputs/angle_control_20261211",
+  "tests_passed": 263,
+  "subtests_passed": 27,
+  "test_duration_seconds": 5.73,
+  "initial_test_failure": "vision Python environment lacked pytest; used existing project test environment",
+  "reference": {
+    "schema": "cad-tcp-pose/1",
+    "device_access": false,
+    "status": "cad_nominal",
+    "hardware_xyz_ready": false,
+    "tcp_definition_id": "body_fixed_front_projection_v1",
+    "base_frame": "B: base rotation axis at shoulder-axis height; +X CAD forward, +Y left, +Z up; not bottom mounting face",
+    "pose_reference": "delivered_STEP_pose_not_HOME_or_current_feedback",
+    "joint_deltas_deg": {
+      "base": 0,
+      "shoulder": 0,
+      "elbow": 0,
+      "wrist": 0
+    },
+    "angle_convention": "right_hand_about_CAD_axes_not_encoder_degrees",
+    "gripper_opening_affects_tcp": false,
+    "position_B_mm": [
+      354.524316553338,
+      -0.7800048200615706,
+      226.60756169158282
+    ],
+    "rotation_B_TCP": [
+      [
+        1.0,
+        0.0,
+        0.0
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        0.0,
+        0.0,
+        1.0
+      ]
+    ],
+    "T_B_TCP": [
+      [
+        1.0,
+        0.0,
+        0.0,
+        354.524316553338
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        -0.7800048200615706
+      ],
+      [
+        0.0,
+        0.0,
+        1.0,
+        226.60756169158282
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "wrist_plus_10_degrees": {
+    "schema": "cad-tcp-pose/1",
+    "device_access": false,
+    "status": "cad_nominal",
+    "hardware_xyz_ready": false,
+    "tcp_definition_id": "body_fixed_front_projection_v1",
+    "base_frame": "B: base rotation axis at shoulder-axis height; +X CAD forward, +Y left, +Z up; not bottom mounting face",
+    "pose_reference": "delivered_STEP_pose_not_HOME_or_current_feedback",
+    "joint_deltas_deg": {
+      "base": 0,
+      "shoulder": 0,
+      "elbow": 0,
+      "wrist": 10
+    },
+    "angle_convention": "right_hand_about_CAD_axes_not_encoder_degrees",
+    "gripper_opening_affects_tcp": false,
+    "position_B_mm": [
+      351.1028885445713,
+      -0.7800048200615706,
+      207.91560306226924
+    ],
+    "rotation_B_TCP": [
+      [
+        0.984807753012208,
+        0.0,
+        0.17364817766693033
+      ],
+      [
+        0.0,
+        1.0,
+        0.0
+      ],
+      [
+        -0.17364817766693033,
+        0.0,
+        0.984807753012208
+      ]
+    ],
+    "T_B_TCP": [
+      [
+        0.984807753012208,
+        0.0,
+        0.17364817766693033,
+        351.1028885445713
+      ],
+      [
+        0.0,
+        1.0,
+        0.0,
+        -0.7800048200615706
+      ],
+      [
+        -0.17364817766693033,
+        0.0,
+        0.984807753012208,
+        207.91560306226924
+      ],
+      [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ]
+    ]
+  },
+  "units": "mm",
+  "physical_acceptance": "pending",
+  "implementation_hashes": {
+    "outputs/angle_control_20261211/app/cad_tcp.py": "3af45b699558db4bf9edcffe2644f2fef9b0bfcfdd3f4f1d877a6f2869ef34bb",
+    "outputs/angle_control_20261211/app/cli.py": "b059e2d4effc4a6e984a44a0339f55afa59cca5427ccabed3cfdf1f28b4d9483",
+    "outputs/angle_control_20261211/app/gui.py": "f1b400872c657b8e7ac20f98ecceea5acfe0d9796b5c2767fe7205ed124e9659",
+    "outputs/angle_control_20261211/config/tcp_cad_fixed.json": "494130ca429e74dc72b0ce81f57798074b21e08f3f8d5790f8d60553023535ed",
+    "outputs/angle_control_20261211/tests/test_cad_tcp.py": "b258e63107f553db8e3a9fb7ebd904d3bed7e0c67f5827a0e12d3fbf3dd6ede0",
+    "outputs/angle_control_20261211/tests/test_tcp_calibration_gui.py": "b42ecbbfbb379853ed2c7a126e95c1f54364822756598fe548d9a7090ab41478"
+  }
+}
