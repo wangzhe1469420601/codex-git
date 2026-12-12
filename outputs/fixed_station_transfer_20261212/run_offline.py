@@ -54,20 +54,20 @@ def historical_replay(result_path, program_path=None):
     }
 
 
-def batch(ledger, batch_id, count=5):
+def batch(ledger, batch_id, count=5, *, simulator_factory=Simulator):
     sample_id = "sim-empty-bottle"
     scene = Scene({"A": sample_id})
     cycles = []
     resets = []
     for index in range(1, count + 1):
         primary = Transfer(
-            ledger, Simulator(sample_id, scene), f"{batch_id}-AB-{index}", sample_id
+            ledger, simulator_factory(sample_id, scene), f"{batch_id}-AB-{index}", sample_id
         ).run()
         cycles.append(primary)
         if not primary["first_success"] or index == count:
             break
         reset = Transfer(
-            ledger, Simulator(sample_id, scene, source="B", destination="A"),
+            ledger, simulator_factory(sample_id, scene, source="B", destination="A"),
             f"{batch_id}-BA-{index}", sample_id,
         ).run()
         resets.append(reset)

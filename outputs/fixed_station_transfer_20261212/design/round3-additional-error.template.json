@@ -1,0 +1,16 @@
+{
+  "schema": "fixed-station-additional-error/1",
+  "model_profile_sha256": "37b7fd289968360d9864a67a236bfa6eba5befc3877b3dca35c5c0b1dbe7b8af",
+  "scene_fingerprint": "8bafd018608cc9001b63362ef1bac9b08e06b1976bd3b9ba2531dca18bb838af",
+  "source": null,
+  "checks": {
+    "open_jaw_side": {
+      "sampled_max_mm": null,
+      "upper_bound_mm": null
+    },
+    "holder_seat_radial": {
+      "sampled_max_mm": null,
+      "upper_bound_mm": null
+    }
+  }
+}

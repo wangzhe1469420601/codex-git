@@ -1,0 +1,60 @@
+{
+  "schema": "fixed-station-additional-error/1",
+  "model_profile_sha256": "37b7fd289968360d9864a67a236bfa6eba5befc3877b3dca35c5c0b1dbe7b8af",
+  "scene_fingerprint": "8bafd018608cc9001b63362ef1bac9b08e06b1976bd3b9ba2531dca18bb838af",
+  "source": "Group B 7afaba3 tolerance.py; nominal model 97b9499; trajectory baseline 85dac11",
+  "reference": {
+    "encoder_ids": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      1
+    ],
+    "residual_limit_ticks_per_independent_axis": 8,
+    "perturbations_per_sample": 81,
+    "nominal_samples": 242,
+    "bottle_bottom_from_tcp_mm": [
+      12,
+      0,
+      -45
+    ]
+  },
+  "checks": {
+    "open_jaw_side": {
+      "sampled_max_mm": 3.8869489494152174,
+      "upper_bound_mm": 3.8869489504151638,
+      "witness": {
+        "direction": "A_to_B",
+        "leg": "descend_open",
+        "sample_index": 10,
+        "residual_ticks": [
+          8,
+          0,
+          0,
+          -8,
+          8,
+          0
+        ]
+      }
+    },
+    "holder_seat_radial": {
+      "sampled_max_mm": 6.516046740591795,
+      "upper_bound_mm": 6.830828448733385,
+      "witness": {
+        "direction": "A_to_B",
+        "leg": "lower_loaded",
+        "sample_index": 10,
+        "residual_ticks": [
+          8,
+          8,
+          -8,
+          8,
+          8,
+          0
+        ]
+      }
+    }
+  }
+}

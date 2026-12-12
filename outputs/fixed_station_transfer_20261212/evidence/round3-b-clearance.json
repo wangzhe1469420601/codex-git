@@ -1,0 +1,114 @@
+{
+  "schema": "fixed-station-route-replay/1",
+  "scene_sha256": "739e2d3d8e77acc063fdcec06ab154f261c8285c053618ec6d2f158ff4c74637",
+  "status": "clearance_rejected",
+  "physical_verified": false,
+  "nominal_batch": null,
+  "fault_scenarios": null,
+  "clearance": {
+    "nominal_mm": {
+      "open_jaw_side": 3.5,
+      "finger_over_holder_rim": 15,
+      "holder_entry_radial": 5.0,
+      "holder_seat_radial": 2.0,
+      "open_fingers_to_neighbor_holder": 41.0,
+      "loaded_cross_corridor": 32,
+      "loaded_above_obstacles": 28,
+      "loaded_below_overhead": 25,
+      "wrist_and_cable_above_support": 11,
+      "empty_below_overhead": 23,
+      "empty_depart_above_bottle": 4
+    },
+    "minimum_nominal_mm": 2.0,
+    "minimum_nominal_check": "holder_seat_radial",
+    "nominal_rejections": [],
+    "additional_error_status": "applied",
+    "adjusted_checks": {
+      "open_jaw_side": {
+        "sampled_residual_mm": -0.3869489494152174,
+        "bounded_residual_mm": -0.38694895041516375
+      },
+      "holder_seat_radial": {
+        "sampled_residual_mm": -4.516046740591795,
+        "bounded_residual_mm": -4.830828448733385
+      }
+    },
+    "pending_checks": [
+      "empty_below_overhead",
+      "empty_depart_above_bottle",
+      "finger_over_holder_rim",
+      "holder_entry_radial",
+      "loaded_above_obstacles",
+      "loaded_below_overhead",
+      "loaded_cross_corridor",
+      "open_fingers_to_neighbor_holder",
+      "wrist_and_cable_above_support"
+    ],
+    "minimum_adjusted_mm": -4.830828448733385,
+    "adjusted_rejections": [
+      "open_jaw_side",
+      "holder_seat_radial"
+    ],
+    "additional_error": {
+      "schema": "fixed-station-additional-error/1",
+      "model_profile_sha256": "37b7fd289968360d9864a67a236bfa6eba5befc3877b3dca35c5c0b1dbe7b8af",
+      "scene_fingerprint": "8bafd018608cc9001b63362ef1bac9b08e06b1976bd3b9ba2531dca18bb838af",
+      "source": "Group B 7afaba3 tolerance.py; nominal model 97b9499; trajectory baseline 85dac11",
+      "reference": {
+        "encoder_ids": [
+          11,
+          12,
+          13,
+          14,
+          15,
+          1
+        ],
+        "residual_limit_ticks_per_independent_axis": 8,
+        "perturbations_per_sample": 81,
+        "nominal_samples": 242,
+        "bottle_bottom_from_tcp_mm": [
+          12,
+          0,
+          -45
+        ]
+      },
+      "checks": {
+        "open_jaw_side": {
+          "sampled_max_mm": 3.8869489494152174,
+          "upper_bound_mm": 3.8869489504151638,
+          "witness": {
+            "direction": "A_to_B",
+            "leg": "descend_open",
+            "sample_index": 10,
+            "residual_ticks": [
+              8,
+              0,
+              0,
+              -8,
+              8,
+              0
+            ]
+          }
+        },
+        "holder_seat_radial": {
+          "sampled_max_mm": 6.516046740591795,
+          "upper_bound_mm": 6.830828448733385,
+          "witness": {
+            "direction": "A_to_B",
+            "leg": "lower_loaded",
+            "sample_index": 10,
+            "residual_ticks": [
+              8,
+              8,
+              -8,
+              8,
+              8,
+              0
+            ]
+          }
+        }
+      }
+    },
+    "minimum_adjusted_check": "holder_seat_radial"
+  }
+}

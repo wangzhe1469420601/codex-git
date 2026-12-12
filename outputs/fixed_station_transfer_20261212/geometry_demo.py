@@ -98,7 +98,7 @@ def target_tcp(model, contact, offset):
     return (contact[0] - dx, contact[1] - dy, contact[2] - offset[2])
 
 
-def sample_route(model, scene, source, destination):
+def sample_route(model, scene, source, destination, *, include_points=False):
     seed = [0.] * 4
     branch = None
     offset = scene["tcp_to_bottle_contact_mm"]
@@ -107,6 +107,7 @@ def sample_route(model, scene, source, destination):
         count = max(1, math.ceil(math.dist(start, end) / MAX_POINT_SPACING_MM))
         peak_error = 0.
         peak_step = 0.
+        points = []
         for index in range(count + 1):
             point = [a + (b - a) * index / count for a, b in zip(start, end)]
             target = target_tcp(model, point, offset)
@@ -129,17 +130,27 @@ def sample_route(model, scene, source, destination):
             if error > MAX_FK_ERROR_MM or abs(fk["pitch_deg"]) > MAX_FK_ERROR_MM:
                 raise ValueError(f"{source}/{name}: nominal contact or pitch error")
             peak_error = max(peak_error, error)
-        results.append({
+            if include_points:
+                points.append({
+                    "contact_B_mm": point,
+                    "tcp_B_mm": fk["position_mm"],
+                    "joint_deltas_deg": angles,
+                    "pitch_deg": fk["pitch_deg"],
+                })
+        leg = {
             "phase": name,
             "distance_mm": round(math.dist(start, end), 6),
             "samples": count + 1,
             "contact_error_max_mm": peak_error,
             "max_sample_joint_change_deg": round(peak_step, 6),
-        })
+        }
+        if include_points:
+            leg["points"] = points
+        results.append(leg)
     return results
 
 
-def audit(model, scene):
+def audit(model, scene, *, include_points=False):
     if scene.get("provenance") != "synthetic dimensions for offline checks":
         raise ValueError("Expected an explicitly synthetic scenario")
     if scene["transfer_lift_mm"] < MIN_LIFT_MM:
@@ -159,8 +170,8 @@ def audit(model, scene):
         "synthetic_clearance_mm": margins,
         "synthetic_clearance_positive": all(value > 0 for value in margins.values()),
         "paths": {
-            "A_to_B": sample_route(model, scene, "A", "B"),
-            "B_to_A": sample_route(model, scene, "B", "A"),
+            "A_to_B": sample_route(model, scene, "A", "B", include_points=include_points),
+            "B_to_A": sample_route(model, scene, "B", "A", include_points=include_points),
         },
     }
 
