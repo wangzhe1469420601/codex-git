@@ -1,0 +1,5238 @@
+{
+  "status": "planning_assumptions_only",
+  "device_access": false,
+  "T_base_cam_calibrated": null,
+  "cad_sha256": "37b7fd289968360d9864a67a236bfa6eba5befc3877b3dca35c5c0b1dbe7b8af",
+  "camera_sha256": "9a360117287f97fc1cd3e7904aac1bb19fa1101c34ec69a08643759b4494681f",
+  "layouts": [
+    {
+      "name": "preferred",
+      "status": "design_assumption_not_calibration",
+      "board_center_G_mm": [
+        145.0,
+        0.0,
+        100.0
+      ],
+      "T_G_tag": [
+        [
+          0.0,
+          -0.3420201433256687,
+          -0.9396926207859084,
+          166.3762589578543
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          -87.5
+        ],
+        [
+          0.0,
+          -0.9396926207859084,
+          0.3420201433256687,
+          158.73078879911927
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_B_cam": [
+        [
+          0.0,
+          0.18899574764351648,
+          -0.9819779057456783,
+          725.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          -6.780005
+        ],
+        [
+          0.0,
+          -0.9819779057456783,
+          -0.18899574764351648,
+          330.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "rows": [
+        {
+          "id": "001",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 251.8800459854247,
+            "margin_px": 159.12625847884235,
+            "min_corner_spacing_px": 48.82666266775887,
+            "front_cos": 0.8828690495786428
+          },
+          "exact_ik": {
+            "status": "pass",
+            "q_deg": [
+              -2.5596875730116153e-08,
+              12.379000969381451,
+              -5.388963853214818,
+              -5.884220103004566
+            ]
+          },
+          "exact_occlusion": {
+            "15": {
+              "blocked_corner_ids": [],
+              "count": 0,
+              "components": {}
+            },
+            "25": {
+              "blocked_corner_ids": [],
+              "count": 0,
+              "components": {}
+            },
+            "35": {
+              "blocked_corner_ids": [],
+              "count": 0,
+              "components": {}
+            },
+            "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -2.5596875730116153e-08,
+              12.379000969381451,
+              -5.388963853214818,
+              -5.884220103004566
+            ],
+            "T_cam_tag": [
+              [
+                1.0,
+                1.6087084430409414e-10,
+                4.167805521608343e-10,
+                -81.5000000272923
+              ],
+              [
+                8.443383030861439e-11,
+                0.8480480961564258,
+                -0.5299192642332051,
+                -73.00300601716447
+              ],
+              [
+                -4.386985132252194e-10,
+                0.5299192642332051,
+                0.848048096156426,
+                251.8800460238109
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 251.88004594703867,
+              "margin_px": 159.12625847117604,
+              "min_corner_spacing_px": 48.82666266712744,
+              "front_cos": 0.8828690495885115
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -2.5596932573535014e-08,
+                12.379000969381451,
+                -5.388963853214818,
+                -5.884220103004537
+              ]
+            },
+            "proposal_id": "preferred-r3-001",
+            "board_center_cam_mm": [
+              5.9999999827621195,
+              -19.999999999999893,
+              285.0000000000001
+            ],
+            "board_shift_mm": 1.723788045708214e-08,
+            "angle_change_deg": 0.0,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "002",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 273.8509176368202,
+            "margin_px": 142.78121595858522,
+            "min_corner_spacing_px": 48.051582106499886,
+            "front_cos": 0.8855097492815889
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              9.561992369634169,
+              14.001987923339385,
+              -1.3652711488538785,
+              -23.53089976132344
+            ],
+            "T_cam_tag": [
+              [
+                0.9861064475522445,
+                -0.0262890231898852,
+                -0.1640212222720406,
+                -8.754090017448764
+              ],
+              [
+                -0.03139496085072999,
+                0.940108179002774,
+                -0.33942741227730755,
+                -86.00602571544414
+              ],
+              [
+                0.16312090770061818,
+                0.33986099957454646,
+                0.9262213938573846,
+                274.46650639575006
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 274.46650639575006,
+              "margin_px": 142.96910576486687,
+              "min_corner_spacing_px": 48.312487966941205,
+              "front_cos": 0.8886384016187929
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                9.561992369634112,
+                14.001987923339385,
+                -1.3652711488538785,
+                -23.53089976132344
+              ]
+            },
+            "proposal_id": "preferred-r3-002",
+            "board_center_cam_mm": [
+              75.8871601940048,
+              -29.996323602209635,
+              309.9808982929633
+            ],
+            "board_shift_mm": 0.11450420485494302,
+            "angle_change_deg": 0.438007630365862,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "003",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 276.57951378280785,
+            "margin_px": 231.69190829002946,
+            "min_corner_spacing_px": 33.849010364769036,
+            "front_cos": 0.6304356777542787
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -10.89375114112596,
+              1.2557941106676083,
+              13.347908851917794,
+              -2.4978859494233636
+            ],
+            "T_cam_tag": [
+              [
+                0.9819793302032175,
+                0.10044439220381861,
+                0.16008597417777057,
+                -163.09397391109286
+              ],
+              [
+                0.03571799381309647,
+                0.7331638477315058,
+                -0.6791133906038819,
+                -30.94415382518315
+              ],
+              [
+                -0.18558238055270215,
+                0.6725932622724812,
+                0.7163640719453016,
+                309.1810581545766
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 276.7041415578537,
+              "margin_px": 231.7986670485193,
+              "min_corner_spacing_px": 33.82933725850749,
+              "front_cos": 0.6311148416175654
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -10.893751141125989,
+                1.2557941106676083,
+                13.347908851917794,
+                -2.4978859494233636
+              ]
+            },
+            "proposal_id": "preferred-r3-003",
+            "board_center_cam_mm": [
+              -70.89300800557267,
+              18.003911116681905,
+              334.97967874824525
+            ],
+            "board_shift_mm": 0.10897493738524364,
+            "angle_change_deg": 0.10624885886955832,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "004",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 246.25320743018082,
+            "margin_px": 213.57181434276885,
+            "min_corner_spacing_px": 32.888927133936804,
+            "front_cos": 0.6043815696799576
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              5.427681986234347,
+              7.187223351306329,
+              4.076655476942051,
+              3.8419381849136873
+            ],
+            "T_cam_tag": [
+              [
+                0.9955163807496261,
+                -0.05439720087800243,
+                -0.07738268666700387,
+                -36.34321576485371
+              ],
+              [
+                -0.017876975457267102,
+                0.69514569165286,
+                -0.7186465620351683,
+                -15.870355514213884
+              ],
+              [
+                0.09288460264040385,
+                0.7168077928657759,
+                0.6910564656229108,
+                247.00968379120036
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 247.00968379120036,
+              "margin_px": 214.25726283935865,
+              "min_corner_spacing_px": 32.82912618953501,
+              "front_cos": 0.6067438127063667
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                5.42768198623429,
+                7.187223351306329,
+                4.076655476942051,
+                3.8419381849136873
+              ]
+            },
+            "proposal_id": "preferred-r3-004",
+            "board_center_cam_mm": [
+              47.36464249586342,
+              26.012014861578997,
+              299.93757357634667
+            ],
+            "board_shift_mm": 0.6385300097345236,
+            "angle_change_deg": 0.5723180137653036,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "006",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 306.2038187154083,
+            "margin_px": 179.00672490951607,
+            "min_corner_spacing_px": 45.40185812488475,
+            "front_cos": 0.921606069714806
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -7.234144267273763,
+              6.275468536427809,
+              10.967530650222272,
+              -26.137182173487986
+            ],
+            "T_cam_tag": [
+              [
+                0.9920398353334372,
+                0.02425576653976589,
+                0.12356626926946977,
+                -131.39646350719855
+              ],
+              [
+                0.023799184076337195,
+                0.9274736416697121,
+                -0.3731303295702761,
+                -84.05134806902379
+              ],
+              [
+                -0.12365501990985789,
+                0.37310092709277815,
+                0.9195135313053321,
+                327.51044626994565
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 305.87081778572053,
+              "margin_px": 178.9552967833764,
+              "min_corner_spacing_px": 45.377349823692676,
+              "front_cos": 0.9205669461613584
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -7.234144267273847,
+                6.275468536427809,
+                10.967530650222272,
+                -26.137182173487986
+              ]
+            },
+            "proposal_id": "preferred-r3-006",
+            "board_center_cam_mm": [
+              -43.076992506787434,
+              -24.001816857987276,
+              340.0094399711317
+            ],
+            "board_shift_mm": 0.0775903352829884,
+            "angle_change_deg": 0.23414426727060864,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "007",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 337.77266526143757,
+            "margin_px": 229.84995069833008,
+            "min_corner_spacing_px": 44.5702451677176,
+            "front_cos": 0.9529831956656254
+          },
+          "exact_ik": {
+            "status": "pass",
+            "q_deg": [
+              -2.776084784272825e-08,
+              11.409685865769092,
+              18.293752147871928,
+              -44.597621000479
+            ]
+          },
+          "exact_occlusion": {
+            "15": {
+              "blocked_corner_ids": [],
+              "count": 0,
+              "components": {}
+            },
+            "25": {
+              "blocked_corner_ids": [],
+              "count": 0,
+              "components": {}
+            },
+            "35": {
+              "blocked_corner_ids": [],
+              "count": 0,
+              "components": {}
+            },
+            "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -2.776084784272825e-08,
+              11.409685865769092,
+              18.293752147871928,
+              -44.597621000479
+            ],
+            "T_cam_tag": [
+              [
+                1.0,
+                4.3119942659040586e-11,
+                4.825957619215063e-10,
+                -81.50000000604435
+              ],
+              [
+                9.157187053534122e-11,
+                0.961261695938319,
+                -0.2756373558169983,
+                -50.07885600415776
+              ],
+              [
+                -4.75786287534831e-10,
+                0.2756373558169983,
+                0.961261695938319,
+                337.7726653030691
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 337.7726652198065,
+              "margin_px": 229.84995066893214,
+              "min_corner_spacing_px": 44.57024516705159,
+              "front_cos": 0.9529831956739298
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -2.7760904686147118e-08,
+                11.409685865769063,
+                18.293752147871928,
+                -44.597621000479
+              ]
+            },
+            "proposal_id": "preferred-r3-007",
+            "board_center_cam_mm": [
+              5.999999996650658,
+              9.99999999999972,
+              355.00000000000017
+            ],
+            "board_shift_mm": 3.349342153071879e-09,
+            "angle_change_deg": 0.0,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "008",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 244.49857654531448,
+            "margin_px": 148.4892439965884,
+            "min_corner_spacing_px": 47.79471057767325,
+            "front_cos": 0.7913866337897408
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -10.943918925573058,
+              11.683176424221244,
+              -5.244477997366289,
+              -5.33288141369286
+            ],
+            "T_cam_tag": [
+              [
+                0.9818134769243526,
+                0.06836268760171918,
+                0.17711250513044927,
+                -167.4843747501268
+              ],
+              [
+                0.03588048133645311,
+                0.8492857939343265,
+                -0.5267126648186896,
+                -81.1931716460503
+              ],
+              [
+                -0.18642662789628017,
+                0.5234884747205144,
+                0.8313873521085171,
+                278.4554039474419
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 245.83074406559285,
+              "margin_px": 148.91024853572816,
+              "min_corner_spacing_px": 48.48123843939269,
+              "front_cos": 0.7997660857797854
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -10.943918925573115,
+                11.683176424221244,
+                -5.244477997366232,
+                -5.332881413692888
+              ]
+            },
+            "proposal_id": "preferred-r3-008",
+            "board_center_cam_mm": [
+              -77.30302754413849,
+              -24.973267408215253,
+              294.86110367654953
+            ],
+            "board_shift_mm": 0.7111803036932441,
+            "angle_change_deg": 1.0560810744265188,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "009",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 309.0980565693214,
+            "margin_px": 222.89396719970676,
+            "min_corner_spacing_px": 36.662017983855385,
+            "front_cos": 0.7210906864510357
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              11.672169593695799,
+              1.1000673777429881,
+              22.32653958182391,
+              -20.32078994640483
+            ],
+            "T_cam_tag": [
+              [
+                0.9793211954246428,
+                -0.07939325474130095,
+                -0.18608252817938434,
+                2.7589758127627464
+              ],
+              [
+                -0.038236038029834794,
+                0.8305712718427661,
+                -0.555598207147279,
+                -28.583522064256556
+              ],
+              [
+                0.19866555209152262,
+                0.5512241590234164,
+                0.810360367318823,
+                308.26122475812747
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 308.26122475812747,
+              "margin_px": 222.21537606308277,
+              "min_corner_spacing_px": 36.7320292974323,
+              "front_cos": 0.7163139766203238
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                11.672169593695742,
+                1.1000673777429597,
+                22.32653958182391,
+                -20.32078994640483
+              ]
+            },
+            "proposal_id": "preferred-r3-009",
+            "board_center_cam_mm": [
+              83.48750199108768,
+              19.98152909830578,
+              360.0959705050992
+            ],
+            "board_shift_mm": 0.49720187386297293,
+            "angle_change_deg": 0.6721695936956734,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "011",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 269.8959658346195,
+            "margin_px": 218.40484395933154,
+            "min_corner_spacing_px": 35.654553693985605,
+            "front_cos": 0.7254363797996101
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -3.906692662013086,
+              -0.19028094405035745,
+              4.772391685495762,
+              9.523706271716662
+            ],
+            "T_cam_tag": [
+              [
+                0.9976763272319907,
+                0.03820308755969852,
+                0.056413386547802036,
+                -111.58327997058238
+              ],
+              [
+                0.012876625901922517,
+                0.7073530307216193,
+                -0.7067431516713282,
+                -57.33494880495451
+              ],
+              [
+                -0.06690395045337504,
+                0.7058273259302491,
+                0.705217446879958,
+                281.73302739880944
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 270.0248360694688,
+              "margin_px": 218.40842141397823,
+              "min_corner_spacing_px": 35.648164443158976,
+              "front_cos": 0.725651239064692
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -3.9066926620131426,
+                -0.19028094405035745,
+                4.772391685495762,
+                9.523706271716662
+              ]
+            },
+            "proposal_id": "preferred-r3-011",
+            "board_center_cam_mm": [
+              -21.898908365302034,
+              -11.998679618435085,
+              319.99313960477974
+            ],
+            "board_shift_mm": 0.10133275401350748,
+            "angle_change_deg": 0.09330733797895359,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "012",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 303.6191695031756,
+            "margin_px": 184.10636471594978,
+            "min_corner_spacing_px": 42.47609375155418,
+            "front_cos": 0.8572248725392193
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              3.9827589370096064,
+              13.007940437378721,
+              16.202141232538224,
+              -36.10426465675488
+            ],
+            "T_cam_tag": [
+              [
+                0.99758499574719,
+                -0.015749227031483175,
+                -0.06764715890552879,
+                -52.31125616918398
+              ],
+              [
+                -0.01312694351085649,
+                0.9136489522193133,
+                -0.40629210607962085,
+                -23.954361020466365
+              ],
+              [
+                0.06820454247439714,
+                0.4061989093491781,
+                0.9112357469005462,
+                303.64419821666945
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 303.64419821666945,
+              "margin_px": 184.12866200846122,
+              "min_corner_spacing_px": 42.47678520687474,
+              "front_cos": 0.8572766549621172
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                3.98275893700955,
+                13.007940437378721,
+                16.202141232538224,
+                -36.10426465675488
+              ]
+            },
+            "proposal_id": "preferred-r3-012",
+            "board_center_cam_mm": [
+              33.99310426922744,
+              32.00009093604077,
+              334.9995275175028
+            ],
+            "board_shift_mm": 0.006912496796477534,
+            "angle_change_deg": 0.01724106296793575,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "013",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 274.39858220648614,
+            "margin_px": 166.05510039568378,
+            "min_corner_spacing_px": 49.83934893641159,
+            "front_cos": 0.8806701721994166
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -8.322717964553249,
+              23.978481694873523,
+              0.44521407847733485,
+              -39.31787876018879
+            ],
+            "T_cam_tag": [
+              [
+                0.9894684735790936,
+                0.012881957172847956,
+                0.14417418275286117,
+                -144.30284100280346
+              ],
+              [
+                0.027356858512098875,
+                0.9614388336433977,
+                -0.273654839998806,
+                -38.481326776330405
+              ],
+              [
+                -0.14213986803640807,
+                0.2747169895398172,
+                0.9509610052850602,
+                300.25534412991504
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 275.38086722354365,
+              "margin_px": 167.11160174205213,
+              "min_corner_spacing_px": 49.93316495964421,
+              "front_cos": 0.884556214738459
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -8.322717964553306,
+                23.978481694873466,
+                0.4452140784773917,
+                -39.31787876018879
+              ]
+            },
+            "proposal_id": "preferred-r3-013",
+            "board_center_cam_mm": [
+              -56.919227241329764,
+              24.002325446190596,
+              304.9879175229679
+            ],
+            "board_shift_mm": 0.08170454390311828,
+            "angle_change_deg": 0.6772820354461534,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "014",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 290.1283721205041,
+            "margin_px": 207.20592148120122,
+            "min_corner_spacing_px": 36.62962038023984,
+            "front_cos": 0.7290416361619423
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              9.417427359496912,
+              -4.50879515064554,
+              10.942486803065037,
+              4.6721253607425695
+            ],
+            "T_cam_tag": [
+              [
+                0.986522437961614,
+                -0.08453252478775178,
+                -0.14009900660347843,
+                -11.627440901517271
+              ],
+              [
+                -0.030924624858301882,
+                0.744460761591395,
+                -0.666949654792724,
+                -63.835455059359504
+              ],
+              [
+                0.1606771513801718,
+                0.6622933086660081,
+                0.7318131088745166,
+                289.61268739154553
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 289.61268739154553,
+              "margin_px": 207.17161598441814,
+              "min_corner_spacing_px": 36.69632193032848,
+              "front_cos": 0.7265627549691175
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                9.417427359496827,
+                -4.50879515064554,
+                10.942486803065037,
+                4.672125360742542
+              ]
+            },
+            "proposal_id": "preferred-r3-014",
+            "board_center_cam_mm": [
+              69.40998962088946,
+              -20.01256213499873,
+              345.06526992893606
+            ],
+            "board_shift_mm": 0.4153425816071952,
+            "angle_change_deg": 0.41742735949631216,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "016",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 265.025852559417,
+            "margin_px": 189.16943670549495,
+            "min_corner_spacing_px": 36.84033189807208,
+            "front_cos": 0.7125002051873486
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -0.9186977212069963,
+              10.313466987122041,
+              8.85700372319647,
+              -12.064653697156388
+            ],
+            "T_cam_tag": [
+              [
+                0.9998714533648366,
+                0.007305479827007284,
+                0.014272585981051912,
+                -88.8746644722215
+              ],
+              [
+                0.0030302846778680285,
+                0.7880218231599904,
+                -0.6156398489363533,
+                -14.516290168013
+              ],
+              [
+                -0.015744653723102586,
+                0.615603960503912,
+                0.7878983879226036,
+                267.9012474343507
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 265.14593303280776,
+              "margin_px": 189.27711528555733,
+              "min_corner_spacing_px": 36.83964569819871,
+              "front_cos": 0.7125274861350859
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -0.9186977212070816,
+                10.313466987122041,
+                8.85700372319647,
+                -12.064653697156388
+              ]
+            },
+            "proposal_id": "preferred-r3-016",
+            "board_center_cam_mm": [
+              -0.9293198136103342,
+              35.00022368879985,
+              304.99883776507374
+            ],
+            "board_shift_mm": 0.07069009530889657,
+            "angle_change_deg": 0.08130227878902624,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "017",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 329.87864041966145,
+            "margin_px": 252.7047825574798,
+            "min_corner_spacing_px": 37.61274967008842,
+            "front_cos": 0.8405430746993241
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -6.669810361724416,
+              -1.6873108214697368,
+              24.771580122396855,
+              -23.978452287765066
+            ],
+            "T_cam_tag": [
+              [
+                0.9932319864806737,
+                0.03801665435660462,
+                0.1097495103551048,
+                -125.68748122308217
+              ],
+              [
+                0.021951366737840407,
+                0.8664440793463342,
+                -0.49879133399050174,
+                -51.08196870404757
+              ],
+              [
+                -0.11405419119872635,
+                0.4978246592498345,
+                0.8597454565816504,
+                348.9097042862688
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 328.95022082649166,
+              "margin_px": 252.10357556917148,
+              "min_corner_spacing_px": 37.60641380173949,
+              "front_cos": 0.8380988277838818
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -6.669810361724501,
+                -1.6873108214697368,
+                24.771580122396855,
+                -23.978452287765066
+              ]
+            },
+            "proposal_id": "preferred-r3-017",
+            "board_center_cam_mm": [
+              -36.40364150873543,
+              4.991530844659355,
+              370.0440037594949
+            ],
+            "board_shift_mm": 0.40612131810098984,
+            "angle_change_deg": 0.6698103617240017,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "018",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 263.2266392039351,
+            "margin_px": 141.62498185973593,
+            "min_corner_spacing_px": 54.703705180537554,
+            "front_cos": 0.948779313913137
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              4.584739113763732,
+              19.22844994536618,
+              -7.523458033227229,
+              -24.599174898976916
+            ],
+            "T_cam_tag": [
+              [
+                0.9968002042993326,
+                -0.009887942628688924,
+                -0.07931948877407488,
+                -45.681118983172865
+              ],
+              [
+                -0.015107077746554733,
+                0.9511313249403669,
+                -0.30841689142967144,
+                -83.12258520023693
+              ],
+              [
+                0.07849285897945356,
+                0.3086283060701885,
+                0.9479385210980075,
+                263.8360938252032
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 263.8360938252032,
+              "margin_px": 141.82093704487662,
+              "min_corner_spacing_px": 54.77412848582385,
+              "front_cos": 0.9504264878624341
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                4.584739113763675,
+                19.22844994536615,
+                -7.5234580332272,
+                -24.599174898976916
+              ]
+            },
+            "proposal_id": "preferred-r3-018",
+            "board_center_cam_mm": [
+              40.92090247872568,
+              -24.998746694287536,
+              289.9934881152921
+            ],
+            "board_shift_mm": 0.07937501678361616,
+            "angle_change_deg": 0.41526088623578605,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "005",
+          "role": "\u7559\u51fa",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 277.9268387403953,
+            "margin_px": 228.87684308434555,
+            "min_corner_spacing_px": 44.282630178625766,
+            "front_cos": 0.8245725040089543
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              7.744020596836207,
+              9.002953535174044,
+              8.350016421523932,
+              -19.247152943535923
+            ],
+            "T_cam_tag": [
+              [
+                0.9908799650708955,
+                -0.04187588239517372,
+                -0.128075389106286,
+                -22.229920179696922
+              ],
+              [
+                -0.025466708758849713,
+                0.8751553702229006,
+                -0.48317132025298193,
+                -52.46508025952454
+              ],
+              [
+                0.13231908995338842,
+                0.48202643956907937,
+                0.8661074817770966,
+                278.2757177249362
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 278.2757177249362,
+              "margin_px": 228.87921841326823,
+              "min_corner_spacing_px": 44.285515385206004,
+              "front_cos": 0.826051297323224
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                7.744020596836152,
+                9.002953535174044,
+                8.350016421523932,
+                -19.24715294353595
+              ]
+            },
+            "proposal_id": "preferred-r3-005",
+            "board_center_cam_mm": [
+              61.85483411430807,
+              0.00379336300739741,
+              319.98029056892517
+            ],
+            "board_shift_mm": 0.1465468718360174,
+            "angle_change_deg": 0.2559794031615604,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "010",
+          "role": "\u7559\u51fa",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 298.9906771921657,
+            "margin_px": 213.55990791554984,
+            "min_corner_spacing_px": 33.40392571077661,
+            "front_cos": 0.6898259984247422
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -8.273035671901596,
+              0.6106853318254082,
+              21.033157395939014,
+              -13.538025714602384
+            ],
+            "T_cam_tag": [
+              [
+                0.9895936158685722,
+                0.06778702049806191,
+                0.12692279261094183,
+                -141.06973378656022
+              ],
+              [
+                0.027194692259785554,
+                0.7780725060271535,
+                -0.6275855512020021,
+                -22.015649609555965
+              ],
+              [
+                -0.14129728994237778,
+                0.6245062811666673,
+                0.7681321374856798,
+                323.3660709676514
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 298.6390452277353,
+              "margin_px": 213.27050727561402,
+              "min_corner_spacing_px": 33.43366119105579,
+              "front_cos": 0.6885395914798241
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -8.273035671901681,
+                0.6106853318254082,
+                21.033157395939014,
+                -13.538025714602384
+              ]
+            },
+            "proposal_id": "preferred-r3-010",
+            "board_center_cam_mm": [
+              -50.243603616931296,
+              28.993417589872365,
+              350.03420067061006
+            ],
+            "board_shift_mm": 0.24608075133028134,
+            "angle_change_deg": 0.27303567190135875,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "015",
+          "role": "\u7559\u51fa",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 299.60989156770677,
+            "margin_px": 186.9240535227043,
+            "min_corner_spacing_px": 47.73616594212318,
+            "front_cos": 0.9493002847596061
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -1.990931190291349,
+              10.224684621229471,
+              7.536470553653061,
+              -27.655338161720465
+            ],
+            "T_cam_tag": [
+              [
+                0.9993963384132128,
+                0.006095942619294756,
+                0.034202313515978744,
+                -95.82548925156672
+              ],
+              [
+                0.006565960254003147,
+                0.9336004453979968,
+                -0.35825563012827116,
+                -75.92453166746236
+              ],
+              [
+                -0.03411520089646091,
+                0.35826393599725337,
+                0.9329968409547538,
+                305.59349215438345
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 299.6233319975028,
+              "margin_px": 186.92582099498597,
+              "min_corner_spacing_px": 47.736839561553616,
+              "front_cos": 0.9493099466721298
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -1.9909311902914058,
+                10.2246846212295,
+                7.536470553653061,
+                -27.655338161720437
+              ]
+            },
+            "proposal_id": "preferred-r3-015",
+            "board_center_cam_mm": [
+              -7.9973132267046765,
+              -16.999982307862282,
+              324.9999080757715
+            ],
+            "board_shift_mm": 0.0026884035813077673,
+            "angle_change_deg": 0.009068809641963183,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "020",
+          "role": "\u7559\u51fa",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 310.39630140533313,
+            "margin_px": 254.68119726225132,
+            "min_corner_spacing_px": 31.151127217623007,
+            "front_cos": 0.7007241536039843
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              2.1430535052954554,
+              -5.488481078785554,
+              20.78941380578729,
+              -3.1951157138396695
+            ],
+            "T_cam_tag": [
+              [
+                0.9993005766365104,
+                -0.01987466346418093,
+                -0.03167578390700625,
+                -66.05000599470898
+              ],
+              [
+                -0.007067423985308331,
+                0.7314239575251149,
+                -0.6818863878070238,
+                -31.096600112156892
+              ],
+              [
+                0.036720689701443425,
+                0.6816333267310839,
+                0.7307719198473391,
+                310.19006478848235
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 310.19006478848235,
+              "margin_px": 254.55356995441213,
+              "min_corner_spacing_px": 31.156685223722604,
+              "front_cos": 0.7005046165254076
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                2.14305350529537,
+                -5.488481078785583,
+                20.789413805787348,
+                -3.195115713839698
+              ]
+            },
+            "proposal_id": "preferred-r3-020",
+            "board_center_cam_mm": [
+              20.146627994474372,
+              13.998997634448312,
+              356.0052080580514
+            ],
+            "board_shift_mm": 0.14672388138589493,
+            "angle_change_deg": 0.14305350529310504,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "025",
+          "role": "\u7559\u51fa",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 248.89321390174584,
+            "margin_px": 205.0818860140987,
+            "min_corner_spacing_px": 49.52782884307563,
+            "front_cos": 0.8229820159865575
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -8.94438441955731,
+              19.187297550017973,
+              -2.8305125772518522,
+              -22.250967959604083
+            ],
+            "T_cam_tag": [
+              [
+                0.9878397222898759,
+                0.03789151554508953,
+                0.15078765239885247,
+                -152.35071691340505
+              ],
+              [
+                0.02938423994762884,
+                0.9068678992892988,
+                -0.4203893191808212,
+                -51.23606527484961
+              ],
+              [
+                -0.15267366999244197,
+                0.41970804887244,
+                0.8947267204027878,
+                277.0528965805072
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 250.33500433182985,
+              "margin_px": 206.5377135582553,
+              "min_corner_spacing_px": 49.63116870520937,
+              "front_cos": 0.8300423317437112
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -8.944384419557338,
+                19.187297550017973,
+                -2.8305125772518522,
+                -22.250967959604115
+              ]
+            },
+            "proposal_id": "preferred-r3-025",
+            "board_center_cam_mm": [
+              -63.54652149147282,
+              8.014299426149087,
+              289.92570351069605
+            ],
+            "board_shift_mm": 0.459746886457237,
+            "angle_change_deg": 1.0556155804423342,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "019",
+          "role": "\u5907\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 301.0488075223487,
+            "margin_px": 191.55123851780832,
+            "min_corner_spacing_px": 41.387935173075505,
+            "front_cos": 0.7733429898957441
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              12.13151816541074,
+              11.174556476027732,
+              16.888011062467257,
+              -33.95675052533292
+            ],
+            "T_cam_tag": [
+              [
+                0.9776677785404106,
+                -0.05121794848188289,
+                -0.20381961769458257,
+                7.711205977421447
+              ],
+              [
+                -0.03971866699356595,
+                0.9073364272672891,
+                -0.41852483229324094,
+                -27.235406288027804
+              ],
+              [
+                0.20636894702477115,
+                0.41727368657409786,
+                0.8850392805953579,
+                300.8748694637933
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 300.8748694637933,
+              "margin_px": 191.39049984185112,
+              "min_corner_spacing_px": 41.380772819067595,
+              "front_cos": 0.7723055039554033
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                12.131518165410682,
+                11.174556476027732,
+                16.888011062467257,
+                -33.95675052533295
+              ]
+            },
+            "proposal_id": "preferred-r3-019",
+            "board_center_cam_mm": [
+              90.0560148195897,
+              25.997737054240744,
+              345.0117577393419
+            ],
+            "board_shift_mm": 0.05728023543603905,
+            "angle_change_deg": 0.13151816540747416,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "021",
+          "role": "\u5907\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 294.8430922348122,
+            "margin_px": 249.89587575640553,
+            "min_corner_spacing_px": 29.134723702272048,
+            "front_cos": 0.6394529485192042
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -3.1022010104609308,
+              -4.2445238942961225,
+              16.844448354831343,
+              3.5058925526268183
+            ],
+            "T_cam_tag": [
+              [
+                0.9985345921583608,
+                0.03189007955912242,
+                0.04372288975867035,
+                -104.48176518889312
+              ],
+              [
+                0.010227915308906363,
+                0.6821615641592429,
+                -0.7311299406618833,
+                -25.53121756681557
+              ],
+              [
+                -0.053141866843100606,
+                0.7305057311270925,
+                0.6808357502209341,
+                303.99942170053197
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 294.6995950029894,
+              "margin_px": 249.8013453456544,
+              "min_corner_spacing_px": 29.139718189464993,
+              "front_cos": 0.6392953054732003
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -3.102201010461016,
+                -4.244523894296094,
+                16.844448354831343,
+                3.5058925526268183
+              ]
+            },
+            "proposal_id": "preferred-r3-021",
+            "board_center_cam_mm": [
+              -15.116858402591404,
+              17.998822782666416,
+              345.006116547204
+            ],
+            "board_shift_mm": 0.11702428913077761,
+            "angle_change_deg": 0.10220101045094074,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "022",
+          "role": "\u5907\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 329.2806646396089,
+            "margin_px": 184.74333658551595,
+            "min_corner_spacing_px": 40.100383804497554,
+            "front_cos": 0.896705820906697
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              3.3654158903037796,
+              -5.296052384835519,
+              18.776209826838794,
+              -14.374340428841208
+            ],
+            "T_cam_tag": [
+              [
+                0.9982754437893032,
+                -0.019214571973742482,
+                -0.05547015910501324,
+                -58.9269714412072
+              ],
+              [
+                -0.011094772100401147,
+                0.8661320864230697,
+                -0.49969202004880997,
+                -83.16478769786022
+              ],
+              [
+                0.05764585292377738,
+                0.49944570184584225,
+                0.8644252116570897,
+                328.7527109102065
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 328.7527109102065,
+              "margin_px": 184.67640345720199,
+              "min_corner_spacing_px": 40.10738367737727,
+              "front_cos": 0.8958602751809369
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                3.3654158903036944,
+                -5.296052384835548,
+                18.776209826838794,
+                -14.374340428841208
+              ]
+            },
+            "proposal_id": "preferred-r3-022",
+            "board_center_cam_mm": [
+              27.22121914199792,
+              -30.00232485520346,
+              365.01207940640217
+            ],
+            "board_shift_mm": 0.22156088507911745,
+            "angle_change_deg": 0.36541589030184696,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "023",
+          "role": "\u5907\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 287.98793233956735,
+            "margin_px": 189.03274662083962,
+            "min_corner_spacing_px": 45.00109496053026,
+            "front_cos": 0.8687513156050812
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -11.76479714063578,
+              14.401205238619411,
+              4.0730157446217845,
+              -31.368403970079157
+            ],
+            "T_cam_tag": [
+              [
+                0.9789928475560055,
+                0.02522221435155054,
+                0.2023285554176383,
+                -165.19426800018996
+              ],
+              [
+                0.038535210756948206,
+                0.9515476465925644,
+                -0.30507722595446163,
+                -77.8418093209637
+              ],
+              [
+                -0.20021998393292678,
+                0.3064651956868129,
+                0.9305863967770762,
+                323.35608370114915
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 288.317586512887,
+              "margin_px": 189.07542445798708,
+              "min_corner_spacing_px": 45.134966430634606,
+              "front_cos": 0.8705374481434737
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -11.764797140635835,
+                14.401205238619411,
+                4.073015744621841,
+                -31.368403970079157
+              ]
+            },
+            "proposal_id": "preferred-r3-023",
+            "board_center_cam_mm": [
+              -77.95600544206758,
+              -14.99825046769546,
+              324.99090983744384
+            ],
+            "board_shift_mm": 0.04495790304553029,
+            "angle_change_deg": 0.2352028593615111,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "030",
+          "role": "\u5907\u7559\u51fa",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 262.11647385048974,
+            "margin_px": 224.7579514373931,
+            "min_corner_spacing_px": 39.79043853144895,
+            "front_cos": 0.7333365357970214
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              6.554572516950145,
+              8.016983300673814,
+              7.1921622848741436,
+              -9.103328572385863
+            ],
+            "T_cam_tag": [
+              [
+                0.9934635823325302,
+                -0.05022924767895467,
+                -0.10250430847833812,
+                -29.159130232399942
+              ],
+              [
+                -0.021573771940702067,
+                0.799179103792261,
+                -0.6007056953501014,
+                -34.05266973027892
+              ],
+              [
+                0.11209229653846266,
+                0.5989906366041163,
+                0.7928717010445817,
+                262.71178457670896
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 262.71178457670896,
+              "margin_px": 225.26978790294572,
+              "min_corner_spacing_px": 39.736754600041905,
+              "front_cos": 0.7355798423312501
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                6.554572516950088,
+                8.016983300673814,
+                7.1921622848741436,
+                -9.103328572385863
+              ]
+            },
+            "proposal_id": "preferred-r3-030",
+            "board_center_cam_mm": [
+              54.62960524176178,
+              14.00831921192596,
+              309.9567753115817
+            ],
+            "board_shift_mm": 0.37300115268760126,
+            "angle_change_deg": 0.4454274830490241,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "035",
+          "role": "\u5907\u7559\u51fa",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 280.1739770801376,
+            "margin_px": 201.86968719043034,
+            "min_corner_spacing_px": 44.64056537150884,
+            "front_cos": 0.8558719204341247
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -4.755934277818568,
+              13.763070095817312,
+              8.85785103589626,
+              -27.515104118551506
+            ],
+            "T_cam_tag": [
+              [
+                0.9965569204840178,
+                0.021606926695601065,
+                0.08004651743943657,
+                -117.43486878630164
+              ],
+              [
+                0.01566990657356892,
+                0.8989636275012797,
+                -0.43774290452012604,
+                -38.55450003471165
+              ],
+              [
+                -0.08141718653568618,
+                0.43749004234212174,
+                0.8955298457271549,
+                294.7712977303154
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 280.5232900865703,
+              "margin_px": 202.182787829856,
+              "min_corner_spacing_px": 44.65003339221394,
+              "front_cos": 0.8566371929486282
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -4.7559342778185965,
+                13.763070095817312,
+                8.85785103589626,
+                -27.515104118551506
+              ]
+            },
+            "proposal_id": "preferred-r3-035",
+            "board_center_cam_mm": [
+              -28.885705325475016,
+              19.00184350930561,
+              314.99042155482545
+            ],
+            "board_shift_mm": 0.11471014673207394,
+            "angle_change_deg": 0.24406572218286046,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        }
+      ],
+      "coverage": {
+        "proxy_eligible_ids": [
+          "001",
+          "002",
+          "003",
+          "004",
+          "006",
+          "007",
+          "008",
+          "009",
+          "011",
+          "012",
+          "013",
+          "014",
+          "016",
+          "017",
+          "018",
+          "005",
+          "010",
+          "015",
+          "020",
+          "025",
+          "019",
+          "021",
+          "022",
+          "023",
+          "030",
+          "035"
+        ],
+        "fit": 15,
+        "holdout": 5,
+        "spare_fit": 4,
+        "spare_holdout": 2,
+        "near_pairs": [],
+        "excitation": {
+          "max_deg": 32.935238022720945,
+          "axis_ratio": 0.7029601996843945,
+          "secondary_rms_deg": 10.647776537995231
+        },
+        "actual_15_plus_5_verified": false
+      }
+    },
+    {
+      "name": "backup",
+      "status": "design_assumption_not_calibration",
+      "board_center_G_mm": [
+        145.0,
+        -115.0,
+        80.0
+      ],
+      "T_G_tag": [
+        [
+          0.0,
+          -0.3420201433256687,
+          -0.9396926207859084,
+          166.3762589578543
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          -202.5
+        ],
+        [
+          0.0,
+          -0.9396926207859084,
+          0.3420201433256687,
+          138.73078879911927
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "T_B_cam": [
+        [
+          0.0,
+          0.18899574764351648,
+          -0.9819779057456783,
+          745.0
+        ],
+        [
+          1.0,
+          0.0,
+          0.0,
+          -121.780005
+        ],
+        [
+          0.0,
+          -0.9819779057456783,
+          -0.18899574764351648,
+          350.0
+        ],
+        [
+          0.0,
+          0.0,
+          0.0,
+          1.0
+        ]
+      ],
+      "rows": [
+        {
+          "id": "001",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 251.8800459854247,
+            "margin_px": 159.12625847884235,
+            "min_corner_spacing_px": 48.82666266775887,
+            "front_cos": 0.8828690495786428
+          },
+          "exact_ik": {
+            "status": "pass",
+            "q_deg": [
+              -2.4363743023059214e-08,
+              17.535033081432772,
+              -23.332533690671426,
+              6.903317622400692
+            ]
+          },
+          "exact_occlusion": {
+            "15": {
+              "blocked_corner_ids": [],
+              "count": 0,
+              "components": {}
+            },
+            "25": {
+              "blocked_corner_ids": [],
+              "count": 0,
+              "components": {}
+            },
+            "35": {
+              "blocked_corner_ids": [],
+              "count": 0,
+              "components": {}
+            },
+            "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -2.4363743023059214e-08,
+              17.535033081432772,
+              -23.332533690671426,
+              6.903317622400692
+            ],
+            "T_cam_tag": [
+              [
+                1.0,
+                1.5312087316837436e-10,
+                3.9670210219507475e-10,
+                -81.50000002581352
+              ],
+              [
+                8.03662211427301e-11,
+                0.8480480961564261,
+                -0.5299192642332047,
+                -73.00300602605088
+              ],
+              [
+                -4.1756416295591583e-10,
+                0.5299192642332047,
+                0.8480480961564262,
+                251.88004606998152
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 251.8800459969078,
+              "margin_px": 159.12625848435565,
+              "min_corner_spacing_px": 48.82666266024835,
+              "front_cos": 0.8828690495977113
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -2.4363799866478075e-08,
+                17.5350330814328,
+                -23.332533690671426,
+                6.903317622400692
+              ]
+            },
+            "proposal_id": "backup-r3-001",
+            "board_center_cam_mm": [
+              5.999999983756538,
+              -20.00000000924221,
+              285.00000004801996
+            ],
+            "board_shift_mm": 5.15284841502135e-08,
+            "angle_change_deg": 0.0,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "002",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 273.8509176368202,
+            "margin_px": 142.78121595858522,
+            "min_corner_spacing_px": 48.051582106499886,
+            "front_cos": 0.8855097492815889
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              9.311376391936335,
+              11.704560310188413,
+              -8.812769369414639,
+              -13.785973927611707
+            ],
+            "T_cam_tag": [
+              [
+                0.9868236096270767,
+                -0.025606157888322878,
+                -0.1597607215832015,
+                -9.200759961677548
+              ],
+              [
+                -0.030579467279362973,
+                0.9400867285786193,
+                -0.33956124474277055,
+                -86.3300899629833
+              ],
+              [
+                0.15888379295415034,
+                0.33997245098470497,
+                0.926916756191167,
+                276.1502687824343
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 276.1502687824343,
+              "margin_px": 143.47846568360242,
+              "min_corner_spacing_px": 48.28762560637991,
+              "front_cos": 0.891195873858216
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                9.311376391936278,
+                11.704560310188413,
+                -8.812769369414639,
+                -13.785973927611707
+              ]
+            },
+            "proposal_id": "backup-r3-002",
+            "board_center_cam_mm": [
+              75.54592101267149,
+              -30.25037281376385,
+              311.3008788524665
+            ],
+            "board_shift_mm": 1.400414246357079,
+            "angle_change_deg": 0.688623608063284,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "003",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 276.57951378280785,
+            "margin_px": 231.69190829002946,
+            "min_corner_spacing_px": 33.849010364769036,
+            "front_cos": 0.6304356777542787
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -10.04384220611118,
+              10.863104414652838,
+              -9.346038334014537,
+              10.588750932523794
+            ],
+            "T_cam_tag": [
+              [
+                0.9846745907180128,
+                0.09269181065961954,
+                0.14773008708775381,
+                -162.4073456195698
+              ],
+              [
+                0.032961178290042255,
+                0.7328931133249819,
+                -0.679544880906734,
+                -30.30188769087539
+              ],
+              [
+                -0.1712586088932353,
+                0.673999935220662,
+                0.7186059951061481,
+                305.84399284298985
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 275.87373628667365,
+              "margin_px": 231.32389899462515,
+              "min_corner_spacing_px": 33.81143046719529,
+              "front_cos": 0.6348215016672837
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -10.04384220611121,
+                10.863104414652838,
+                -9.346038334014509,
+                10.588750932523794
+              ]
+            },
+            "proposal_id": "backup-r3-003",
+            "board_center_cam_mm": [
+              -70.45508076551748,
+              18.388034992314676,
+              332.9838605161232
+            ],
+            "board_shift_mm": 2.124223751354077,
+            "angle_change_deg": 0.9561577938885323,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "004",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 246.25320743018082,
+            "margin_px": 213.57181434276885,
+            "min_corner_spacing_px": 32.888927133936804,
+            "front_cos": 0.6043815696799576
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              5.230513996169407,
+              9.41456455739663,
+              -9.309474190746528,
+              15.000726646511936
+            ],
+            "T_cam_tag": [
+              [
+                0.9958359892205216,
+                -0.052426744310644716,
+                -0.0745796155405181,
+                -36.79482259441427
+              ],
+              [
+                -0.017229408980946655,
+                0.6951109536492727,
+                -0.7186959785493208,
+                -16.212772565218415
+              ],
+              [
+                0.08951999798565952,
+                0.716988283445263,
+                0.6913132223260762,
+                248.78880307208044
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 248.78880307208044,
+              "margin_px": 215.73982252119765,
+              "min_corner_spacing_px": 32.714241706407776,
+              "front_cos": 0.6087738473190828
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                5.23051399616935,
+                9.41456455739663,
+                -9.309474190746528,
+                15.000726646511936
+              ]
+            },
+            "proposal_id": "backup-r3-004",
+            "board_center_cam_mm": [
+              47.06415494296608,
+              25.724088752028294,
+              301.43357061115455
+            ],
+            "board_shift_mm": 1.7340869887921317,
+            "angle_change_deg": 0.7694860038295589,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "006",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 306.2038187154083,
+            "margin_px": 179.00672490951607,
+            "min_corner_spacing_px": 45.40185812488475,
+            "front_cos": 0.921606069714806
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -6.746127402751654,
+              11.728363053755345,
+              -6.96918200740771,
+              -13.653364033185596
+            ],
+            "T_cam_tag": [
+              [
+                0.9930763989890351,
+                0.022627311631697487,
+                0.11527042352352468,
+                -131.27224423156883
+              ],
+              [
+                0.022201382660595754,
+                0.9274359059203487,
+                -0.37332256698150446,
+                -83.80954091134831
+              ],
+              [
+                -0.11535321572859814,
+                0.37329699326143007,
+                0.9205123521403974,
+                326.25407257239124
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 306.06725981988654,
+              "margin_px": 178.98533901017564,
+              "min_corner_spacing_px": 45.488832571809716,
+              "front_cos": 0.9225841801781933
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -6.746127402751711,
+                11.728363053755345,
+                -6.96918200740771,
+                -13.653364033185625
+              ]
+            },
+            "proposal_id": "backup-r3-006",
+            "board_center_cam_mm": [
+              -42.963852343047165,
+              -23.90217580852438,
+              339.4917282749783
+            ],
+            "board_shift_mm": 0.5188606479562441,
+            "angle_change_deg": 0.2538725972482233,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "007",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 337.77266526143757,
+            "margin_px": 229.84995069833008,
+            "min_corner_spacing_px": 44.5702451677176,
+            "front_cos": 0.9529831956656254
+          },
+          "exact_ik": {
+            "status": "pass",
+            "q_deg": [
+              -2.6692845267461962e-08,
+              10.808785526207373,
+              7.677038744688559,
+              -33.380007257733894
+            ]
+          },
+          "exact_occlusion": {
+            "15": {
+              "blocked_corner_ids": [],
+              "count": 0,
+              "components": {}
+            },
+            "25": {
+              "blocked_corner_ids": [],
+              "count": 0,
+              "components": {}
+            },
+            "35": {
+              "blocked_corner_ids": [],
+              "count": 0,
+              "components": {}
+            },
+            "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -2.6692845267461962e-08,
+              10.808785526207373,
+              7.677038744688559,
+              -33.380007257733894
+            ],
+            "T_cam_tag": [
+              [
+                1.0,
+                4.146105366067936e-11,
+                4.640295640676127e-10,
+                -81.50000000820687
+              ],
+              [
+                8.804895930325709e-11,
+                0.9612616959383189,
+                -0.27563735581699866,
+                -50.078856013974985
+              ],
+              [
+                -4.5748206092156857e-10,
+                0.2756373558169987,
+                0.9612616959383189,
+                337.7726653540777
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 337.7726652740183,
+              "margin_px": 229.84995070721664,
+              "min_corner_spacing_px": 44.57024516109504,
+              "front_cos": 0.9529831956836434
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -2.6692873689171392e-08,
+                10.808785526207373,
+                7.677038744688559,
+                -33.380007257733894
+              ]
+            },
+            "proposal_id": "backup-r3-007",
+            "board_center_cam_mm": [
+              5.999999994384453,
+              9.99999998987423,
+              355.0000000526104
+            ],
+            "board_shift_mm": 5.38694729493731e-08,
+            "angle_change_deg": 0.0,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "008",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 244.49857654531448,
+            "margin_px": 148.4892439965884,
+            "min_corner_spacing_px": 47.79471057767325,
+            "front_cos": 0.7913866337897408
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -10.18795531135305,
+              23.849847279654796,
+              -33.753288617057564,
+              11.009258350564807
+            ],
+            "T_cam_tag": [
+              [
+                0.9842328128830804,
+                0.06369221096052405,
+                0.1650123398634759,
+                -167.6154909924743
+              ],
+              [
+                0.03342915948478676,
+                0.8491211441699023,
+                -0.5271392357050809,
+                -80.27668622149136
+              ],
+              [
+                -0.17369013023312485,
+                0.5243439565653027,
+                0.8336037151267044,
+                273.6935590431167
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 243.29778625231984,
+              "margin_px": 148.102497408169,
+              "min_corner_spacing_px": 49.43543314456238,
+              "front_cos": 0.8029930773979576
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -10.187955311353107,
+                23.849847279654796,
+                -33.753288617057564,
+                11.00925835056475
+              ]
+            },
+            "proposal_id": "backup-r3-008",
+            "board_center_cam_mm": [
+              -77.51435668017201,
+              -24.281563255953632,
+              291.2671699330497
+            ],
+            "board_shift_mm": 3.832234478475695,
+            "angle_change_deg": 1.8120446886469812,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "009",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 309.0980565693214,
+            "margin_px": 222.89396719970676,
+            "min_corner_spacing_px": 36.662017983855385,
+            "front_cos": 0.7210906864510357
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              11.386997613549113,
+              -2.223952714374775,
+              14.929844889564379,
+              -9.600075162027537
+            ],
+            "T_cam_tag": [
+              [
+                0.980316004640378,
+                -0.07747946796670188,
+                -0.18159697984692108,
+                2.489238658495836
+              ],
+              [
+                -0.0373143523761479,
+                0.8304974891354516,
+                -0.5557711396307466,
+                -28.507310901637766
+              ],
+              [
+                0.19387668800728702,
+                0.5516075167936956,
+                0.8112588842435057,
+                307.86524929944216
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 307.86524929944216,
+              "margin_px": 221.96538139387008,
+              "min_corner_spacing_px": 36.76577188323743,
+              "front_cos": 0.7177625686221517
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                11.386997613549028,
+                -2.223952714374775,
+                14.929844889564379,
+                -9.600075162027537
+              ]
+            },
+            "proposal_id": "backup-r3-009",
+            "board_center_cam_mm": [
+              83.42442231661005,
+              20.133776336415018,
+              359.30492929968574
+            ],
+            "board_shift_mm": 0.8253203556538645,
+            "angle_change_deg": 0.3869976135474471,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "011",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 269.8959658346195,
+            "margin_px": 218.40484395933154,
+            "min_corner_spacing_px": 35.654553693985605,
+            "front_cos": 0.7254363797996101
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -3.6622537221901443,
+              8.161523720902323,
+              -15.850617697777636,
+              21.79491099003741
+            ],
+            "T_cam_tag": [
+              [
+                0.9979579153947964,
+                0.03581611301585459,
+                0.052888610771205186,
+                -111.26781180935997
+              ],
+              [
+                0.012072078934600555,
+                0.7073231896204416,
+                -0.7067872171561689,
+                -57.1319034567114
+              ],
+              [
+                -0.06272371171310961,
+                0.7059823733448309,
+                0.7054464008805563,
+                280.67805103915555
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 269.7014014893614,
+              "margin_px": 218.39817457320692,
+              "min_corner_spacing_px": 35.68824579611305,
+              "front_cos": 0.7259442494804236
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -3.6622537221902007,
+                8.161523720902323,
+                -15.850617697777636,
+                21.79491099003741
+              ]
+            },
+            "proposal_id": "backup-r3-011",
+            "board_center_cam_mm": [
+              -21.707987148824373,
+              -11.867897198656253,
+              319.3136245983104
+            ],
+            "board_shift_mm": 0.757518215899214,
+            "angle_change_deg": 0.3377462778067917,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "012",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 303.6191695031756,
+            "margin_px": 184.10636471594978,
+            "min_corner_spacing_px": 42.47609375155418,
+            "front_cos": 0.8572248725392193
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              3.8191909292616804,
+              11.239203039231398,
+              7.108719316020313,
+              -25.242105342089673
+            ],
+            "T_cam_tag": [
+              [
+                0.9977792142166629,
+                -0.01510340051993562,
+                -0.06487316062836106,
+                -52.466344365763305
+              ],
+              [
+                -0.01258864863975263,
+                0.9136406290214291,
+                -0.40632785644938524,
+                -24.06842903652486
+              ],
+              [
+                0.06540768764146598,
+                0.4062421547477093,
+                0.9114214974990084,
+                304.23686907259054
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 304.23686907259054,
+              "margin_px": 184.64842676548938,
+              "min_corner_spacing_px": 42.446387377253885,
+              "front_cos": 0.8579408146038277
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                3.819190929261623,
+                11.239203039231398,
+                7.108719316020313,
+                -25.242105342089644
+              ]
+            },
+            "proposal_id": "backup-r3-012",
+            "board_center_cam_mm": [
+              33.89537434569873,
+              31.932603521336098,
+              335.35017641295065
+            ],
+            "board_shift_mm": 0.371634676882075,
+            "angle_change_deg": 0.18080907073826913,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "013",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 274.39858220648614,
+            "margin_px": 166.05510039568378,
+            "min_corner_spacing_px": 49.83934893641159,
+            "front_cos": 0.8806701721994166
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -7.805259577415086,
+              28.836316834352402,
+              -18.494667036503927,
+              -25.235832784686437
+            ],
+            "T_cam_tag": [
+              [
+                0.990735378022416,
+                0.012086158309007528,
+                0.1352676439955622,
+                -144.54651809690677
+              ],
+              [
+                0.02566685468503631,
+                0.9614175246197411,
+                -0.27389332946354616,
+                -37.879165911660095
+              ],
+              [
+                -0.13335900159103536,
+                0.27482770626590586,
+                0.952200141022497,
+                297.1266564626845
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 273.7888311842533,
+              "margin_px": 165.4438353846848,
+              "min_corner_spacing_px": 50.34282138886312,
+              "front_cos": 0.8860717920261051
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -7.805259577415143,
+                28.836316834352402,
+                -18.494667036503927,
+                -25.235832784686437
+              ]
+            },
+            "proposal_id": "backup-r3-013",
+            "board_center_cam_mm": [
+              -57.10178762563238,
+              24.455279162014396,
+              302.63447546508803
+            ],
+            "board_shift_mm": 2.4110881695547546,
+            "angle_change_deg": 1.194740422584888,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "014",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 290.1283721205041,
+            "margin_px": 207.20592148120122,
+            "min_corner_spacing_px": 36.62962038023984,
+            "front_cos": 0.7290416361619423
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              9.118435084300899,
+              -3.3491158116542294,
+              -0.8196210267896618,
+              15.274553851605932
+            ],
+            "T_cam_tag": [
+              [
+                0.9873628678210199,
+                -0.08187178947942923,
+                -0.1356892675773847,
+                -12.131324832027346
+              ],
+              [
+                -0.029951245186232343,
+                0.7443787028332809,
+                -0.667085653930615,
+                -63.86183823934098
+              ],
+              [
+                0.15561969721100627,
+                0.662719666869543,
+                0.7325197287338249,
+                289.7497682526125
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 289.7497682526125,
+              "margin_px": 207.18074225777522,
+              "min_corner_spacing_px": 36.66885995998383,
+              "front_cos": 0.7282283369819625
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                9.118435084300813,
+                -3.3491158116542294,
+                -0.8196210267896618,
+                15.274553851605932
+              ]
+            },
+            "proposal_id": "backup-r3-014",
+            "board_center_cam_mm": [
+              69.14593925984757,
+              -19.95890326605626,
+              344.786470937922
+            ],
+            "board_shift_mm": 0.2618814034207324,
+            "angle_change_deg": 0.11843508429652672,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "016",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 265.025852559417,
+            "margin_px": 189.16943670549495,
+            "min_corner_spacing_px": 36.84033189807208,
+            "front_cos": 0.7125002051873486
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -0.871966108274421,
+              13.89746384182726,
+              -6.9465576624539835,
+              0.15491083378879011
+            ],
+            "T_cam_tag": [
+              [
+                0.9998841981313794,
+                0.006933899726024677,
+                0.013546636547790042,
+                -88.82165462448775
+              ],
+              [
+                0.0028761546941747504,
+                0.7880207256682366,
+                -0.6156419930864699,
+                -14.454070545114774
+              ],
+              [
+                -0.014943830209944919,
+                0.6156096628155663,
+                0.7879095284274464,
+                267.5779687587618
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 264.96279847202146,
+              "margin_px": 189.1152710286667,
+              "min_corner_spacing_px": 36.85898244191058,
+              "front_cos": 0.7123655519511147
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -0.8719661082744778,
+                13.89746384182726,
+                -6.9465576624539835,
+                0.15491083378879011
+              ]
+            },
+            "proposal_id": "backup-r3-016",
+            "board_center_cam_mm": [
+              -0.8984185551155122,
+              35.0488883448903,
+              304.7459875413645
+            ],
+            "board_shift_mm": 0.27790500059009005,
+            "angle_change_deg": 0.12803389172091265,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "017",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 329.87864041966145,
+            "margin_px": 252.7047825574798,
+            "min_corner_spacing_px": 37.61274967008842,
+            "front_cos": 0.8405430746993241
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -6.180723215346887,
+              2.779584565405173,
+              8.48020174332828,
+              -12.153969295571414
+            ],
+            "T_cam_tag": [
+              [
+                0.9941872433718633,
+                0.035240202753575846,
+                0.10173422839213228,
+                -125.26534912787277
+              ],
+              [
+                0.020348203376955094,
+                0.8663849862735247,
+                -0.49896192858689586,
+                -50.99991475883331
+              ],
+              [
+                -0.10572452759878258,
+                0.49813169309903516,
+                0.8606318263893703,
+                348.48337108944065
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 329.9815787596537,
+              "margin_px": 252.75961540529818,
+              "min_corner_spacing_px": 37.580703332597984,
+              "front_cos": 0.8400334888476848
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -6.180723215346916,
+                2.779584565405173,
+                8.48020174332828,
+                -12.153969295571414
+              ]
+            },
+            "proposal_id": "backup-r3-017",
+            "board_center_cam_mm": [
+              -36.07145266073624,
+              4.929614678745548,
+              370.36570574323684
+            ],
+            "board_shift_mm": 0.3792100563154857,
+            "angle_change_deg": 0.18072321534419056,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "018",
+          "role": "\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 263.2266392039351,
+            "margin_px": 141.62498185973593,
+            "min_corner_spacing_px": 54.703705180537554,
+            "front_cos": 0.948779313913137
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              4.41656650314809,
+              19.495206310109268,
+              -18.480559676808014,
+              -13.908829620139132
+            ],
+            "T_cam_tag": [
+              [
+                0.9970305280077032,
+                -0.009525975825743535,
+                -0.07641584917572997,
+                -45.89735462974478
+              ],
+              [
+                -0.014554054651749963,
+                0.9511259401576504,
+                -0.3084600872923748,
+                -83.39002758360445
+              ],
+              [
+                0.07561947972496529,
+                0.3086562841475821,
+                0.9481629567444263,
+                265.2256621874651
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 265.2256621874651,
+              "margin_px": 142.26418443195544,
+              "min_corner_spacing_px": 54.60481061243406,
+              "front_cos": 0.9513851800644613
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                4.416566503148033,
+                19.495206310109268,
+                -18.480559676807985,
+                -13.908829620139159
+              ]
+            },
+            "proposal_id": "backup-r3-018",
+            "board_center_cam_mm": [
+              40.74744308182027,
+              -25.218136105779426,
+              291.13338442262346
+            ],
+            "board_shift_mm": 1.1814942263974797,
+            "angle_change_deg": 0.5834334968501272,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "005",
+          "role": "\u7559\u51fa",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 277.9268387403953,
+            "margin_px": 228.87684308434555,
+            "min_corner_spacing_px": 44.282630178625766,
+            "front_cos": 0.8245725040089543
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              7.498309913419377,
+              7.72629101896635,
+              -0.849939427430499,
+              -8.77053457837377
+            ],
+            "T_cam_tag": [
+              [
+                0.9914487111486848,
+                -0.04055491857342781,
+                -0.1240352842586102,
+                -22.643180675816424
+              ],
+              [
+                -0.024663368052809838,
+                0.8751219650572264,
+                -0.4832734883589936,
+                -52.71818334422065
+              ],
+              [
+                0.128145118665922,
+                0.48220000503305815,
+                0.8666383234707634,
+                279.59078242954763
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 279.59078242954763,
+              "margin_px": 228.8725342987695,
+              "min_corner_spacing_px": 44.17104005244401,
+              "front_cos": 0.8280131280519898
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                7.49830991341932,
+                7.72629101896635,
+                -0.849939427430499,
+                -8.77053457837377
+              ]
+            },
+            "proposal_id": "backup-r3-005",
+            "board_center_cam_mm": [
+              61.57389913885426,
+              -0.18110523276486123,
+              320.9409806273819
+            ],
+            "board_shift_mm": 1.0487161628925272,
+            "angle_change_deg": 0.50169008657879,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "010",
+          "role": "\u7559\u51fa",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 298.9906771921657,
+            "margin_px": 213.55990791554984,
+            "min_corner_spacing_px": 33.40392571077661,
+            "front_cos": 0.6898259984247422
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -7.653456277092972,
+              7.023788888067713,
+              2.2349191316313295,
+              -1.1528910065370042
+            ],
+            "T_cam_tag": [
+              [
+                0.991091715228949,
+                0.06274181936152505,
+                0.11747627891513097,
+                -140.44408358946168
+              ],
+              [
+                0.02517066625467795,
+                0.7779391210001914,
+                -0.6278352981298083,
+                -21.68579618642306
+              ],
+              [
+                -0.13078092202165995,
+                0.6251993187141646,
+                0.7694297643804201,
+                321.6522293723253
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 298.7655680185348,
+              "margin_px": 213.42827698937816,
+              "min_corner_spacing_px": 33.412666250349744,
+              "front_cos": 0.6909403280693323
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -7.653456277093056,
+                7.023788888067713,
+                2.2349191316313295,
+                -1.1528910065370042
+              ]
+            },
+            "proposal_id": "backup-r3-010",
+            "board_center_cam_mm": [
+              -49.802194796833334,
+              29.13783217337322,
+              349.2838561150653
+            ],
+            "board_shift_mm": 0.7556365993954693,
+            "angle_change_deg": 0.3465437229060098,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "015",
+          "role": "\u7559\u51fa",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 299.60989156770677,
+            "margin_px": 186.9240535227043,
+            "min_corner_spacing_px": 47.73616594212318,
+            "front_cos": 0.9493002847596061
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -1.8831332604659394,
+              13.122448048099045,
+              -7.202912229545291,
+              -15.813718805391716
+            ],
+            "T_cam_tag": [
+              [
+                0.9994599328616263,
+                0.005766003248819074,
+                0.03235113306776464,
+                -95.77943622892148
+              ],
+              [
+                0.0062105814507452005,
+                0.9335983364499014,
+                -0.3582674627370178,
+                -75.84874855664614
+              ],
+              [
+                -0.032268735368422265,
+                0.35827489360058634,
+                0.9330583204351224,
+                305.1997407532104
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 299.5527120637365,
+              "margin_px": 186.9164661383164,
+              "min_corner_spacing_px": 47.775216908227236,
+              "front_cos": 0.9493909515180872
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -1.8831332604659963,
+                13.122448048099045,
+                -7.202912229545291,
+                -15.813718805391716
+              ]
+            },
+            "proposal_id": "backup-r3-015",
+            "board_center_cam_mm": [
+              -7.966316900477992,
+              -16.955426651587096,
+              324.7684072585101
+            ],
+            "board_shift_mm": 0.23823629549874256,
+            "angle_change_deg": 0.11686673953044263,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "020",
+          "role": "\u7559\u51fa",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 310.39630140533313,
+            "margin_px": 254.68119726225132,
+            "min_corner_spacing_px": 31.151127217623007,
+            "front_cos": 0.7007241536039843
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              2.028647378855851,
+              -2.3244814342334053,
+              6.753462030963533,
+              7.676836416431968
+            ],
+            "T_cam_tag": [
+              [
+                0.9993732526632717,
+                -0.018814117748678152,
+                -0.029985510410385153,
+                -66.23998779662186
+              ],
+              [
+                -0.006690294267324981,
+                0.7314166573398944,
+                -0.6818980226752032,
+                -31.117461246906572
+              ],
+              [
+                0.0347612114841966,
+                0.6816712567939727,
+                0.7308323719137492,
+                310.29845438808394
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 310.29845438808394,
+              "margin_px": 254.62163985725914,
+              "min_corner_spacing_px": 31.155661104396028,
+              "front_cos": 0.7006540909636515
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                2.0286473788557657,
+                -2.3244814342334053,
+                6.753462030963533,
+                7.676836416431968
+              ]
+            },
+            "proposal_id": "backup-r3-020",
+            "board_center_cam_mm": [
+              20.02928945212203,
+              14.010679088445894,
+              355.9445139425745
+            ],
+            "board_shift_mm": 0.06364446169363523,
+            "angle_change_deg": 0.028647378835466496,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "025",
+          "role": "\u7559\u51fa",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 248.89321390174584,
+            "margin_px": 205.0818860140987,
+            "min_corner_spacing_px": 49.52782884307563,
+            "front_cos": 0.8229820159865575
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -8.380774985224605,
+              27.270968323706825,
+              -26.242212975362072,
+              -6.9229383351826925
+            ],
+            "T_cam_tag": [
+              [
+                0.9893212939436337,
+                0.03552150262199049,
+                0.14135628815574633,
+                -152.55132166610645
+              ],
+              [
+                0.027546334352946168,
+                0.9067996568974529,
+                -0.42066088683686453,
+                -50.45591419841978
+              ],
+              [
+                -0.14312434039467276,
+                0.4200626204533529,
+                0.8961377227214867,
+                272.9994132098509
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 247.95265364078318,
+              "margin_px": 204.31005883161617,
+              "min_corner_spacing_px": 50.16146172936903,
+              "front_cos": 0.8313637955814137
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -8.380774985224662,
+                27.270968323706825,
+                -26.242212975362072,
+                -6.9229383351826925
+              ]
+            },
+            "proposal_id": "backup-r3-025",
+            "board_center_cam_mm": [
+              -63.76561453216411,
+              8.629368613553819,
+              286.7299472036516
+            ],
+            "board_shift_mm": 3.3383059611373787,
+            "angle_change_deg": 1.6192250147754117,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "019",
+          "role": "\u5907\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 301.0488075223487,
+            "margin_px": 191.55123851780832,
+            "min_corner_spacing_px": 41.387935173075505,
+            "front_cos": 0.7733429898957441
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              11.878021769241428,
+              5.952463942905326,
+              12.294793070329462,
+              -24.14144000007272
+            ],
+            "T_cam_tag": [
+              [
+                0.9785880114863963,
+                -0.05016325792563877,
+                -0.19962252209955297,
+                7.401851404689793
+              ],
+              [
+                -0.03890077201287306,
+                0.9072940405915384,
+                -0.4186935082418668,
+                -27.345082106088626
+              ],
+              [
+                0.2021193551145044,
+                0.417493917873501,
+                0.885915681555943,
+                301.4447194814426
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 301.4447194814426,
+              "margin_px": 191.89985823497705,
+              "min_corner_spacing_px": 41.37013407931001,
+              "front_cos": 0.7745121142379504
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                11.878021769241371,
+                5.952463942905326,
+                12.29479307032949,
+                -24.14144000007275
+              ]
+            },
+            "proposal_id": "backup-r3-019",
+            "board_center_cam_mm": [
+              89.89309878939704,
+              25.95697787975613,
+              345.22353292105555
+            ],
+            "board_shift_mm": 0.2514870542478926,
+            "angle_change_deg": 0.12197823075465157,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "021",
+          "role": "\u5907\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 294.8430922348122,
+            "margin_px": 249.89587575640553,
+            "min_corner_spacing_px": 29.134723702272048,
+            "front_cos": 0.6394529485192042
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -2.8994098207074614,
+              2.1308545972366346,
+              -0.7910195679486378,
+              14.765981983874156
+            ],
+            "T_cam_tag": [
+              [
+                0.9987198782674167,
+                0.02980726395522687,
+                0.04086724567449877,
+                -104.1560333852948
+              ],
+              [
+                0.009559906263610043,
+                0.6821409286397576,
+                -0.7311582329884004,
+                -25.43116718438563
+              ],
+              [
+                -0.049671047359074225,
+                0.7306129484822949,
+                0.6809827505629347,
+                303.4795832055815
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 294.7871499177435,
+              "margin_px": 249.8647520722193,
+              "min_corner_spacing_px": 29.140578006374536,
+              "front_cos": 0.6394922225096581
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -2.8994098207075467,
+                2.1308545972366346,
+                -0.7910195679486378,
+                14.765981983874156
+              ]
+            },
+            "proposal_id": "backup-r3-021",
+            "board_center_cam_mm": [
+              -14.905090039694159,
+              18.0391326536651,
+              344.79667584180595
+            ],
+            "board_shift_mm": 0.22777176834157506,
+            "angle_change_deg": 0.1005901792841342,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "022",
+          "role": "\u5907\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 329.2806646396089,
+            "margin_px": 184.74333658551595,
+            "min_corner_spacing_px": 40.100383804497554,
+            "front_cos": 0.896705820906697
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              3.2011058655356806,
+              -3.3928856095066924,
+              6.034067952267094,
+              -3.535365329598335
+            ],
+            "T_cam_tag": [
+              [
+                0.9984396865854362,
+                -0.01827745845920428,
+                -0.052764825058440316,
+                -59.07644775783005
+              ],
+              [
+                -0.010553669186934473,
+                0.8661219262121361,
+                -0.49972135135620505,
+                -83.13425647854908
+              ],
+              [
+                0.05483440815645318,
+                0.49949849193651324,
+                0.8645776103018631,
+                328.59407780246215
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 328.59407780246215,
+              "margin_px": 184.65621271489024,
+              "min_corner_spacing_px": 40.145171137293694,
+              "front_cos": 0.8961783391987527
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                3.2011058655355957,
+                -3.3928856095066924,
+                6.034067952267094,
+                -3.535365329598335
+              ]
+            },
+            "proposal_id": "backup-r3-022",
+            "board_center_cam_mm": [
+              27.144683664695357,
+              -29.925082144147332,
+              364.6107442621839
+            ],
+            "board_shift_mm": 0.4219787641315438,
+            "angle_change_deg": 0.20110586553221235,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "023",
+          "role": "\u5907\u62df\u5408",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 287.98793233956735,
+            "margin_px": 189.03274662083962,
+            "min_corner_spacing_px": 45.00109496053026,
+            "front_cos": 0.8687513156050812
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -10.916851624860413,
+              21.97829915273047,
+              -17.8869949324492,
+              -16.985487207119235
+            ],
+            "T_cam_tag": [
+              [
+                0.9819030541661128,
+                0.023427252215134264,
+                0.1879296572468226,
+                -165.52699993562123
+              ],
+              [
+                0.03579281695823358,
+                0.9514796083069491,
+                -0.30562301816167087,
+                -77.18572111300185
+              ],
+              [
+                -0.18597114419568997,
+                0.30681870677926915,
+                0.9334222060229993,
+                319.9472021126902
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 287.4022518784445,
+              "margin_px": 188.9561250276308,
+              "min_corner_spacing_px": 45.861244483876824,
+              "front_cos": 0.8755889291280876
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -10.91685162486047,
+                21.97829915273047,
+                -17.88699493244917,
+                -16.985487207119263
+              ]
+            },
+            "proposal_id": "backup-r3-023",
+            "board_center_cam_mm": [
+              -78.14627943264048,
+              -14.58637410997209,
+              322.8508961692716
+            ],
+            "board_shift_mm": 2.1934291245824324,
+            "angle_change_deg": 1.0831483751395583,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "030",
+          "role": "\u5907\u7559\u51fa",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 262.11647385048974,
+            "margin_px": 224.7579514373931,
+            "min_corner_spacing_px": 39.79043853144895,
+            "front_cos": 0.7333365357970214
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              6.329196390261046,
+              8.277514964372841,
+              -3.899315561031699,
+              1.7276176098209248
+            ],
+            "T_cam_tag": [
+              [
+                0.9939049087518325,
+                -0.048509293545836885,
+                -0.09899434730678028,
+                -29.624301874053444
+              ],
+              [
+                -0.020835041023338614,
+                0.7991424013822828,
+                -0.6007805950415793,
+                -34.364300014662916
+              ],
+              [
+                0.10825402267152662,
+                0.5991813337818879,
+                0.7932608624045373,
+                264.3309429855177
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 264.3309429855177,
+              "margin_px": 226.56527878178645,
+              "min_corner_spacing_px": 39.58400359081527,
+              "front_cos": 0.7375756325314387
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                6.329196390260989,
+                8.277514964372841,
+                -3.899315561031699,
+                1.7276176098209248
+              ]
+            },
+            "proposal_id": "backup-r3-030",
+            "board_center_cam_mm": [
+              54.3105467951171,
+              13.759033982187626,
+              311.25200333064424
+            ],
+            "board_shift_mm": 1.4494559956783564,
+            "angle_change_deg": 0.6708036097384757,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        },
+        {
+          "id": "035",
+          "role": "\u5907\u7559\u51fa",
+          "image": {
+            "status": "pass",
+            "min_depth_mm": 280.1739770801376,
+            "margin_px": 201.86968719043034,
+            "min_corner_spacing_px": 44.64056537150884,
+            "front_cos": 0.8558719204341247
+          },
+          "exact_ik": {
+            "status": "reject",
+            "reason": "orientation_unreachable: Four spatial DOF cannot satisfy this full orientation and position"
+          },
+          "exact_occlusion": {
+            "status": "unknown_no_exact_ik"
+          },
+          "adjustment": {
+            "status": "pass",
+            "q_deg": [
+              -4.476263663778866,
+              17.622654652343243,
+              -7.788744927501227,
+              -14.728092711679949
+            ],
+            "T_cam_tag": [
+              [
+                0.9969497519999407,
+                0.02033900805157232,
+                0.0753492981966973,
+                -117.33026594465976
+              ],
+              [
+                0.014750378915854342,
+                0.8989442794611345,
+                -0.4378145826099678,
+                -38.27259545264931
+              ],
+              [
+                -0.07663953489613214,
+                0.43759057025440995,
+                0.8959022683950101,
+                293.3065871504984
+              ],
+              [
+                0.0,
+                0.0,
+                0.0,
+                1.0
+              ]
+            ],
+            "image": {
+              "status": "pass",
+              "min_depth_mm": 279.89466854367527,
+              "margin_px": 201.64774043918567,
+              "min_corner_spacing_px": 44.781357450230836,
+              "front_cos": 0.8570062733303861
+            },
+            "corrected_exact_ik": {
+              "status": "pass",
+              "q_deg": [
+                -4.476263663778923,
+                17.62265465234327,
+                -7.788744927501284,
+                -14.728092711679949
+              ]
+            },
+            "proposal_id": "backup-r3-035",
+            "board_center_cam_mm": [
+              -28.825974641441675,
+              19.202080168808852,
+              313.9500384879874
+            ],
+            "board_shift_mm": 1.0833006954465387,
+            "angle_change_deg": 0.5237363362204253,
+            "occlusion": {
+              "15": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "25": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "35": {
+                "blocked_corner_ids": [],
+                "count": 0,
+                "components": {}
+              },
+              "actual_occlusion": "unknown_unmodeled_mount_cables_scene"
+            }
+          }
+        }
+      ],
+      "coverage": {
+        "proxy_eligible_ids": [
+          "001",
+          "002",
+          "003",
+          "004",
+          "006",
+          "007",
+          "008",
+          "009",
+          "011",
+          "012",
+          "013",
+          "014",
+          "016",
+          "017",
+          "018",
+          "005",
+          "010",
+          "015",
+          "020",
+          "025",
+          "019",
+          "021",
+          "022",
+          "023",
+          "030",
+          "035"
+        ],
+        "fit": 15,
+        "holdout": 5,
+        "spare_fit": 4,
+        "spare_holdout": 2,
+        "near_pairs": [],
+        "excitation": {
+          "max_deg": 32.65008305170789,
+          "axis_ratio": 0.6676822732567624,
+          "secondary_rms_deg": 10.116091945955679
+        },
+        "actual_15_plus_5_verified": false
+      }
+    }
+  ],
+  "sampling_sha256": "1a1646852631ff041ea31602bd0b929529285389eb074091f21fb7d33d727bf6"
+}
