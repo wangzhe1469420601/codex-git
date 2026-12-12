@@ -1,0 +1,81 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="740" viewBox="0 0 1160 740" role="img" aria-labelledby="title desc">
+  <title id="title">浅口圆形瓶托剖面和俯视构造</title>
+  <desc id="desc">浅圆孔、扩口、双孔法兰。示意瓶夹持带、开合避让、底平面和尺寸字段。工装毫米尺寸等待实测。</desc>
+  <defs>
+    <marker id="axis" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#34465a"/>
+    </marker>
+    <pattern id="section" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect width="9" height="9" fill="#dde7f1"/>
+      <line x1="0" x2="0" y1="0" y2="9" stroke="#91a9c2" stroke-width="2"/>
+    </pattern>
+    <style>
+      text { font-family: "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #142638; font-size: 19px }
+      .title { font-size: 36px; font-weight: 700 } .head { font-size: 22px; font-weight: 700 }
+      .small { font-size: 17px; fill: #34465a } .dim { fill: none; stroke: #34465a; stroke-width: 1.8 }
+    </style>
+  </defs>
+  <rect width="1160" height="740" fill="#f6f8fa"/>
+  <text x="50" y="63" class="title">浅口瓶托 · 夹爪避让与关键尺寸</text>
+  <text x="51" y="98" class="small">两个工位共用同构件　图示比例任意　所有工装尺寸由现场量测冻结</text>
+  <rect x="50" y="132" width="670" height="536" rx="12" fill="#fff" stroke="#8a99a8" stroke-width="2"/>
+  <rect x="744" y="132" width="366" height="536" rx="12" fill="#fff" stroke="#8a99a8" stroke-width="2"/>
+
+  <text x="80" y="179" class="head">A—A 轴向剖面</text>
+  <path d="M 269 500 V 313 Q 269 278 307 255 L 307 228 H 401 V 255 Q 439 278 439 313 V 500 Z" fill="#e9f6f7" stroke="#1f6680" stroke-width="2"/>
+  <rect x="298" y="201" width="112" height="28" rx="4" fill="#b8dbe6" stroke="#1f6680" stroke-width="2"/>
+  <rect x="269" y="332" width="170" height="40" fill="#d0ebe2" stroke="#398266" stroke-width="2"/>
+  <text x="354" y="357" class="small" text-anchor="middle">有效夹持带</text>
+  <path d="M 354 188 V 330 M 354 374 V 541" stroke="#6e849a" stroke-dasharray="8 5" stroke-width="1.4" fill="none"/>
+  <g fill="#0c6d5a" fill-opacity="0.18" stroke="#0c6d5a" stroke-width="2">
+    <rect x="204" y="327" width="65" height="64" rx="4"/>
+    <rect x="439" y="327" width="65" height="64" rx="4"/>
+  </g>
+  <g stroke="#0c6d5a" stroke-width="2" fill="none" stroke-dasharray="5 4">
+    <rect x="158" y="327" width="65" height="64" rx="4"/>
+    <rect x="485" y="327" width="65" height="64" rx="4"/>
+  </g>
+  <text x="80" y="292" class="small">虚线为张开位置</text>
+  <path d="M 151 298 L 172 327" class="dim"/>
+  <line x1="525" y1="393" x2="525" y2="449" class="dim" marker-start="url(#axis)" marker-end="url(#axis)"/>
+  <text x="548" y="418" class="small">最小竖向净空</text>
+  <text x="548" y="442" class="small">沿整段扫掠复核</text>
+  <line x1="625" y1="310" x2="625" y2="254" class="dim" marker-start="url(#axis)" marker-end="url(#axis)"/>
+  <text x="643" y="280" class="small">进/退</text>
+
+  <path d="M 135 530 V 512 H 220 V 450 H 250 L 265 472 V 500 H 443 V 472 L 458 450 H 488 V 512 H 573 V 530 Z" fill="url(#section)" stroke="#34465a" stroke-width="2.5"/>
+  <g fill="#fff" stroke="#34465a" stroke-width="1.6">
+    <rect x="163" y="512" width="20" height="18"/><rect x="525" y="512" width="20" height="18"/>
+  </g>
+  <text x="80" y="478" class="small">短圆孔定位段</text>
+  <path d="M 84 488 L 227 488 L 265 480" class="dim"/>
+  <text x="550" y="479" class="small">喇叭入口</text>
+  <path d="M 545 483 L 495 483 L 453 457" class="dim"/>
+  <text x="550" y="507" class="small">底平面承托</text>
+  <path d="M 545 510 L 478 510 L 441 500" class="dim"/>
+  <line x1="265" y1="548" x2="443" y2="548" class="dim" marker-start="url(#axis)" marker-end="url(#axis)"/>
+  <text x="354" y="574" class="small" text-anchor="middle">内孔直径 D<tspan baseline-shift="sub" font-size="13">seat</tspan></text>
+  <line x1="250" y1="593" x2="458" y2="593" class="dim" marker-start="url(#axis)" marker-end="url(#axis)"/>
+  <text x="354" y="618" class="small" text-anchor="middle">喇叭口直径 D<tspan baseline-shift="sub" font-size="13">mouth</tspan></text>
+  <text x="80" y="645" class="small">闭合过程中夹指、隔离柱、软套和紧固件均标入扫掠包络。</text>
+
+  <text x="771" y="179" class="head">俯视与安装</text>
+  <g stroke="#34465a" stroke-width="2.2">
+    <circle cx="927" cy="369" r="145" fill="#dfe9f2"/>
+    <circle cx="927" cy="369" r="89" fill="#ecf3f8"/>
+    <circle cx="927" cy="369" r="74" fill="#fff"/>
+    <circle cx="927" cy="369" r="59" fill="#e9f6f7"/>
+    <circle cx="810" cy="369" r="10" fill="#fff"/>
+    <circle cx="1044" cy="369" r="10" fill="#fff"/>
+  </g>
+  <g stroke="#34465a" stroke-width="1.4" stroke-dasharray="7 5">
+    <line x1="774" y1="369" x2="1080" y2="369"/>
+    <line x1="927" y1="212" x2="927" y2="515"/>
+  </g>
+  <text x="776" y="354" class="small">A</text><text x="1066" y="354" class="small">A</text>
+  <line x1="810" y1="537" x2="1044" y2="537" class="dim" marker-start="url(#axis)" marker-end="url(#axis)"/>
+  <text x="927" y="565" class="small" text-anchor="middle">安装孔中心距</text>
+  <text x="927" y="602" class="small" text-anchor="middle">外侧双孔低位法兰</text>
+  <text x="927" y="630" class="small" text-anchor="middle">A/B 均检查反向夹指通道</text>
+  <text x="50" y="706" class="small">冻结项　内孔及入口、直段高、锥段高、底板和法兰厚、外径、孔径、孔距与打印或加工公差。</text>
+</svg>

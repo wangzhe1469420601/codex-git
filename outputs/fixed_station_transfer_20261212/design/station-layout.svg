@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1160" height="750" viewBox="0 0 1160 750" role="img" aria-labelledby="title desc">
+  <title id="title">A/B 固定工位俯视布局</title>
+  <desc id="desc">同一候选可达扇区，两工位共用板、起点和双向转运走廊。工位坐标与实体尺寸待现场量测。</desc>
+  <defs>
+    <marker id="dark" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#34465a"/>
+    </marker>
+    <marker id="green" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0c6d5a"/>
+    </marker>
+    <style>
+      text { font-family: "Microsoft YaHei", "Noto Sans CJK SC", sans-serif; fill: #142638; font-size: 20px }
+      .title { font-size: 36px; font-weight: 700 } .head { font-size: 22px; font-weight: 700 }
+      .small { font-size: 17px; fill: #34465a } .dim { fill: none; stroke: #34465a; stroke-width: 2 }
+    </style>
+  </defs>
+  <rect width="1160" height="750" fill="#f6f8fa"/>
+  <text x="50" y="62" class="title">A/B 固定工位 · 工作台俯视布局</text>
+  <text x="51" y="100" class="small">参数化布局草图　图示比例任意　中心、净空和台面高度待测</text>
+  <rect x="50" y="132" width="1060" height="540" rx="14" fill="#fff" stroke="#8a99a8" stroke-width="2"/>
+  <text x="75" y="167" class="small">桌面可用区边界</text>
+
+  <path d="M 580 541 L 195 260 Q 580 116 965 260 Z" fill="#ebf5f1" stroke="#5d947d" stroke-width="2" stroke-dasharray="9 8"/>
+  <text x="580" y="219" text-anchor="middle" class="small">可达候选扇区 · B 组复核完整轨迹</text>
+
+  <rect x="218" y="266" width="725" height="164" rx="12" fill="#e7eef6" stroke="#527ca2" stroke-width="2"/>
+  <text x="580" y="420" text-anchor="middle" class="small">共用刚性基板 · A/B 底支承同高 · 位置冻结后固定</text>
+  <line x1="402" y1="337" x2="760" y2="337" class="dim" stroke-dasharray="7 6"/>
+  <line x1="460" y1="302" x2="707" y2="302" stroke="#0c6d5a" stroke-width="3" marker-end="url(#green)"/>
+  <text x="583" y="291" text-anchor="middle" class="small">A → B 搬运</text>
+  <line x1="704" y1="368" x2="456" y2="368" stroke="#0c6d5a" stroke-width="3" stroke-dasharray="8 5" marker-end="url(#green)"/>
+  <text x="583" y="357" text-anchor="middle" class="small">B → A 自动回摆</text>
+
+  <g fill="none" stroke="#9b6712" stroke-width="2" stroke-dasharray="7 6">
+    <ellipse cx="378" cy="337" rx="82" ry="51" transform="rotate(26 378 337)"/>
+    <ellipse cx="782" cy="337" rx="82" ry="51" transform="rotate(-26 782 337)"/>
+  </g>
+  <g stroke="#1f6680" stroke-width="3" fill="#f3fbfd">
+    <circle cx="378" cy="337" r="37"/>
+    <circle cx="782" cy="337" r="37"/>
+  </g>
+  <g font-size="25" font-weight="700" text-anchor="middle">
+    <text x="378" y="345">A</text><text x="782" y="345">B</text>
+  </g>
+  <text x="282" y="395" text-anchor="middle" class="small">取瓶座</text>
+  <text x="870" y="395" text-anchor="middle" class="small">放瓶座</text>
+  <line x1="394" y1="391" x2="770" y2="391" class="dim" marker-start="url(#dark)" marker-end="url(#dark)"/>
+  <rect x="519" y="376" width="123" height="25" rx="5" fill="#e7eef6"/>
+  <text x="580" y="395" text-anchor="middle" class="small">中心距待测</text>
+  <text x="838" y="228" class="small">虚线为夹空、夹瓶扫掠占用</text>
+  <path d="M 941 235 L 902 256 L 835 305" fill="none" stroke="#9b6712" stroke-width="2"/>
+
+  <line x1="560" y1="524" x2="458" y2="432" class="dim" stroke-dasharray="7 6" marker-end="url(#dark)"/>
+  <line x1="600" y1="524" x2="702" y2="432" class="dim" stroke-dasharray="7 6" marker-end="url(#dark)"/>
+  <ellipse cx="580" cy="565" rx="124" ry="73" fill="none" stroke="#68798a" stroke-width="2" stroke-dasharray="7 6"/>
+  <rect x="510" y="538" width="140" height="57" rx="8" fill="#e8ecef" stroke="#677889" stroke-width="2"/>
+  <text x="580" y="573" text-anchor="middle" class="head">机械臂基座</text>
+  <text x="580" y="654" text-anchor="middle" class="small">基座夹具与布线占用需实测</text>
+  <circle cx="233" cy="417" r="5" fill="#34465a"/>
+  <path d="M 233 417 H 174" class="dim" marker-end="url(#dark)"/>
+  <path d="M 233 417 V 343" class="dim" marker-end="url(#dark)"/>
+  <text x="201" y="330" class="small">+X<tspan baseline-shift="sub">W</tspan></text>
+  <text x="119" y="425" class="small">+Y<tspan baseline-shift="sub">W</tspan></text>
+  <text x="74" y="457" class="small">板基准点 W</text>
+  <text x="743" y="560" class="small">沿 −Z<tspan baseline-shift="sub">W</tspan> 垂直进入，沿 +Z<tspan baseline-shift="sub">W</tspan> 退出</text>
+  <text x="743" y="593" class="small">A、B 各自验证取、放和放后撤爪</text>
+  <text x="52" y="707" class="small">布置待量测项目　台面与底座高差、板基准、中心距、各站及沿线障碍包络。</text>
+</svg>

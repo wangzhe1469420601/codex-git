@@ -1,0 +1,17 @@
+{
+  "schema": "fixed-station-history-review/1",
+  "result_sha256": "438f0414cc23b1c0e38c21b99c2b0690b056bd92f4f6bc994eaeddd4dee33320",
+  "teaching_program_sha256": "10a046580cd4152874e5e24d7d82306be62482de80257df8c23bc12172032e4b",
+  "program_hash_matches": true,
+  "execution_reported_ok": true,
+  "segment_count": 26,
+  "expected_segment_order": true,
+  "segments_executed": 26,
+  "segment_to_lift_s": 100.728,
+  "lift_completed": true,
+  "automatic_retry": false,
+  "physical_grasp_verified": false,
+  "position_tolerance_ticks": 30,
+  "ab_cycle_verified": false,
+  "acceptance_eligible": false
+}
