@@ -1,0 +1,356 @@
+[
+  {
+    "command": [
+      "g++",
+      "-std=c++17",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-pedantic",
+      "-O2",
+      "-ID:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\include",
+      "-ID:\\arms\\outputs\\home_compensation_20261210_dev9\\firmware\\.pio\\libdeps\\roarm_original\\ArduinoJson\\src",
+      "-ID:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\baseline\\dev9\\firmware\\tests",
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\tests\\test_timed_trajectory.cpp",
+      "-o",
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\native-build\\timed_trajectory_tests.exe"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\native-build\\timed_trajectory_tests.exe"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "stdout": "PASS interpolation\nPASS measured_start_no_jump\nPASS rolling\nPASS endpoint_measured\nPASS endpoint_not_clock_acceptance\nPASS repeated_sample_time_not_acceptance\nPASS underflow\nPASS empty_start\nPASS overrun\nPASS jitter_no_burst\nPASS cancel_and_release\nPASS stop_observation_revokes_scheduler\nPASS lease_no_resurrection\nPASS health_and_write\nPASS stale_feedback\nPASS invalid_batch_atomic\nPASS limits_and_rate\nPASS seal_and_duration\nPASS duration_bound\nPASS start_mismatch\nPASS buffering_drift_stops_before_first_target\nPASS wrap_clock\nPASS busy_and_id\nPASS json_protocol\ntrajectory_full_reply_bytes 0 5366\ntrajectory_full_reply_bytes 1 3798\ntrajectory_full_reply_bytes 2 3830\ntrajectory_full_reply_bytes 3 3826\nmaximum_trajectory_reply_bytes 5366\nPASS wire_budget\nPASS identity_survives_other_mode\ncases=26 failed=0\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "g++",
+      "-std=c++17",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-pedantic",
+      "-O2",
+      "-ID:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\include",
+      "-ID:\\arms\\outputs\\home_compensation_20261210_dev9\\firmware\\.pio\\libdeps\\roarm_original\\ArduinoJson\\src",
+      "-ID:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\baseline\\dev9\\firmware\\tests",
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\tests\\test_home_feedback.cpp",
+      "-o",
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\native-build\\home_feedback_tests.exe"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\native-build\\home_feedback_tests.exe"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "stdout": "PASS home_undershoot\nPASS home_independent_targets_budget_and_hold\nPASS arrived_and_zero_direction_axes_not_pushed\nPASS original_position_home_needs_independent_frames\nPASS direction_zero_drift_and_overshoot_fail\nPASS closing_default_does_not_trim_and_empty_permission_is_explicit\nPASS home_cancel_and_fault_snapshot_stop_all_trims\nPASS home_params_limit_and_register_checks\nPASS home_blocked_does_not_renew_deadline\nPASS startup_policy_is_new_and_once\nPASS power_loss_and_parameters_change_revoke_home\nPASS proposal_limits_pair_and_software_budget_properties\nPASS coupled_home_gains_noise_and_independent_shoulder_directions\nPASS repeated_servo_timestamps_are_not_home_arrival\nTOTAL 14 FAILED 0\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "g++",
+      "-std=c++17",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-pedantic",
+      "-O2",
+      "-ID:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\include",
+      "-ID:\\arms\\outputs\\home_compensation_20261210_dev9\\firmware\\.pio\\libdeps\\roarm_original\\ArduinoJson\\src",
+      "-ID:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\baseline\\dev9\\firmware\\tests",
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\tests\\test_stop_precision.cpp",
+      "-o",
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\native-build\\stop_precision_tests.exe"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\native-build\\stop_precision_tests.exe"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "stdout": "PASS actual_stop_position_must_match_hold\nPASS three_fresh_frames_within_eight_are_required\nPASS stop_observation_never_monitors_or_trims\nPASS invalid_observation_revokes_home_without_writes\nPASS repeated_release_does_not_add_hold_or_trim\nPASS health_and_register_failures_cannot_verify_stop\nPASS end_position_failure_retains_stop_fault_evidence\nPASS stop_reference_uses_observed_current_position\nPASS new_frame_number_with_cached_samples_does_not_verify_stop\nPASS compensated_takeover_retains_task_reference_not_drive\nPASS compensated_hold_still_rejects_nine_tick_task_drift\nTOTAL 11 FAILED 0\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "g++",
+      "-std=c++17",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-pedantic",
+      "-O2",
+      "-ID:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\include",
+      "-ID:\\arms\\outputs\\home_compensation_20261210_dev9\\firmware\\.pio\\libdeps\\roarm_original\\ArduinoJson\\src",
+      "-ID:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\baseline\\dev9\\firmware\\tests",
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\tests\\test_terminal_feedback.cpp",
+      "-o",
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\native-build\\terminal_feedback_tests.exe"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\native-build\\terminal_feedback_tests.exe"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "stdout": "PASS undershoot_regression\nPASS all_axes_both_directions\nPASS delays_gains_and_noise\nPASS constant_obstruction_is_bounded\nPASS blocked_platform_writes_do_not_renew_progress\nPASS incompatible_shoulders_fail_joint_selection\nPASS trim_register_acceptance_timeout\nPASS params_and_no_static_stacking\nPASS params_change_before_trim\nPASS stop_disables_updates_and_keeps_fault_snapshot\nPASS gripper_default_keeps_contact_guard\nPASS quiet_window_and_repeated_frame_gate\nPASS lease_expiry_has_no_terminal_write\nPASS drive_limits_are_not_clipped\nPROPERTY_CASES 151272 (software budgets, not physical accuracy)\nPASS every_legal_tick_direction_budget_properties\nTOTAL 15 FAILED 0\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "g++",
+      "-std=c++17",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-pedantic",
+      "-O2",
+      "-ID:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\include",
+      "-ID:\\arms\\outputs\\home_compensation_20261210_dev9\\firmware\\.pio\\libdeps\\roarm_original\\ArduinoJson\\src",
+      "-ID:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\baseline\\dev9\\firmware\\tests",
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\tests\\test_normal_hold_dispatch.cpp",
+      "-o",
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\native-build\\normal_hold_dispatch_tests.exe"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\native-build\\normal_hold_dispatch_tests.exe"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "stdout": "DISPATCH release state=manual lease=1 motion=1 fault=0 allowed=1\nDISPATCH end state=manual lease=1 motion=1 fault=0 allowed=1\nPASS accepted_stop_does_not_trim\nDISPATCH release state=manual lease=1 motion=1 fault=0 allowed=0\nDISPATCH release state=manual lease=1 motion=1 fault=0 allowed=0\nPASS unauthorized_or_replayed_release_does_not_sample\nDISPATCH stop state=manual lease=1 motion=1 fault=0 allowed=0\nPASS emergency_stop_has_no_sample_or_trim\nDISPATCH release state=manual lease=1 motion=1 fault=0 allowed=1\nPASS failed_observation_has_one_hold_no_retry\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "g++",
+      "-std=c++17",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-pedantic",
+      "-O2",
+      "-ID:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\include",
+      "-ID:\\arms\\outputs\\home_compensation_20261210_dev9\\firmware\\.pio\\libdeps\\roarm_original\\ArduinoJson\\src",
+      "-ID:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\baseline\\dev9\\firmware\\tests",
+      "-DARM_HOME_COMPENSATION_TABLE_HEADER=\"home_compensation_unmatched_fixture.hpp\"",
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\tests\\test_dev13_legacy_controller.cpp",
+      "-o",
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\native-build\\dev13_legacy_controller_tests.exe"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\native-build\\dev13_legacy_controller_tests.exe"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "stdout": "PASS actual_pair_boundary_is_legal\nPASS manufacturer_upper_voltage_blocks\nPASS new_power_cycle_preserves_fault_and_attempts_once\nPASS preload_before_torque_enable\nPASS mixed_start_torque_blocks\nPASS cold_power_first_qualified_once\nPASS mcu_reset_with_power_not_new_cycle\nPASS witness_rejects_unknown_or_sensor_reset\nPASS cold_nvs_failure_no_motion\nPASS ina_overflow_does_not_invalidate_voltage\nPASS profile_and_feedback_expire\nPASS idle_fault_not_hidden_by_hold_latch\nPASS lost_preload_packet_never_enables_torque\nPASS nvs_format_blocked_page_gc_allowed\nPASS saved_home_exact\nPASS reset_never_auto_home\nPASS observed_cycle_once\nPASS missing_marker_blocks\nPASS failed_marker_blocks\nPASS startup_brown_transition_not_fault\nPASS unknown_profile_blocks\nPASS eeprom_intersection_and_pair\nPASS full_endpoint_once\nPASS release_single_hold_reuse_session\nPASS repeated_end_no_extra_hold\nPASS stale_feedback_no_invented_hold\nPASS immutable_fault\nPASS stalled_stationary_not_reached\nPASS moving_flag_blocks_arrival\nPASS real_stable_completion\nPASS heartbeat_expiry_hold_once\nPASS shoulder_divergence_fault\nPASS absolute_bound_fault\nPASS mode_or_eeprom_invalid\nPASS torque_loss_fault\nPASS reversed_fault\nPASS repeated_frame_not_stationary_evidence\nPASS confirmation_required\nPASS target_write_failure_no_retry\nPASS inactive_drift_ignored_during_move\nTOTAL 40 FAILED 0\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "g++",
+      "-std=c++17",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-pedantic",
+      "-O2",
+      "-ID:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\include",
+      "-ID:\\arms\\outputs\\home_compensation_20261210_dev9\\firmware\\.pio\\libdeps\\roarm_original\\ArduinoJson\\src",
+      "-ID:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\baseline\\dev9\\firmware\\tests",
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\tests\\test_dev13_migration.cpp",
+      "-o",
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\native-build\\dev13_migration.exe"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\native-build\\dev13_migration.exe",
+      "old_home_rejected"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "stdout": "PASS old_home_rejected\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\native-build\\dev13_migration.exe",
+      "old_controller_home_removed"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "stdout": "PASS old_controller_home_removed\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\native-build\\dev13_migration.exe",
+      "startup_new_once"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "stdout": "PASS startup_new_once\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\native-build\\dev13_migration.exe",
+      "recover"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "stdout": "{\"case\":\"recover\",\"packet\":{\"seq\":2,\"ok\":true,\"error\":null,\"status\":{\"protocol\":\"arm-rebuild/1\",\"firmware\":\"2.0.0-rc.9-dev.14\",\"board\":\"RoArm-M2\",\"state\":\"stopping\",\"phase\":\"verifying_stop\",\"motion_kind\":\"manual\",\"home_feedback\":null,\"stop_evidence\":{\"policy_id\":\"fresh-position-hold-v1\",\"active\":true,\"verified\":false,\"observation_available\":true,\"observation_fresh\":true,\"observation_healthy\":true,\"mask\":63,\"requested_at\":4350,\"observed_frame\":67,\"observed_at\":4350,\"verified_at\":0,\"stable_frames\":0,\"goal\":[2040,2040,2049,2140,2567,2514],\"reference_goal\":[2040,2040,2049,2140,2567,2514],\"positions\":[2044,2040,2049,2140,2567,2514],\"residual_ticks\":[4,0,0,0,0,0],\"source\":\"controller_feedback\",\"observation_error\":\"\"},\"board_compensation\":{\"table_id\":\"all-axis-self-weight-20261210-v1\",\"table_hash\":\"f017097f8bc50e331c7140f6d992b4b1f2eb324bdbbcb73ce34e4a0214332e05\",\"source_mode\":\"press_exempt\",\"home_table_id\":\"disabled-static-home-dev13\",\"home_table_hash\":\"5b160104459471982f9ac6446a7ed17fd4aa470bb435e1552790fd67e7e1fcd3\",\"applied_offsets\":[0,0,0,0,0,0],\"matched_rule_ids\":[null,null,null,null,null,null],\"requested_mask\":1,\"requested_targets\":[4095,2040,2049,2140,2567,2514],\"command_targets\":[4095,2040,2049,2140,2567,2514]},\"trajectory\":null,\"last_trajectory_id\":0,\"powered\":true,\"supply_mv\":12000,\"stationary\":false,\"reached\":false,\"torque_on\":true,\"lease\":false,\"recoverable\":false,\"reason\":\"verifying_hold\",\"feedback_valid\":true,\"feedback_age_ms\":0,\"saved_at\":\"2026-12-03T16:29:44+08:00\",\"home_hash\":\"636754105121faf1c892be1582907b2a5916fdef77d53ed8b554bb1dbf5cbb5b\",\"profile_verified\":true,\"profile_configured\":true,\"hardware_verified\":false,\"fault_active\":true,\"fault_event_id\":1,\"gripper_contact_pending\":false,\"target_writes\":1,\"hold_writes\":2,\"startup_attempts\":0,\"ids\":[11,12,13,14,15,1],\"home\":[2040,2040,2049,2140,2567,2514],\"positions\":[2044,2040,2049,2140,2567,2514],\"speeds\":[0,0,0,0,0,0],\"moving\":[false,false,false,false,false,false],\"torques\":[true,true,true,true,true,true],\"limits\":[[0,4095],[949,3071],[1023,3151],[512,3097],[700,3396],[2047,3150]],\"samples\":[{\"id\":11,\"valid\":true,\"error\":0,\"at_ms\":4350,\"raw\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{\"id\":12,\"valid\":true,\"error\":0,\"at_ms\":4350,\"raw\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{\"id\":13,\"valid\":true,\"error\":0,\"at_ms\":4350,\"raw\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{\"id\":14,\"valid\":true,\"error\":0,\"at_ms\":4350,\"raw\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{\"id\":15,\"valid\":true,\"error\":0,\"at_ms\":4350,\"raw\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{\"id\":1,\"valid\":true,\"error\":0,\"at_ms\":4350,\"raw\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],\"samples_format\":\"current_raw\",\"fault\":{\"terminal_feedback\":{\"policy_id\":\"bounded-terminal-feedback-40-2-v1\",\"active\":false,\"trim_enabled\":false,\"axis\":-1,\"index\":-1,\"sign\":0,\"trim_count\":0,\"offset_ticks\":0,\"waiting_acceptance\":false,\"original_motion_since\":0,\"original_deadline_ms\":0,\"last_drive_write_ms\":0,\"last_drive_frame\":0,\"last_observed_frame\":0,\"quiet_tracking\":false,\"quiet_since\":0,\"quiet_frames\":0,\"quiet_low\":[0,0,0,0,0,0],\"quiet_high\":[0,0,0,0,0,0],\"outcome\":\"none\",\"empty_gripper_closing\":false},\"home_feedback\":null,\"stop_evidence\":null,\"reason\":\"stalled\",\"axis_index\":0,\"id\":11,\"at_ms\":3800,\"supply_mv\":12000,\"recoverable_at_capture\":true,\"initial\":[2040,2040,2049,2140,2567,2514],\"target\":[4095,2040,2049,2140,2567,2514],\"command_target\":[4095,2040,2049,2140,2567,2514],\"compensation_ticks\":0,\"board_compensation\":{\"table_id\":\"all-axis-self-weight-20261210-v1\",\"table_hash\":\"f017097f8bc50e331c7140f6d992b4b1f2eb324bdbbcb73ce34e4a0214332e05\",\"source_mode\":\"press_exempt\",\"home_table_id\":\"disabled-static-home-dev13\",\"home_table_hash\":\"5b160104459471982f9ac6446a7ed17fd4aa470bb435e1552790fd67e7e1fcd3\",\"applied_offsets\":[0,0,0,0,0,0],\"matched_rule_ids\":[null,null,null,null,null,null]},\"compensation_rule\":\"none\",\"positions\":[2040,2040,2049,2140,2567,2514],\"samples\":[{\"id\":11,\"valid\":true,\"error\":0,\"at_ms\":3800,\"raw\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{\"id\":12,\"valid\":true,\"error\":0,\"at_ms\":3800,\"raw\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{\"id\":13,\"valid\":true,\"error\":0,\"at_ms\":3800,\"raw\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{\"id\":14,\"valid\":true,\"error\":0,\"at_ms\":3800,\"raw\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{\"id\":15,\"valid\":true,\"error\":0,\"at_ms\":3800,\"raw\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{\"id\":1,\"valid\":true,\"error\":0,\"at_ms\":3800,\"raw\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],\"samples_format\":\"captured_raw\"},\"first_fault\":{\"evidence_field\":\"fault\"},\"capabilities\":[\"saved_absolute_home\",\"six_servo_sync\",\"paired_shoulder\",\"full_endpoint_press\",\"single_hold_stop\",\"explicit_recovery\",\"persistent_power_cycle_guard\",\"read_only_eeprom\",\"feedback_completion\",\"fault_events\",\"absolute_pose_motion\",\"bounded_visual_updates\",\"settled_axis_probe\",\"settled_visual_motion\",\"absolute_axis_motion\",\"verified_target_hold\",\"explicit_shoulder_compensation\",\"explicit_axis_compensation\",\"board_measured_compensation\",\"bounded_terminal_feedback_correction\",\"bounded_home_feedback_correction\",\"verified_stop_position\",\"timed_trajectory_v1\"],\"session_id\":\"123456789abcdef000000001\"}}}\nPASS recover\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\native-build\\dev13_migration.exe",
+      "observe"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "stdout": "PASS observe\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "g++",
+      "-std=c++17",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-pedantic",
+      "-O2",
+      "-ID:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\include",
+      "-ID:\\arms\\outputs\\home_compensation_20261210_dev9\\firmware\\.pio\\libdeps\\roarm_original\\ArduinoJson\\src",
+      "-ID:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\baseline\\dev9\\firmware\\tests",
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\tests\\test_legacy_fault_status.cpp",
+      "-o",
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\native-build\\legacy_fault_status.exe"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\native-build\\legacy_fault_status.exe",
+      "legacy_mode_full"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "stdout": "PASS legacy_mode_full BYTES_INCLUDING_NEWLINE 5455\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\native-build\\legacy_fault_status.exe",
+      "legacy_then_feedback"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "stdout": "RAW_TERMINAL_REPLY_BYTES 5525\nPASS legacy_then_feedback BYTES_INCLUDING_NEWLINE 5525\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\native-build\\legacy_fault_status.exe",
+      "fault_event_full"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "stdout": "PASS fault_event_full BYTES_INCLUDING_NEWLINE 3237\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "g++",
+      "-std=c++17",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-pedantic",
+      "-O2",
+      "-ID:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\include",
+      "-ID:\\arms\\outputs\\home_compensation_20261210_dev9\\firmware\\.pio\\libdeps\\roarm_original\\ArduinoJson\\src",
+      "-ID:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\baseline\\dev9\\firmware\\tests",
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\review_tests\\test_review_controller.cpp",
+      "-o",
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\native-build\\review_controller.exe"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "stdout": "",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\native-build\\review_controller.exe"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "stdout": "prefill_gripper_target_writes 0\nPASS prefill_gripper_drift\nprefill_arm_target_writes 0\nPASS prefill_arm_drift\nPASS mutual_exclusion_all_phases\nPASS stop_no_stale_resume_all_phases\nPASS command_paths_no_resurrection\nreview_cases=5 failed=0\n",
+    "stderr": ""
+  },
+  {
+    "command": [
+      "g++",
+      "-std=c++17",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-pedantic",
+      "-O2",
+      "-ID:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\include",
+      "-ID:\\arms\\outputs\\home_compensation_20261210_dev9\\firmware\\.pio\\libdeps\\roarm_original\\ArduinoJson\\src",
+      "-ID:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\baseline\\dev9\\firmware\\tests",
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\native\\protocol_cli.cpp",
+      "-o",
+      "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tool_trajectory_20261212\\firmware\\native-build\\protocol_cli.exe"
+    ],
+    "exit_code": 0,
+    "expected_exit": 0,
+    "stdout": "",
+    "stderr": ""
+  }
+]

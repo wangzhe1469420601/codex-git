@@ -17,7 +17,9 @@ class ToolControlMixin:
         from .tcp_calibration import read_calibration
         self._tcp_calibration = read_calibration(path)
         self._tcp_calibration['calibration_summary'] = (
-            '当前运动模型：已确认CAD固定TCP；编码器映射仅用于离线仿真。'
+            ('当前运动模型：已确认CAD固定TCP；已载入编码器测量记录，运行前校验。'
+             if getattr(self, 'config', {}).get('encoder_mapping') else
+             '当前运动模型：已确认CAD固定TCP；编码器映射仅用于离线仿真。')
             + self._tcp_calibration['calibration_summary']
         )
         return copy.deepcopy(self._tcp_calibration)
@@ -29,7 +31,10 @@ class ToolControlMixin:
 
     def _tool_model(self):
         if self.mode != 'mock':
-            raise ValueError('encoder_mapping_unverified: CAD工具几何已确定；实机编码器映射和同步轨迹能力待验收。')
+            from .measured_tool import load_measured_tool_model
+            if getattr(self, 'config', {}).get('encoder_mapping') is None:
+                raise ValueError('encoder_mapping_unverified: CAD工具几何已确定；需要实际编码器映射记录。')
+            return load_measured_tool_model(self.config)
         return load_cad_tool_model(self.config)
 
     def _tool_feedback(self, *, require_stationary=True, state=None, allow_cached_age=False):
@@ -73,7 +78,9 @@ class ToolControlMixin:
             model = self._tool_model()
             state = self._tool_feedback(require_stationary=False)
             info.update(model.state(state['positions']))
-            info.update(enabled=True, reason='CAD名义几何 / 模拟编码器映射；位置优先、保持俯仰。')
+            info.update(enabled=True, simulation_only=self.mode == 'mock',
+                        reason=('CAD名义几何 / 模拟编码器映射；位置优先、保持俯仰。' if self.mode == 'mock'
+                                else '已测编码器映射；连续轨迹模式，实机验收结果另行记录。'))
         except (ValueError, TypeError) as exc:
             info['reason'] = str(exc)
         return info

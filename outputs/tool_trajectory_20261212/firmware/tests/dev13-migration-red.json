@@ -1,0 +1,34 @@
+[
+  {
+    "case": "startup_new_once",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "FAIL startup_new_once 44: rig.controller.homeFeedback().startup\n"
+  },
+  {
+    "case": "observe",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "FAIL observe 36: evidence.residual_ticks[i]==evidence.positions[i]-evidence.reference_goal[i]\n"
+  },
+  {
+    "case": "old_controller_home_removed",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "FAIL old_controller_home_removed 41: !has_old_home<Controller>::value\n"
+  },
+  {
+    "case": "old_home_rejected",
+    "exit_code": 1,
+    "stdout": "",
+    "stderr": "FAIL old_home_rejected 40: !reply[\"ok\"].as<bool>()\n"
+  },
+  {
+    "case": "recover",
+    "exit_code": 1,
+    "stdout": "{\"case\":\"recover\",\"packet\":{\"seq\":2,\"ok\":true,\"error\":null,\"status\":{\"protocol\":\"arm-rebuild/1\",\"firmware\":\"2.0.0-rc.9-dev.12\",\"board\":\"RoArm-M2\",\"state\":\"stopping\",\"phase\":\"verifying_stop\",\"motion_kind\":\"manual\",\"home_feedback\":null,\"stop_evidence\":{\"policy_id\":\"fresh-position-hold-v1\",\"active\":true,\"verified\":false,\"observation_available\":true,\"observation_fresh\":true,\"observation_healthy\":true,\"mask\":63,\"requested_at\":4350,\"observed_frame\":67,\"observed_at\":4350,\"verified_at\":4000,\"stable_frames\":0,\"goal\":[2040,2040,2049,2140,2567,2514],\"reference_goal\":[2040,2040,2049,2140,2567,2514],\"positions\":[2044,2040,2049,2140,2567,2514],\"residual_ticks\":[3,0,0,0,0,0],\"source\":\"controller_feedback\",\"observation_error\":\"\"},\"board_compensation\":{\"table_id\":\"all-axis-self-weight-20261210-v1\",\"table_hash\":\"f017097f8bc50e331c7140f6d992b4b1f2eb324bdbbcb73ce34e4a0214332e05\",\"source_mode\":\"press_exempt\",\"home_table_id\":\"home-self-weight-20261210-v2\",\"home_table_hash\":\"fedc2427c537564b3628e76baeb49c36120a19031cdd014b6226d19bf0a384d1\",\"applied_offsets\":[0,0,0,0,0,0],\"matched_rule_ids\":[null,null,null,null,null,null],\"requested_mask\":1,\"requested_targets\":[4095,2040,2049,2140,2567,2514],\"command_targets\":[4095,2040,2049,2140,2567,2514]},\"powered\":true,\"supply_mv\":12000,\"stationary\":false,\"reached\":false,\"torque_on\":true,\"lease\":false,\"recoverable\":false,\"reason\":\"verifying_hold\",\"feedback_valid\":true,\"feedback_age_ms\":0,\"saved_at\":\"2026-12-03T16:29:44+08:00\",\"home_hash\":\"636754105121faf1c892be1582907b2a5916fdef77d53ed8b554bb1dbf5cbb5b\",\"profile_verified\":true,\"profile_configured\":true,\"hardware_verified\":false,\"fault_active\":true,\"fault_event_id\":1,\"gripper_contact_pending\":false,\"target_writes\":1,\"hold_writes\":2,\"startup_attempts\":0,\"ids\":[11,12,13,14,15,1],\"home\":[2040,2040,2049,2140,2567,2514],\"positions\":[2044,2040,2049,2140,2567,2514],\"speeds\":[0,0,0,0,0,0],\"moving\":[false,false,false,false,false,false],\"torques\":[true,true,true,true,true,true],\"limits\":[[0,4095],[949,3071],[1023,3151],[512,3097],[700,3396],[2047,3150]],\"samples\":[{\"id\":11,\"valid\":true,\"error\":0,\"at_ms\":4350,\"raw\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{\"id\":12,\"valid\":true,\"error\":0,\"at_ms\":4350,\"raw\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{\"id\":13,\"valid\":true,\"error\":0,\"at_ms\":4350,\"raw\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{\"id\":14,\"valid\":true,\"error\":0,\"at_ms\":4350,\"raw\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{\"id\":15,\"valid\":true,\"error\":0,\"at_ms\":4350,\"raw\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{\"id\":1,\"valid\":true,\"error\":0,\"at_ms\":4350,\"raw\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],\"samples_format\":\"current_raw\",\"fault\":{\"terminal_feedback\":{\"policy_id\":\"bounded-terminal-feedback-40-2-v1\",\"active\":false,\"trim_enabled\":false,\"axis\":-1,\"index\":-1,\"sign\":0,\"trim_count\":0,\"offset_ticks\":0,\"waiting_acceptance\":false,\"original_motion_since\":0,\"original_deadline_ms\":0,\"last_drive_write_ms\":0,\"last_drive_frame\":0,\"last_observed_frame\":0,\"quiet_tracking\":false,\"quiet_since\":0,\"quiet_frames\":0,\"quiet_low\":[0,0,0,0,0,0],\"quiet_high\":[0,0,0,0,0,0],\"outcome\":\"none\",\"empty_gripper_closing\":false},\"home_feedback\":null,\"stop_evidence\":null,\"reason\":\"stalled\",\"axis_index\":0,\"id\":11,\"at_ms\":3800,\"supply_mv\":12000,\"recoverable_at_capture\":true,\"initial\":[2040,2040,2049,2140,2567,2514],\"target\":[4095,2040,2049,2140,2567,2514],\"command_target\":[4095,2040,2049,2140,2567,2514],\"compensation_ticks\":0,\"board_compensation\":{\"table_id\":\"all-axis-self-weight-20261210-v1\",\"table_hash\":\"f017097f8bc50e331c7140f6d992b4b1f2eb324bdbbcb73ce34e4a0214332e05\",\"source_mode\":\"press_exempt\",\"home_table_id\":\"home-self-weight-20261210-v2\",\"home_table_hash\":\"fedc2427c537564b3628e76baeb49c36120a19031cdd014b6226d19bf0a384d1\",\"applied_offsets\":[0,0,0,0,0,0],\"matched_rule_ids\":[null,null,null,null,null,null]},\"compensation_rule\":\"none\",\"positions\":[2040,2040,2049,2140,2567,2514],\"samples\":[{\"id\":11,\"valid\":true,\"error\":0,\"at_ms\":3800,\"raw\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{\"id\":12,\"valid\":true,\"error\":0,\"at_ms\":3800,\"raw\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{\"id\":13,\"valid\":true,\"error\":0,\"at_ms\":3800,\"raw\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{\"id\":14,\"valid\":true,\"error\":0,\"at_ms\":3800,\"raw\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{\"id\":15,\"valid\":true,\"error\":0,\"at_ms\":3800,\"raw\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]},{\"id\":1,\"valid\":true,\"error\":0,\"at_ms\":3800,\"raw\":[0,0,0,0,0,0,0,0,0,0,0,0,0,0,0]}],\"samples_format\":\"captured_raw\"},\"first_fault\":{\"evidence_field\":\"fault\"},\"capabilities\":[\"saved_absolute_home\",\"six_servo_sync\",\"paired_shoulder\",\"full_endpoint_press\",\"single_hold_stop\",\"explicit_recovery\",\"persistent_power_cycle_guard\",\"read_only_eeprom\",\"feedback_completion\",\"fault_events\",\"absolute_pose_motion\",\"bounded_visual_updates\",\"settled_axis_probe\",\"settled_visual_motion\",\"absolute_axis_motion\",\"verified_target_hold\",\"explicit_shoulder_compensation\",\"explicit_axis_compensation\",\"board_measured_compensation\",\"board_measured_home_compensation\",\"bounded_terminal_feedback_correction\",\"bounded_home_feedback_correction\",\"verified_stop_position\"],\"session_id\":\"123456789abcdef000000001\"}}}\n",
+    "stderr": "FAIL recover 36: evidence.residual_ticks[i]==evidence.positions[i]-evidence.reference_goal[i]\n",
+    "python_decode": "failed",
+    "python_error": "Stop residual disagrees with captured reference"
+  }
+]

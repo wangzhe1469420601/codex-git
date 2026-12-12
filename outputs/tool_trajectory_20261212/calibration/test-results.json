@@ -1,0 +1,28 @@
+{
+  "schema": "offline-calibration-test-result/1",
+  "date": "2026-12-12",
+  "command": "python -B -m unittest discover -s outputs/tool_trajectory_20261212/calibration -p test_encoder_mapping.py -v",
+  "working_directory": "D:/arms-worktrees/tcp-01a26545",
+  "initial_red": {
+    "exit_code": 1,
+    "reason": "ModuleNotFoundError: No module named 'encoder_mapping' before implementation"
+  },
+  "final_result": {
+    "exit_code": 0,
+    "tests_run": 21,
+    "errors": 0,
+    "failures": 0,
+    "unittest_elapsed_seconds": 0.157
+  },
+  "real_source_audit": {
+    "stationary_poses": 8,
+    "frames_hashed": 24,
+    "frame_hashes_match": true,
+    "cad_source_hashes_match": 7,
+    "strict_single_encoder_pairs": 6
+  },
+  "test_fixtures_are_synthetic": true,
+  "device_access": false,
+  "physical_validation_performed": false,
+  "production_mapping": null
+}

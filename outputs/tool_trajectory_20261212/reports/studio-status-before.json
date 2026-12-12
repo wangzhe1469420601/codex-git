@@ -1,0 +1,343 @@
+{
+  "ok": true,
+  "result": {
+    "version": "1.0.16-angle",
+    "control": {
+      "mode": "hardware",
+      "connected": false,
+      "port": "COM3",
+      "firmware": null,
+      "owner": null,
+      "torque_enabled": null,
+      "torque_verified": false,
+      "state": "disconnected",
+      "busy": false,
+      "message": "Device response timed out; no retry, reset or torque release",
+      "capabilities_known": false,
+      "continuous_supported": false,
+      "full_range_entry_supported": false,
+      "manual_fault": null,
+      "motion_warning": null,
+      "continuous": {
+        "active": false,
+        "axis": null,
+        "direction": 0,
+        "stopping": false,
+        "reason": "idle"
+      },
+      "angle_control": {
+        "supported": false,
+        "reason": "当前固件未声明多轴目标与加速度控制能力；目标指令不会发送。既有板端接电自动 HOME 未修改，电脑端的复位确认不能关闭该行为",
+        "unit": "ticks",
+        "axes": [
+          {
+            "key": "base",
+            "label": "底盘",
+            "servo_ids": [
+              11
+            ],
+            "actual_ticks": null,
+            "actual_deg": null,
+            "target_ticks": null,
+            "target_deg": null,
+            "min_ticks": null,
+            "max_ticks": null
+          },
+          {
+            "key": "shoulder",
+            "label": "肩部",
+            "servo_ids": [
+              12,
+              13
+            ],
+            "actual_ticks": null,
+            "actual_deg": null,
+            "target_ticks": null,
+            "target_deg": null,
+            "min_ticks": null,
+            "max_ticks": null
+          },
+          {
+            "key": "elbow",
+            "label": "肘部",
+            "servo_ids": [
+              14
+            ],
+            "actual_ticks": null,
+            "actual_deg": null,
+            "target_ticks": null,
+            "target_deg": null,
+            "min_ticks": null,
+            "max_ticks": null
+          },
+          {
+            "key": "wrist",
+            "label": "腕部",
+            "servo_ids": [
+              15
+            ],
+            "actual_ticks": null,
+            "actual_deg": null,
+            "target_ticks": null,
+            "target_deg": null,
+            "min_ticks": null,
+            "max_ticks": null
+          },
+          {
+            "key": "gripper",
+            "label": "夹爪",
+            "servo_ids": [
+              1
+            ],
+            "actual_ticks": null,
+            "actual_deg": null,
+            "target_ticks": null,
+            "target_deg": null,
+            "min_ticks": null,
+            "max_ticks": null
+          }
+        ],
+        "servos": [
+          {
+            "id": 11,
+            "actual_ticks": null,
+            "target_ticks": null,
+            "error_ticks": null,
+            "torque_enabled": null
+          },
+          {
+            "id": 12,
+            "actual_ticks": null,
+            "target_ticks": null,
+            "error_ticks": null,
+            "torque_enabled": null
+          },
+          {
+            "id": 13,
+            "actual_ticks": null,
+            "target_ticks": null,
+            "error_ticks": null,
+            "torque_enabled": null
+          },
+          {
+            "id": 14,
+            "actual_ticks": null,
+            "target_ticks": null,
+            "error_ticks": null,
+            "torque_enabled": null
+          },
+          {
+            "id": 15,
+            "actual_ticks": null,
+            "target_ticks": null,
+            "error_ticks": null,
+            "torque_enabled": null
+          },
+          {
+            "id": 1,
+            "actual_ticks": null,
+            "target_ticks": null,
+            "error_ticks": null,
+            "torque_enabled": null
+          }
+        ],
+        "safe_pose": {
+          "schema": 1,
+          "mode": "hardware",
+          "device_profile": "8f22315e12d0d0786c645f5725acc77e2c7cb52af734808afddc6694b586f126",
+          "angle_convention": "roarm-existing-gripper-a-factory-v1",
+          "source": "existing_initial_position",
+          "positions": {
+            "11": 2044,
+            "12": 2009,
+            "13": 2087,
+            "14": 2080,
+            "15": 2562,
+            "1": 2522
+          }
+        },
+        "fault": null,
+        "speed_min_ticks_s": 20,
+        "speed_max_ticks_s": 100,
+        "acceleration_min_raw": 1,
+        "acceleration_max_raw": 10,
+        "reset_speed_ticks_s": 40,
+        "reset_acceleration_raw": 5
+      },
+      "manual_range": {
+        "supported": false,
+        "enabled": false,
+        "firmware_enabled": false,
+        "profile": "roarm-gripper-a-factory-v1",
+        "limits_deg": {},
+        "shoulder_pair_endpoints": null,
+        "observed_limits": false,
+        "requires_confirmation": false
+      },
+      "startup_home": {
+        "supported": false,
+        "simulated": false,
+        "active": false,
+        "phase": "unknown",
+        "profile": null,
+        "matches_reference": null,
+        "message": "尚未读取主板上电回位配置；请做一次只读检查。"
+      },
+      "initial_position": {
+        "schema": 1,
+        "angle_convention": "roarm-existing-gripper-a-factory-v1",
+        "mode": "hardware",
+        "saved_at": "2026-11-28T12:04:30.485345+00:00",
+        "firmware": "roarm-servo-console-0.3.7",
+        "device_profile": "8f22315e12d0d0786c645f5725acc77e2c7cb52af734808afddc6694b586f126",
+        "positions": {
+          "11": 2044,
+          "12": 2009,
+          "13": 2087,
+          "14": 2080,
+          "15": 2562,
+          "1": 2522
+        },
+        "angles": {
+          "base": 0.3515625,
+          "shoulder": -3.427734375,
+          "elbow": 92.8125,
+          "wrist": 225.17578125,
+          "gripper": 131.66015625
+        },
+        "requested_angles": {
+          "shoulder": 90,
+          "elbow": 90
+        },
+        "target_matched": false
+      },
+      "initial_position_message": "",
+      "initial_target": {
+        "shoulder": 90,
+        "elbow": 90
+      },
+      "narrow_motion_available": false,
+      "motion_ready": false,
+      "control_issue": null,
+      "servo_feedback": [],
+      "axes": [
+        {
+          "key": "base",
+          "label": "底盘",
+          "servo_ids": [
+            11
+          ],
+          "angle_deg": null,
+          "ticks": null,
+          "torque_enabled": null,
+          "simulated": false
+        },
+        {
+          "key": "shoulder",
+          "label": "肩部",
+          "servo_ids": [
+            12,
+            13
+          ],
+          "angle_deg": null,
+          "ticks": null,
+          "torque_enabled": null,
+          "simulated": false
+        },
+        {
+          "key": "elbow",
+          "label": "肘部",
+          "servo_ids": [
+            14
+          ],
+          "angle_deg": null,
+          "ticks": null,
+          "torque_enabled": null,
+          "simulated": false
+        },
+        {
+          "key": "wrist",
+          "label": "腕部",
+          "servo_ids": [
+            15
+          ],
+          "angle_deg": null,
+          "ticks": null,
+          "torque_enabled": null,
+          "simulated": false
+        },
+        {
+          "key": "gripper",
+          "label": "夹爪",
+          "servo_ids": [
+            1
+          ],
+          "angle_deg": null,
+          "ticks": null,
+          "torque_enabled": null,
+          "simulated": false
+        }
+      ],
+      "position_mm": null,
+      "pitch_deg": null,
+      "arm_points_mm": [],
+      "geometry_verified": false,
+      "geometry_source": "installed_profile",
+      "xyz_available": false,
+      "feedback_age_ms": null,
+      "limits": {
+        "max_jog_deg": 0.87890625,
+        "speed_min_deg_s": 1.7578125,
+        "speed_max_deg_s": 8.7890625,
+        "native_hold_envelope_deg": 2.8125,
+        "continuous_hold_envelope_deg": 2.8125,
+        "continuous_speed_min_deg_s": 1.7578125,
+        "continuous_speed_max_deg_s": 8.7890625,
+        "collision_model": "floor_clearance_only",
+        "bottle_dimensions_mm": null
+      },
+      "execution": {
+        "running": false,
+        "completed": 0,
+        "total": 0
+      },
+      "diagnostics": null,
+      "events": [
+        {
+          "time": "2026-12-11T11:32:48+00:00",
+          "event": "simulation_ready",
+          "message": "Simulation started without opening serial hardware"
+        },
+        {
+          "time": "2026-12-11T11:32:51+00:00",
+          "event": "mode_changed",
+          "message": "hardware"
+        },
+        {
+          "time": "2026-12-11T11:33:03+00:00",
+          "event": "operation_failed",
+          "message": "Device response timed out; no retry, reset or torque release"
+        }
+      ]
+    },
+    "camera": {
+      "running": false,
+      "mode": "off",
+      "message": "相机已停止，设备资源已释放",
+      "fps": 0.0,
+      "frame_id": null,
+      "width": 0,
+      "height": 0,
+      "age_ms": null,
+      "identity": null,
+      "calibrated": false,
+      "calibration_provenance": null,
+      "calibration_error_mm": null,
+      "frozen_id": null,
+      "live_max_age_ms": 2000,
+      "preview_max_age_ms": 120000
+    },
+    "jobs": [],
+    "closing": false
+  }
+}

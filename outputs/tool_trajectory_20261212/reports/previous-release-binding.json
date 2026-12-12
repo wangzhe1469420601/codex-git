@@ -1,0 +1,32 @@
+{
+  "previous": {
+    "version": "2.0.0-rc.9-dev.12",
+    "image_bytes": 373712,
+    "image_sha256": "742dd32ceaa21f6811f062dfd341260665a9d28de940a1b96d0dc9d75a4bf9aa",
+    "home_identity": {
+      "ids": [
+        11,
+        12,
+        13,
+        14,
+        15,
+        1
+      ],
+      "home": [
+        2040,
+        2040,
+        2049,
+        2140,
+        2567,
+        2514
+      ],
+      "saved_at": "2026-12-03T16:29:44+08:00",
+      "home_hash": "636754105121faf1c892be1582907b2a5916fdef77d53ed8b554bb1dbf5cbb5b"
+    }
+  },
+  "entry_sources": {
+    "upgrade.ps1": "3a1d2afff825ee784269520e258a4a410ad3e5fc3bc1cdea10ec4868c4cc68f6",
+    "upgrade.py": "7ca748181fc94a6ab0ae529207722cc50a77ad3317f31f43c04e1f0e0055461c",
+    "rebuild_dispatch.py": "0ea2cb1ba33de71faaf181e5c20a38d36431492e857daa810dab9333238343dd"
+  }
+}

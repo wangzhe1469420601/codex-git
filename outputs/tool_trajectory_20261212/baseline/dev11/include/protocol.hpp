@@ -1,0 +1,343 @@
+#pragma once
+#include "controller.hpp"
+#include <ArduinoJson.h>
+#include <cstring>
+#include <cstdio>
+
+namespace arm {
+constexpr const char* HOME_HASH="636754105121faf1c892be1582907b2a5916fdef77d53ed8b554bb1dbf5cbb5b";
+inline void sampleJson(JsonObject object,const Sample& s,uint8_t id,bool include_packet=true) {
+  object["id"]=id;object["valid"]=s.valid;object["position"]=s.position;object["speed"]=s.speed;
+  object["moving"]=s.moving;object["torque"]=s.torque;object["voltage_mv"]=s.voltage_mv;
+  object["current"]=s.current;object["load"]=s.load;
+  object["mode"]=s.mode;object["eeprom_min"]=s.eeprom_min;object["eeprom_max"]=s.eeprom_max;
+  object["error"]=s.error;object["at_ms"]=s.at;
+  object["model"]=s.model;auto version=object["firmware_bytes"].to<JsonArray>();for(auto byte:s.firmware_bytes)version.add(byte);
+  object["goal_position"]=s.goal_position;
+  if(!s.valid){
+    object["transport_error"]=transportErrorName(s.transport_error);object["packet_len"]=s.packet_size;
+    if(include_packet){const char* digits="0123456789abcdef";std::string hex;hex.reserve(s.packet_size*2);for(size_t i=0;i<s.packet_size;++i){hex.push_back(digits[s.packet[i]>>4]);hex.push_back(digits[s.packet[i]&15]);}object["packet_hex"]=hex;}
+  }
+  auto raw=object["raw"].to<JsonArray>();for(auto byte:s.raw)raw.add(byte);
+}
+inline void liveFaultSampleJson(JsonObject object,const Sample& s,uint8_t id){
+  // Current scalar feedback remains in the canonical positions/speeds/moving/
+  // torques arrays. Keep the full immutable evidence only once, under fault.
+  object["id"]=id;object["valid"]=s.valid;object["error"]=s.error;object["at_ms"]=s.at;
+  auto raw=object["raw"].to<JsonArray>();for(auto byte:s.raw)raw.add(byte);
+  if(!s.valid){object["transport_error"]=transportErrorName(s.transport_error);object["packet_len"]=s.packet_size;}
+}
+inline void boardCompensationJson(JsonObject object,const CompensationSelection& selected){
+  object["table_id"]=BOARD_COMPENSATION_TABLE_ID;object["table_hash"]=BOARD_COMPENSATION_TABLE_HASH;
+  object["source_mode"]=selected.source_mode;
+  object["home_table_id"]=HOME_COMPENSATION_TABLE_ID;object["home_table_hash"]=HOME_COMPENSATION_TABLE_HASH;
+  auto offsets=object["applied_offsets"].to<JsonArray>();auto rules=object["matched_rule_ids"].to<JsonArray>();
+  for(size_t i=0;i<N;++i){offsets.add(selected.offsets[i]);if(selected.rule_ids[i][0])rules.add(selected.rule_ids[i]);else rules.add(nullptr);}
+}
+inline void terminalFeedbackJson(JsonObject object,const TerminalFeedback& t){
+  object["policy_id"]="bounded-terminal-feedback-40-2-v1";
+  object["active"]=t.active;object["trim_enabled"]=t.trim_enabled;
+  object["axis"]=t.axis;object["index"]=t.index;object["sign"]=t.sign;
+  object["trim_count"]=t.trim_count;object["offset_ticks"]=t.offset_ticks;
+  object["waiting_acceptance"]=t.waiting_acceptance;
+  object["original_motion_since"]=t.original_motion_since;object["original_deadline_ms"]=t.original_deadline_ms;
+  object["last_drive_write_ms"]=t.last_drive_write_ms;object["last_drive_frame"]=t.last_drive_frame;
+  object["last_observed_frame"]=t.last_observed_frame;
+  object["quiet_tracking"]=t.quiet_tracking;object["quiet_since"]=t.quiet_since;object["quiet_frames"]=t.quiet_frames;
+  auto low=object["quiet_low"].to<JsonArray>();auto high=object["quiet_high"].to<JsonArray>();
+  for(size_t i=0;i<N;++i){low.add(t.quiet_low[i]);high.add(t.quiet_high[i]);}
+  object["outcome"]=t.outcome;object["empty_gripper_closing"]=t.empty_gripper_closing;
+}
+inline void faultJson(JsonObject object,const Fault& f,bool compact_terminal_samples=false) {
+  terminalFeedbackJson(object["terminal_feedback"].to<JsonObject>(),f.terminal_feedback);
+  object["reason"]=f.reason;object["axis_index"]=f.index;
+  if(f.index>=0)object["id"]=IDS[static_cast<size_t>(f.index)];else object["id"]=nullptr;
+  object["at_ms"]=f.at;object["supply_mv"]=f.supply_mv;object["recoverable_at_capture"]=f.recoverable;
+  if(f.visual_frame_seq){object["visual_frame_seq"]=f.visual_frame_seq;object["visual_observed_after_ms"]=f.visual_observed_after_ms;}
+  auto initial=object["initial"].to<JsonArray>();auto target=object["target"].to<JsonArray>();
+  auto command=object["command_target"].to<JsonArray>();
+  object["compensation_ticks"]=f.compensation_ticks;
+  boardCompensationJson(object["board_compensation"].to<JsonObject>(),f.board_compensation);
+  object["compensation_rule"]=f.board_compensation.applied()?(std::strcmp(f.board_compensation.source_mode,"home_auto")==0?"home_pose_40_2_v1":COMPENSATION_RULE):"none";
+  auto positions=object["positions"].to<JsonArray>();auto samples=object["samples"].to<JsonArray>();
+  for(size_t i=0;i<N;++i){
+    initial.add(f.initial[i]);target.add(f.target[i]);command.add(f.command_target[i]);positions.add(f.positions[i]);
+    if(compact_terminal_samples)liveFaultSampleJson(samples.add<JsonObject>(),f.frame.samples[i],IDS[i]);
+    else sampleJson(samples.add<JsonObject>(),f.frame.samples[i],IDS[i]);
+  }
+  if(compact_terminal_samples)object["samples_format"]="captured_raw";
+}
+inline void statusJson(JsonObject s,Controller& c,uint32_t now) {
+  s["protocol"]="arm-rebuild/1";s["firmware"]=VERSION;s["board"]="RoArm-M2";
+  s["state"]=stateName(c.state);s["phase"]=c.activeMotion()?"moving":(c.state==State::Stopping?"verifying_stop":stateName(c.state));
+  s["motion_kind"]=c.motion_kind;
+  terminalFeedbackJson(s["terminal_feedback"].to<JsonObject>(),c.terminalFeedback());
+  boardCompensationJson(s["board_compensation"].to<JsonObject>(),c.board_compensation);
+  auto board=s["board_compensation"].as<JsonObject>();board["requested_mask"]=c.requestedMask();
+  auto requested=board["requested_targets"].to<JsonArray>();auto commands=board["command_targets"].to<JsonArray>();
+  for(size_t i=0;i<N;++i){requested.add(c.target[i]);commands.add(c.command_target[i]);}
+  const auto& window=c.visualWindow();
+  if(window.active || c.lease){
+    s["board_time_ms"]=now;s["feedback_number"]=c.frame.number;
+  }
+  if(window.active){
+    auto visual=s["visual"].to<JsonObject>();visual["active"]=true;visual["frame_seq"]=window.frame_seq;
+    visual["goal_pending"]=window.goal_pending;visual["settled"]=c.visualSettled(now);
+  }
+  s["powered"]=c.powered;s["supply_mv"]=c.supply_mv;s["stationary"]=c.feedbackValid(now) && c.stationary;s["reached"]=c.feedbackValid(now) && c.reached;
+  s["torque_on"]=c.feedbackValid(now) && c.torqueOn();s["lease"]=c.lease;s["recoverable"]=c.recoverable(now);s["reason"]=c.reason;
+  s["feedback_valid"]=c.feedbackValid(now);s["feedback_age_ms"]=c.feedbackAge(now);
+  s["saved_at"]=SAVED_AT;s["home_hash"]=HOME_HASH;s["profile_verified"]=c.profileVerified(now);s["profile_configured"]=c.profileConfigured();
+  s["hardware_verified"]=false;s["fault_active"]=c.faultActive();
+  s["fault_event_id"]=c.latestFaultEventId();
+  s["gripper_contact_pending"]=c.gripperContactPending();
+  s["target_writes"]=c.target_writes;s["hold_writes"]=c.hold_writes;s["startup_attempts"]=c.startup_attempts;
+  auto ids=s["ids"].to<JsonArray>();auto home=s["home"].to<JsonArray>();auto positions=s["positions"].to<JsonArray>();
+  auto speeds=s["speeds"].to<JsonArray>();auto moving=s["moving"].to<JsonArray>();auto torques=s["torques"].to<JsonArray>();
+  auto limits=s["limits"].to<JsonArray>();auto samples=s["samples"].to<JsonArray>();
+  s["samples_format"]=c.fault.present?"current_raw":"full";
+  for(size_t i=0;i<N;++i){
+    ids.add(IDS[i]);home.add(HOME[i]);positions.add(c.frame.samples[i].position);speeds.add(c.frame.samples[i].speed);
+    moving.add(c.frame.samples[i].moving);torques.add(c.frame.samples[i].torque);
+    auto limit=limits.add<JsonArray>();limit.add(c.limits[i].low);limit.add(c.limits[i].high);
+    if(c.fault.present)liveFaultSampleJson(samples.add<JsonObject>(),c.frame.samples[i],IDS[i]);
+    else sampleJson(samples.add<JsonObject>(),c.frame.samples[i],IDS[i]);
+  }
+  if(c.fault.present){
+    // A legacy first fault can outlive its motion mode. The current selected
+    // feedback mode needs the same UART budget as a feedback-captured fault.
+    const bool compact_fault=c.terminalFeedback().axis>=0 || c.fault.terminal_feedback.axis>=0;
+    faultJson(s["fault"].to<JsonObject>(),c.fault,compact_fault);
+    // The complete first-fault reason, timestamp and raw evidence are already
+    // under fault. Refer to that immutable object without repeating scalars.
+    if(c.reason!=c.fault.reason){auto first=s["first_fault"].to<JsonObject>();first["evidence_field"]="fault";}
+  }
+  else s["fault"]=nullptr;
+  auto capabilities=s["capabilities"].to<JsonArray>();
+  for(auto value:{"saved_absolute_home","six_servo_sync","paired_shoulder","full_endpoint_press","single_hold_stop","explicit_recovery","persistent_power_cycle_guard","read_only_eeprom","feedback_completion","fault_events","absolute_pose_motion","bounded_visual_updates","settled_axis_probe","settled_visual_motion"})capabilities.add(value);
+  capabilities.add("absolute_axis_motion");capabilities.add("verified_target_hold");
+  capabilities.add("explicit_shoulder_compensation");
+  capabilities.add("explicit_axis_compensation");
+  capabilities.add("board_measured_compensation");
+  capabilities.add("board_measured_home_compensation");
+  capabilities.add("bounded_terminal_feedback_correction");
+}
+inline void safetyJson(JsonDocument& reply,Controller& c,uint32_t now){
+  // Static provenance belongs in diagnostics, leaving space for first-fault
+  // raw evidence in every full status reply at the existing UART deadline.
+  reply["profile_source"]="official_public_provisional";
+  auto features=reply["features"].to<JsonArray>();
+  features.add("gripper_contact_guard");features.add("manufacturer_servo_protection_only");
+  features.add("gripper_force_diagnostics");
+  auto gripper=reply["gripper"].to<JsonObject>();gripper["state"]=c.gripperContactPending()?"contact_pending":"clear";
+  const auto& contact=c.gripperContact();
+  if(contact.present){
+    auto evidence=gripper["evidence"].to<JsonObject>();evidence["at_ms"]=contact.at;evidence["initial"]=contact.initial;evidence["target"]=contact.target;
+    sampleJson(evidence["sample"].to<JsonObject>(),contact.sample,IDS[5]);
+  }else gripper["evidence"]=nullptr;
+  // The existing validated 0..70 read already includes the volatile limit.
+  // Observation does not establish that a write would safely limit grip force.
+  const auto& sample=c.frame.samples[5];
+  const bool register_evidence=c.feedbackValid(now) && sample.valid && sample.transport_error==TransportError::None && sample.packet_size==77;
+  auto grip_force=reply["grip_force"].to<JsonObject>();
+  grip_force["state"]="unverified";grip_force["enabled"]=false;grip_force["id"]=IDS[5];
+  grip_force["evidence_valid"]=register_evidence;grip_force["at_ms"]=sample.at;grip_force["units"]="raw_register";
+  grip_force["reason"]=register_evidence?"runtime_limit_effect_unverified":"feedback_unavailable";
+  if(register_evidence){
+    grip_force["model"]=sample.model;
+    auto firmware=grip_force["firmware_bytes"].to<JsonArray>();for(auto byte:sample.firmware_bytes)firmware.add(byte);
+    constexpr size_t response_data_offset=5,torque_limit_address=48;
+    const auto low=sample.packet[response_data_offset+torque_limit_address],high=sample.packet[response_data_offset+torque_limit_address+1];
+    grip_force["runtime_torque_limit"]=static_cast<unsigned>(low)|(static_cast<unsigned>(high)<<8);
+    auto raw=grip_force["runtime_torque_limit_raw"].to<JsonArray>();raw.add(low);raw.add(high);
+  }else{
+    grip_force["model"]=nullptr;grip_force["firmware_bytes"]=nullptr;
+    grip_force["runtime_torque_limit"]=nullptr;grip_force["runtime_torque_limit_raw"]=nullptr;
+  }
+  // Keep precision diagnostics out of the frequent status/heartbeat response.
+  // Registers are already in the read-only full sample; no parameter writes.
+  auto precision=reply["motion_precision"].to<JsonObject>();
+  precision["feedback_valid"]=c.feedbackValid(now);
+  precision["verified_hold_mask"]=c.verifiedHoldMask();
+  precision["requested_mask"]=c.requestedMask();
+  precision["arrival_tolerance_ticks"]=POSITION_TOLERANCE;
+  precision["compensation_ticks"]=c.compensation_ticks;
+  precision["compensation_rule"]=c.board_compensation.applied()?(std::strcmp(c.board_compensation.source_mode,"home_auto")==0?"home_pose_40_2_v1":COMPENSATION_RULE):"none";
+  auto axes=precision["axes"].to<JsonArray>();
+  for(size_t i=0;i<N;++i){
+    const auto& s=c.frame.samples[i];auto axis=axes.add<JsonObject>();
+    const bool valid=c.feedbackValid(now) && s.valid;
+    const bool full=valid && s.transport_error==TransportError::None && s.packet_size==77;
+    axis["id"]=IDS[i];axis["valid"]=valid;axis["sample_at_ms"]=s.at;
+    if(c.requestedMask()&(1<<i)){
+      axis["requested_target"]=c.target[i];axis["command_target"]=c.command_target[i];
+      axis["compensation_ticks"]=c.command_target[i]-c.target[i];
+    }else{axis["requested_target"]=nullptr;axis["command_target"]=nullptr;axis["compensation_ticks"]=0;}
+    if(valid){
+      axis["position"]=s.position;axis["goal_register"]=s.goal_position;
+      axis["goal_residual_ticks"]=s.position-s.goal_position;
+      if(c.requestedMask()&(1<<i)){
+        axis["requested_residual_ticks"]=s.position-c.target[i];
+        axis["command_residual_ticks"]=s.position-c.command_target[i];
+      }else{axis["requested_residual_ticks"]=nullptr;axis["command_residual_ticks"]=nullptr;}
+    }else{
+      axis["position"]=nullptr;axis["goal_register"]=nullptr;
+      axis["goal_residual_ticks"]=nullptr;axis["requested_residual_ticks"]=nullptr;axis["command_residual_ticks"]=nullptr;
+    }
+    if(c.verifiedHoldMask()&(1<<i))axis["verified_hold_target"]=c.holdGoals()[i];
+    else axis["verified_hold_target"]=nullptr;
+    auto parameters=axis["parameters"].to<JsonObject>();
+    const char* names[]={"p","d","i","cw_deadband","ccw_deadband"};
+    const size_t addresses[]={21,22,23,26,27};
+    for(size_t j=0;j<5;++j){if(full)parameters[names[j]]=s.packet[5+addresses[j]];else parameters[names[j]]=nullptr;}
+    if(full){
+      parameters["runtime_torque_limit"]=unsigned(s.packet[53])|(unsigned(s.packet[54])<<8);
+    }else{parameters["runtime_torque_limit"]=nullptr;}
+  }
+}
+// New feedback-mode replies stay inside a conservative 115200-baud budget.
+// A size failure is an uncertain acknowledgement, never proof of no write.
+inline void boundTerminalReply(JsonDocument& reply){
+  constexpr size_t maximum_bytes_including_newline=5700;
+  if(measureJson(reply)+1<=maximum_bytes_including_newline)return;
+  const auto status=reply["status"].as<JsonObjectConst>();
+  const auto captured=reply["evidence"].as<JsonObjectConst>();
+  if(!status["terminal_feedback"]["axis"].is<int>() && !captured["terminal_feedback"]["axis"].is<int>())return;
+  if((status["terminal_feedback"]["axis"]|-1)<0 && (captured["terminal_feedback"]["axis"]|-1)<0)return;
+  const uint32_t seq=reply["seq"]|0u,event_id=status["fault_event_id"]|0u;
+  reply.clear();reply["seq"]=seq;reply["ok"]=false;reply["error"]="terminal_reply_too_large";
+  reply["command_may_have_executed"]=true;reply["fault_event_id"]=event_id;
+}
+class Protocol {
+  Controller& controller;uint32_t last_seq=0,epoch=0;uint64_t boot_nonce;
+  std::string session_id;
+  void sessionStatus(JsonDocument& reply){reply["status"]["session_id"]=session_id;}
+  static bool yes(JsonVariantConst value){return value.is<bool>() && value.as<bool>();}
+  void eventReply(JsonDocument& reply,uint32_t seq,JsonVariantConst requested_id,const char* error){
+    reply.clear();reply["seq"]=seq;reply["ok"]=false;reply["error"]=error;reply["evidence"]=nullptr;
+    if(requested_id.is<uint32_t>())reply["event_id"]=requested_id.as<uint32_t>();else reply["event_id"]=nullptr;
+  }
+  void safetyReply(JsonDocument& reply,uint32_t seq,const char* error,uint32_t now){
+    reply.clear();reply["seq"]=seq;reply["ok"]=error==nullptr;
+    if(error)reply["error"]=error;else{reply["error"]=nullptr;safetyJson(reply,controller,now);}
+  }
+public:
+  explicit Protocol(Controller& c,uint64_t nonce=0x735144cc928fab01ULL):controller(c),boot_nonce(nonce){}
+  void reject(JsonDocument& reply,const char* error,uint32_t now,uint32_t seq=0){
+    reply.clear();reply["seq"]=seq;reply["ok"]=false;reply["error"]=error;statusJson(reply["status"].to<JsonObject>(),controller,now);sessionStatus(reply);
+  }
+  void process(JsonDocument& request,JsonDocument& reply,uint32_t now){
+    const bool event_request=request["op"].is<const char*>() && std::strcmp(request["op"].as<const char*>(),"fault_event")==0;
+    const bool diagnostic_request=request["op"].is<const char*>() && std::strcmp(request["op"].as<const char*>(),"safety")==0;
+    if(!request.is<JsonObject>() || !request["seq"].is<uint32_t>() || request["seq"].as<uint32_t>()==0 || !request["op"].is<const char*>()){
+      if(event_request)eventReply(reply,0,request["event_id"],"invalid_request");else if(diagnostic_request)safetyReply(reply,0,"invalid_request",now);else reject(reply,"invalid_request",now);return;
+    }
+    uint32_t seq=request["seq"].as<uint32_t>();const char* op=request["op"];
+    bool safety=std::strcmp(op,"stop")==0 || std::strcmp(op,"end")==0 || std::strcmp(op,"cancel")==0;
+    bool idle_hello=std::strcmp(op,"hello")==0 && !controller.lease && !controller.activeMotion() && controller.state!=State::Checking && controller.state!=State::Stopping;
+    bool read_only=std::strcmp(op,"hello")==0 || std::strcmp(op,"status")==0 || event_request || diagnostic_request;
+    if(!read_only && !safety && (session_id.empty() || !request["session_id"].is<const char*>() || session_id!=request["session_id"].as<const char*>())){
+      reject(reply,"session_mismatch",now,seq);return;
+    }
+    if(seq<=last_seq && !safety && !idle_hello){if(event_request)eventReply(reply,seq,request["event_id"],"sequence_replayed");else if(diagnostic_request)safetyReply(reply,seq,"sequence_replayed",now);else reject(reply,"sequence_replayed",now,seq);return;}
+    if(idle_hello){char nonce[32];++epoch;std::snprintf(nonce,sizeof(nonce),"%08lx%08lx%08lx",static_cast<unsigned long>(boot_nonce>>32),static_cast<unsigned long>(boot_nonce&0xffffffff),static_cast<unsigned long>(epoch));session_id=nonce;}
+    if(idle_hello || seq>last_seq)last_seq=seq;
+    if(diagnostic_request){safetyReply(reply,seq,nullptr,now);return;}
+    if(event_request){
+      if(!request["event_id"].is<uint32_t>() || request["event_id"].as<uint32_t>()==0){eventReply(reply,seq,request["event_id"],"invalid_event_id");return;}
+      uint32_t id=request["event_id"].as<uint32_t>();const Fault* event=controller.faultEvent(id);
+      if(!event){eventReply(reply,seq,request["event_id"],id<=controller.latestFaultEventId()?"fault_event_evicted":"fault_event_not_found");return;}
+      reply.clear();reply["seq"]=seq;reply["ok"]=true;reply["error"]=nullptr;reply["event_id"]=id;
+      faultJson(reply["evidence"].to<JsonObject>(),*event);return;
+    }
+    Confirm confirmation{yes(request["confirm"]),yes(request["workspace_clear"]),yes(request["physical_stop_ready"]),yes(request["full_range"])};
+    Result result{true,nullptr};
+    if(std::strcmp(op,"hello")==0 || std::strcmp(op,"status")==0){}
+    else if(std::strcmp(op,"begin")==0)result=controller.begin(confirmation,now);
+    else if(std::strcmp(op,"recover")==0)result=controller.recover(confirmation,now);
+    else if(std::strcmp(op,"heartbeat")==0)result=controller.heartbeat(now);
+    else if(std::strcmp(op,"release")==0)result=controller.release(now);
+    else if(std::strcmp(op,"stop")==0 || std::strcmp(op,"end")==0)result=controller.end(now);
+    else if(std::strcmp(op,"cancel")==0)result=controller.end(now,true);
+    else if(std::strcmp(op,"home")==0)result=controller.home(confirmation,now);
+    else if(std::strcmp(op,"visual_begin")==0){
+      bool valid=request["bounds"].is<JsonArray>() && request["bounds"].size()==N;
+      std::array<Limit,N> bounds{};
+      if(valid)for(size_t i=0;i<N;++i){
+        auto pair=request["bounds"][i];
+        if(!pair.is<JsonArray>() || pair.size()!=2 || !pair[0].is<int>() || !pair[1].is<int>()){valid=false;break;}
+        bounds[i]={pair[0].as<int>(),pair[1].as<int>()};
+      }
+      if(!valid)result={false,"invalid_visual_window"};
+      else if(!request["speed"].is<int>() || !request["acceleration"].is<int>())result={false,"invalid_visual_motion"};
+      else result=controller.visualBegin(yes(request["confirm_visual_updates"]),bounds,request["speed"],request["acceleration"],now);
+    }
+    else if(std::strcmp(op,"visual_update")==0){
+      bool valid=request["targets"].is<JsonArray>() && request["targets"].size()==N;
+      std::array<int,N> goals{};
+      if(valid)for(size_t i=0;i<N;++i){if(!request["targets"][i].is<int>()){valid=false;break;}goals[i]=request["targets"][i].as<int>();}
+      if(!valid || !request["frame_seq"].is<uint32_t>() || !request["observed_after_ms"].is<uint32_t>())result={false,"invalid_visual_update"};
+      else result=controller.visualUpdate(goals,request["frame_seq"],request["observed_after_ms"],now);
+    }
+    else if(std::strcmp(op,"visual_finish")==0)result=controller.visualFinish(now);
+    else if(std::strcmp(op,"move_axis_feedback")==0){
+      int axis=-1;const char* axis_name=request["axis"]|"";
+      const char* axes[]={"base","shoulder","elbow","wrist","gripper"};
+      for(int i=0;i<5;++i)if(std::strcmp(axes[i],axis_name)==0)axis=i;
+      if(!request["target"].is<int>() || !request["speed"].is<int>() || !request["acceleration"].is<int>())result={false,"invalid_motion"};
+      else if(!request["compensation_ticks"].isUnbound())result={false,"terminal_host_compensation_forbidden"};
+      else if(!request["empty_gripper_free_motion"].isUnbound() && !request["empty_gripper_free_motion"].is<bool>())result={false,"invalid_empty_gripper_free_motion"};
+      else result=controller.moveAxisFeedback(axis,request["target"],request["speed"],request["acceleration"],now,yes(request["empty_gripper_free_motion"]));
+    }
+    else if(std::strcmp(op,"move_axis")==0){
+      int axis=-1;const char* axis_name=request["axis"]|"";
+      const char* axes[]={"base","shoulder","elbow","wrist","gripper"};
+      for(int i=0;i<5;++i)if(std::strcmp(axes[i],axis_name)==0)axis=i;
+      if(!request["target"].is<int>() || !request["speed"].is<int>() || !request["acceleration"].is<int>())result={false,"invalid_motion"};
+      else if(!request["compensation_ticks"].isUnbound() && !request["compensation_ticks"].is<int>())result={false,"invalid_compensation"};
+      else result=controller.moveAxis(axis,request["target"],request["speed"],request["acceleration"],now,request["compensation_ticks"].isUnbound()?std::nullopt:std::optional<int>(request["compensation_ticks"].as<int>()));
+    }
+    else if(std::strcmp(op,"probe_axis")==0){
+      int axis=-1;const char* axis_name=request["axis"]|"";
+      const char* axes[]={"base","shoulder","elbow","wrist"};
+      for(int i=0;i<4;++i)if(std::strcmp(axes[i],axis_name)==0)axis=i;
+      if(!request["target"].is<int>() || !request["speed"].is<int>() || !request["acceleration"].is<int>())result={false,"invalid_probe"};
+      else result=controller.probeAxis(axis,request["target"],request["speed"],request["acceleration"],yes(request["confirm_probe"]),now);
+    }
+    else if(std::strcmp(op,"move_pose")==0){
+      bool valid=request["targets"].is<JsonArray>() && request["targets"].size()==N;
+      std::array<int,N> goals{};
+      if(valid)for(size_t i=0;i<N;++i){
+        if(!request["targets"][i].is<int>()){valid=false;break;}
+        goals[i]=request["targets"][i].as<int>();
+      }
+      if(!valid)result={false,"invalid_pose"};
+      else if(!request["speed"].is<int>() || !request["acceleration"].is<int>())result={false,"invalid_motion"};
+      else result=controller.movePose(goals,request["speed"],request["acceleration"],now);
+    }
+    else if(std::strcmp(op,"press")==0){
+      int axis=-1;const char* axis_name=request["axis"]|"";
+      const char* axes[]={"base","shoulder","elbow","wrist","gripper"};for(int i=0;i<5;++i)if(std::strcmp(axes[i],axis_name)==0)axis=i;
+      if(!request["direction"].is<int>() || !request["speed"].is<int>() || !request["acceleration"].is<int>())result={false,"invalid_motion"};
+      else result=controller.press(axis,request["direction"],request["speed"],request["acceleration"],now);
+    }else result={false,"unknown_operation"};
+    reply.clear();reply["seq"]=seq;reply["ok"]=result.ok;if(result.error)reply["error"]=std::string(result.error);else reply["error"]=nullptr;
+    statusJson(reply["status"].to<JsonObject>(),controller,now);
+    sessionStatus(reply);
+    if(result.ok && yes(request["compact_visual"]) && controller.visualWindow().active && !controller.faultActive() &&
+       (std::strcmp(op,"visual_begin")==0 || std::strcmp(op,"visual_update")==0 || std::strcmp(op,"heartbeat")==0 || std::strcmp(op,"status")==0)){
+      auto status=reply["status"].as<JsonObject>();
+      // Negotiated deltas contain EVERY live safety field. Only immutable
+      // session identity/configuration and the already delivered first-fault
+      // payload are retained by the client. Fault/stop replies remain full.
+      for(const char* key:{"protocol","firmware","board","saved_at","home","home_hash","ids","capabilities",
+                           "profile_configured","profile_source","hardware_verified","fault","first_fault"})status.remove(key);
+      status.remove("terminal_feedback");
+      status["samples_format"]="current_raw";
+      auto samples=status["samples"].to<JsonArray>();
+      for(size_t i=0;i<N;++i)liveFaultSampleJson(samples.add<JsonObject>(),controller.frame.samples[i],IDS[i]);
+      reply["status_delta"]=status;reply.remove("status");
+    }
+  }
+};
+}

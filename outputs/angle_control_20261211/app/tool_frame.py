@@ -81,11 +81,11 @@ class ToolFrameModel:
     def __init__(self, profile, arm_config):
         if not isinstance(profile, dict) or profile.get('schema') != 'arm-tool-frame/1':
             _fail('invalid_profile', 'Unsupported tool profile schema')
-        # CAD geometry is real nominal geometry; its simulated encoder map is
-        # explicit. Neither a model kind nor a verified flag enables hardware.
+        # This numeric layer also serves the measured adapter. That adapter
+        # validates raw metrology; these labels alone never authorize dispatch.
         self.kind = profile.get('model_kind', 'synthetic')
         cad_simulation = (self.kind == 'cad_nominal' and profile.get('synthetic') is False
-                          and profile.get('angle_mapping_status') == 'simulation_only')
+                          and profile.get('angle_mapping_status') in ('simulation_only', 'measured_absolute_mapping'))
         if profile.get('synthetic') is not True and not cad_simulation:
             _fail('tool_geometry_unverified', 'XYZ is available only as synthetic simulation')
         self.profile = copy.deepcopy(profile)

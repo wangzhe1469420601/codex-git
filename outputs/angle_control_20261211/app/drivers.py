@@ -6,7 +6,7 @@ from pathlib import Path
 import sys
 import threading
 
-from .model import AXIS_INDEX, HOME_TICKS, TICKS_PER_DEGREE, validate_config, validate_safe_pose
+from .model import AXIS_INDEX, HOME_TICKS, TICKS_PER_DEGREE, TOOL_RUNTIME, validate_config, validate_safe_pose
 
 
 class DriverError(RuntimeError):
@@ -16,16 +16,23 @@ class DriverError(RuntimeError):
         super().__init__(code)
 
 
-def _runtime():
-    path = str(Path(__file__).resolve().parents[1] / "runtime")
-    if path not in sys.path:
-        sys.path.insert(0, path)
+def _runtime(profile="legacy-dev9"):
+    root = Path(__file__).resolve().parents[1]
+    folder = (root.parent / "tool_trajectory_20261212/client"
+              if profile == TOOL_RUNTIME else root / "runtime")
+    for name in ("control", "arm_absolute_client"):
+        module = sys.modules.get(name)
+        if module is not None and not Path(module.__file__).resolve().is_relative_to(folder.resolve()):
+            raise DriverError("runtime_already_loaded_restart_required")
+    path = str(folder)
+    if path in sys.path:
+        sys.path.remove(path)
+    sys.path.insert(0, path)
 
 
 def _ports():
-    _runtime()
-    from arm_absolute_client.runner import serial_metadata
-    return serial_metadata()
+    from serial.tools import list_ports
+    return list_ports.comports()
 
 
 def _service(port, *, expected_home_table_id, expected_home_table_hash):
@@ -37,6 +44,14 @@ def _service(port, *, expected_home_table_id, expected_home_table_hash):
         expected_home_table_hash=expected_home_table_hash)
 
 
+def _trajectory_service(port, *, expected_home_table_id, expected_home_table_hash):
+    _runtime(TOOL_RUNTIME)
+    from arm_absolute_client.transport import SerialTransport
+    from control.service import UnifiedControlService
+    # Device table identity is compared by _identity before lease acquisition.
+    return UnifiedControlService(SerialTransport(port))
+
+
 class HardwareDriver:
     """One service and transport; stop runs outside the motion operation lock.
 
@@ -46,7 +61,8 @@ class HardwareDriver:
 
     def __init__(self, config, *, service_factory=None, port_provider=None):
         self.config = validate_config(config)
-        self._factory = service_factory or _service
+        self._factory = service_factory or (
+            _trajectory_service if self.config.get("runtime_profile") == TOOL_RUNTIME else _service)
         self._ports = port_provider or _ports
         self._state = threading.RLock()
         self._operation = threading.Lock()
@@ -310,16 +326,40 @@ class HardwareDriver:
 
     def follow_tool_plan(self, plan, *, continuation=None, speed_ticks_s=40,
                          acceleration_raw=2, token=None, cancelled=None):
-        """Explain the current hardware boundary without acquiring a lease.
-
-        The bound service only offers blocking poses and single-axis press.
-        CAD geometry does not supply a commissioned encoder-to-joint mapping,
-        and sequential poses cannot implement synchronized TCP trajectories.
-        See tool_control/driver-capabilities.md for the firmware evidence.
-        """
+        """Use the selected native timed runtime and measured encoder mapping."""
         token = self.prepare_motion() if token is None else token
         if self._cancelled(token, cancelled):
             return self._cancelled_result()
+        if self.config.get('runtime_profile') == TOOL_RUNTIME:
+            from itertools import chain
+            from .measured_tool import load_measured_tool_model
+            from .tool_trajectory import timed_points
+            self._parameters(speed_ticks_s, acceleration_raw)
+            model = load_measured_tool_model(self.config)
+            def check_plan(value):
+                if (value.get('angle_mapping_status') != 'measured_absolute_mapping'
+                        or value.get('encoder_mapping_sha256') != model.mapping_sha256):
+                    raise ValueError('tool_plan_encoder_mapping_mismatch')
+            check_plan(plan)
+            model.check_feedback(plan['start_ticks'])
+            _, branch = model._check_path_pose(plan['start_ticks'])
+            points = timed_points(
+                plan, speed_ticks_s=speed_ticks_s, continuation=continuation,
+                cancelled=lambda: self._cancelled(token, cancelled),
+                check_target=self._target, check_plan=check_plan,
+                check_segment=lambda a, b: model._check_segment(a, b, branch))
+            # Validate the initial horizon before taking a lease.
+            first = next(points, None)
+            if first is None:
+                return self._cancelled_result()
+            def invoke(service):
+                model.check_feedback(service.snapshot()['positions'])
+                return service.follow_trajectory(
+                    chain((first,), points), start_ticks=list(plan['start_ticks']),
+                    speed_ticks_s=speed_ticks_s, acceleration_raw=acceleration_raw,
+                    cancelled=lambda: self._cancelled(token, cancelled),
+                    feedback_validator=model.check_feedback)
+            return self._run(invoke, token=token, cancelled=cancelled)
         # Do not enter _run: even a rejected operation could acquire a lease
         # there. Plan flags and injected service methods cannot add a native
         # trajectory contract to the production service.

@@ -1,0 +1,36 @@
+{
+  "current": {
+    "ids": [
+      11,
+      12,
+      13,
+      14,
+      15,
+      1
+    ],
+    "home": [
+      2040,
+      2040,
+      2049,
+      2140,
+      2567,
+      2514
+    ],
+    "saved_at": "2026-12-03T16:29:44+08:00",
+    "home_hash": "636754105121faf1c892be1582907b2a5916fdef77d53ed8b554bb1dbf5cbb5b"
+  },
+  "historical": {
+    "targets_ticks": [
+      2044,
+      2009,
+      2087,
+      2080,
+      2562,
+      2522
+    ],
+    "record_sha256": "40768280a04ff4440a1bc20ae3fce03bb6149f9dc2e4ef2fe2923c88b7ebee2f",
+    "saved_at": "2026-11-28T20:04:30+08:00",
+    "selectable_by_current_home_feedback": false
+  },
+  "legacy_operation_available": false
+}

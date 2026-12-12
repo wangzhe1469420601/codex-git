@@ -1,0 +1,8 @@
+{
+  "max_command_bytes": 713,
+  "max_compact_reply_bytes": 2709,
+  "max_full_reply_bytes": 4353,
+  "points": 80,
+  "serial_baud_model": 115200,
+  "hardware_access": false
+}

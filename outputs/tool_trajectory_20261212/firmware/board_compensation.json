@@ -1,0 +1,2241 @@
+{
+  "schema": "arm-board-compensation-table/1",
+  "table_id": "all-axis-self-weight-20261210-v1",
+  "firmware": "2.0.0-rc.9-dev.7",
+  "baseline_firmware": "2.0.0-rc.9-dev.6",
+  "home_hash": "636754105121faf1c892be1582907b2a5916fdef77d53ed8b554bb1dbf5cbb5b",
+  "load_condition": "current_arm_and_gripper_self_weight_no_added_payload",
+  "speed": 40,
+  "acceleration": 2,
+  "arrival_tolerance_ticks": 8,
+  "scope": "exact-target-direction-full-six-servo-start-domain-single-logical-axis",
+  "rules": [
+    {
+      "id": "base-1779-measured-v1",
+      "source_id": "f95f7c008e884148aa335a835d6882257c3016001e2280b74e09da063461b95f",
+      "axis": "base",
+      "target": 1779,
+      "direction": -1,
+      "offset": -8,
+      "start_bounds": [
+        [
+          2024,
+          2041
+        ],
+        [
+          2038,
+          2062
+        ],
+        [
+          2027,
+          2056
+        ],
+        [
+          2176,
+          2184
+        ],
+        [
+          2568,
+          2580
+        ],
+        [
+          2500,
+          2512
+        ]
+      ]
+    },
+    {
+      "id": "base-1907-measured-v1",
+      "source_id": "b95372bc9ee75cd0bbcab89dd90af15fc4e288f4d56082a928e985a21994921e",
+      "axis": "base",
+      "target": 1907,
+      "direction": -1,
+      "offset": -7,
+      "start_bounds": [
+        [
+          2024,
+          2039
+        ],
+        [
+          2038,
+          2047
+        ],
+        [
+          2047,
+          2056
+        ],
+        [
+          2176,
+          2184
+        ],
+        [
+          2568,
+          2576
+        ],
+        [
+          2500,
+          2512
+        ]
+      ]
+    },
+    {
+      "id": "base-2035-measured-v1",
+      "source_id": "2d5d48bba2c2d400809a6bdcab1c3b98fc07cc33cb1d85dc5bac0b8a44a12bba",
+      "axis": "base",
+      "target": 2035,
+      "direction": 1,
+      "offset": 7,
+      "start_bounds": [
+        [
+          1775,
+          1918
+        ],
+        [
+          2038,
+          2062
+        ],
+        [
+          2027,
+          2056
+        ],
+        [
+          2176,
+          2184
+        ],
+        [
+          2568,
+          2580
+        ],
+        [
+          2500,
+          2512
+        ]
+      ]
+    },
+    {
+      "id": "elbow-1918-measured-v1",
+      "source_id": "f9d6caa67389de0ac3d6bb9faaafb49d1b4e2d61dbfb43243c516f43476443a4",
+      "axis": "elbow",
+      "target": 1918,
+      "direction": -1,
+      "offset": -25,
+      "start_bounds": [
+        [
+          2024,
+          2041
+        ],
+        [
+          2038,
+          2062
+        ],
+        [
+          2027,
+          2056
+        ],
+        [
+          2165,
+          2184
+        ],
+        [
+          2568,
+          2580
+        ],
+        [
+          2500,
+          2514
+        ]
+      ]
+    },
+    {
+      "id": "elbow-2046-measured-v1",
+      "source_id": "3365b9443131bb31257b2e0adcadc65e07f87a40f1d9488f014335f3e7f8e3db",
+      "axis": "elbow",
+      "target": 2046,
+      "direction": -1,
+      "offset": -27,
+      "start_bounds": [
+        [
+          2024,
+          2039
+        ],
+        [
+          2038,
+          2047
+        ],
+        [
+          2047,
+          2056
+        ],
+        [
+          2170,
+          2184
+        ],
+        [
+          2568,
+          2576
+        ],
+        [
+          2500,
+          2512
+        ]
+      ]
+    },
+    {
+      "id": "elbow-2174-measured-v1",
+      "source_id": "9564a65aadbfbfb5ec06b1053855b2160ba71807f72127e0a4866445d8de0b45",
+      "axis": "elbow",
+      "target": 2174,
+      "direction": 1,
+      "offset": 0,
+      "start_bounds": [
+        [
+          2024,
+          2041
+        ],
+        [
+          2038,
+          2062
+        ],
+        [
+          2027,
+          2056
+        ],
+        [
+          1914,
+          2083
+        ],
+        [
+          2568,
+          2580
+        ],
+        [
+          2500,
+          2514
+        ]
+      ]
+    },
+    {
+      "id": "gripper-2253-measured-v1",
+      "source_id": "18cb3796f339eff0cd912c7a883b00c2ca6329be3afb1f63d1dffc2601d6ba8e",
+      "axis": "gripper",
+      "target": 2253,
+      "direction": -1,
+      "offset": -7,
+      "start_bounds": [
+        [
+          2024,
+          2041
+        ],
+        [
+          2038,
+          2062
+        ],
+        [
+          2027,
+          2056
+        ],
+        [
+          2176,
+          2184
+        ],
+        [
+          2568,
+          2580
+        ],
+        [
+          2500,
+          2514
+        ]
+      ]
+    },
+    {
+      "id": "gripper-2381-measured-v1",
+      "source_id": "9feb27e161517be6f061a279c065101456293ed8bae79deaf22c398b01f4568a",
+      "axis": "gripper",
+      "target": 2381,
+      "direction": -1,
+      "offset": -6,
+      "start_bounds": [
+        [
+          2024,
+          2039
+        ],
+        [
+          2038,
+          2047
+        ],
+        [
+          2047,
+          2056
+        ],
+        [
+          2176,
+          2184
+        ],
+        [
+          2568,
+          2576
+        ],
+        [
+          2500,
+          2513
+        ]
+      ]
+    },
+    {
+      "id": "gripper-2509-measured-v1",
+      "source_id": "9e33fe74d00d987232938cbab88eb38ccdb18c4a3ae16f852b1d2f6948fff286",
+      "axis": "gripper",
+      "target": 2509,
+      "direction": 1,
+      "offset": 5,
+      "start_bounds": [
+        [
+          2024,
+          2041
+        ],
+        [
+          2038,
+          2062
+        ],
+        [
+          2027,
+          2056
+        ],
+        [
+          2176,
+          2184
+        ],
+        [
+          2568,
+          2580
+        ],
+        [
+          2249,
+          2391
+        ]
+      ]
+    },
+    {
+      "id": "shoulder-1784-measured-v1",
+      "source_id": "0dbccd813dd3e403c2d8ae753d66c6e851154d623c70afa3b0bd5b1a7f35aa2a",
+      "axis": "shoulder",
+      "target": 1784,
+      "direction": -1,
+      "offset": -8,
+      "start_bounds": [
+        [
+          2024,
+          2039
+        ],
+        [
+          2036,
+          2062
+        ],
+        [
+          2027,
+          2060
+        ],
+        [
+          2176,
+          2184
+        ],
+        [
+          2568,
+          2580
+        ],
+        [
+          2500,
+          2512
+        ]
+      ]
+    },
+    {
+      "id": "shoulder-1912-measured-v1",
+      "source_id": "3ee2c8de8e5d024f6318ed6e78c185bbe97cd97c54174a41ef16ef664b68cba5",
+      "axis": "shoulder",
+      "target": 1912,
+      "direction": -1,
+      "offset": -12,
+      "start_bounds": [
+        [
+          2024,
+          2039
+        ],
+        [
+          2036,
+          2046
+        ],
+        [
+          2047,
+          2060
+        ],
+        [
+          2176,
+          2184
+        ],
+        [
+          2568,
+          2576
+        ],
+        [
+          2500,
+          2512
+        ]
+      ]
+    },
+    {
+      "id": "shoulder-2040-measured-v1",
+      "source_id": "9842c427dd1b01349755a8b9d42ecb8e5f8b5d2e6f115c07ce27359a4d0746f9",
+      "axis": "shoulder",
+      "target": 2040,
+      "direction": 1,
+      "offset": 0,
+      "start_bounds": [
+        [
+          2024,
+          2039
+        ],
+        [
+          1780,
+          1928
+        ],
+        [
+          2165,
+          2316
+        ],
+        [
+          2176,
+          2184
+        ],
+        [
+          2568,
+          2580
+        ],
+        [
+          2500,
+          2512
+        ]
+      ]
+    },
+    {
+      "id": "wrist-2572-measured-v1",
+      "source_id": "edade6e6846b382d0680570878f57f6d35ef14d4ee9f8ae22dd202447f68d436",
+      "axis": "wrist",
+      "target": 2572,
+      "direction": -1,
+      "offset": -4,
+      "start_bounds": [
+        [
+          2024,
+          2041
+        ],
+        [
+          2038,
+          2061
+        ],
+        [
+          2028,
+          2056
+        ],
+        [
+          2165,
+          2184
+        ],
+        [
+          2695,
+          2832
+        ],
+        [
+          2500,
+          2514
+        ]
+      ]
+    },
+    {
+      "id": "wrist-2700-measured-v1",
+      "source_id": "ab976e35b77d5e0aafc990fad844c00bb05a3f201845bdc4718f15476eb4955b",
+      "axis": "wrist",
+      "target": 2700,
+      "direction": 1,
+      "offset": 1,
+      "start_bounds": [
+        [
+          2024,
+          2039
+        ],
+        [
+          2038,
+          2046
+        ],
+        [
+          2047,
+          2056
+        ],
+        [
+          2176,
+          2184
+        ],
+        [
+          2568,
+          2580
+        ],
+        [
+          2500,
+          2512
+        ]
+      ]
+    },
+    {
+      "id": "wrist-2828-measured-v1",
+      "source_id": "adcaa8593a777a3d648571c5243e5965b2ae44ab1e3d03ad6df16c8f1597baea",
+      "axis": "wrist",
+      "target": 2828,
+      "direction": 1,
+      "offset": 1,
+      "start_bounds": [
+        [
+          2024,
+          2041
+        ],
+        [
+          2038,
+          2061
+        ],
+        [
+          2028,
+          2056
+        ],
+        [
+          2165,
+          2184
+        ],
+        [
+          2568,
+          2580
+        ],
+        [
+          2500,
+          2514
+        ]
+      ]
+    }
+  ],
+  "model_sources": [
+    {
+      "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\calibration\\active\\base-1779.json",
+      "sha256": "c7d5513d7788459aaeead1cd9ab247c83d93ec28369c0d25cf9a47e60ee94ffa",
+      "model_id": "f95f7c008e884148aa335a835d6882257c3016001e2280b74e09da063461b95f",
+      "prior_independent_samples": 3
+    },
+    {
+      "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\calibration\\active\\base-1907.json",
+      "sha256": "132baf77c13731cac58858f4ff7288c5c9d98904bf25d36bb82907884349e8be",
+      "model_id": "b95372bc9ee75cd0bbcab89dd90af15fc4e288f4d56082a928e985a21994921e",
+      "prior_independent_samples": 3
+    },
+    {
+      "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\calibration\\active\\base-2035.json",
+      "sha256": "f946ca629c6afeefc3a2e561270371cb7b3f59a1f4e075acd3679bd4d13a0593",
+      "model_id": "2d5d48bba2c2d400809a6bdcab1c3b98fc07cc33cb1d85dc5bac0b8a44a12bba",
+      "prior_independent_samples": 6
+    },
+    {
+      "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\calibration\\active\\elbow-1918.json",
+      "sha256": "e76a35739af774e6b353899e768509315c85461a7b68f0a37bc99c8d9374c45d",
+      "model_id": "f9d6caa67389de0ac3d6bb9faaafb49d1b4e2d61dbfb43243c516f43476443a4",
+      "prior_independent_samples": 3
+    },
+    {
+      "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\calibration\\active\\elbow-2046.json",
+      "sha256": "6ba34a22f700b9067a913ece5606a3b04becfd986a1ec7547ba35ee3c408346e",
+      "model_id": "3365b9443131bb31257b2e0adcadc65e07f87a40f1d9488f014335f3e7f8e3db",
+      "prior_independent_samples": 3
+    },
+    {
+      "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\calibration\\active\\elbow-2174.json",
+      "sha256": "b95a004459f0db02e15e6ebfcf39942ea56a6deca26d7ca89dd99881e209faca",
+      "model_id": "9564a65aadbfbfb5ec06b1053855b2160ba71807f72127e0a4866445d8de0b45",
+      "prior_independent_samples": 6
+    },
+    {
+      "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\calibration\\active\\gripper-2253.json",
+      "sha256": "f8a688b278b185576978a56aaf6afe3f5c5d52eade487acf732cdf64b7772da5",
+      "model_id": "18cb3796f339eff0cd912c7a883b00c2ca6329be3afb1f63d1dffc2601d6ba8e",
+      "prior_independent_samples": 3
+    },
+    {
+      "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\calibration\\active\\gripper-2381.json",
+      "sha256": "f383f1f8ecfcf7ca4fd097ebbe72543b04d4fd6d78ae34a727aad3ef98e170ba",
+      "model_id": "9feb27e161517be6f061a279c065101456293ed8bae79deaf22c398b01f4568a",
+      "prior_independent_samples": 3
+    },
+    {
+      "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\calibration\\active\\gripper-2509.json",
+      "sha256": "957d4532a98297d89475a09ad20ca623ff1fff759281b12579a13d74851edc83",
+      "model_id": "9e33fe74d00d987232938cbab88eb38ccdb18c4a3ae16f852b1d2f6948fff286",
+      "prior_independent_samples": 6
+    },
+    {
+      "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\calibration\\active\\shoulder-1784.json",
+      "sha256": "571f47978a0ff2b05c12a2f33517c1a92622b98772b12ec65d70876212fc6132",
+      "model_id": "0dbccd813dd3e403c2d8ae753d66c6e851154d623c70afa3b0bd5b1a7f35aa2a",
+      "prior_independent_samples": 3
+    },
+    {
+      "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\calibration\\active\\shoulder-1912.json",
+      "sha256": "d306f64835344bf305362ec445c4d067792d4dafd1a498a82635720999dbe811",
+      "model_id": "3ee2c8de8e5d024f6318ed6e78c185bbe97cd97c54174a41ef16ef664b68cba5",
+      "prior_independent_samples": 3
+    },
+    {
+      "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\calibration\\active\\shoulder-2040.json",
+      "sha256": "bb19f3ccd48fcb5b82dd6eaac32bb2a12f63fea591cc916139436be96a67ea66",
+      "model_id": "9842c427dd1b01349755a8b9d42ecb8e5f8b5d2e6f115c07ce27359a4d0746f9",
+      "prior_independent_samples": 6
+    },
+    {
+      "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\calibration\\active\\wrist-2572.json",
+      "sha256": "798fc8a747ec02114d839df6d7aaac24854be963e28ac875e8660bdce2e4184f",
+      "model_id": "edade6e6846b382d0680570878f57f6d35ef14d4ee9f8ae22dd202447f68d436",
+      "prior_independent_samples": 6
+    },
+    {
+      "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\calibration\\active\\wrist-2700.json",
+      "sha256": "92ac83435cead7c1b5671eb4d53ec61e3ed302bb6f3ee85ceac46639b8969bc1",
+      "model_id": "ab976e35b77d5e0aafc990fad844c00bb05a3f201845bdc4718f15476eb4955b",
+      "prior_independent_samples": 3
+    },
+    {
+      "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\calibration\\active\\wrist-2828.json",
+      "sha256": "aed946cb58e01622b26245e2c8a3aaa15e203447a04d128d631b3dc028fc15a8",
+      "model_id": "adcaa8593a777a3d648571c5243e5965b2ae44ab1e3d03ad6df16c8f1597baea",
+      "prior_independent_samples": 3
+    }
+  ],
+  "additional_raw_segments": 30,
+  "additional_raw_successful_segments": 22,
+  "additional_compensated_segments": 30,
+  "evidence": [
+    {
+      "kind": "raw",
+      "run": "boardprep-wrist-raw-20261210-01",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-01\\plan.json",
+          "sha256": "33852e57ebade5644dd22718e4f804cb94d7bd29d1e0f4aad034bc37c933dbe6"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-01\\summary.json",
+          "sha256": "81c2ce594fce080bf968e8f782dae7ebaf860981f6bbe46ef95e6fd5d58a5885"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-01\\commands.jsonl",
+          "sha256": "d1280baa2aa6ee0824233e6f29722fad11061adebc9b2162b02ad1c21e018a7b"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-01\\frames.jsonl",
+          "sha256": "a1665fca37ad9c7765cd681adca71d914dd3229fda435c819db8566606db6eb2"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-01\\segments.jsonl",
+          "sha256": "af94f2b92c526a282caafc64fc4c993ed838f0be98eabe8b5990165df71d9438"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-wrist-raw-20261210-02",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-02\\plan.json",
+          "sha256": "d8c50008d0d699c217efee8d2f7ca43aec34308e585eab701d8abf1e603c7801"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-02\\summary.json",
+          "sha256": "990cf4c162c01e902a92b639238702c1512e4dec890037a6567ed74209931a16"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-02\\commands.jsonl",
+          "sha256": "3b22c2d51d28be4b6826469d9d08c2971c8a4177316f46c2b61c13a88065ff07"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-02\\frames.jsonl",
+          "sha256": "0cad2b791206c426b404b6f946038eefd8a54bc41213df91ac3129e32e8f0ac5"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-02\\segments.jsonl",
+          "sha256": "da66d4e6262573270607da89f196655a640da0b05d403b6aefbd288bc4962e7e"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-wrist-raw-20261210-03",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-03\\plan.json",
+          "sha256": "4615bcd126320091376a619b0487ccb640c7dacdcc41d5ef6d8ae738be3afdf6"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-03\\summary.json",
+          "sha256": "81ab0d7c6836cee575fc8768a138f35ad927f672a8f3dade5d7aa028bd6e8c7e"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-03\\commands.jsonl",
+          "sha256": "240a004c0315d648bac12d76bfc9d6cf3610a11f8f7b773acae76eb4bafa7d48"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-03\\frames.jsonl",
+          "sha256": "71011f80c0c3003af4e36f512151ef59f9bf5dbe44adff53f9e92121b3d2ebba"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-03\\segments.jsonl",
+          "sha256": "0986033b9f3b1ed6ffe09c524971921a33179c8893319ee69d896690cc422bd0"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-wrist-raw-20261210-04",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-04\\plan.json",
+          "sha256": "d8c50008d0d699c217efee8d2f7ca43aec34308e585eab701d8abf1e603c7801"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-04\\summary.json",
+          "sha256": "9cd978e98f0f9db39ae8d39df5d40b2a159ffa22bfa98336a095b40f6b58fcab"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-04\\commands.jsonl",
+          "sha256": "70b4688d26841a5d7a5944f2db31969732053610598d4eb325526509032cbff4"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-04\\frames.jsonl",
+          "sha256": "4dfaaaa505d5c68283b5841fc8ae5e8db2881090f68af96001c5cbcc82cd2eb7"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-04\\segments.jsonl",
+          "sha256": "cda2331a56bb599550198749e14c9a79d85c9dc94c4b8b4aaebdeb9867360f54"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-wrist-raw-20261210-05",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-05\\plan.json",
+          "sha256": "33852e57ebade5644dd22718e4f804cb94d7bd29d1e0f4aad034bc37c933dbe6"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-05\\summary.json",
+          "sha256": "6918d8a067b062fb4722697ce630e4c69ff3b26ab2df9db76b47c445d38f5a8b"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-05\\commands.jsonl",
+          "sha256": "643e078cf15a1687a00161b6d403607ec961501b2cdf87338ce6dec4d46acaeb"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-05\\frames.jsonl",
+          "sha256": "5c33a4cca2dab9030c8fef5ced6b670291198719c9f2964da61f151175703e97"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-05\\segments.jsonl",
+          "sha256": "3d2ea293f77ed72ca50d32dfd2a7aeaeca8448505b4fa72a8f2eab792b84940a"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-wrist-raw-20261210-06",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-06\\plan.json",
+          "sha256": "d8c50008d0d699c217efee8d2f7ca43aec34308e585eab701d8abf1e603c7801"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-06\\summary.json",
+          "sha256": "bfacb1c628e9237292d49795396ba09074ebcccfacd713de36514697468551d3"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-06\\commands.jsonl",
+          "sha256": "366181cb978af55a3e9b4d91ecb877511887660070cc2d1f4a0e5aa224b9f7ed"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-06\\frames.jsonl",
+          "sha256": "daa6a753ca03232821bb8e496d60c9cbd1c9cf13670424bbe98b8a063f0d2ffc"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-raw-20261210-06\\segments.jsonl",
+          "sha256": "c7b3c431522baaf75cc6aa732505407707e614a76291fc619c596d5d216902c8"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-elbow-raw-20261210-01",
+      "ok": false,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-01\\plan.json",
+          "sha256": "9ee8063a751f8d46dcaf70c86429f12193002fc493c2c1d7506a806407a86be6"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-01\\summary.json",
+          "sha256": "d82d359851e24e6736d3b4e0ca47e619aaf7081a63bdc3f45059c35f97eebf33"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-01\\commands.jsonl",
+          "sha256": "a595973f3b0a581abdf5dc6be96e80b260f5796a44fe95b8acc377ede46250c6"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-01\\frames.jsonl",
+          "sha256": "0843136a8f683da0c1487989d7ed740e80ecc8931143ca4d95f5a92947623b0c"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-01\\segments.jsonl",
+          "sha256": "f56c4e3abfba6efbd326b02b87c902d524ce444d6f38bdd637048a1002150c3c"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-elbow-raw-20261210-02",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-02\\plan.json",
+          "sha256": "e22606bf1faf43757d78ccdb5a6f3d8996861ee2d8b1083bc7cd9f6da8e884ee"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-02\\summary.json",
+          "sha256": "cb2c8080e88244191220560f3cbaebbf4e079e256c244cbccca8b0eafa5fe113"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-02\\commands.jsonl",
+          "sha256": "98913e740420756a319274f9bc8caa2470343a68f7f1dc61dde22955d31e82a4"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-02\\frames.jsonl",
+          "sha256": "d6261313bd3be4d2a72454ff24cc15d2add14205cf08a9eff10f3c209455cb91"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-02\\segments.jsonl",
+          "sha256": "6f13b14e8a22db1140c07a54a1b83a0bdc08bce8ba45d22f2920c1b3a034300b"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-elbow-raw-20261210-03",
+      "ok": false,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-03\\plan.json",
+          "sha256": "bbf11026bedab1b14724f49e85ab35bf74fbe72104dd41cee9ca6931b7ab8040"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-03\\summary.json",
+          "sha256": "58477ca6bd0f5d357d5c71e48476ee3c3863cab245c1c890fd8bb96d3d831bef"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-03\\commands.jsonl",
+          "sha256": "2d10af1c20aef14e6a22154fe62184b768d77654f4cd5bb1a1943d33ad7c3a4e"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-03\\frames.jsonl",
+          "sha256": "1d3c611d6085a79404168990cf0eef9b662fdf5e79aed34207f9390d9f8a8bbf"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-03\\segments.jsonl",
+          "sha256": "aecc388aaad80daaed3ad163b8b2a0dd3bedbe646c2f21d857ae7d49058ac16a"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-elbow-raw-20261210-04",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-04\\plan.json",
+          "sha256": "e22606bf1faf43757d78ccdb5a6f3d8996861ee2d8b1083bc7cd9f6da8e884ee"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-04\\summary.json",
+          "sha256": "16ecef49b6cc3b6161d2aa15e8fb2fbc38d3d8dbad1017af0111c76fb918ff1e"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-04\\commands.jsonl",
+          "sha256": "d80141b36e3bcc03e9e863d76151589594680b87aed72b4a16a57c305c87c179"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-04\\frames.jsonl",
+          "sha256": "6dddb264048fb29becba6c80dfd11103916b4caa5ee4c8519fdcbd07ec85e953"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-04\\segments.jsonl",
+          "sha256": "ab273615b231cd1756349f398331eae9c076bb3b2abb2373b3b588ae6515bba0"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-elbow-raw-20261210-05",
+      "ok": false,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-05\\plan.json",
+          "sha256": "9ee8063a751f8d46dcaf70c86429f12193002fc493c2c1d7506a806407a86be6"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-05\\summary.json",
+          "sha256": "d60b0e9c0952c0d3c47b0dd395fdeb0ea2efc1106017303f04f3d7cf989cad11"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-05\\commands.jsonl",
+          "sha256": "8851f973f0589971ee693ef7d1f45dbbaab2e9fd10790f2233d99ae38058fe3f"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-05\\frames.jsonl",
+          "sha256": "94904c3d57f72afe202272695738205ddadc91672aed9be388e84c6cacecdf90"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-05\\segments.jsonl",
+          "sha256": "f9c41fd74a6aa7b8f46db23743a8cc825abcc63b8bfafa3e9624641e0ee42700"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-elbow-raw-20261210-06",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-06\\plan.json",
+          "sha256": "e22606bf1faf43757d78ccdb5a6f3d8996861ee2d8b1083bc7cd9f6da8e884ee"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-06\\summary.json",
+          "sha256": "6e53ece0a3c80b05ee25619d5958dcb7e6bd800be860ce0cf72a169f67d279cb"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-06\\commands.jsonl",
+          "sha256": "cc6aeb76e794be89bc01ec1e50dec6246b630c4c4cb6a88dd9a7b1f92f53eb22"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-06\\frames.jsonl",
+          "sha256": "64cb366d33a8403d789b5895b6aa7b3cd35f7787155b9d38781cd1be5ac6aea4"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-raw-20261210-06\\segments.jsonl",
+          "sha256": "59aad9026dd6d5f172ce913c97defa65a610791628486ce954b801071dfce01e"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-gripper-raw-20261210-01",
+      "ok": false,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-01\\plan.json",
+          "sha256": "bbcda37844191cd4ef5d7bcbefba9104b55cc9b3b5b66a955871424927d26127"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-01\\summary.json",
+          "sha256": "033534ef370558d4061b48ba4c4a45c270edf050eea36b268cd1e7fba520c50f"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-01\\commands.jsonl",
+          "sha256": "e98b559b700f04ae1755234da9a80c1751a336ef2c474b15718ddd07433197fa"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-01\\frames.jsonl",
+          "sha256": "74723d2dad09947aff7af88e240e7a1ee48699353ae1ca59dd758ee4690396d4"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-01\\segments.jsonl",
+          "sha256": "966a8122fef12a84ce5d3eaf1d83256aad4f3b58d4268f4d1a85b13882fd8808"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-gripper-raw-20261210-02",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-02\\plan.json",
+          "sha256": "1764e0e323b7f77394670a6a91b55d8342d70061cebadf5f95573419d0f5f230"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-02\\summary.json",
+          "sha256": "500930ce91a0bc15adf8e4d472b696b09972badced29b1154e9a4fd7c048e6f1"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-02\\commands.jsonl",
+          "sha256": "59f4152c64a9906c66ee32052e67f3d39663585a35343e00d3eba6c150934455"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-02\\frames.jsonl",
+          "sha256": "2cbcaddc4874ef849d4e9b31ebeaaa3f69d6bb0d9240b821a0a93c2a2c38c8f7"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-02\\segments.jsonl",
+          "sha256": "23e3ceab0e6105f1107b5188e80ca8709e3262ad8a39ae129cc8b4f8624411f4"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-gripper-raw-20261210-03",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-03\\plan.json",
+          "sha256": "a0272b05699d7941fb57f6a4a4456d7c95a017a23421a5496f6d9e138cd593bb"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-03\\summary.json",
+          "sha256": "5852eb8d2d72e17ee3c9c1dc305e006d6d2432e4bd1ce2a518ceda975f19019c"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-03\\commands.jsonl",
+          "sha256": "ccdf22eb2fcd71838c29a94e82aa21528226a89707a67b6caa2935b9f328e258"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-03\\frames.jsonl",
+          "sha256": "7411ded39f4625227731ac12962a07e3bfab767c83de340f4fa1637fda948a12"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-03\\segments.jsonl",
+          "sha256": "f37f7c2909a900a1f4edee133d730f55dc70bbaeec27ffa741070c8a79244ef9"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-gripper-raw-20261210-04",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-04\\plan.json",
+          "sha256": "1764e0e323b7f77394670a6a91b55d8342d70061cebadf5f95573419d0f5f230"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-04\\summary.json",
+          "sha256": "0c27fb74b29c89eaaad5bae4dd82724114ec27a415a13f73a8cf7c2d41484a6b"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-04\\commands.jsonl",
+          "sha256": "8b98979da6a09415252b2355eadd3127242675a4942a33a03fa672600a76687f"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-04\\frames.jsonl",
+          "sha256": "31641bd7c4b272e50db5ac1ead1bf17a9b6c3373017cc0636acd3d22a7da44ad"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-04\\segments.jsonl",
+          "sha256": "f4fba061d19d7471dfd1fea7007dec3c5fff0b5f81de34568d1c736651fe2940"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-gripper-raw-20261210-05",
+      "ok": false,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-05\\plan.json",
+          "sha256": "bbcda37844191cd4ef5d7bcbefba9104b55cc9b3b5b66a955871424927d26127"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-05\\summary.json",
+          "sha256": "37c1c7dd3f04fab8e109be13eb96fa3dff3a0bc83488bbec2eb4fd244e7fd7af"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-05\\commands.jsonl",
+          "sha256": "362fa970e50cb291ee6091a944d0172f318f34a4d39c1d0d21e127c2b96660e4"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-05\\frames.jsonl",
+          "sha256": "3cf2275ae4bb68da3eda57b24d54fca2f07637eac574fc89b1c24121715ee139"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-05\\segments.jsonl",
+          "sha256": "cb536b4168c3c21ca6943b954a4c9efe614b74aed3fb989783d6a211ea1f5930"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-gripper-raw-20261210-06",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-06\\plan.json",
+          "sha256": "1764e0e323b7f77394670a6a91b55d8342d70061cebadf5f95573419d0f5f230"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-06\\summary.json",
+          "sha256": "c84d42223bad8258c9f897c60fb9eb9384775eee915659a5c9d0440c545585b9"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-06\\commands.jsonl",
+          "sha256": "61e3e63a64bb1e3fe7ed1c551183ec4c66049918b4d6ed98d9f729018a603017"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-06\\frames.jsonl",
+          "sha256": "414663ac9daa836cf71dd98949c5f964dc4f97652fa0f08ffc009f02835c20a9"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-raw-20261210-06\\segments.jsonl",
+          "sha256": "475e37b294bda7c053c048db3f4823dddfbdf6e4df393f6954b42bfe7aae355a"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-base-raw-20261210-01",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-01\\plan.json",
+          "sha256": "ee9444b1a77a8ac6791a65856f8cbebe5c89b54135b7acac1220edee8e597cca"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-01\\summary.json",
+          "sha256": "cb32ec9164048ba9b4d5020c7838016debf7dcf24bc4799c7ee4a0a65ab4d0a4"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-01\\commands.jsonl",
+          "sha256": "cb8da666011dd8fd91f61e6672a1a0f06773e74804955f2fc68b4eb475859399"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-01\\frames.jsonl",
+          "sha256": "dbee80d99aed14de9df2b68b58aa77351206fbe3c6e1727eef491311d05da593"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-01\\segments.jsonl",
+          "sha256": "45d5f5996e612938e56cc16ffa7b8f34d0e0824ed0d9aca6a93b3158b180891e"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-base-raw-20261210-02",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-02\\plan.json",
+          "sha256": "c08bd29111d1f9c0abdd3fe6291ee7eeaa51d523bbae07edc87a88e2eb343c2e"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-02\\summary.json",
+          "sha256": "86faa1316affb7313bdc897a65fc707de3b80f46882670922e320d29877e05f3"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-02\\commands.jsonl",
+          "sha256": "49e1662d51a371eb02664381fc64c8866896c2f4d55e0147c1259d5cdb92fab0"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-02\\frames.jsonl",
+          "sha256": "ec39990c62d2f256a133279186b5e32abfbfec28958aca355217d427e397f86a"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-02\\segments.jsonl",
+          "sha256": "35e8ef1fb94ed06557cc198d80a7ba7b4436a88dafb8439b76ae4cc0bb41ccd0"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-base-raw-20261210-03",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-03\\plan.json",
+          "sha256": "152c94afc75234f808cbe9c2e8ed60e31ba1184b210741d2dfbde1ee149817b0"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-03\\summary.json",
+          "sha256": "a49c55fb2a6ca09b3cc965427250751a8aabf703cf72f65e39923b917bedf93a"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-03\\commands.jsonl",
+          "sha256": "49873019674a4beec5c98875a5374abc2ea534146168c5401696b0ca67d85019"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-03\\frames.jsonl",
+          "sha256": "8795b6525c87115a22f52349a12faf2e6443524343fdbd4d7f163f2ff203e10f"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-03\\segments.jsonl",
+          "sha256": "3712934d3b7dc89dff7e6a39ea719008b31d7bf6f7a514ab778dfe1327c73335"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-base-raw-20261210-04",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-04\\plan.json",
+          "sha256": "c08bd29111d1f9c0abdd3fe6291ee7eeaa51d523bbae07edc87a88e2eb343c2e"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-04\\summary.json",
+          "sha256": "0035a8c4636e2864154af5ea82ed0c87ce5ada68dba31a53164411ad40f79f55"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-04\\commands.jsonl",
+          "sha256": "f226ee08a88bb985ae6ef073c265022aa0f90835bbb3627d6d664b8e82836546"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-04\\frames.jsonl",
+          "sha256": "f959b64127e1863fc8d189a7ee5ccccf5bce8c6bc269b17ba4e293bd8ec979b4"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-04\\segments.jsonl",
+          "sha256": "fa93559f21f4524fabdf30040ee9381ef9c9983840d137df7b314f1afdf45ad0"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-base-raw-20261210-05",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-05\\plan.json",
+          "sha256": "ee9444b1a77a8ac6791a65856f8cbebe5c89b54135b7acac1220edee8e597cca"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-05\\summary.json",
+          "sha256": "4626c2fbeb65f6efb65382febefeb7050a0cb5ac6c2e8c7573b9b22fe87a17a9"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-05\\commands.jsonl",
+          "sha256": "72e794386496a5d2347f624ae61eeede59ba34781c96a4cc253f5f6a3d6bd273"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-05\\frames.jsonl",
+          "sha256": "b90d147cf6da3f3d44ed3876204abd1d506e534011695072bb716de466e226c9"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-05\\segments.jsonl",
+          "sha256": "1500832891af20daf39ccacb704c79fcf83f43be8a834cdee895415ad1af24a9"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-base-raw-20261210-06",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-06\\plan.json",
+          "sha256": "c08bd29111d1f9c0abdd3fe6291ee7eeaa51d523bbae07edc87a88e2eb343c2e"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-06\\summary.json",
+          "sha256": "f64142b1ecce37f4ae970f54d5631d73affbe3afd3a01de3c3aadebdc7911405"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-06\\commands.jsonl",
+          "sha256": "c8b0a92cb75efda74c3388f6affc03f4b9e5caa98e680a5fdb7178dc347cf7d3"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-06\\frames.jsonl",
+          "sha256": "1c836331d99c120104b3eedaa39841a832b950b90edb728bba2676c90c1951db"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-raw-20261210-06\\segments.jsonl",
+          "sha256": "add851b2f400f736048ad64ea00b171da7b689fb38b87820a664546ba6117968"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-shoulder-raw-20261210-01",
+      "ok": false,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-01\\plan.json",
+          "sha256": "8490b41b912860e1c4bcdee52b428bd98255934a470ff1b81d499e2b0a3ee8a5"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-01\\summary.json",
+          "sha256": "16ea028de4db4104dbffef9317f0c0685d3fa114e2d0cdec05178c76b53776a1"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-01\\commands.jsonl",
+          "sha256": "f5f4cc9098bf02531a24e81de0e57d9c8318619d01aac83db218a857a2254aeb"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-01\\frames.jsonl",
+          "sha256": "e7317105e18b03599ba4f87446b449ba0a0470207fbc87a196212eeb9d8f0dfc"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-01\\segments.jsonl",
+          "sha256": "7f51e8f4a4dd492d255cb46c4001300bfbf3248ee2d50710177ac8e8efcad61e"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-shoulder-raw-20261210-02",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-02\\plan.json",
+          "sha256": "1908b5b40c2670344af707b6eb14f9976eb1da513ea1dd209e9ae7e9ebe33732"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-02\\summary.json",
+          "sha256": "f80f1b4ba0c2317d590c048ff03b1a37d7fe733b6d0f3bb206d8dba409088a8c"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-02\\commands.jsonl",
+          "sha256": "ef8e59040f7b8ef7be1440b3fa4d752e4b36dc2e5d8ebcd34c9271fe50824063"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-02\\frames.jsonl",
+          "sha256": "878a0ed0efb68c988458369f3207ecca358c51bb4e6e2dde6ffc0638e58dd54d"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-02\\segments.jsonl",
+          "sha256": "07a8cf1ef3919a5af22725dcc4b6021e973d80ca2cad60ca499bfd93e51f09b5"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-shoulder-raw-20261210-03",
+      "ok": false,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-03\\plan.json",
+          "sha256": "d6c0102e4f0bd08353ad37c53fefd487588afc47067f14c16dffa5d12e7cd469"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-03\\summary.json",
+          "sha256": "c82c55a5ecd78b1eb150e11c54af01b3bf362746ab99cbfd1f7833363b2d05eb"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-03\\commands.jsonl",
+          "sha256": "157892d9f04617cd6c2b9002a3dd2c0dff90ed40a2e0f02b2df2f4ef20808a2a"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-03\\frames.jsonl",
+          "sha256": "36e4e1d3662dba35b1b914740e8eddb07940d4bac9a7202f8472ed5a0a6ed0e9"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-03\\segments.jsonl",
+          "sha256": "736884ab37b63be819ed579a228c24d490ddf0a3a20a350e87a68141b78f9529"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-shoulder-raw-20261210-04",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-04\\plan.json",
+          "sha256": "1908b5b40c2670344af707b6eb14f9976eb1da513ea1dd209e9ae7e9ebe33732"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-04\\summary.json",
+          "sha256": "4c4052b8e406d9a4b0a886d1807f5db2737ea69da67c95d0ba366afb9a7321be"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-04\\commands.jsonl",
+          "sha256": "a5be4623f45374a49ad542da5d5ef738d7b45ff57c1a96609147fe50e6b10f94"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-04\\frames.jsonl",
+          "sha256": "91a3e2cae59309bb1abd9c9d5c511954c185027dfe8763d45296f0471327761c"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-04\\segments.jsonl",
+          "sha256": "2e9579ebcd64f8ddd75cdb9baa219117c181e4f351d9729d58e957580ed4da4c"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-shoulder-raw-20261210-05",
+      "ok": false,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-05\\plan.json",
+          "sha256": "8490b41b912860e1c4bcdee52b428bd98255934a470ff1b81d499e2b0a3ee8a5"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-05\\summary.json",
+          "sha256": "86c931c0aba94436f083550447e8b36911a9e2b1dd432bc7fac63dd1c18fe82a"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-05\\commands.jsonl",
+          "sha256": "7ec1f41035e1611e6616fc84b3b348f6d9839ad8ef5e0b133d07150c9cd0fcd8"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-05\\frames.jsonl",
+          "sha256": "97b00fdf43e6c825bc9a9d22ae81026557a61511aa08e6b306310ab283a82957"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-05\\segments.jsonl",
+          "sha256": "644309c16d06c9d49d4d5c1036cbf7cf59b3e7566c2881abb5e3f0466a1d28b4"
+        }
+      ]
+    },
+    {
+      "kind": "raw",
+      "run": "boardprep-shoulder-raw-20261210-06",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-06\\plan.json",
+          "sha256": "1908b5b40c2670344af707b6eb14f9976eb1da513ea1dd209e9ae7e9ebe33732"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-06\\summary.json",
+          "sha256": "11dc4f865ea2f37d0c6100e1864d661a934486c2cae29778887e06f328e34195"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-06\\commands.jsonl",
+          "sha256": "883fb7c58edc438ca13e817d1c4aa6337e547c2ecd3e379d60da0524e8d4e59e"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-06\\frames.jsonl",
+          "sha256": "1149aedbb57e1a1281541fdafbaa211a7b517782143e89f1d01a57f37207dadb"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-raw-20261210-06\\segments.jsonl",
+          "sha256": "906fc21cfbb73cc82ab680603221ff7c569ec04c13a14649360bb18af841fc9a"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-wrist-corrected-20261210-01",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-01\\plan.json",
+          "sha256": "574239742a82cd3b533e0930d91bc2134452d44c805db0da07d1b176057f14d6"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-01\\summary.json",
+          "sha256": "b7e0f37bee2046d2c6881a62c3ee366acb3943e9620ec488d7dbeeb61ae7f0c2"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-01\\commands.jsonl",
+          "sha256": "0261863933e36733732a4456602821e87ca06ab980a47ca818a6a0cb4c1bfc4e"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-01\\frames.jsonl",
+          "sha256": "ba10c177f15a08899c40a91eb0d973a7eb894a9f91c3f9ee6ba5dfb1cbe3d7e7"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-01\\segments.jsonl",
+          "sha256": "0813d97ece36d6f0cc24bcbd629d451ea10fcc0ddb5d00df9026b41e3fa5002f"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-wrist-corrected-20261210-02",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-02\\plan.json",
+          "sha256": "803ac43a8de4aa9f07216f574044f51a429982654c220fc4f632e70d49993a77"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-02\\summary.json",
+          "sha256": "a0c51e7fec0b7ddf9ba95ebce7c1926c859942055ec39e63c91b3dc9465ebd8a"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-02\\commands.jsonl",
+          "sha256": "81517c497d47db40cd8685ced0a727fed20b2ef65306e0169e1c37d9924a7d49"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-02\\frames.jsonl",
+          "sha256": "996eb99c8de4b89f3feb333ce155e250e3ccf99d8bd76cf4252850634b103c7d"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-02\\segments.jsonl",
+          "sha256": "e99705dccb622a3be3a8f211f9fbb8600cd7b90fee0a71b5d30437d4b5b64934"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-wrist-corrected-20261210-03",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-03\\plan.json",
+          "sha256": "93162c41e37d1a848c567c366ab9ada1f12393bd6e861afbeed56eb37b61c0c1"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-03\\summary.json",
+          "sha256": "63feaceb770fa7b500524cf68d6bb050979aad1783a0b4bf6fd3f7c715f0c216"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-03\\commands.jsonl",
+          "sha256": "2bb02c2a41f62c395c82da022137ff84c308c4a4d3f480b83f0b7bb4a52322ab"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-03\\frames.jsonl",
+          "sha256": "d310992fe5baa4ad6d1d7451f88b656c789a418f9bc1b96336ad297826358ccf"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-03\\segments.jsonl",
+          "sha256": "4bac778fb0d4d78d71a96c20680bc7dc820c2d45e553aec687a45ec8d503183a"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-wrist-corrected-20261210-04",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-04\\plan.json",
+          "sha256": "803ac43a8de4aa9f07216f574044f51a429982654c220fc4f632e70d49993a77"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-04\\summary.json",
+          "sha256": "35b2b57069ba14768d875dcf98da9bf302ce27d0237be2f378eca8cced0f88af"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-04\\commands.jsonl",
+          "sha256": "d71b8ecb39108c0134918312072e232cc6156c31166d709eb206f809ea9b0d1d"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-04\\frames.jsonl",
+          "sha256": "2a7b4838bfdb2359babb1b40c9478fdda9895160143adab4c05c58d80026831a"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-04\\segments.jsonl",
+          "sha256": "e12c4187cb5d8d1863506b86c4ca630b0f2c49387e6e7262301b4fc9b65ef9e6"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-wrist-corrected-20261210-05",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-05\\plan.json",
+          "sha256": "574239742a82cd3b533e0930d91bc2134452d44c805db0da07d1b176057f14d6"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-05\\summary.json",
+          "sha256": "993924d66a4597a473469c79fcdf1c854001df5c456bb3fbc1100c63da78daa5"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-05\\commands.jsonl",
+          "sha256": "d43f9fafbf81d7042afd431845c62d4b29558884cdee02e5a22d95dcecccd48f"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-05\\frames.jsonl",
+          "sha256": "8614a061dad9267b0efc0ac709227742fe094b0941edacbe5f509ec8121d10a7"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-05\\segments.jsonl",
+          "sha256": "5feecfb3ccdc38cbb72eb658a9218def0c4b79ebc11f4f54e97389f4d29845c6"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-wrist-corrected-20261210-06",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-06\\plan.json",
+          "sha256": "803ac43a8de4aa9f07216f574044f51a429982654c220fc4f632e70d49993a77"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-06\\summary.json",
+          "sha256": "79c81249ad11b674bc100ff2dc55110667f27f2d2802b85b68fb092d635fccb4"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-06\\commands.jsonl",
+          "sha256": "5c2e49343d5ddb1c32c78273dbf5053fa0d227767d07a12e71b7f80694724af7"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-06\\frames.jsonl",
+          "sha256": "9514fd75dad4479cc59643ca0c1e4d058ea2324bbf6d18d6becda90f98b98da3"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-wrist-corrected-20261210-06\\segments.jsonl",
+          "sha256": "67276f76754694a3063e86ef8f7fb003a978d8e7c7b49a5486050833419bfc7a"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-elbow-corrected-20261210-01",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-01\\plan.json",
+          "sha256": "dfd033a31c693661b45d9a4cb699ead9037456b05c4b6188b692ec177e0a4943"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-01\\summary.json",
+          "sha256": "a538e1eae4e11e36fb57cacaeb8092b889318e4af0b5d1131b6b87c5fd502931"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-01\\commands.jsonl",
+          "sha256": "1445cc281281c0c084f6ec17b839451e52dfeaac2fdc00e7fa36436230ccc382"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-01\\frames.jsonl",
+          "sha256": "9ac4a89161bbd891dc4e114ee3445952d218f439ff47f4e4d39885f551efb549"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-01\\segments.jsonl",
+          "sha256": "3b9ffff778a9adcec8e44ed104064653e48e235e44a74e9f65496b4e46020fce"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-elbow-corrected-20261210-02",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-02\\plan.json",
+          "sha256": "129adb9cc2a8ce4bc8c12261fc16b619dbe0fe05c4cd6eb130151664cf801f8b"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-02\\summary.json",
+          "sha256": "cbc946bff8d3cae9032df2bc572e5a8276a1ffabefb975ac1c54ae997c872ce9"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-02\\commands.jsonl",
+          "sha256": "30ed61b6c2e659f8065e0aff701783b45a4e8538db142383b0afd911c0976c70"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-02\\frames.jsonl",
+          "sha256": "7a36d3d4a1a0b3be80ac2a85fe820e803c887b4501c13c2dd9a593196f9a1b18"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-02\\segments.jsonl",
+          "sha256": "1f9b458dd980b732d4997b1690382d9e5016e25623411b4bc664fe7e2e9eb52b"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-elbow-corrected-20261210-03",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-03\\plan.json",
+          "sha256": "ef190cf77f71c2f91d34f4b91143cc095cf8fe3f905719423f6ac60c96992c7f"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-03\\summary.json",
+          "sha256": "6c420b0bc93432975f4d1410a2073c12544e56dd698db1c5ee7f3692121acff9"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-03\\commands.jsonl",
+          "sha256": "70cf622967155182855e3cc7223c765faa33669b3843ed1062748310a5b0ffe3"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-03\\frames.jsonl",
+          "sha256": "da6768af8410a5680483044614c63cf45549b3c6640fd28753460f4084f4594a"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-03\\segments.jsonl",
+          "sha256": "738f6e46c516517f0f188b2d685923edf3334e9785bb60b591e56b798d640372"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-elbow-corrected-20261210-04",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-04\\plan.json",
+          "sha256": "129adb9cc2a8ce4bc8c12261fc16b619dbe0fe05c4cd6eb130151664cf801f8b"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-04\\summary.json",
+          "sha256": "87c2500c15961353574f660012a23244053b9564bdeddeef8039cdeece6ad737"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-04\\commands.jsonl",
+          "sha256": "3cb0a5f1b43c29c8b1696c0459d1e2c3a89633ff40136ebdc3772f04fa588beb"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-04\\frames.jsonl",
+          "sha256": "37db79bf87ddaf79f4b2cf6e9dc2a87f5bf504688e5acfb241fbedbc95e17065"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-04\\segments.jsonl",
+          "sha256": "3eb02318f9e4bb0f7b1735a8457d54c704163ede2d04cf307bdae2827ff1a458"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-elbow-corrected-20261210-05",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-05\\plan.json",
+          "sha256": "dfd033a31c693661b45d9a4cb699ead9037456b05c4b6188b692ec177e0a4943"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-05\\summary.json",
+          "sha256": "839db714b278690bee7c855404447969ed1eda39bbaaa128409c69dfdf7da000"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-05\\commands.jsonl",
+          "sha256": "24ce62dc7dcec15aed7f602cd16a2e758573b37d8003acbfca79f54db1695a61"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-05\\frames.jsonl",
+          "sha256": "dff801b8f6dfca435595a9a795b462f45721a53bc688c84ec8b78cecef3edfcf"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-05\\segments.jsonl",
+          "sha256": "5fc8f01c1662009e23c9cb60159b3417e2739807b680a69b71ed50ffaeb4ae6d"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-elbow-corrected-20261210-06",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-06\\plan.json",
+          "sha256": "129adb9cc2a8ce4bc8c12261fc16b619dbe0fe05c4cd6eb130151664cf801f8b"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-06\\summary.json",
+          "sha256": "f55f76810f5228a2b2a8ee9e2aeab058327c2d370e161121757fb4f43b0c0763"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-06\\commands.jsonl",
+          "sha256": "d89499608018c71ab2f6ddb19e64447d65317b805b03fcbf74f9a9fccb601c31"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-06\\frames.jsonl",
+          "sha256": "ddffa07fb5afab432e42df8daa91592de5c717acb1297441fce8b47964a80d01"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-elbow-corrected-20261210-06\\segments.jsonl",
+          "sha256": "0ff09a1fc7d2732b5f69ec6b4176d89a04eb79f8b50396eb770ed4aa02e1ae5b"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-gripper-corrected-20261210-01",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-01\\plan.json",
+          "sha256": "04bfda84e4baea2689d833623f6e4e10aa475f0d0d6e546ceec4d558bb30c010"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-01\\summary.json",
+          "sha256": "745fd5eb4ad08d32e3a86dadfae4f83696a32d3c512e6eed63d1bd2cdde939c3"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-01\\commands.jsonl",
+          "sha256": "3825cd0679b0c6e73c7e1c521a500e167b772f26d3e6c51ae253f274aaa33005"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-01\\frames.jsonl",
+          "sha256": "4ebd445b442cc25493532848d0465846da80b7df7d9410ba24a00f0f085efe2f"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-01\\segments.jsonl",
+          "sha256": "9e78400550e9a3143f185847b4d65014e16c4dd4ea7285d06cfb56c2921e72fa"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-gripper-corrected-20261210-02",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-02\\plan.json",
+          "sha256": "4a2342dd79b061aa22b8134587f4bc8d2bcf9cf2287d6cdb63284b8e291e3dd2"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-02\\summary.json",
+          "sha256": "c96c5f6a62c3bfa73f01096a11d93a666b4d67b2a7a4431ebbf608613a0597eb"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-02\\commands.jsonl",
+          "sha256": "9fd2c7a9d3c0e30f747a5c3a85476ded5df0e19f3dc819c3ff133cc52c84350b"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-02\\frames.jsonl",
+          "sha256": "94c8e789e0b46a85043b1bbc2cccb9dd7e3e1bd766cde1f1cf90acceba962817"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-02\\segments.jsonl",
+          "sha256": "2fa32571a0d2230083eedaf37a1791370a5542efe076a408faa7dd79c7bd757e"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-gripper-corrected-20261210-03",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-03\\plan.json",
+          "sha256": "7c8bad7702c0c26179ca6f98d83990b1c7156104582a0fcb06ef78cf133bb637"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-03\\summary.json",
+          "sha256": "f279299514146da0e33db2c8156ff87c7477b83c6ae9a2c54718e2fe2c41c10c"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-03\\commands.jsonl",
+          "sha256": "556410daa72e0d2e0379dc1cdf772ba48e6f9a03aa368886f5bba5d4dfbd3104"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-03\\frames.jsonl",
+          "sha256": "3b1bfa90a66ace6bb3ccc569ddf5a20d0c223aeba541a29673439b1833f4ca43"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-03\\segments.jsonl",
+          "sha256": "2514c8ea65752376bb77649a8f3e2a1546adb8e405651b088db0144af495e0f3"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-gripper-corrected-20261210-04",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-04\\plan.json",
+          "sha256": "4a2342dd79b061aa22b8134587f4bc8d2bcf9cf2287d6cdb63284b8e291e3dd2"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-04\\summary.json",
+          "sha256": "abc25dc64aa6a0ce73ab8bbd056f91801c3e14ed928e935150d019cfb65fa23c"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-04\\commands.jsonl",
+          "sha256": "dc1a3aa2771315b265eeac7db8f8a10af00619d5cbea37452771845a60a40da7"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-04\\frames.jsonl",
+          "sha256": "b16a5ab4274369de5b6565d92c8e8f80ac96531ebae445302f2a3cfc6ef6b0fe"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-04\\segments.jsonl",
+          "sha256": "2c156127960f4bedb014731ca7b36c2e45564cf4b528d24978efb29642c98ba1"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-gripper-corrected-20261210-05",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-05\\plan.json",
+          "sha256": "04bfda84e4baea2689d833623f6e4e10aa475f0d0d6e546ceec4d558bb30c010"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-05\\summary.json",
+          "sha256": "956ecdaaa8079ecedb96fb0d16cb5c187b62ba4b0936f0745200f43653f402a3"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-05\\commands.jsonl",
+          "sha256": "0af0717313277f753e02a5de7b7e679e4d0c981d412e6e865ca9aa877c9baec5"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-05\\frames.jsonl",
+          "sha256": "9a3230835e51d6be1083620a3b999e719777898c03c6bf169b24c56e3cf68167"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-05\\segments.jsonl",
+          "sha256": "3015a83a732474b8042081c9fee6650bad385af80c90531eb6908d13a34209ea"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-gripper-corrected-20261210-06",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-06\\plan.json",
+          "sha256": "4a2342dd79b061aa22b8134587f4bc8d2bcf9cf2287d6cdb63284b8e291e3dd2"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-06\\summary.json",
+          "sha256": "110f5755db84ad083d06b1256113d45c77553edb467d3f5a2d7f0d01078a0710"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-06\\commands.jsonl",
+          "sha256": "bd40ff5d9d09df9fd23af357133e915e19ccc45dbe37903bd3425fa9f724ba39"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-06\\frames.jsonl",
+          "sha256": "3e380d5e7699cbfc2d68bb668920bc873f0abdff51971d90eb85c6af9acfd808"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-gripper-corrected-20261210-06\\segments.jsonl",
+          "sha256": "b5ebf919b6c61f89f6c58f534c537f2bac27842d148455e4ad16c7af073f7e9f"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-base-corrected-20261210-01",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-01\\plan.json",
+          "sha256": "7e84bbb89ac8537b76d283ecf207f4b2c937dbebec2eb6bf672c8914680c15e2"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-01\\summary.json",
+          "sha256": "9a0fbb53c7649cfdb8994fb7d2b59ddf512fb80756adb4fc20a9a4642273824c"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-01\\commands.jsonl",
+          "sha256": "9b936944ccf019b00712eb275681ff429344cc2e77f4bcdefb0fe0bcda2bba93"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-01\\frames.jsonl",
+          "sha256": "dd5bedbe75633b5cb158b2a5b37f0fd6246bc9519825240846f3adb0a09b96a4"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-01\\segments.jsonl",
+          "sha256": "9c9e73b092ef06c8da1ece124f5b71184106b73cf623723b39c3fe00d32b0f8a"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-base-corrected-20261210-02",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-02\\plan.json",
+          "sha256": "d251729109f8482fef95ff0b1a3e9711effef52f2f80f9e3bb9954c648db7e09"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-02\\summary.json",
+          "sha256": "929ce516b73f68df13a32069fd7374906c026871c151b3a10fd7586291b1f37e"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-02\\commands.jsonl",
+          "sha256": "350b2776c4ecae9686e80de6d5b541039254cb418ee50fb9dafda61ce45be3b0"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-02\\frames.jsonl",
+          "sha256": "316388bee31d3e8752dd96152947eabca093a8c81481646ac4e1ffd57c421222"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-02\\segments.jsonl",
+          "sha256": "e3d2d12cbf4196c6dea4f054e9f4b340f30478bbd663e23a700455a07957d9ec"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-base-corrected-20261210-03",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-03\\plan.json",
+          "sha256": "8c51732d4aac270ea1a71c159138317d3326ed8476c0b2182deb1059d844c2ee"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-03\\summary.json",
+          "sha256": "369201e8e6c1ef90dfe459c82ff016eedb75c52d6ec58cdb124dfc2005127c68"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-03\\commands.jsonl",
+          "sha256": "ea060de4814e2c7b92d102d3d41be73e9faa8d191e86c55bedcb61144aced42e"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-03\\frames.jsonl",
+          "sha256": "ceddbe27d1038e59bb2062985c41f6b862ff78303a7e83549d868e0bb3c3a364"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-03\\segments.jsonl",
+          "sha256": "355389ffb24b7b65c661a430865cf4c419d8de4e0ebf0f21660e3424a6c7ec8b"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-base-corrected-20261210-04",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-04\\plan.json",
+          "sha256": "d251729109f8482fef95ff0b1a3e9711effef52f2f80f9e3bb9954c648db7e09"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-04\\summary.json",
+          "sha256": "45093ea42c86040c536b8ce3a603c4f9629434b9fb3ceef4ff141aacaa55783d"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-04\\commands.jsonl",
+          "sha256": "3aadf40450cdac22b9dc3bea6c07397b80898b43da4c61c9ea71f284d084d90b"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-04\\frames.jsonl",
+          "sha256": "9e3515b696b3d6f1a8b2fd751246e473e211afdfa2f287911fa04a0fe274f79c"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-04\\segments.jsonl",
+          "sha256": "c7cff26bc7abb5c86ec2c51f7f7909549d105a645e5adc985166f68ec5c03f38"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-base-corrected-20261210-05",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-05\\plan.json",
+          "sha256": "7e84bbb89ac8537b76d283ecf207f4b2c937dbebec2eb6bf672c8914680c15e2"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-05\\summary.json",
+          "sha256": "f77408caf6487b4237c7fca2375e881852fe0d4277cd5d7daacf2a0337aeac52"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-05\\commands.jsonl",
+          "sha256": "fa7106fb00a5dec08ef59c0cc28e25532fe52d3a8ce20be216be0729f082e645"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-05\\frames.jsonl",
+          "sha256": "64bf57f92f5aa5a0d7de5818e300f2ced800a5003e40b7790118023dcc72ca13"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-05\\segments.jsonl",
+          "sha256": "709558333a1a9ce1bcdb6ce96141b46002cdb085afd1245b1717f871d3606c4e"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-base-corrected-20261210-06",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-06\\plan.json",
+          "sha256": "d251729109f8482fef95ff0b1a3e9711effef52f2f80f9e3bb9954c648db7e09"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-06\\summary.json",
+          "sha256": "87b86138ecff083fc4a13144d18f9f537516ed970659b1c1225901c24fc1673f"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-06\\commands.jsonl",
+          "sha256": "139822536e25aacac1c7fa2524d35f52e88b899d2ae19bb61390131f92d20568"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-06\\frames.jsonl",
+          "sha256": "214434db13b73a4c50eb089e19d3f0aaf3617645c0aaa4af656bb06f72b4becd"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-base-corrected-20261210-06\\segments.jsonl",
+          "sha256": "a231efdff90d83fcb6a8081345ad4422f2485327f7b3125995ae3dc23283d283"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-shoulder-corrected-20261210-01",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-01\\plan.json",
+          "sha256": "cf9648609b1de4adf04a5a2bf78450543a097b83b30fa2f9d6fa28530290481c"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-01\\summary.json",
+          "sha256": "3519d9f4ee7c735e2ac83a453782022b62dae12631f83d5117fd70b9e3cf2a2a"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-01\\commands.jsonl",
+          "sha256": "fa6695912b6d5faeb6926179bbf3845acad9f4ca17cca36ab2091af055aafd18"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-01\\frames.jsonl",
+          "sha256": "f2a8ae53103e18ddc51a6d8dc52389f9ed0e8d0676796780e7281e73b13c5b20"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-01\\segments.jsonl",
+          "sha256": "cb535bffe59d3a0ff145a53a87cec8a43f4c99b2a220836820e3e9a3f5b82aab"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-shoulder-corrected-20261210-02",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-02\\plan.json",
+          "sha256": "22028d05f4a4419609a1ef2ef4146a2c57e3880fcda8103b08556ed8f9ddf449"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-02\\summary.json",
+          "sha256": "0c846625c7f31c8ba49e6b2e657f05a80511fa3e7d61a5d8d339830ac9adc685"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-02\\commands.jsonl",
+          "sha256": "64c076ea4854c2beb0a43b7af57fd0e2087dedda11c1cae466e51e0564f579e2"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-02\\frames.jsonl",
+          "sha256": "1fc033fc290b4075b0af929e8bdedb84a910ef03708e41406850e76e65c042f0"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-02\\segments.jsonl",
+          "sha256": "f5d3bce8f10c70e68618c41376ba381a95a39a64d83221a4460b305e21e8287f"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-shoulder-corrected-20261210-03",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-03\\plan.json",
+          "sha256": "26efa730e35a358268682cc61a9031e26af5c34294bc422eaa512cb4cdf4d4ad"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-03\\summary.json",
+          "sha256": "af3598f98484af28f4e58aa400e907a477668f145cdec95455bfbafa61a3e2d7"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-03\\commands.jsonl",
+          "sha256": "04b3c20d5a40c394a1eb44e6f28a7eee845fb8eca0bf7265571401ea2a3243ac"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-03\\frames.jsonl",
+          "sha256": "2bad333047da66977d6f35f232aebe38ed26deeea39cce2060bf78b1cbf527b7"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-03\\segments.jsonl",
+          "sha256": "c3c33f9f03f0b988211e12cc336a5878fe3f1285bddd1c14eade245544d1d03e"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-shoulder-corrected-20261210-04",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-04\\plan.json",
+          "sha256": "22028d05f4a4419609a1ef2ef4146a2c57e3880fcda8103b08556ed8f9ddf449"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-04\\summary.json",
+          "sha256": "9dcef052cee971d2a8c1ca0b066ceb882e834adfadf83a70d51c91ed71bd3625"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-04\\commands.jsonl",
+          "sha256": "1508be58ffc7aa6625e532a0ba463b2d813aa4e81e3c4d87fd879650eb701802"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-04\\frames.jsonl",
+          "sha256": "3b70aa6df0dcd416b189fe0e8cba3201cd857f6328aac4bce9b6e7155eeadd6e"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-04\\segments.jsonl",
+          "sha256": "04ff138989cef14de6d234cd438d5000c2ee3ff22de7ba3a50a1867fc93b6afb"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-shoulder-corrected-20261210-05",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-05\\plan.json",
+          "sha256": "cf9648609b1de4adf04a5a2bf78450543a097b83b30fa2f9d6fa28530290481c"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-05\\summary.json",
+          "sha256": "4b728758e5e9494a3c4329ac0ef450d49f83ae14fdf05efa6f5cf2c9e60e3c09"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-05\\commands.jsonl",
+          "sha256": "05769fcad6ed9de302e7e1920404a16533cbcfcac801b056aa0c69041fc249c7"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-05\\frames.jsonl",
+          "sha256": "3ab9b649ceaf2a331b9148dfc1e5fc27d8e00e717641b314ccb6b0d95a9897bd"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-05\\segments.jsonl",
+          "sha256": "ab258251fdc46e6868082a32ad6aafb780f35d6c1d903c62e8e2ef242f0cdb8c"
+        }
+      ]
+    },
+    {
+      "kind": "corrected",
+      "run": "boardprep-shoulder-corrected-20261210-06",
+      "ok": true,
+      "files": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-06\\plan.json",
+          "sha256": "22028d05f4a4419609a1ef2ef4146a2c57e3880fcda8103b08556ed8f9ddf449"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-06\\summary.json",
+          "sha256": "19117a9a06c1b75802c2e6fbfbb14916d3cfa537b9d83b07eaa10addf67c3e67"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-06\\commands.jsonl",
+          "sha256": "6fda59e75231c00bf3f81e9a17cdb5b1dc64af167430ce880f9f49dd2bc880a0"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-06\\frames.jsonl",
+          "sha256": "a60b90ec2c652b9ff87cb0b25ea7758d3ecb6801aed30f035da9923a691d57c2"
+        },
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261204_dev6\\hardware\\boardprep-shoulder-corrected-20261210-06\\segments.jsonl",
+          "sha256": "5a3b1ad61465b31415541ff026dafed964fe7aa4a1d730db60dda5c1f67c56ba"
+        }
+      ]
+    }
+  ]
+}

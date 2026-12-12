@@ -1,0 +1,583 @@
+{
+  "schema": "arm-tool-trajectory-validation/1",
+  "date": "2026-12-12",
+  "offline_passed": true,
+  "firmware_version": "2.0.0-rc.9-dev.14",
+  "firmware_image_sha256": "87e4ad22ab540a40b1c1867263ca6ba2681e126ce4c54b8fbea99c49e7b7d467",
+  "firmware_built": true,
+  "firmware_deployed": false,
+  "actual_encoder_mapping_complete": false,
+  "physical_motion_accepted": false,
+  "physical_access": {
+    "kind": "read_only",
+    "operations": [
+      "hello",
+      "status",
+      "status"
+    ],
+    "motion_commands": 0,
+    "recovery_commands": 0,
+    "serial_closed": true,
+    "evidence": "reports/board-preflight-001.json"
+  },
+  "validation": {
+    "application": {
+      "passed": 423,
+      "subtests_passed": 27
+    },
+    "client": {
+      "passed": 58
+    },
+    "firmware_native": {
+      "passed": 124,
+      "software_property_checks": 151272,
+      "includes_independent_controller_cases": true
+    },
+    "mapping_solver": {
+      "passed": 21
+    },
+    "mapping_integration_review": {
+      "passed": 11
+    },
+    "independent_trajectory_review": {
+      "passed": 7,
+      "additional_timestamp_case": 1,
+      "overlaps_firmware_and_transport_checks": true
+    },
+    "application_to_native": {
+      "passed": 4,
+      "synthetic_metrology": true,
+      "ideal_servo_plant": true
+    },
+    "bounded_field_recorder": {
+      "passed": 4
+    },
+    "unified_upgrade_plan": {
+      "schema": "arm-rebuild-upgrade/1",
+      "hardware_accessed": false,
+      "firmware_version": "2.0.0-rc.9-dev.14",
+      "previous_version": "2.0.0-rc.9-dev.12",
+      "image_bytes": 379328,
+      "image_sha256": "87e4ad22ab540a40b1c1867263ca6ba2681e126ce4c54b8fbea99c49e7b7d467",
+      "application_offset": 65536,
+      "erase_end_exclusive": 446464,
+      "readback_bytes": 380928,
+      "fingerprint": "a98f158a5dada4305cf355f57b1628c2f6bd1047fd53a98aa5cd5d16f76066a7",
+      "oled_expected_version": "2.0.0-rc.9-dev.14",
+      "oled_physical_verified": false,
+      "real_motion_accepted": false
+    }
+  },
+  "limitations": [
+    "Board clock target interpolation is not measured servo synchrony",
+    "100ms minimum application waypoint duration; sustained20ms host stream can underflow at115200baud",
+    "Measured encoder mapping remains null until real absolute datum and holdout measurements pass",
+    "Existing dev12 stalled event2 and physical USB-only/power-return preparation remain unresolved"
+  ],
+  "files": [
+    {
+      "path": "angle_control_20261211/app/__init__.py",
+      "sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "path": "angle_control_20261211/app/cad_tcp.py",
+      "sha256": "3af45b699558db4bf9edcffe2644f2fef9b0bfcfdd3f4f1d877a6f2869ef34bb"
+    },
+    {
+      "path": "angle_control_20261211/app/cad_tool.py",
+      "sha256": "b9a290277382e5d3fa3d0f9c63611097dd83b2b29dd4bbb9d00bbba5669920ac"
+    },
+    {
+      "path": "angle_control_20261211/app/cli.py",
+      "sha256": "d67371572cd508aba809e6d2b84d6e6c35fa810ad34ac55d6617bf7882b28d3d"
+    },
+    {
+      "path": "angle_control_20261211/app/controller.py",
+      "sha256": "8a4b2ca93b5b3f59a10fb53990c1a98323a42d22e224776ed14b8798aaac6ad6"
+    },
+    {
+      "path": "angle_control_20261211/app/drivers.py",
+      "sha256": "026db44ac065dc1cebc937073075f482008e99bb47151f9a009d7a6540a89acc"
+    },
+    {
+      "path": "angle_control_20261211/app/gui.py",
+      "sha256": "cac9ce5239fc21d90b9985786106ea096ae75f38e82eceb67525725393d85bf3"
+    },
+    {
+      "path": "angle_control_20261211/app/measured_tool.py",
+      "sha256": "20a6152553e7b3bf1f5ba0ca9c9c42a1326bab9ff5c6ee04e6e0074603d86854"
+    },
+    {
+      "path": "angle_control_20261211/app/mock_driver.py",
+      "sha256": "c49ed1eba7ed8aed1202216851a502dc873defc3b5d40343fdf93c2bb2eb1204"
+    },
+    {
+      "path": "angle_control_20261211/app/model.py",
+      "sha256": "bfe8e01b033f3d632292bcc5be40c074822c6767bbe02aa52786c68af81c244b"
+    },
+    {
+      "path": "angle_control_20261211/app/tcp_calibration.py",
+      "sha256": "0e414fab10731b90be263b9602a65c7ee41222b8f9cfebe0fee1db30927dd706"
+    },
+    {
+      "path": "angle_control_20261211/app/tool_control.py",
+      "sha256": "147ab2179948881de4e07e75f9c59135de1bbf79593ba2cb60d10ca39d8e06f6"
+    },
+    {
+      "path": "angle_control_20261211/app/tool_frame.py",
+      "sha256": "0d2506474dba5c33df1c1705ed9da4ade90ea4fda10e5358661af1211e9cad0d"
+    },
+    {
+      "path": "angle_control_20261211/app/tool_trajectory.py",
+      "sha256": "0366e66321976be8d17704a36bc70467b5cea83b65a3facee09563214b99e285"
+    },
+    {
+      "path": "angle_control_20261211/config/arm.json",
+      "sha256": "2140f0f45309f58dff00b9fe42391de30dc89684b08b2dfa8d41dd0e8c570a74"
+    },
+    {
+      "path": "angle_control_20261211/config/tcp_cad_fixed.json",
+      "sha256": "37b7fd289968360d9864a67a236bfa6eba5befc3877b3dca35c5c0b1dbe7b8af"
+    },
+    {
+      "path": "angle_control_20261211/config/tcp_measurements.json",
+      "sha256": "3c9fb6f2aa529aadf758d610f6f3da74238b5081f6e631ecc7a0e6ddd4c04252"
+    },
+    {
+      "path": "angle_control_20261211/config/tcp_measurements.template.json",
+      "sha256": "4ef7e712d03b93f16bcf89ecf70acbc7ee15ae40fe6944d0be36691f0bb1656e"
+    },
+    {
+      "path": "angle_control_20261211/config/tool-trajectory.json",
+      "sha256": "80db3c64dbbd7aeb6c60cbcc852e2cd4445bf8d8ec5e77e2802868bc53ba8f57"
+    },
+    {
+      "path": "angle_control_20261211/config/tool_frame.json",
+      "sha256": "b0cd7bec7896872a1e3e7523c5d2dbf3d2879cdda8ea6a79cb6dea8bddc46a10"
+    },
+    {
+      "path": "angle_control_20261211/config/tool_frame_simulation.json",
+      "sha256": "51c33b619640fc9d9f06ece9a03a1e2c343fc0963ab1f0e98b89a69758ee8401"
+    },
+    {
+      "path": "angle_control_20261211/config/tool_geometry_cad.json",
+      "sha256": "5c9357e224134152fae02f3de66ac5b6eb195d8f61d5b6a46e87544fc1e3741d"
+    },
+    {
+      "path": "angle_control_20261211/tests/test_cad_tcp.py",
+      "sha256": "b258e63107f553db8e3a9fb7ebd904d3bed7e0c67f5827a0e12d3fbf3dd6ede0"
+    },
+    {
+      "path": "angle_control_20261211/tests/test_cad_tool_motion.py",
+      "sha256": "fc46094efe8c4ace5e5df3f1a1d23a07c81dac660677f0071e57552a985aa189"
+    },
+    {
+      "path": "angle_control_20261211/tests/test_controller.py",
+      "sha256": "c5fdae04fe7a6d962caff8351b32b35a13deabd70d8c92e47d77e15a51b8c612"
+    },
+    {
+      "path": "angle_control_20261211/tests/test_gui.py",
+      "sha256": "73fb032847905f885f4cc3ef26279ae2ad59d409e44c6f6ef793d6b092fe6fa3"
+    },
+    {
+      "path": "angle_control_20261211/tests/test_hardware_driver.py",
+      "sha256": "c61f809949b4681c914cd223de325b2144db97825d21aa03549ab775e65921e0"
+    },
+    {
+      "path": "angle_control_20261211/tests/test_home_feedback.py",
+      "sha256": "da3a2fc3478c46188bf055c9244685dfc3a1ce05afbbc95896b11cad4ca70254"
+    },
+    {
+      "path": "angle_control_20261211/tests/test_measured_tool_integration.py",
+      "sha256": "e8d4b6b26f143764b06c7d5ed82493a2b02f3c8ece643515e6874bbbbbf375d9"
+    },
+    {
+      "path": "angle_control_20261211/tests/test_mock_driver.py",
+      "sha256": "f373e67c43146dc86105b436cb1a3654b164b9acc0d453b875d4bc8dee67ea9a"
+    },
+    {
+      "path": "angle_control_20261211/tests/test_model.py",
+      "sha256": "7c115d68c7fdfd4b1576061e14a747b128144cff574554260a5f99224d609db3"
+    },
+    {
+      "path": "angle_control_20261211/tests/test_tcp_calibration.py",
+      "sha256": "168ad3bd60a9be1e246e4685965b81c5095dba68bb79566842e8bfb90375ab24"
+    },
+    {
+      "path": "angle_control_20261211/tests/test_tcp_calibration_gui.py",
+      "sha256": "7ba9cd2309bf92ec39662b8f2b9e451ab0092eab632246eb5970c4efac799870"
+    },
+    {
+      "path": "angle_control_20261211/tests/test_timed_tool_trajectory.py",
+      "sha256": "3d89aa6a5da2a505f9008ea23f4bc8101253d7a7d7fea212c1e59594691b9686"
+    },
+    {
+      "path": "angle_control_20261211/tests/test_tool_cli.py",
+      "sha256": "78dcace4aca1cbd441c97f1e6b54a48517d9c1ab77b4b3089645bbc4282cd14c"
+    },
+    {
+      "path": "angle_control_20261211/tests/test_tool_controller.py",
+      "sha256": "d7b269b70b8d28d85503f885efcdd0dcff4af74e24b56a7d998fd2fbedbe99a7"
+    },
+    {
+      "path": "angle_control_20261211/tests/test_tool_driver.py",
+      "sha256": "0a5cc00ef4755ffbafa32bc4ec5237dce79d78cbfe1f6686a2d1331ee7475164"
+    },
+    {
+      "path": "angle_control_20261211/tests/test_tool_frame.py",
+      "sha256": "619b6699e5cbef19fe1ab4fab1cbb6c36a1be98bbf3355d9a822c50350aaaf40"
+    },
+    {
+      "path": "angle_control_20261211/tests/test_tool_gui.py",
+      "sha256": "5428f2e6d565bc74f1572ebb6ed2994a0704f6a664e13b400eabf19a1c51c754"
+    },
+    {
+      "path": "angle_control_20261211/tests/test_tool_hardware_contract.py",
+      "sha256": "762ac1dd6700f5bbb3d228fed97268ae815e8e8a5b14945b5b077ab9727a5931"
+    },
+    {
+      "path": "angle_control_20261211/tests/test_tool_hold_pitch.py",
+      "sha256": "2e25203781b0b93f1a16290c78b341a24b1c2c50727e16100f5bda01c63aeaf7"
+    },
+    {
+      "path": "angle_control_20261211/tests/test_tool_mock.py",
+      "sha256": "0080e31866cd2d1c7b70014d1815d64aca5ef5e708087fee6d606e155f58d154"
+    },
+    {
+      "path": "tool_trajectory_20261212/baseline/dev11/include/board_compensation.hpp",
+      "sha256": "99b2ba0c66b9530b1641e10c700337d7c5daddeaa40fb80e6939525d053677ed"
+    },
+    {
+      "path": "tool_trajectory_20261212/baseline/dev11/include/board_compensation_table.hpp",
+      "sha256": "3c67579825f595c7d6565dc0e9c2ea3bcb45a53656bed1b3d03186c81ab42d08"
+    },
+    {
+      "path": "tool_trajectory_20261212/baseline/dev11/include/bus_protocol.hpp",
+      "sha256": "5c367cacab0ac436656489efc478451d79e6c243d5b63e9d690849ee333c3213"
+    },
+    {
+      "path": "tool_trajectory_20261212/baseline/dev11/include/controller.hpp",
+      "sha256": "c73447a97b58c528291aea17130a0d6e73b0a1f811b68e4a20606ef2e8c2a346"
+    },
+    {
+      "path": "tool_trajectory_20261212/baseline/dev11/include/home_compensation.hpp",
+      "sha256": "9140451248e6c575596e5fd45e77367ad12ec89a3545a80826fe357358c384d5"
+    },
+    {
+      "path": "tool_trajectory_20261212/baseline/dev11/include/home_compensation_table.hpp",
+      "sha256": "80befc16f08eecd6c048ce88485291dbfce6985dc3343fa99d2d631d46a60993"
+    },
+    {
+      "path": "tool_trajectory_20261212/baseline/dev11/include/nvs_guard.hpp",
+      "sha256": "8273c5cdc2f19f589ab10696de0a217f2853803f70d897d8d4626aee0443b884"
+    },
+    {
+      "path": "tool_trajectory_20261212/baseline/dev11/include/oled_version.hpp",
+      "sha256": "ae1f8a718ffd70d09c0c651dd535672267415809bd4b6adba1da6707d45b3b20"
+    },
+    {
+      "path": "tool_trajectory_20261212/baseline/dev11/include/power_witness.hpp",
+      "sha256": "f243839e7bf49f58b1dec48409c58f56cb40225a9b2987d99346469026bb0d9e"
+    },
+    {
+      "path": "tool_trajectory_20261212/baseline/dev11/include/protocol.hpp",
+      "sha256": "b2dcdabdf51af1634bfd2d572028e4a2a106f65af664bbb714d85f2a85d6ad94"
+    },
+    {
+      "path": "tool_trajectory_20261212/baseline/dev11/include/terminal_feedback.hpp",
+      "sha256": "9fee0168c5f06771549c1c77b09e0342c22c429a8034f5dc5c8164f5ca0e696e"
+    },
+    {
+      "path": "tool_trajectory_20261212/baseline/dev9/firmware/tests/home_compensation_unmatched_fixture.hpp",
+      "sha256": "7df51d4da4944ddc81c4b175311f8cac594b14e729b9232d24956c8e68f600c8"
+    },
+    {
+      "path": "tool_trajectory_20261212/baseline/dev9/tests/firmware_controller.cpp",
+      "sha256": "6c2ee86ddd79eab103b1e58b3e9d82d01b00e7fddd474d7b79c70466dae84bb8"
+    },
+    {
+      "path": "tool_trajectory_20261212/calibration/__init__.py",
+      "sha256": "fa4a6f6c727c295841758f03b29bef0f83060c93ca2d2102b7e81eb507df913c"
+    },
+    {
+      "path": "tool_trajectory_20261212/calibration/audit_evidence.py",
+      "sha256": "2c63343f7976df5b4f62c4216e05b765f73556d9d13ef5194e2514af933c3a67"
+    },
+    {
+      "path": "tool_trajectory_20261212/calibration/encoder_mapping.py",
+      "sha256": "d6997bee3668e173e78a1774cfe9729d865acc5d44992e2ef8d6e1d2bab4b86d"
+    },
+    {
+      "path": "tool_trajectory_20261212/calibration/test_encoder_mapping.py",
+      "sha256": "046de20a6991a09169a952780379a44201a761e4546effa0ffe0ae74969be5ee"
+    },
+    {
+      "path": "tool_trajectory_20261212/calibration/test_mapping_integration_review.py",
+      "sha256": "6f746c6a20957848675200c5149bce097b0629e04f6a650de29576f04f25232e"
+    },
+    {
+      "path": "tool_trajectory_20261212/client/arm_absolute_client/__init__.py",
+      "sha256": "4c5a5297c07de4e96727754fb16d824444952ab34de2a1b0998e72cf052ac220"
+    },
+    {
+      "path": "tool_trajectory_20261212/client/arm_absolute_client/protocol.py",
+      "sha256": "797c54555b5e1bff03ae92cefe087cfdc6a9b41c9e8d2de537b163ac851d705d"
+    },
+    {
+      "path": "tool_trajectory_20261212/client/arm_absolute_client/runner.py",
+      "sha256": "143b0b3e70c5a4f5643a51d194b957faae40a3ce0c7152e06f8e73489f0a475d"
+    },
+    {
+      "path": "tool_trajectory_20261212/client/arm_absolute_client/transport.py",
+      "sha256": "91153b29c0f07f86b0fc917d9247224ea1dab9491aa9e1d6ed704dcf59e6b11a"
+    },
+    {
+      "path": "tool_trajectory_20261212/client/control/__init__.py",
+      "sha256": "7f243f92d6f8deea220c047675b77b8877212cc6d49c413475e66bfbe68f1fd2"
+    },
+    {
+      "path": "tool_trajectory_20261212/client/control/manual.py",
+      "sha256": "82883ffad0ea8903fcea30fb78f0bd167af6f91e6cc2c31e64d06938316b6b1e"
+    },
+    {
+      "path": "tool_trajectory_20261212/client/control/service.py",
+      "sha256": "322f919e83d44dd8390be4be3b94bd21be3def2468d67d1874abc5a9375d4096"
+    },
+    {
+      "path": "tool_trajectory_20261212/client/control/trajectory.py",
+      "sha256": "3745d345711b652f64d04086937c81cdd277e27f5fae45639d4e51063bdf8d64"
+    },
+    {
+      "path": "tool_trajectory_20261212/client/feedback_control.py",
+      "sha256": "a847f2938da35997c5e59e461818825472ee6394f6f077879f095b0f8576e0e1"
+    },
+    {
+      "path": "tool_trajectory_20261212/client/tests/test_dev13_entrypoints.py",
+      "sha256": "1df00827e10249af5877debb85ba063507033cfde345f87ce29efcaf07b72357"
+    },
+    {
+      "path": "tool_trajectory_20261212/client/tests/test_feedback_client.py",
+      "sha256": "ec8827ffb5f487f5bafc04bcc873a9af2f25bed23b6d612e9e342477bec1f3ee"
+    },
+    {
+      "path": "tool_trajectory_20261212/client/tests/test_home_feedback.py",
+      "sha256": "141fc04ac3bba490dd46be2e05b908a8ebb9f3b359e323f632ad76f44d4386a9"
+    },
+    {
+      "path": "tool_trajectory_20261212/client/tests/test_native_roundtrip.py",
+      "sha256": "e30dfb1e63614a36a99618264b59adfaab85d4cc0e9bd52d84a47cc988ff42ae"
+    },
+    {
+      "path": "tool_trajectory_20261212/client/tests/test_output_reservation.py",
+      "sha256": "378d38d9bb76a2562d5c1867ece140ef3ea2e78747f3015c5bd7f61a0b90800d"
+    },
+    {
+      "path": "tool_trajectory_20261212/client/tests/test_trajectory_native.py",
+      "sha256": "4a2a2fdd428132aa9b0baf794ea45753344879cf2ecf25784ca2439b0d7f8863"
+    },
+    {
+      "path": "tool_trajectory_20261212/client/tests/test_trajectory_service.py",
+      "sha256": "a66282a5f96f7a0f74a1d8fcfe047551a2bc4e814f52567894ddbb77af4972d5"
+    },
+    {
+      "path": "tool_trajectory_20261212/desktop/__init__.py",
+      "sha256": "6b3385383bbc9d94fa1c91688de5866f0905bd23cbb53038a780b5b4a5bfef70"
+    },
+    {
+      "path": "tool_trajectory_20261212/desktop/protocol.py",
+      "sha256": "797c54555b5e1bff03ae92cefe087cfdc6a9b41c9e8d2de537b163ac851d705d"
+    },
+    {
+      "path": "tool_trajectory_20261212/desktop/transport.py",
+      "sha256": "91153b29c0f07f86b0fc917d9247224ea1dab9491aa9e1d6ed704dcf59e6b11a"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/export_candidate.py",
+      "sha256": "2e179709ad5a9f02d46da166c29104fde4a3ab50723fead38bac7d9c8bbe34cf"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/include/board_compensation.hpp",
+      "sha256": "99b2ba0c66b9530b1641e10c700337d7c5daddeaa40fb80e6939525d053677ed"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/include/board_compensation_table.hpp",
+      "sha256": "3c67579825f595c7d6565dc0e9c2ea3bcb45a53656bed1b3d03186c81ab42d08"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/include/bus_protocol.hpp",
+      "sha256": "5c367cacab0ac436656489efc478451d79e6c243d5b63e9d690849ee333c3213"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/include/controller.hpp",
+      "sha256": "172365a81f52e47bfaad0d7b51ddaca2ac0fb766186622dace4810bc97495771"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/include/home_feedback.hpp",
+      "sha256": "2639527433ed033e2935bd342ee1e84c228b330e42849bfcd8c06514465ce308"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/include/home_policy_identity.hpp",
+      "sha256": "ddeb8376a2407f31a0aa2c6a8d5ddfd003230c4dc6a045f705b677fd814aa0e4"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/include/normal_hold_dispatch.hpp",
+      "sha256": "0f5a1e53169f0a3f6f551a39677f94b227a3020db4a49d8760965790fcfb0faf"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/include/nvs_guard.hpp",
+      "sha256": "8273c5cdc2f19f589ab10696de0a217f2853803f70d897d8d4626aee0443b884"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/include/oled_version.hpp",
+      "sha256": "ae1f8a718ffd70d09c0c651dd535672267415809bd4b6adba1da6707d45b3b20"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/include/power_witness.hpp",
+      "sha256": "f243839e7bf49f58b1dec48409c58f56cb40225a9b2987d99346469026bb0d9e"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/include/protocol.hpp",
+      "sha256": "fbf80ae88debe1caab4046ad810edffbb908bc2032754564d1d56b9de47aca78"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/include/terminal_feedback.hpp",
+      "sha256": "9fee0168c5f06771549c1c77b09e0342c22c429a8034f5dc5c8164f5ca0e696e"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/include/timed_trajectory.hpp",
+      "sha256": "bdca27d11c6c9c3ff0b6645bf396e9c9d180df25ac8093b44fbf805d5f8dfb80"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/native/protocol_cli.cpp",
+      "sha256": "38c8cc7391ae55a8404d9ad7f95c64b3c0c5788fb8664ba9474844dcbe6ebfb8"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/platformio.ini",
+      "sha256": "2227e048bb16fe20844a837d31a71a1269e4f77fb7017fee674a8a82fd436044"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/preserve_nvs.py",
+      "sha256": "aa1f9bed36029b98359da645c18b53a44fd56c346a9ffa2b89961f43fe72fcfd"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/src/main.cpp",
+      "sha256": "d1967a8bd641f049b7ea8cc4c54b7cda5ce2df117d6d394f7195af02d1f8bd54"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/tests/report_home_model.cpp",
+      "sha256": "bd8eb487be65c52b207fbadba028db4a1cdb59e2ea5a1bef7dff8bc630e72f45"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/tests/report_home_model.py",
+      "sha256": "f2164930a9a9f1ed7a72ee2a73a88387d80e0b47ed6269faa811535afd7f3a60"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/tests/run_terminal_tests.py",
+      "sha256": "822b840c30488c011e82d250c0b3c5514288f4591a107c678f413d32d5fc8d35"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/tests/run_trajectory_tests.py",
+      "sha256": "e850b4a6a246304a67a30d15d850babee12f19b4344096b9b75410e7f67acec6"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/tests/test_dev13_legacy_controller.cpp",
+      "sha256": "70feb8a2acd51945f354037232c42dc52d13eaebe8b90898abaabb1078ce3a23"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/tests/test_dev13_migration.cpp",
+      "sha256": "b6bacb4ddacc462d5795216998d4ec2cf3c10b9b001ff812a1703c51e32a433d"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/tests/test_dev13_migration.py",
+      "sha256": "01a550855e2d3ad24f0204544c2f546eddd65ce92304154b6dd976ffa2922aff"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/tests/test_home_feedback.cpp",
+      "sha256": "29b89b7eb91ac392e090c471cc7426f739028899b801e9e8dfc6b021ab8b49b3"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/tests/test_home_feedback_fixture.hpp",
+      "sha256": "a70b5ad87481faf5785bfbd359e62ee7c335d1345982fe18c0cb1e933b11edb8"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/tests/test_home_feedback_native.py",
+      "sha256": "1a61a0eb6ccd74d93764591249286521a57ceec10109584289d175526db466ea"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/tests/test_legacy_fault_status.cpp",
+      "sha256": "ad8e710561ef2ebd7e7158bd643f3215ad9b1fe0fb05df65061e4a50f2efaabb"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/tests/test_legacy_fault_status.py",
+      "sha256": "277c433de6c4326a712b976660216c5c794e51a21ddd87600a7a7a5b8de58ebe"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/tests/test_normal_hold_dispatch.cpp",
+      "sha256": "26d3c64b88696c51133d0024b705221a031586671269752467fd2a0173aeeda6"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/tests/test_normal_hold_dispatch.py",
+      "sha256": "4eddaba35bd412c80d8046be45d0bd4c50c9a61a3830e4cdad3e5c1445877b32"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/tests/test_precision_protocol.py",
+      "sha256": "a0031ec2b3ccda1577aad5f0c3174cdb204fde35b7fdce7527ea04c343232d84"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/tests/test_stop_precision.cpp",
+      "sha256": "2fa42e29bae7a658d58f7ec94345c600809819545677965d0d319f49234c348d"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/tests/test_terminal_feedback.cpp",
+      "sha256": "90684e281f7770b94c49f8ab681cd24b7f799c8afc32997cdeddae774dea4463"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/tests/test_terminal_protocol.py",
+      "sha256": "37389d56d3cd4f8ec4d8b4fb0dfdd12ef1e3d0d8d878719a019d8b3481ccdac5"
+    },
+    {
+      "path": "tool_trajectory_20261212/firmware/tests/test_timed_trajectory.cpp",
+      "sha256": "9b1a1923e3f72d072386a5c85ef4b10493ab0e7113beeb5bfb08de706d19e095"
+    },
+    {
+      "path": "tool_trajectory_20261212/review_tests/run_review.py",
+      "sha256": "a56b15d27b4039fae94d78b970dd2dd01e39373aa4af3e4f3241966893ee21fe"
+    },
+    {
+      "path": "tool_trajectory_20261212/review_tests/test_review_controller.cpp",
+      "sha256": "0d568629b2de039cc9852b964c3bc53a261fccfef33b6db433cee3f2b3de6478"
+    },
+    {
+      "path": "tool_trajectory_20261212/review_tests/test_review_transport.py",
+      "sha256": "2acdf1bd49d8023666b057083df468debcdb0f45325d539eded8d255ad2d3a7e"
+    },
+    {
+      "path": "tool_trajectory_20261212/start-tool-control.ps1",
+      "sha256": "384ba4a3960b3470199fc249c5fae12f94c74f683d00404d81795837740b2dc1"
+    },
+    {
+      "path": "tool_trajectory_20261212/tools/configure_tool_runtime.py",
+      "sha256": "cd2755280da84fd730e855794fb4ed57396d7369f8b5a31beda5f933e0bfdce4"
+    },
+    {
+      "path": "tool_trajectory_20261212/tools/freeze_trajectory.py",
+      "sha256": "9e0da2c7f7628a409c19d8e27ac064b98c8e57d883c86b3b10a94d711af9ee52"
+    },
+    {
+      "path": "tool_trajectory_20261212/tools/rebuild_upgrade_adapter.py",
+      "sha256": "b2102f8924ab35f790b7706e2ca057a0903522c2722166194666b5b6459102df"
+    },
+    {
+      "path": "tool_trajectory_20261212/tools/run_field_segment.py",
+      "sha256": "68521ef2998594422f93a8a4d759326ff44f5c93fbdbb77641c3174d92959ed4"
+    },
+    {
+      "path": "tool_trajectory_20261212/tools/test_field_segment.py",
+      "sha256": "0b48d3e713e02951d45f58a4c6a374e64d5984ecb4678b766c0112af14c01f3c"
+    },
+    {
+      "path": "tool_trajectory_20261212/tools/validate_app_native.py",
+      "sha256": "0174acd2c70fe3788424534e7abeb77579cd48ed2e61a1ea86ffcebf2e0a638e"
+    }
+  ]
+}

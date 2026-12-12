@@ -1,0 +1,182 @@
+{
+  "project": "RoArm timed tool trajectory",
+  "version": "2.0.0-rc.9-dev.14",
+  "protocol": "arm-rebuild/1",
+  "built_application_offset": "0x10000",
+  "home_sha256": "636754105121faf1c892be1582907b2a5916fdef77d53ed8b554bb1dbf5cbb5b",
+  "oled": {
+    "version_source": "arm::VERSION",
+    "physical_display_verified": false
+  },
+  "capabilities": [
+    "timed_trajectory_v1"
+  ],
+  "offline_built": true,
+  "board_flashed": false,
+  "real_motion_accepted": false,
+  "startup_home_feedback_enabled": true,
+  "legacy_home_execution_removed": true,
+  "legacy_home_static_table_enabled": false,
+  "files": [
+    {
+      "name": "firmware.bin",
+      "bytes": 379328,
+      "sha256": "87e4ad22ab540a40b1c1867263ca6ba2681e126ce4c54b8fbea99c49e7b7d467"
+    },
+    {
+      "name": "partitions.bin",
+      "bytes": 3072,
+      "sha256": "148b959cbff1c38aa8e1d5c0ba9d612c54997b945e56a63f41223eef650653a1"
+    }
+  ],
+  "sources": [
+    {
+      "path": "firmware/include/board_compensation.hpp",
+      "sha256": "99b2ba0c66b9530b1641e10c700337d7c5daddeaa40fb80e6939525d053677ed"
+    },
+    {
+      "path": "firmware/include/board_compensation_table.hpp",
+      "sha256": "3c67579825f595c7d6565dc0e9c2ea3bcb45a53656bed1b3d03186c81ab42d08"
+    },
+    {
+      "path": "firmware/include/bus_protocol.hpp",
+      "sha256": "5c367cacab0ac436656489efc478451d79e6c243d5b63e9d690849ee333c3213"
+    },
+    {
+      "path": "firmware/include/controller.hpp",
+      "sha256": "172365a81f52e47bfaad0d7b51ddaca2ac0fb766186622dace4810bc97495771"
+    },
+    {
+      "path": "firmware/include/home_feedback.hpp",
+      "sha256": "2639527433ed033e2935bd342ee1e84c228b330e42849bfcd8c06514465ce308"
+    },
+    {
+      "path": "firmware/include/home_policy_identity.hpp",
+      "sha256": "ddeb8376a2407f31a0aa2c6a8d5ddfd003230c4dc6a045f705b677fd814aa0e4"
+    },
+    {
+      "path": "firmware/include/normal_hold_dispatch.hpp",
+      "sha256": "0f5a1e53169f0a3f6f551a39677f94b227a3020db4a49d8760965790fcfb0faf"
+    },
+    {
+      "path": "firmware/include/nvs_guard.hpp",
+      "sha256": "8273c5cdc2f19f589ab10696de0a217f2853803f70d897d8d4626aee0443b884"
+    },
+    {
+      "path": "firmware/include/oled_version.hpp",
+      "sha256": "ae1f8a718ffd70d09c0c651dd535672267415809bd4b6adba1da6707d45b3b20"
+    },
+    {
+      "path": "firmware/include/power_witness.hpp",
+      "sha256": "f243839e7bf49f58b1dec48409c58f56cb40225a9b2987d99346469026bb0d9e"
+    },
+    {
+      "path": "firmware/include/protocol.hpp",
+      "sha256": "fbf80ae88debe1caab4046ad810edffbb908bc2032754564d1d56b9de47aca78"
+    },
+    {
+      "path": "firmware/include/terminal_feedback.hpp",
+      "sha256": "9fee0168c5f06771549c1c77b09e0342c22c429a8034f5dc5c8164f5ca0e696e"
+    },
+    {
+      "path": "firmware/include/timed_trajectory.hpp",
+      "sha256": "bdca27d11c6c9c3ff0b6645bf396e9c9d180df25ac8093b44fbf805d5f8dfb80"
+    },
+    {
+      "path": "firmware/native/protocol_cli.cpp",
+      "sha256": "38c8cc7391ae55a8404d9ad7f95c64b3c0c5788fb8664ba9474844dcbe6ebfb8"
+    },
+    {
+      "path": "firmware/platformio.ini",
+      "sha256": "2227e048bb16fe20844a837d31a71a1269e4f77fb7017fee674a8a82fd436044"
+    },
+    {
+      "path": "firmware/preserve_nvs.py",
+      "sha256": "aa1f9bed36029b98359da645c18b53a44fd56c346a9ffa2b89961f43fe72fcfd"
+    },
+    {
+      "path": "firmware/src/main.cpp",
+      "sha256": "d1967a8bd641f049b7ea8cc4c54b7cda5ce2df117d6d394f7195af02d1f8bd54"
+    },
+    {
+      "path": "firmware/tests/report_home_model.cpp",
+      "sha256": "bd8eb487be65c52b207fbadba028db4a1cdb59e2ea5a1bef7dff8bc630e72f45"
+    },
+    {
+      "path": "firmware/tests/report_home_model.py",
+      "sha256": "f2164930a9a9f1ed7a72ee2a73a88387d80e0b47ed6269faa811535afd7f3a60"
+    },
+    {
+      "path": "firmware/tests/run_terminal_tests.py",
+      "sha256": "822b840c30488c011e82d250c0b3c5514288f4591a107c678f413d32d5fc8d35"
+    },
+    {
+      "path": "firmware/tests/run_trajectory_tests.py",
+      "sha256": "e850b4a6a246304a67a30d15d850babee12f19b4344096b9b75410e7f67acec6"
+    },
+    {
+      "path": "firmware/tests/test_dev13_legacy_controller.cpp",
+      "sha256": "70feb8a2acd51945f354037232c42dc52d13eaebe8b90898abaabb1078ce3a23"
+    },
+    {
+      "path": "firmware/tests/test_dev13_migration.cpp",
+      "sha256": "b6bacb4ddacc462d5795216998d4ec2cf3c10b9b001ff812a1703c51e32a433d"
+    },
+    {
+      "path": "firmware/tests/test_dev13_migration.py",
+      "sha256": "01a550855e2d3ad24f0204544c2f546eddd65ce92304154b6dd976ffa2922aff"
+    },
+    {
+      "path": "firmware/tests/test_home_feedback.cpp",
+      "sha256": "29b89b7eb91ac392e090c471cc7426f739028899b801e9e8dfc6b021ab8b49b3"
+    },
+    {
+      "path": "firmware/tests/test_home_feedback_fixture.hpp",
+      "sha256": "a70b5ad87481faf5785bfbd359e62ee7c335d1345982fe18c0cb1e933b11edb8"
+    },
+    {
+      "path": "firmware/tests/test_home_feedback_native.py",
+      "sha256": "1a61a0eb6ccd74d93764591249286521a57ceec10109584289d175526db466ea"
+    },
+    {
+      "path": "firmware/tests/test_legacy_fault_status.cpp",
+      "sha256": "ad8e710561ef2ebd7e7158bd643f3215ad9b1fe0fb05df65061e4a50f2efaabb"
+    },
+    {
+      "path": "firmware/tests/test_legacy_fault_status.py",
+      "sha256": "277c433de6c4326a712b976660216c5c794e51a21ddd87600a7a7a5b8de58ebe"
+    },
+    {
+      "path": "firmware/tests/test_normal_hold_dispatch.cpp",
+      "sha256": "26d3c64b88696c51133d0024b705221a031586671269752467fd2a0173aeeda6"
+    },
+    {
+      "path": "firmware/tests/test_normal_hold_dispatch.py",
+      "sha256": "4eddaba35bd412c80d8046be45d0bd4c50c9a61a3830e4cdad3e5c1445877b32"
+    },
+    {
+      "path": "firmware/tests/test_precision_protocol.py",
+      "sha256": "a0031ec2b3ccda1577aad5f0c3174cdb204fde35b7fdce7527ea04c343232d84"
+    },
+    {
+      "path": "firmware/tests/test_stop_precision.cpp",
+      "sha256": "2fa42e29bae7a658d58f7ec94345c600809819545677965d0d319f49234c348d"
+    },
+    {
+      "path": "firmware/tests/test_terminal_feedback.cpp",
+      "sha256": "90684e281f7770b94c49f8ab681cd24b7f799c8afc32997cdeddae774dea4463"
+    },
+    {
+      "path": "firmware/tests/test_terminal_protocol.py",
+      "sha256": "37389d56d3cd4f8ec4d8b4fb0dfdd12ef1e3d0d8d878719a019d8b3481ccdac5"
+    },
+    {
+      "path": "firmware/tests/test_timed_trajectory.cpp",
+      "sha256": "9b1a1923e3f72d072386a5c85ef4b10493ab0e7113beeb5bfb08de706d19e095"
+    },
+    {
+      "path": "tools/freeze_trajectory.py",
+      "sha256": "9e0da2c7f7628a409c19d8e27ac064b98c8e57d883c86b3b10a94d711af9ee52"
+    }
+  ]
+}

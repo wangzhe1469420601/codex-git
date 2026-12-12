@@ -1,0 +1,11 @@
+# dev13：删除旧HOME执行路径并修复恢复回执一致性
+
+范围：只修改本候选firmware（含tests）。冻结dev12、client/desktop/tools/reports不变；不连接设备、刷写或提交Git。保存HOME六值、时间与HOME_HASH不变。
+
+接口变化：删除Controller::home，旧协议home返回unknown_operation；Controller构造不再接受startup旧/新算法选择开关，默认startup始终调用startHomeFeedback。显式home_feedback调用同一个私有入口，空爪自由闭合许可默认false。旧静态HOME规则不再有实际选择调用；只读表身份若仍用于协议历史字段，不等于规则可执行。
+
+先红：新增实际Controller+Protocol用例，证明旧home还能执行、默认startup仍是旧策略、recover在旧保持位置轻漂移后positions/residual不一致。随后改代码跑绿；恢复ACK须直接满足原Python校验，不放宽未验证证据。
+
+停止证据修复：任意positions、goal/reference_goal更新均同步residual；observeForStop准备新停止事件时不能继承旧verified/stable_frames/verified_at，不能执行运动监测或trim。接管已补偿保持时，drive与原任务参考继续分开。
+
+验证：原新HOME与停止测试适配统一策略；旧home执行断言改成拒绝断言；旧startup开关夹具只在新候选内更新，外部/冻结baseline不改。验证startup一次性、原六值、初写无静态HOME偏置、无旧入口、停止优先、不可变故障、恢复整包Python解码。运行候选内受影响native/protocol套件，并交具体计数与红绿日志。构建/发布/实机由主方另行处理。

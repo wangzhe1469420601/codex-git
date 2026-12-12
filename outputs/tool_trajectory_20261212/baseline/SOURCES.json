@@ -1,0 +1,57 @@
+{
+  "purpose": "Unchanged offline failure reproduction and legacy regression only",
+  "sources": [
+    {
+      "path": "baseline/dev11/include/board_compensation.hpp",
+      "sha256": "a07f1c16fd6ffe0889f8f4fdfd2d63454f71ac7138c23d16d62d61189017c1db"
+    },
+    {
+      "path": "baseline/dev11/include/board_compensation_table.hpp",
+      "sha256": "b805da193bc09b2a83952f0434f87d98fbdef3490a30fb9da3987fd60d3700d0"
+    },
+    {
+      "path": "baseline/dev11/include/bus_protocol.hpp",
+      "sha256": "e6baafbce6f70e99ebc367bdba8dfcabd41b9f0e6e5ccb089d63ac66eef78cf9"
+    },
+    {
+      "path": "baseline/dev11/include/controller.hpp",
+      "sha256": "b8e12b0288c75f9e84d89f8c7066c899687c09b4aaa5813087f257fea972038d"
+    },
+    {
+      "path": "baseline/dev11/include/home_compensation.hpp",
+      "sha256": "d937b86dd67bbf2dfa57209eee1ff6279507f85ec5f7ba1208754e5d185b2300"
+    },
+    {
+      "path": "baseline/dev11/include/home_compensation_table.hpp",
+      "sha256": "21b90c0381910bfa76d74d005441f45b3efc0a6c60acea9deaaf780800dd2b7d"
+    },
+    {
+      "path": "baseline/dev11/include/nvs_guard.hpp",
+      "sha256": "8273c5cdc2f19f589ab10696de0a217f2853803f70d897d8d4626aee0443b884"
+    },
+    {
+      "path": "baseline/dev11/include/oled_version.hpp",
+      "sha256": "ae1f8a718ffd70d09c0c651dd535672267415809bd4b6adba1da6707d45b3b20"
+    },
+    {
+      "path": "baseline/dev11/include/power_witness.hpp",
+      "sha256": "f243839e7bf49f58b1dec48409c58f56cb40225a9b2987d99346469026bb0d9e"
+    },
+    {
+      "path": "baseline/dev11/include/protocol.hpp",
+      "sha256": "3da53229234b0135dd55665e93974b58ad1a043ca15b57303b637c16f9e712c8"
+    },
+    {
+      "path": "baseline/dev11/include/terminal_feedback.hpp",
+      "sha256": "9fee0168c5f06771549c1c77b09e0342c22c429a8034f5dc5c8164f5ca0e696e"
+    },
+    {
+      "path": "baseline/dev9/firmware/tests/home_compensation_unmatched_fixture.hpp",
+      "sha256": "c83d541b7b1d31e641319f8417297b70d84ccf3ec03fb67a443cbddca5ac6fe3"
+    },
+    {
+      "path": "baseline/dev9/tests/firmware_controller.cpp",
+      "sha256": "6c2ee86ddd79eab103b1e58b3e9d82d01b00e7fddd474d7b79c70466dae84bb8"
+    }
+  ]
+}

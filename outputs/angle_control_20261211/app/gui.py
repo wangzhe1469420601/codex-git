@@ -209,7 +209,8 @@ class AngleWindow:
                 or self.controller.stop_pending or self.controller.closing or self.tool_held is not None):
             raise RuntimeError('当前状态不允许工具运动；请先连接并等待停止完成。')
         if axis!='T':
-            if self.controller.mode!='mock':raise RuntimeError('encoder_mapping_unverified：CAD几何已确定，实机映射和同步轨迹待验收。')
+            if self.controller.mode=='hardware' and not self.controller.config.get('encoder_mapping'):
+                raise RuntimeError('encoder_mapping_unverified：需要实际测量的四轴映射记录。')
             info=self.controller.tool_info()
             if not info['enabled']:raise RuntimeError(str(info['reason']))
 
@@ -391,13 +392,15 @@ class AngleWindow:
             valid='实时反馈' if state.get('connected') and state.get('feedback_valid') else '最后反馈 / 无效'
             self.state_text.set(f"{valid}    {'运动中' if moving else '已静止'}    "+
                 ('扭矩开启' if all(state.get('torques',[])) else '扭矩未全开')+
-                f"    {'Mock插值，非实机动力学' if self.controller.mode=='mock' else '真实dev9'}")
+                f"    {'Mock插值，非实机动力学' if self.controller.mode=='mock' else self.controller.config['identity']['firmware']}")
         phase=self.controller.phase;ready=phase=='ready' and failure is None and not self.controller.stop_pending
         info=self.controller.tool_info()
         self.tool_calibration_summary.set(info.get('calibration_summary',
             '运动模型：CAD名义几何，编码器映射仅用于仿真；实机XYZ不可用。'))
         reason=str(info['reason']) if not info['enabled'] else '可用'
-        if self.controller.mode=='hardware':reason='encoder_mapping_unverified：实机映射/同步轨迹待验收，XYZ禁用'
+        mapping_available = self.controller.mode=='mock' or bool(self.controller.config.get('encoder_mapping'))
+        if not mapping_available:
+            reason='encoder_mapping_unverified：需要实际测量的四轴映射记录。'
         self.tool_description.set(TOOL_DESCRIPTION)
         position=info.get('position_mm')
         position_text=', '.join(f'{v:.2f}' for v in position) if position is not None else '无有效反馈'
@@ -407,14 +410,14 @@ class AngleWindow:
         t_text=f'{t_angle:.2f}' if t_angle is not None else '—'
         self.tool_status.set(f"{'CAD仿真' if self.controller.mode=='mock' else '实机'} · XYZ：{reason}；基座系位置 mm：{position_text}；俯仰 °：{pitch_text}；夹爪角 °：{t_text}")
         tool_ready=ready and self.controller.driver is not None and not self.controller.closing and self.tool_held is None
-        xyz_ready=tool_ready and self.controller.mode=='mock' and info['enabled']
+        xyz_ready=tool_ready and mapping_available and info['enabled']
         for button in (self.tool_preview_button,self.tool_move_button):button.configure(state='normal' if xyz_ready else 'disabled')
         self.tool_gripper_button.configure(state='normal' if tool_ready else 'disabled')
         for (axis,direction),button in self.tool_hold_buttons.items():
             button.configure(state='normal' if (tool_ready if axis=='T' else xyz_ready) else 'disabled')
         if self.tool_held is not None and (failure is not None or self.controller.stop_pending or self.controller.closing
                 or self.controller.driver is None or phase in ('idle','fault','disconnecting')
-                or (self.tool_held[0]!='T' and (self.controller.mode!='mock' or not info['enabled']))):
+                or (self.tool_held[0]!='T' and (not mapping_available or not info['enabled']))):
             self.cancel_tool()
         for button in self.axis_buttons+[self.pose_button,self.reset_button,self.fill_button]:button.configure(state='normal' if ready else 'disabled')
         self.connect_button.configure(state='normal' if phase in ('idle','fault') and self.controller.driver is None else 'disabled')

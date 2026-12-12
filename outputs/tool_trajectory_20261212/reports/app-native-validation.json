@@ -1,0 +1,196 @@
+{
+  "passed": true,
+  "cases": [
+    {
+      "delta_mm": [
+        2,
+        0,
+        0
+      ],
+      "cancel": false,
+      "status": "completed",
+      "commanded_endpoint": [
+        2048,
+        2054,
+        2042,
+        2042,
+        2049,
+        2514
+      ],
+      "observed_endpoint": [
+        2048,
+        2054,
+        2042,
+        2042,
+        2049,
+        2514
+      ],
+      "board": "2.0.0-rc.9-dev.14",
+      "torque_on": true,
+      "command_operations": [
+        "hello",
+        "status",
+        "status",
+        "begin",
+        "heartbeat",
+        "heartbeat",
+        "trajectory_begin",
+        "heartbeat",
+        "trajectory_append",
+        "heartbeat",
+        "heartbeat",
+        "heartbeat",
+        "heartbeat",
+        "heartbeat",
+        "heartbeat",
+        "heartbeat",
+        "heartbeat",
+        "heartbeat"
+      ],
+      "max_command_bytes": 281
+    },
+    {
+      "delta_mm": [
+        0,
+        2,
+        0
+      ],
+      "cancel": false,
+      "status": "completed",
+      "commanded_endpoint": [
+        2044,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "observed_endpoint": [
+        2044,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "board": "2.0.0-rc.9-dev.14",
+      "torque_on": true,
+      "command_operations": [
+        "hello",
+        "status",
+        "status",
+        "begin",
+        "heartbeat",
+        "heartbeat",
+        "trajectory_begin",
+        "heartbeat",
+        "trajectory_append",
+        "heartbeat",
+        "heartbeat",
+        "heartbeat",
+        "heartbeat",
+        "heartbeat",
+        "heartbeat",
+        "heartbeat",
+        "heartbeat",
+        "heartbeat"
+      ],
+      "max_command_bytes": 281
+    },
+    {
+      "delta_mm": [
+        0,
+        0,
+        2
+      ],
+      "cancel": false,
+      "status": "completed",
+      "commanded_endpoint": [
+        2048,
+        2048,
+        2048,
+        2042,
+        2054,
+        2514
+      ],
+      "observed_endpoint": [
+        2048,
+        2048,
+        2048,
+        2042,
+        2054,
+        2514
+      ],
+      "board": "2.0.0-rc.9-dev.14",
+      "torque_on": true,
+      "command_operations": [
+        "hello",
+        "status",
+        "status",
+        "begin",
+        "heartbeat",
+        "heartbeat",
+        "trajectory_begin",
+        "heartbeat",
+        "trajectory_append",
+        "heartbeat",
+        "heartbeat",
+        "heartbeat",
+        "heartbeat",
+        "heartbeat",
+        "heartbeat",
+        "heartbeat",
+        "heartbeat",
+        "heartbeat"
+      ],
+      "max_command_bytes": 281
+    },
+    {
+      "delta_mm": [
+        2,
+        0,
+        0
+      ],
+      "cancel": true,
+      "status": "interrupted",
+      "commanded_endpoint": [
+        2048,
+        2054,
+        2042,
+        2042,
+        2049,
+        2514
+      ],
+      "observed_endpoint": [
+        2048,
+        2048,
+        2048,
+        2048,
+        2048,
+        2514
+      ],
+      "board": "2.0.0-rc.9-dev.14",
+      "torque_on": true,
+      "command_operations": [
+        "hello",
+        "status",
+        "status",
+        "begin",
+        "heartbeat",
+        "heartbeat",
+        "trajectory_begin",
+        "heartbeat",
+        "trajectory_append",
+        "release",
+        "heartbeat",
+        "heartbeat",
+        "heartbeat"
+      ],
+      "max_command_bytes": 281
+    }
+  ],
+  "device_access": false,
+  "synthetic_metrology": true,
+  "ideal_servo_plant": true,
+  "physical_acceptance": false
+}

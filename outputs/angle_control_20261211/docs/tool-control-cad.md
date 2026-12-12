@@ -63,10 +63,14 @@ wrist_deg    = wrist_tick * 360/4096 - 180
 
 GUI 的 X/Y/Z/T 按钮保持“按住持续运动，松开停止”。Mock在一次活动操作中连续插值，下一规划窗口从当前模拟关节位置计算新的工具轴，但俯仰参考始终固定为本次按压开始的值，避免量化误差累积；不以反复点击或停稳重启模拟持续运动。释放、移出、失焦、隐藏、切页、Esc/空格及故障沿用现有取消代次和停止逻辑。既有扭矩保持逻辑未改，禁止自动HOME、跳支或失败重试。
 
-## 实机执行的具体缺口
+## 实机执行与新增连续轨迹候选（2026-12-12）
 
 已检查的当前服务 `move_pose` 等待静止到位，固件运动中拒绝另一个 pose；`move_sequence` 只是顺序等待。总线同步写不提供按时间协调的关节插补，因此不能确保规划中的TCP连续路径。受限视觉更新协议也不能通过伪造观测替代普通工具运动。
 
-因此驱动现在准确报告 `tool_trajectory_unsupported`，控制入口报告 `encoder_mapping_unverified`；取消中的请求按既有机制返回 `cancelled_before_dispatch`。没有新增只在Fake中存在的流式生产接口，也没有借修改版本或verified标记解除硬件限制。详见 `outputs/tcp_calibration_20261211/tool_control/driver-capabilities.md`。这一部分尚未实现为可驱动实机的连续XYZ服务，不能称为实机控制完成。
+以上是原dev9运行时及此前dev12普通运动接口的行为。现已在相邻 `outputs/tool_trajectory_20261212` 中从dev13建立独立dev14候选，实现真正的 `trajectory_begin/trajectory_append` 板端定时缓冲、插补、续接、反馈校验和停止。对应服务使用生产串口编解码并与C++协议程序完成离线联调。板端20ms为名义更新周期，200ms调度超时会停止；轨迹目标更新不等于实测舵机同步精度。
 
-后续需要：建立关节实际零位/正方向映射；在固件与服务中实现通用、带时间约束的多轴轨迹及优先停止；完成授权的现场验证。当前代码、数值和Mock测试均可先独立使用，本轮未访问设备。
+默认 `config/arm.json` 仍绑定dev9；它不会因候选存在而绕过固件身份检查。新配置 `config/tool-trajectory.json` 显式选择 `tool-trajectory-dev14`，绑定dev14固件、原保存HOME及dev13静态HOME禁用身份。它的 `encoder_mapping` 仍为null，因此当前仍拒绝真实XYZ。两种运行时在一个进程内不得混装，切换后重启程序。
+
+实测映射由 `calibration/encoder_mapping.py` 从机械基准、同窗口编码器/角度测量和独立留出求得。`tools/configure_tool_runtime.py --mapping <mapping.json>` 会重新验证嵌入证据、CAD哈希和拟合结果，再写入新的工具配置。规划与每个续接段绑定同一映射摘要，实际反馈和目标均不得超出实测区间。夹爪角度和T方向仍沿用原定义。
+
+启动新候选界面：`python main.py --config config/tool-trajectory.json gui`，默认Mock且不自动连接。完整固件、服务、离线证据、升级计划和现场操作单见 `../tool_trajectory_20261212/README.md`（相对outputs目录）。当前未刷写；一次只读查询确认实机为dev12、stalled事件2、静止且无租约。后续缺口为现场准备、固件升级、真实机械角测量及实机验收，不能将候选构建或合成数据联调称为实机完成。

@@ -164,9 +164,15 @@ def main(argv=None):
         return 0
     if args.command in ('tool-calibration','tcp-calibration'):return offline_tool_calibration(args.record)
     if args.command=='tool-move' and args.driver=='hardware':
-        print(json.dumps({'ok':False,'error':'encoder_mapping_unverified: CAD几何已确定；实机映射和连续同步轨迹待验收。',
-                          'device_access':False},ensure_ascii=False))
-        return 1
+        from .measured_tool import load_measured_tool_model
+        try:
+            config = load_config(args.config)
+            if config.get('encoder_mapping') is None:
+                raise ValueError('encoder_mapping_unverified: 需要实际测量的四轴映射记录。')
+            load_measured_tool_model(config)
+        except ValueError as exc:
+            print(json.dumps({'ok':False,'error':str(exc),'device_access':False},ensure_ascii=False))
+            return 1
     controller=AngleController(args.config)
     def angle(axis,value):
         if args.unit=='deg':return value

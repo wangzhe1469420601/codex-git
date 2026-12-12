@@ -1,0 +1,461 @@
+{
+  "schema": "arm-home-compensation/1",
+  "table_id": "home-self-weight-20261210-v2",
+  "home": [
+    2040,
+    2040,
+    2049,
+    2140,
+    2567,
+    2514
+  ],
+  "home_hash": "636754105121faf1c892be1582907b2a5916fdef77d53ed8b554bb1dbf5cbb5b",
+  "speed": 40,
+  "acceleration": 2,
+  "load": "arm_and_gripper_self_weight_no_added_payload",
+  "rules": [
+    {
+      "id": "home-near-measured-v1",
+      "start_bounds": [
+        [
+          2032,
+          2039
+        ],
+        [
+          2038,
+          2047
+        ],
+        [
+          2047,
+          2056
+        ],
+        [
+          2176,
+          2184
+        ],
+        [
+          2569,
+          2575
+        ],
+        [
+          2506,
+          2511
+        ]
+      ],
+      "directions": [
+        0,
+        0,
+        0,
+        -1,
+        0,
+        0
+      ],
+      "offsets": [
+        0,
+        0,
+        0,
+        -24,
+        0,
+        0
+      ],
+      "derivation": "negative_median_pre_fault_platform_residual_only_axes_exceeding_original_tolerance",
+      "predeployment_measured_samples": 3,
+      "sources": [
+        "raw-home-near-03",
+        "raw-home-near-04",
+        "raw-home-near-05"
+      ],
+      "source_id": "31a4405e2d8a7730a94ff5b621e5edcba9e08dc3c5ef5b81ededb340b75d5a7a"
+    },
+    {
+      "id": "home-high-measured-v1",
+      "start_bounds": [
+        [
+          2032,
+          2039
+        ],
+        [
+          2294,
+          2302
+        ],
+        [
+          1790,
+          1798
+        ],
+        [
+          2174,
+          2183
+        ],
+        [
+          2569,
+          2575
+        ],
+        [
+          2506,
+          2511
+        ]
+      ],
+      "directions": [
+        0,
+        -1,
+        1,
+        -1,
+        0,
+        0
+      ],
+      "offsets": [
+        0,
+        -14,
+        14,
+        -20,
+        0,
+        0
+      ],
+      "derivation": "negative_median_pre_fault_platform_residual_only_axes_exceeding_original_tolerance",
+      "predeployment_measured_samples": 3,
+      "sources": [
+        "raw-home-high-01",
+        "raw-home-high-02",
+        "raw-home-high-03"
+      ],
+      "source_id": "57a737eafb1e84e2cfa940c8cc32d66992fea23e4cefad5ac4c5d0ecf58fa1e9"
+    },
+    {
+      "id": "home-near-rest-candidate-v1",
+      "start_bounds": [
+        [
+          2032,
+          2048
+        ],
+        [
+          2032,
+          2048
+        ],
+        [
+          2041,
+          2057
+        ],
+        [
+          2132,
+          2148
+        ],
+        [
+          2559,
+          2575
+        ],
+        [
+          2506,
+          2522
+        ]
+      ],
+      "directions": [
+        0,
+        0,
+        0,
+        0,
+        0,
+        0
+      ],
+      "offsets": [
+        0,
+        0,
+        0,
+        -24,
+        0,
+        0
+      ],
+      "derivation": "near_approach_gravity_bias_candidate_requires_postflash_three_repeat_home_acceptance",
+      "predeployment_measured_samples": 0,
+      "requires_postdeployment_validation": true,
+      "source_rule": "home-near-measured-v1",
+      "source_id": "08b765be3ff1b8a496213d36bd0322e4f261d6931b2905fb4823dd3f6a049048"
+    },
+    {
+      "id": "home-startup-direction-generalization-v1",
+      "start_bounds": [
+        [
+          2032,
+          2048
+        ],
+        [
+          2049,
+          3071
+        ],
+        [
+          1023,
+          2040
+        ],
+        [
+          2149,
+          3097
+        ],
+        [
+          700,
+          2558
+        ],
+        [
+          2047,
+          2505
+        ]
+      ],
+      "directions": [
+        0,
+        -1,
+        1,
+        -1,
+        1,
+        1
+      ],
+      "offsets": [
+        0,
+        -14,
+        13,
+        -20,
+        0,
+        0
+      ],
+      "derivation": "startup_direction_class_generalization_with_official_profile_limits",
+      "measured_full_direction_samples": 2,
+      "supporting_high_shoulder_samples": 3,
+      "requires_postdeployment_validation": true,
+      "sources": [
+        {
+          "path": "D:\\arms\\outputs\\all_servo_correction_20261210_dev7\\hardware\\post-power-startup.json",
+          "sha256": "245812960f6e7a30a6fb89e6f99337ef8fb4c1afcd4c4ac0ca8fb207f1bcddfb",
+          "initial": [
+            2039,
+            2415,
+            1671,
+            2232,
+            2545,
+            2474
+          ],
+          "platform": [
+            2038,
+            2054,
+            2036,
+            2158,
+            2567,
+            2508
+          ],
+          "residuals": [
+            -2,
+            14,
+            -13,
+            18,
+            0,
+            -6
+          ]
+        },
+        {
+          "path": "D:\\arms\\outputs\\home_compensation_20261210_dev8\\hardware\\post-power-startup.json",
+          "sha256": "1ca07930c6d3038ef99d197295c3fc519a1ca0f1a5688e9f2bb5e82f4a1e0269",
+          "initial": [
+            2040,
+            2356,
+            1727,
+            2343,
+            2542,
+            2478
+          ],
+          "platform": [
+            2040,
+            2054,
+            2036,
+            2162,
+            2571,
+            2508
+          ],
+          "residuals": [
+            0,
+            14,
+            -13,
+            22,
+            4,
+            -6
+          ]
+        }
+      ],
+      "scope_note": "Direction-class amplitude generalization, not a claim every amplitude was measured.",
+      "source_id": "3d1b8ddc3edb3ab53b9edcf99b0b5aa0250a46281a46069cec09f133c3159633"
+    }
+  ],
+  "evidence": [
+    {
+      "run": "raw-home-near-03",
+      "capture_sha256": "db79300b0eda664d055ad1062d937d33ee7b2d76451618b6f7cd3ae372f363a3",
+      "event_sha256": "4176cd6fb4d8e55036686dc55456dc1da703a64fd7ad67f5cdd0974cac419462",
+      "start": [
+        2035,
+        2042,
+        2052,
+        2180,
+        2573,
+        2507
+      ],
+      "platform_errors": [
+        -5,
+        3,
+        -4,
+        24,
+        5,
+        -6
+      ],
+      "final": [
+        2035,
+        2047,
+        2041,
+        2170,
+        2573,
+        2507
+      ]
+    },
+    {
+      "run": "raw-home-near-04",
+      "capture_sha256": "3d2ef0f2de27d1f6cf6377e3abac41010207ce4628f7f29cfc82407f32cfadb5",
+      "event_sha256": "24425a6f2cdc40f3f0460b7de5d7b3dde70ab9cb04056fa14555e12c9455af08",
+      "start": [
+        2035,
+        2043,
+        2052,
+        2180,
+        2573,
+        2507
+      ],
+      "platform_errors": [
+        -5,
+        4,
+        -4,
+        24,
+        5,
+        -6
+      ],
+      "final": [
+        2035,
+        2048,
+        2041,
+        2170,
+        2573,
+        2507
+      ]
+    },
+    {
+      "run": "raw-home-near-05",
+      "capture_sha256": "d13d90894753f280cae0410a97375a9f25f39fbf42c49d8ceb5a33f8f004fae6",
+      "event_sha256": "62d36a258724c04d516a6974c1b3b5cfcfc140c66ff72d9309ef2f67cee03f99",
+      "start": [
+        2035,
+        2042,
+        2051,
+        2180,
+        2573,
+        2507
+      ],
+      "platform_errors": [
+        -5,
+        3,
+        -4,
+        25,
+        5,
+        -6
+      ],
+      "final": [
+        2035,
+        2047,
+        2041,
+        2170,
+        2573,
+        2507
+      ]
+    },
+    {
+      "run": "raw-home-high-01",
+      "capture_sha256": "a796fbf5e19337c226db64035568f26acea7110c059e8ec511b13283b0d015e7",
+      "event_sha256": "3cc04cd6bf6f9783c3499cecb8f05c11353671d368e30292880f6cfb6f0c6f43",
+      "start": [
+        2035,
+        2298,
+        1794,
+        2178,
+        2573,
+        2507
+      ],
+      "platform_errors": [
+        -5,
+        14,
+        -14,
+        22,
+        5,
+        -6
+      ],
+      "final": [
+        2035,
+        2058,
+        2031,
+        2168,
+        2573,
+        2507
+      ]
+    },
+    {
+      "run": "raw-home-high-02",
+      "capture_sha256": "e50446052375d71891cf3edab648d4ecd5e6d2b9d3aef476b03e25328c4586dd",
+      "event_sha256": "d5c432fd8dce9ecd3f07caf157b83285ded9afae3b4dbb3729bbf38615780266",
+      "start": [
+        2035,
+        2298,
+        1794,
+        2179,
+        2573,
+        2507
+      ],
+      "platform_errors": [
+        -5,
+        14,
+        -14,
+        20,
+        5,
+        -6
+      ],
+      "final": [
+        2035,
+        2057,
+        2031,
+        2166,
+        2573,
+        2507
+      ]
+    },
+    {
+      "run": "raw-home-high-03",
+      "capture_sha256": "f025b1086dd16a4fa5758f633e33d819eb98ea960e5806a57a2b918b577c4783",
+      "event_sha256": "8685652190995df31b11450a0ee41de828d9bb79f803b8c08d5569bdb61ea75e",
+      "start": [
+        2035,
+        2298,
+        1794,
+        2179,
+        2573,
+        2507
+      ],
+      "platform_errors": [
+        -5,
+        14,
+        -13,
+        20,
+        5,
+        -6
+      ],
+      "final": [
+        2035,
+        2057,
+        2032,
+        2166,
+        2573,
+        2507
+      ]
+    }
+  ],
+  "ordinary_table_hash": "f017097f8bc50e331c7140f6d992b4b1f2eb324bdbbcb73ce34e4a0214332e05",
+  "baseline_project": "D:\\arms\\outputs\\home_compensation_20261210_dev8"
+}

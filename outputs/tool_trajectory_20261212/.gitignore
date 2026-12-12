@@ -1,0 +1,12 @@
+.venv/
+.pio/
+__pycache__/
+.pytest_cache/
+firmware/native-build/
+review_tests/build/
+*.exe
+*.bin
+*.elf
+*.map
+*.log
+STOP

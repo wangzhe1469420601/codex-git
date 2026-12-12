@@ -1,0 +1,20 @@
+{
+  "schema": "encoder-cad-measurements/1",
+  "cad_profile_sha256": "37b7fd289968360d9864a67a236bfa6eba5befc3877b3dca35c5c0b1dbe7b8af",
+  "frame": "cad_step_pose_right_hand_deltas_B",
+  "calibration_kind": "measured",
+  "evidence": {},
+  "policy": {
+    "max_residual_deg": null,
+    "min_span_ticks": null,
+    "max_uncertainty_deg": null,
+    "shoulder_max_sum_residual_ticks": null,
+    "shoulder_min_span_ticks": null
+  },
+  "joints": {
+    "base": {"angle_kind": "absolute_cad_delta", "datum": null, "observations": []},
+    "shoulder": {"angle_kind": "absolute_cad_delta", "datum": null, "observations": []},
+    "elbow": {"angle_kind": "absolute_cad_delta", "datum": null, "observations": []},
+    "wrist": {"angle_kind": "absolute_cad_delta", "datum": null, "observations": []}
+  }
+}

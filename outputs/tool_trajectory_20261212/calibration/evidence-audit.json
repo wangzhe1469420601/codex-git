@@ -1,0 +1,634 @@
+{
+  "schema": "encoder-cad-evidence-audit/1",
+  "device_access": false,
+  "source_files": {
+    "cad_profile": {
+      "path": "D:\\arms-worktrees\\tcp-01a26545\\outputs\\angle_control_20261211\\config\\tcp_cad_fixed.json",
+      "exists": true,
+      "sha256": "37b7fd289968360d9864a67a236bfa6eba5befc3877b3dca35c5c0b1dbe7b8af",
+      "bytes": 6939
+    },
+    "cad_tool": {
+      "path": "D:\\arms-worktrees\\tcp-01a26545\\outputs\\angle_control_20261211\\app\\cad_tool.py",
+      "exists": true,
+      "sha256": "b9a290277382e5d3fa3d0f9c63611097dd83b2b29dd4bbb9d00bbba5669920ac",
+      "bytes": 8653
+    },
+    "cad_tcp": {
+      "path": "D:\\arms-worktrees\\tcp-01a26545\\outputs\\angle_control_20261211\\app\\cad_tcp.py",
+      "exists": true,
+      "sha256": "3af45b699558db4bf9edcffe2644f2fef9b0bfcfdd3f4f1d877a6f2869ef34bb",
+      "bytes": 2880
+    },
+    "cad_axes": {
+      "path": "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tcp_calibration_20261211\\field\\cad-arm-axis-constraints.json",
+      "exists": true,
+      "sha256": "01b567b327709a28f81acbef0aa6b98bde8b26ed15245741db4f3e31ea1d3a9d",
+      "bytes": 7562
+    },
+    "axis_diagnostic": {
+      "path": "D:\\arms\\outputs\\tcp_calibration_20261211\\field\\axis_identification\\real-session-diagnostic.json",
+      "exists": true,
+      "sha256": "d2cc7d4cb01e9cfd064bf53770a427186e651475f1848010ad79c0347aa8f6d8",
+      "bytes": 116286
+    },
+    "axis_report": {
+      "path": "D:\\arms\\outputs\\tcp_calibration_20261211\\field\\axis_identification\\real-session-diagnostic.md",
+      "exists": true,
+      "sha256": "08b83b1a61ecc60833f37b111a090a2b9d78a9cdbb4b6c8b22a2124744d0abe7",
+      "bytes": 10392
+    },
+    "registration": {
+      "path": "D:\\arms\\outputs\\tcp_calibration_20261211\\field\\registration\\registration_result.json",
+      "exists": true,
+      "sha256": "a48efae75814d813815133740fbe1f6f19d26b261f86418d7e3cc81c95556743",
+      "bytes": 52817
+    },
+    "frame_comparison": {
+      "path": "D:\\arms\\outputs\\tcp_calibration_20261211\\field\\frame-convention-comparison.json",
+      "exists": true,
+      "sha256": "0bbff0fd6c86b3f460788c383f9fd8dabc6b58d7026f5c5cafaa7ed5f6b15b3b",
+      "bytes": 2392
+    },
+    "handoff": {
+      "path": "D:\\arms\\collaboration\\handoffs\\handeye_01a26469.md",
+      "exists": true,
+      "sha256": "e6e1849fabfc494c216c7ca6786bbf6a9f5dd69621940d977d1d3f99d1694eaf",
+      "bytes": 17067
+    },
+    "handeye_review": {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\docs\\partial-data-review-20261212.md",
+      "exists": true,
+      "sha256": "e9f98510b9feec98ee271e3b0846200bd1d7715ad912f829b8c75a2f442bef61",
+      "bytes": 17806
+    },
+    "handeye_report": {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\analysis-20261212\\report.json",
+      "exists": true,
+      "sha256": "4d286d1935919eb299d0f3732c42e95605f0f0ac25310fa1c2d809d8e9dde98a",
+      "bytes": 15563
+    },
+    "provisional_kinematics": {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\config\\robot_kinematics.json",
+      "exists": true,
+      "sha256": "63104dc2f77d998380095837eb09853cbe93d582a212604c8bc0c35d926edd5f",
+      "bytes": 3120
+    },
+    "cad_origin_source_gripper": {
+      "path": "D:\\codex\\机械臂\\官方CAD\\微雪-RoArm-M2-Gripper-A-2026-12-11\\Gripper-A_STEP\\Gripper-A_带隔离柱 v1.step",
+      "exists": true,
+      "sha256": "89e8443e44f0c5573b031b82d40d035d120788dc07f26d27c7092d6887c55c62",
+      "bytes": 6511627,
+      "declared_sha256": "89e8443e44f0c5573b031b82d40d035d120788dc07f26d27c7092d6887c55c62",
+      "matches_declared": true
+    },
+    "cad_origin_delivered_assembly": {
+      "path": "D:\\codex\\机械臂\\交付CAD\\RoArm-M2-S_Gripper-A_双侧安装_2026-12-11\\RoArm-M2-S_Gripper-A_带基座总装.step",
+      "exists": true,
+      "sha256": "3ccac950c3e1382795687df1a1ed0c72008dfe087417ed1f80f83a38d1ee4aac",
+      "bytes": 147700530,
+      "declared_sha256": "3ccac950c3e1382795687df1a1ed0c72008dfe087417ed1f80f83a38d1ee4aac",
+      "matches_declared": true
+    },
+    "cad_origin_delivered_detail": {
+      "path": "D:\\codex\\机械臂\\交付CAD\\RoArm-M2-S_Gripper-A_双侧安装_2026-12-11\\RoArm-M2-S_Gripper-A_末端连接详图.step",
+      "exists": true,
+      "sha256": "f0d538018c860c50950f8d73605eab543ac63c0cb844f482877934dc8bf3e8e8",
+      "bytes": 35380308,
+      "declared_sha256": "f0d538018c860c50950f8d73605eab543ac63c0cb844f482877934dc8bf3e8e8",
+      "matches_declared": true
+    },
+    "cad_origin_legacy_reader": {
+      "path": "D:\\arms-worktrees\\gripper-cad-01a2645c\\outputs\\gripper_cad_20261211\\cad_common.py",
+      "exists": true,
+      "sha256": "b0ad948eb0ec60d2dc17857232a0a08ae481223e7ee876c251c5eb1bbba37469",
+      "bytes": 3051,
+      "declared_sha256": "b0ad948eb0ec60d2dc17857232a0a08ae481223e7ee876c251c5eb1bbba37469",
+      "matches_declared": true
+    },
+    "cad_origin_legacy_build": {
+      "path": "D:\\arms-worktrees\\gripper-cad-01a2645c\\outputs\\gripper_cad_20261211\\build_assembly.py",
+      "exists": true,
+      "sha256": "927d88c5a8b6ca0e50bd723b963b30a34eb1ceae341ab60a673b42dc112de576",
+      "bytes": 12098,
+      "declared_sha256": "927d88c5a8b6ca0e50bd723b963b30a34eb1ceae341ab60a673b42dc112de576",
+      "matches_declared": true
+    },
+    "cad_origin_legacy_report": {
+      "path": "D:\\codex\\机械臂\\交付CAD\\RoArm-M2-S_Gripper-A_双侧安装_2026-12-11\\assembly-verification.json",
+      "exists": true,
+      "sha256": "f32504cfd29820c57deb8c1a7c38d7600f4a2619c463d0ec8f19cc08dcfa139c",
+      "bytes": 4877,
+      "declared_sha256": "f32504cfd29820c57deb8c1a7c38d7600f4a2619c463d0ec8f19cc08dcfa139c",
+      "matches_declared": true
+    },
+    "cad_origin_official_arm": {
+      "path": "D:\\codex\\机械臂\\官方CAD\\微雪-RoArm-M2-Gripper-A-2026-12-11\\RoArm-M2-S_STEP\\RoArm-M2-S_STEP\\RoArm-M2-S ASM-TYPE-1(SP) WRIST.step",
+      "exists": true,
+      "sha256": "ad15f71c0a28e397569f39bea0f57abdafd2b024c090b62025232567a854ca44",
+      "bytes": 23932998,
+      "declared_sha256": "ad15f71c0a28e397569f39bea0f57abdafd2b024c090b62025232567a854ca44",
+      "matches_declared": true
+    },
+    "sample-001": {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-001\\stationary-sample.json",
+      "exists": true,
+      "sha256": "2e8bd980a042e550cdeae44a2950574a3c9b6c7a4f3fe3508dda4a2d024bf216",
+      "bytes": 499685
+    },
+    "sample-003": {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-003\\stationary-sample.json",
+      "exists": true,
+      "sha256": "00b36c73bad3d114cbb55de5f5ab26a3b0cd0e5ff8c321681182d0102e3b5b4f",
+      "bytes": 499879
+    },
+    "sample-004": {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-004\\stationary-sample.json",
+      "exists": true,
+      "sha256": "c26443bc236a5bb35d824d1ed3fa76df99da4f712a0f66754c99b438299862cc",
+      "bytes": 499782
+    },
+    "sample-005": {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-005\\stationary-sample.json",
+      "exists": true,
+      "sha256": "a53b6a5825fd5cff960600f86e26aede6b4f730772e87389488294310762548a",
+      "bytes": 471750
+    },
+    "sample-006": {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-006\\stationary-sample.json",
+      "exists": true,
+      "sha256": "59fe0764fc0557c2e664bd8c140236a05b5e3add0a6c930a61c6ed7752a3d2ca",
+      "bytes": 471744
+    },
+    "sample-007": {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-007\\stationary-sample.json",
+      "exists": true,
+      "sha256": "2cd48c15ee7c5a73e6b1cc2e2f5c31b487f9a1d588c3a177a493fa54730c5a7b",
+      "bytes": 471843
+    },
+    "sample-008": {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-008\\stationary-sample.json",
+      "exists": true,
+      "sha256": "807e09c22e1513e398a18bd4cbc9d84701ebf86cdf62a289246bab657d96a7d5",
+      "bytes": 471889
+    },
+    "sample-009": {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-009\\stationary-sample.json",
+      "exists": true,
+      "sha256": "4a52c011b1e9210f139be7b9b45d5df6122cdb590662419cdee5f91476546f59",
+      "bytes": 471844
+    }
+  },
+  "saved_poses": [
+    {
+      "sample": "sample-001",
+      "ticks": [
+        2066.0,
+        2058.0,
+        2029.0,
+        2153.0,
+        2573.0,
+        2510.0
+      ],
+      "fit_role": "fit",
+      "stationary_verified": true,
+      "fk_verified": false,
+      "rigid_mount_confirmed": false,
+      "recorded_at": "2026-12-12T01:03:39.654726+08:00",
+      "absolute_cad_angles_deg": null,
+      "shoulder_feedback_sum": 4087.0
+    },
+    {
+      "sample": "sample-003",
+      "ticks": [
+        2066.0,
+        2058.0,
+        2029.0,
+        2153.0,
+        2603.0,
+        2510.0
+      ],
+      "fit_role": "fit",
+      "stationary_verified": true,
+      "fk_verified": false,
+      "rigid_mount_confirmed": false,
+      "recorded_at": "2026-12-12T01:25:02.291039+08:00",
+      "absolute_cad_angles_deg": null,
+      "shoulder_feedback_sum": 4087.0
+    },
+    {
+      "sample": "sample-004",
+      "ticks": [
+        2090.0,
+        2058.0,
+        2029.0,
+        2153.0,
+        2603.0,
+        2510.0
+      ],
+      "fit_role": "fit",
+      "stationary_verified": true,
+      "fk_verified": false,
+      "rigid_mount_confirmed": false,
+      "recorded_at": "2026-12-12T01:30:13.650485+08:00",
+      "absolute_cad_angles_deg": null,
+      "shoulder_feedback_sum": 4087.0
+    },
+    {
+      "sample": "sample-005",
+      "ticks": [
+        2090.0,
+        2058.0,
+        2029.0,
+        2153.0,
+        2634.0,
+        2510.0
+      ],
+      "fit_role": "holdout",
+      "stationary_verified": true,
+      "fk_verified": false,
+      "rigid_mount_confirmed": false,
+      "recorded_at": "2026-12-12T01:34:45.919245+08:00",
+      "absolute_cad_angles_deg": null,
+      "shoulder_feedback_sum": 4087.0
+    },
+    {
+      "sample": "sample-006",
+      "ticks": [
+        2114.0,
+        2058.0,
+        2029.0,
+        2153.0,
+        2634.0,
+        2510.0
+      ],
+      "fit_role": "fit",
+      "stationary_verified": true,
+      "fk_verified": false,
+      "rigid_mount_confirmed": false,
+      "recorded_at": "2026-12-12T01:35:04.303546+08:00",
+      "absolute_cad_angles_deg": null,
+      "shoulder_feedback_sum": 4087.0
+    },
+    {
+      "sample": "sample-007",
+      "ticks": [
+        2114.0,
+        2059.0,
+        2029.0,
+        2190.0,
+        2634.0,
+        2510.0
+      ],
+      "fit_role": "fit",
+      "stationary_verified": true,
+      "fk_verified": false,
+      "rigid_mount_confirmed": false,
+      "recorded_at": "2026-12-12T01:35:23.789226+08:00",
+      "absolute_cad_angles_deg": null,
+      "shoulder_feedback_sum": 4088.0
+    },
+    {
+      "sample": "sample-008",
+      "ticks": [
+        2114.0,
+        2059.0,
+        2029.0,
+        2190.0,
+        2663.0,
+        2510.0
+      ],
+      "fit_role": "fit",
+      "stationary_verified": true,
+      "fk_verified": false,
+      "rigid_mount_confirmed": false,
+      "recorded_at": "2026-12-12T01:35:42.066837+08:00",
+      "absolute_cad_angles_deg": null,
+      "shoulder_feedback_sum": 4088.0
+    },
+    {
+      "sample": "sample-009",
+      "ticks": [
+        2137.0,
+        2059.0,
+        2029.0,
+        2190.0,
+        2663.0,
+        2510.0
+      ],
+      "fit_role": "fit",
+      "stationary_verified": true,
+      "fk_verified": false,
+      "rigid_mount_confirmed": false,
+      "recorded_at": "2026-12-12T01:36:00.339313+08:00",
+      "absolute_cad_angles_deg": null,
+      "shoulder_feedback_sum": 4088.0
+    }
+  ],
+  "frames": [
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-001\\camera\\frame-000.npz",
+      "exists": true,
+      "sha256": "5d38f418050e6a5d2974296ae6a438e57489b173315161ad52089e514977627e",
+      "bytes": 2543430,
+      "declared_sha256": "5d38f418050e6a5d2974296ae6a438e57489b173315161ad52089e514977627e",
+      "matches_declared": true
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-001\\camera\\frame-001.npz",
+      "exists": true,
+      "sha256": "aa4ac66e6fb366f6c2eeafc0d13ba64dbff2a4a0adc7e8b9b6950fb256053180",
+      "bytes": 2548652,
+      "declared_sha256": "aa4ac66e6fb366f6c2eeafc0d13ba64dbff2a4a0adc7e8b9b6950fb256053180",
+      "matches_declared": true
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-001\\camera\\frame-002.npz",
+      "exists": true,
+      "sha256": "39ed143e3597944215dd532b3455f4a77b01c7549286d6c0e18afbbea4db3448",
+      "bytes": 2554391,
+      "declared_sha256": "39ed143e3597944215dd532b3455f4a77b01c7549286d6c0e18afbbea4db3448",
+      "matches_declared": true
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-003\\camera\\frame-000.npz",
+      "exists": true,
+      "sha256": "bb99a75cf61060b462356e26b9cd361f70ef07f9d60a2038d32b3df2d05a5ffb",
+      "bytes": 2533216,
+      "declared_sha256": "bb99a75cf61060b462356e26b9cd361f70ef07f9d60a2038d32b3df2d05a5ffb",
+      "matches_declared": true
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-003\\camera\\frame-001.npz",
+      "exists": true,
+      "sha256": "1207711b863c569febc60b8e771e97c1d0324100aa7147e972fa8ef4d6252c3a",
+      "bytes": 2534857,
+      "declared_sha256": "1207711b863c569febc60b8e771e97c1d0324100aa7147e972fa8ef4d6252c3a",
+      "matches_declared": true
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-003\\camera\\frame-002.npz",
+      "exists": true,
+      "sha256": "589f21483b78fdb664230fdaa2bd2e1c6e86479e2a13dc563637d8d89f327c6b",
+      "bytes": 2540712,
+      "declared_sha256": "589f21483b78fdb664230fdaa2bd2e1c6e86479e2a13dc563637d8d89f327c6b",
+      "matches_declared": true
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-004\\camera\\frame-000.npz",
+      "exists": true,
+      "sha256": "fa83fe8ab142a5d938aa6d0daa1f102fcfa0b90e412638bf408e4cad3f75a031",
+      "bytes": 2522449,
+      "declared_sha256": "fa83fe8ab142a5d938aa6d0daa1f102fcfa0b90e412638bf408e4cad3f75a031",
+      "matches_declared": true
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-004\\camera\\frame-001.npz",
+      "exists": true,
+      "sha256": "794061f6c16a287c00d96b0268e06d6cf0db519d097fa1e353be921a1967be60",
+      "bytes": 2522245,
+      "declared_sha256": "794061f6c16a287c00d96b0268e06d6cf0db519d097fa1e353be921a1967be60",
+      "matches_declared": true
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-004\\camera\\frame-002.npz",
+      "exists": true,
+      "sha256": "4be4ac94d9007d98469021737863e66f13f6b1db8d4262acc60b7b916b9c1eac",
+      "bytes": 2522483,
+      "declared_sha256": "4be4ac94d9007d98469021737863e66f13f6b1db8d4262acc60b7b916b9c1eac",
+      "matches_declared": true
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-005\\camera\\frame-000.npz",
+      "exists": true,
+      "sha256": "0daa8a8416b07bb91d8a1e1af1575956df4fb1400d1cb25850d4e25e56c30219",
+      "bytes": 2529681,
+      "declared_sha256": "0daa8a8416b07bb91d8a1e1af1575956df4fb1400d1cb25850d4e25e56c30219",
+      "matches_declared": true
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-005\\camera\\frame-001.npz",
+      "exists": true,
+      "sha256": "e1db26bc63bb5f09f0c21b7995da204e7364bb934fba991c143da851402bef60",
+      "bytes": 2525691,
+      "declared_sha256": "e1db26bc63bb5f09f0c21b7995da204e7364bb934fba991c143da851402bef60",
+      "matches_declared": true
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-005\\camera\\frame-002.npz",
+      "exists": true,
+      "sha256": "a5aaf5974a5d7bc6388e02a8a7fd48309333f9b0f15fe73c4d3f70bce19af043",
+      "bytes": 2520986,
+      "declared_sha256": "a5aaf5974a5d7bc6388e02a8a7fd48309333f9b0f15fe73c4d3f70bce19af043",
+      "matches_declared": true
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-006\\camera\\frame-000.npz",
+      "exists": true,
+      "sha256": "9a7ee2ddad48205e8aa3d3e5d654f64645e3b9c4d881be64b3dfb95d2c345208",
+      "bytes": 2506756,
+      "declared_sha256": "9a7ee2ddad48205e8aa3d3e5d654f64645e3b9c4d881be64b3dfb95d2c345208",
+      "matches_declared": true
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-006\\camera\\frame-001.npz",
+      "exists": true,
+      "sha256": "06edb9e47b48a14f2deab8c55df018606c13fc2cb926852d76cc1d6d9ddecb6a",
+      "bytes": 2504034,
+      "declared_sha256": "06edb9e47b48a14f2deab8c55df018606c13fc2cb926852d76cc1d6d9ddecb6a",
+      "matches_declared": true
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-006\\camera\\frame-002.npz",
+      "exists": true,
+      "sha256": "2f61555ac98b178f682a01802668b8545f76427c63f778d96004be6f7196ccef",
+      "bytes": 2505145,
+      "declared_sha256": "2f61555ac98b178f682a01802668b8545f76427c63f778d96004be6f7196ccef",
+      "matches_declared": true
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-007\\camera\\frame-000.npz",
+      "exists": true,
+      "sha256": "0a71ab1368f332a0b7a8cfaf1d276aeb9dbd54f8b1ba830ef8ef4a86c61eb445",
+      "bytes": 2503311,
+      "declared_sha256": "0a71ab1368f332a0b7a8cfaf1d276aeb9dbd54f8b1ba830ef8ef4a86c61eb445",
+      "matches_declared": true
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-007\\camera\\frame-001.npz",
+      "exists": true,
+      "sha256": "9682eb7eb48d35d461e43ccd98b8ee9fce7c62ccff6b5f7b9f554f712c898fae",
+      "bytes": 2514778,
+      "declared_sha256": "9682eb7eb48d35d461e43ccd98b8ee9fce7c62ccff6b5f7b9f554f712c898fae",
+      "matches_declared": true
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-007\\camera\\frame-002.npz",
+      "exists": true,
+      "sha256": "7a84ff2bb5c87ebc3c668c808ca32d9e69d6b48d5a1cec4a1ed199ddc5d8ed8d",
+      "bytes": 2512169,
+      "declared_sha256": "7a84ff2bb5c87ebc3c668c808ca32d9e69d6b48d5a1cec4a1ed199ddc5d8ed8d",
+      "matches_declared": true
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-008\\camera\\frame-000.npz",
+      "exists": true,
+      "sha256": "c37b01e6e7792c501feea425b9b9c4f7d3f06ca790b61ac45ce8a56c4a194638",
+      "bytes": 2500959,
+      "declared_sha256": "c37b01e6e7792c501feea425b9b9c4f7d3f06ca790b61ac45ce8a56c4a194638",
+      "matches_declared": true
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-008\\camera\\frame-001.npz",
+      "exists": true,
+      "sha256": "9b96a2a642bb47b931ced565a8107178736a7480b19551740dbb79744df936d6",
+      "bytes": 2501979,
+      "declared_sha256": "9b96a2a642bb47b931ced565a8107178736a7480b19551740dbb79744df936d6",
+      "matches_declared": true
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-008\\camera\\frame-002.npz",
+      "exists": true,
+      "sha256": "3a729a2b4a3df8923e279c3dfa3f46d4a9cd99056b7545f0a08f52fcb9372712",
+      "bytes": 2502360,
+      "declared_sha256": "3a729a2b4a3df8923e279c3dfa3f46d4a9cd99056b7545f0a08f52fcb9372712",
+      "matches_declared": true
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-009\\camera\\frame-000.npz",
+      "exists": true,
+      "sha256": "70ada89a653ff3ffca400c3f98cbff030fac4c6207a9c2fec78378041b741279",
+      "bytes": 2494195,
+      "declared_sha256": "70ada89a653ff3ffca400c3f98cbff030fac4c6207a9c2fec78378041b741279",
+      "matches_declared": true
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-009\\camera\\frame-001.npz",
+      "exists": true,
+      "sha256": "22bdb50525ffa340f94a7f1dc93b52d1d68feccbbc37fde7ec9c1f60d137d1d2",
+      "bytes": 2499456,
+      "declared_sha256": "22bdb50525ffa340f94a7f1dc93b52d1d68feccbbc37fde7ec9c1f60d137d1d2",
+      "matches_declared": true
+    },
+    {
+      "path": "D:\\codex\\机械臂\\eye_to_hand_20261211\\evidence\\calibration-20261212\\sample-009\\camera\\frame-002.npz",
+      "exists": true,
+      "sha256": "81e72a39ea194427394331c842eb4a67b7168fb6cb4700a40fa4b193086560b2",
+      "bytes": 2490693,
+      "declared_sha256": "81e72a39ea194427394331c842eb4a67b7168fb6cb4700a40fa4b193086560b2",
+      "matches_declared": true
+    }
+  ],
+  "all_24_frame_hashes_match": true,
+  "encoder_span_ticks": {
+    "11": 71.0,
+    "12": 1.0,
+    "13": 0.0,
+    "14": 37.0,
+    "15": 90.0,
+    "1": 0.0
+  },
+  "strict_single_encoder_pairs": [
+    {
+      "from": "sample-001",
+      "to": "sample-003",
+      "servo_id": 15,
+      "delta_ticks": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        30.0,
+        0.0
+      ]
+    },
+    {
+      "from": "sample-003",
+      "to": "sample-004",
+      "servo_id": 11,
+      "delta_ticks": [
+        24.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "from": "sample-004",
+      "to": "sample-005",
+      "servo_id": 15,
+      "delta_ticks": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        31.0,
+        0.0
+      ]
+    },
+    {
+      "from": "sample-005",
+      "to": "sample-006",
+      "servo_id": 11,
+      "delta_ticks": [
+        24.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    },
+    {
+      "from": "sample-007",
+      "to": "sample-008",
+      "servo_id": 15,
+      "delta_ticks": [
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        29.0,
+        0.0
+      ]
+    },
+    {
+      "from": "sample-008",
+      "to": "sample-009",
+      "servo_id": 11,
+      "delta_ticks": [
+        23.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "axis_diagnostic": {
+    "calibration_passed": false,
+    "sample_count": 8,
+    "frame_count": 24,
+    "strict_single_joint_pair_count": 6,
+    "physical_conclusions": {
+      "base": "Three positive encoder motions give camera-frame axis candidates; fixed-axis consistency rejected.",
+      "wrist": "Three positive encoder motions give three upstream-specific camera-frame axis candidates; no same-axis holdout.",
+      "shoulder": "No isolated paired-shoulder excitation; no measured axis direction.",
+      "elbow": "006->007 also changes ID12 by one tick; excluded. Failed reverse action has no usable post-action pose window.",
+      "cad": "Candidates constrain CAD axes after an independently established CAD-camera registration; no CAD-frame signed axes or joint zeros established.",
+      "origin": "Closest point is not wrist center; along-axis origin and original-HOME TCP remain unobservable here."
+    }
+  },
+  "registration": {
+    "status": "blocked_physical_identifiability",
+    "accepted_T_cam_G_mm": null,
+    "accepted_q_current_rad": null,
+    "physical_accuracy_verified": false
+  },
+  "mapping": null,
+  "hardware_xyz_ready": false,
+  "reason": "No independently measured signed CAD joint angles or absolute mechanical datum registration."
+}

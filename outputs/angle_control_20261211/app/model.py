@@ -24,6 +24,13 @@ DEFAULT_IDENTITY = {
     "home_table_id": "home-self-weight-20261210-v2",
     "home_table_hash": "fedc2427c537564b3628e76baeb49c36120a19031cdd014b6226d19bf0a384d1",
 }
+TOOL_RUNTIME = "tool-trajectory-dev14"
+TOOL_IDENTITY = {
+    **DEFAULT_IDENTITY,
+    "firmware": "2.0.0-rc.9-dev.14",
+    "home_table_id": "disabled-static-home-dev13",
+    "home_table_hash": "5b160104459471982f9ac6446a7ed17fd4aa470bb435e1552790fd67e7e1fcd3",
+}
 
 
 class ConfigError(ValueError):
@@ -128,7 +135,11 @@ def validate_config(config):
     """Validate and return a detached normalized dictionary; never modifies input."""
     if not isinstance(config, dict) or config.get("schema") != "arm-angle-control/1":
         raise ConfigError("Unsupported angle configuration schema")
-    if config.get("identity") != DEFAULT_IDENTITY:
+    runtime = config.get("runtime_profile", "legacy-dev9")
+    if runtime not in ("legacy-dev9", TOOL_RUNTIME):
+        raise ConfigError("Unsupported runtime profile")
+    identity = TOOL_IDENTITY if runtime == TOOL_RUNTIME else DEFAULT_IDENTITY
+    if config.get("identity") != identity:
         raise ConfigError("Configuration firmware/HOME/calibration identity mismatch")
     limits = config.get("servo_limits")
     if not isinstance(limits, (list, tuple)) or len(limits) != 6:
@@ -163,11 +174,17 @@ def validate_config(config):
     _speed_ticks(speed)
     acceleration = validate_acceleration(motion.get("acceleration_raw"))
     result = {
-        "schema": "arm-angle-control/1", "identity": copy.deepcopy(DEFAULT_IDENTITY),
+        "schema": "arm-angle-control/1", "identity": copy.deepcopy(identity),
         "servo_limits": normalized_limits, "axes": normalized_axes,
         "motion": {"speed_deg_s": speed, "acceleration_raw": acceleration},
     }
     result["safe_pose"] = _validate_safe_pose(result, config.get("safe_pose"))
+    if runtime == TOOL_RUNTIME:
+        result["runtime_profile"] = runtime
+        mapping = config.get("encoder_mapping")
+        if mapping is not None and not isinstance(mapping, dict):
+            raise ConfigError("encoder_mapping must be a measured mapping record or null")
+        result["encoder_mapping"] = copy.deepcopy(mapping)
     return result
 
 
