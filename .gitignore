@@ -12,6 +12,7 @@
 !/collaboration/
 
 /outputs/*
+!/outputs/tool_trajectory_20261212/
 !/outputs/tcp_calibration_20261211/
 !/outputs/angle_control_20261211/
 !/outputs/robot_control/

@@ -1,0 +1,15 @@
+{
+  "schema": "arm-rebuild-upgrade/1",
+  "hardware_accessed": false,
+  "firmware_version": "2.0.0-rc.9-dev.14",
+  "previous_version": "2.0.0-rc.9-dev.12",
+  "image_bytes": 379328,
+  "image_sha256": "87e4ad22ab540a40b1c1867263ca6ba2681e126ce4c54b8fbea99c49e7b7d467",
+  "application_offset": 65536,
+  "erase_end_exclusive": 446464,
+  "readback_bytes": 380928,
+  "fingerprint": "a98f158a5dada4305cf355f57b1628c2f6bd1047fd53a98aa5cd5d16f76066a7",
+  "oled_expected_version": "2.0.0-rc.9-dev.14",
+  "oled_physical_verified": false,
+  "real_motion_accepted": false
+}
