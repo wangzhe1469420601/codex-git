@@ -1,0 +1,37 @@
+{
+  "status": "passed",
+  "device_access": false,
+  "physical_accuracy_verified": false,
+  "input_kind": "offline_geometric_joint_deltas_from_STEP",
+  "model_sha256": "743038e4e8b58b94fd7d3e9ad6c338d9a8180d6917dc168209f770d807f19ab4",
+  "geometric_poses": 46,
+  "pose_opening_cases": 138,
+  "point_roundtrips": 828,
+  "metrics": {
+    "point_roundtrip_error_m": 2.5589376332604516e-16,
+    "direction_roundtrip_error": 1.8410966031475738e-16,
+    "inverse_matrix_error": 4.440892098500626e-16,
+    "chain_matrix_error": 2.7755575615628914e-17,
+    "rotation_orthogonality_error": 4.440892098500626e-16,
+    "gripper_transform_error": 0.0,
+    "source_position_error_m": 2.500031615303745e-10,
+    "source_rotation_matrix_error": 1.1102230246251565e-15
+  },
+  "tolerances": {
+    "point_roundtrip_error_m": 1e-12,
+    "direction_roundtrip_error": 1e-12,
+    "inverse_matrix_error": 1e-12,
+    "chain_matrix_error": 1e-12,
+    "rotation_orthogonality_error": 1e-12,
+    "gripper_transform_error": 1e-12,
+    "source_position_error_m": 1e-09,
+    "source_rotation_matrix_error": 1e-12
+  },
+  "independent_source_hashes": {
+    "app/cad_tool.py": "b9a290277382e5d3fa3d0f9c63611097dd83b2b29dd4bbb9d00bbba5669920ac",
+    "app/tool_frame.py": "0d2506474dba5c33df1c1705ed9da4ade90ea4fda10e5358661af1211e9cad0d",
+    "app/model.py": "bfe8e01b033f3d632292bcc5be40c074822c6767bbe02aa52786c68af81c244b",
+    "config/tcp_cad_fixed.json": "37b7fd289968360d9864a67a236bfa6eba5befc3877b3dca35c5c0b1dbe7b8af"
+  },
+  "meaning": "Numerical geometry consistency, not measured robot accuracy"
+}

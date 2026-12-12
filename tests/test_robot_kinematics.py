@@ -9,7 +9,7 @@ import unittest
 
 import numpy as np
 
-from handeye.robot_kinematics import (
+from handeye.legacy_robot_kinematics import (
     T_base_ee_from_ticks, load_model, model_sha256, pose_from_ticks,
 )
 

@@ -1,0 +1,37 @@
+{
+  "schema": "handeye-cad-model/1",
+  "model_id": "cad-body-fixed-front-projection-v1",
+  "status": "cad_nominal",
+  "units": "m_rad",
+  "base_frame": "B_shoulder_height",
+  "ee_frame": "G_body",
+  "tcp_frame": "TCP",
+  "frame_definition": "B_shoulder_height_from_G_body; right_handed; column_vectors; m_rad; STEP_geometric_joint_deltas",
+  "tcp_definition_id": "body_fixed_front_projection_v1",
+  "encoder_mapping": null,
+  "encoder_mapping_status": "unavailable_wrist_phase_unknown",
+  "missing_mapping_fields": [
+    "wrist_installation_phase_and_zero",
+    "confirmed_actual_encoder_to_CAD_mapping"
+  ],
+  "fk_verified": false,
+  "physical_accuracy_verified": false,
+  "hardware_xyz_ready": false,
+  "sources": [
+    {
+      "source_path": "D:/arms/outputs/angle_control_20261211/app/cad_tcp.py",
+      "repository": "https://github.com/wangzhe1469420601/codex-git",
+      "source_commit": "4d308a905823e0f7b4fb20301fa2bf04ade68d52",
+      "path": "handeye/vendor/cad_tcp.py",
+      "sha256": "3af45b699558db4bf9edcffe2644f2fef9b0bfcfdd3f4f1d877a6f2869ef34bb"
+    },
+    {
+      "source_path": "D:/arms/outputs/angle_control_20261211/config/tcp_cad_fixed.json",
+      "repository": "https://github.com/wangzhe1469420601/codex-git",
+      "source_commit": "9a69b291047da2064fc163a9797686fdc9952813",
+      "path": "config/tcp_cad_fixed.source.json",
+      "sha256": "37b7fd289968360d9864a67a236bfa6eba5befc3877b3dca35c5c0b1dbe7b8af"
+    }
+  ],
+  "profile_canonical_sha256": "ad210551fb4624769be9c02636c341dcf129e672a3d1945dcb5ece8a7d2b6008"
+}

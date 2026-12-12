@@ -1,0 +1,42 @@
+{
+  "base_frame": "B_shoulder_height",
+  "ee_frame": "G_body",
+  "tcp_frame": "TCP",
+  "frame_definition": "B_shoulder_height_from_G_body; right_handed; column_vectors; m_rad; STEP_geometric_joint_deltas",
+  "tcp_definition_id": "body_fixed_front_projection_v1",
+  "units": "m_rad",
+  "T_ee_tcp": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.10853574445850342
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      4.334310688136611e-16
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      -0.010207566461047406
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "fk_model_sha256": "743038e4e8b58b94fd7d3e9ad6c338d9a8180d6917dc168209f770d807f19ab4",
+  "model_id": "cad-body-fixed-front-projection-v1",
+  "status": "pending_actual_encoder_mapping_and_handeye",
+  "T_base_cam": null,
+  "T_ee_target": null,
+  "physical_accuracy_verified": false,
+  "hardware_xyz_ready": false,
+  "calibrated_at": null
+}

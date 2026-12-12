@@ -44,6 +44,9 @@ class SampleTests(unittest.TestCase):
             'fk_model_sha256': 'b' * 64, 'target_mount_id': 'target-A', 'camera_mount_id': 'mount-A',
             'T_base_ee': np.eye(4).tolist(),
         }
+        from handeye.robot_kinematics import frame_contract
+        # Synthetic contract fixtures test sample I/O, not actual FK validity.
+        self.pose.update(frame_contract())
         self.detection = {'T_cam_target': np.eye(4).tolist(), 'reprojection_error_px': .1}
 
     def run_sample(self):
@@ -186,6 +189,8 @@ class SampleTests(unittest.TestCase):
         self.assertEqual(result['rotation_base_cam'], T[:3, :3].tolist())
         self.assertEqual(result['translation_base_cam_m'], [.1, .2, .3])
         self.assertFalse(result['physical_accuracy_verified'])
+        self.assertEqual(result['ee_frame'], 'G_body')
+        self.assertEqual(result['T_ee_tcp'], self.pose['T_ee_tcp'])
 
 
 if __name__ == '__main__':

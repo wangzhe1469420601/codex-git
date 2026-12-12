@@ -39,10 +39,12 @@ def timestamp_pair(document, key):
 
 def add_sample(camera_file, frame_index, pose_file, board_file, samples_file):
     from .geometry import validate_transform
+    from .robot_kinematics import validate_frame_contract
 
     camera = read_json(camera_file)
     board = read_json(board_file)
     pose = read_json(pose_file)
+    contract = validate_frame_contract(pose)
     if camera["status"] != "stream_verified":
         raise ValueError("Camera preflight must pass first")
     if board.get("physical_dimensions_confirmed") is not True or board.get("rigid_mount_confirmed") is not True:
@@ -82,7 +84,7 @@ def add_sample(camera_file, frame_index, pose_file, board_file, samples_file):
         result = detect(arrays["rgb"], board, camera["color"]["intrinsics"], camera["color"]["distortion"])
     if result["reprojection_error_px"] > 1.0:
         raise ValueError(f"Board reprojection error too high: {result['reprojection_error_px']:.3f} px")
-    identity = {"camera": camera["color"], "serial": serial, "board": board,
+    identity = {**contract, "camera": camera["color"], "serial": serial, "board": board,
                 "units": "m_rad", "resolution": camera["resolution"],
                 "depth_scale_m_per_raw_unit": camera["depth_scale_m_per_raw_unit"],
                 "aligned_to": camera["aligned_to"], "host_clock_id": clock_id, **pose_identity}
@@ -92,7 +94,7 @@ def add_sample(camera_file, frame_index, pose_file, board_file, samples_file):
             raise ValueError(f"Session identity changed: {key}")
     if any(s["frame_sha256"] == frame["sha256"] for s in existing["samples"]):
         raise ValueError("Duplicate camera frame")
-    result.update(T_base_ee=pose["T_base_ee"], frame_sha256=frame["sha256"],
+    result.update(**contract, T_base_ee=pose["T_base_ee"], frame_sha256=frame["sha256"],
                   camera_timestamps_us=frame["camera_timestamps_us"], host_received_at=frame["host_received_at"],
                   host_received_monotonic_ns=received, host_clock_id=clock_id, camera_capture_id=capture_id,
                   camera_frame_index=frame_index % len(camera["frames"]),
@@ -107,6 +109,14 @@ def add_sample(camera_file, frame_index, pose_file, board_file, samples_file):
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     commands = parser.add_subparsers(dest="command", required=True)
+    robot = commands.add_parser("robot-state", help="Offline CAD Base/EE/TCP conversion; no camera")
+    inputs = robot.add_mutually_exclusive_group(required=True)
+    inputs.add_argument("--joint-rad", nargs=4, type=float, metavar=("BASE", "SHOULDER", "ELBOW", "WRIST"))
+    inputs.add_argument("--actual-ticks", nargs=6, type=int)
+    vectors = robot.add_mutually_exclusive_group(required=True)
+    vectors.add_argument("--point-base", nargs=3, type=float)
+    vectors.add_argument("--direction-base", nargs=3, type=float)
+    robot.add_argument("--gripper-rad", type=float, default=0.)
     cam = commands.add_parser("camera")
     cam.add_argument("output")
     cam.add_argument("--frames", type=int, default=20)
@@ -128,7 +138,22 @@ def main():
     solve.add_argument("samples_json")
     solve.add_argument("output")
     args = parser.parse_args()
-    if args.command == "camera":
+    if args.command == "robot-state":
+        from .api import robot_coordinates
+        from .robot_kinematics import pose_from_ticks, MissingEncoderMapping
+        if args.actual_ticks is not None:
+            try:
+                pose_from_ticks(args.actual_ticks)
+            except MissingEncoderMapping as exc:
+                print(json.dumps({"status": "actual_encoder_mapping_unavailable",
+                                  "missing_fields": exc.missing_fields,
+                                  "T_base_ee": None, "T_base_tcp": None,
+                                  "hardware_xyz_ready": False, "device_access": False}, indent=2))
+                raise SystemExit(2)
+        result = robot_coordinates(args.joint_rad, point_base=args.point_base,
+                                   direction_base=args.direction_base, gripper_angle_rad=args.gripper_rad)
+        result = {k: v.tolist() if isinstance(v, np.ndarray) else v for k, v in result.items()}
+    elif args.command == "camera":
         result = capture(args.output, args.frames, args.serial)
         result = {k: v for k, v in result.items() if k != "frames"}
     elif args.command == "board":
@@ -147,22 +172,26 @@ def main():
         result = add_sample(args.camera_json, args.frame, args.pose_json, args.board, args.samples_json)
     else:
         from .solver import solve_samples
+        from .robot_kinematics import validate_frame_contract
         session = read_json(args.samples_json)
+        contract = validate_frame_contract(session)
+        for sample_record in session["samples"]:
+            validate_frame_contract(sample_record)
         if not all(s.get("evidence_kind") == "physical" for s in session["samples"]):
             raise ValueError("CLI calibration requires physical sample evidence")
         result = solve_samples(session["samples"])
         transform = np.asarray(result["T_base_cam"], dtype=float)
-        result.update(calibrated_at=datetime.now().astimezone().isoformat(),
+        result.update(**contract, calibrated_at=datetime.now().astimezone().isoformat(),
                       camera=session["camera"], depth_scale_m_per_raw_unit=session["depth_scale_m_per_raw_unit"],
                       camera_serial=session["serial"], board=session["board"], robot_identity=session["robot_identity"],
                       resolution=session["resolution"], aligned_to=session["aligned_to"],
-                      fk_model_sha256=session["fk_model_sha256"], target_mount_id=session["target_mount_id"],
+                      target_mount_id=session["target_mount_id"],
                       camera_mount_id=session["camera_mount_id"], host_clock_id=session["host_clock_id"],
-                      frame_definition=session["frame_definition"], units="m_rad", quaternion_order="xyzw",
+                      quaternion_order="xyzw",
                       rotation_base_cam=transform[:3, :3].tolist(), translation_base_cam_m=transform[:3, 3].tolist(),
                       valid_sample_count=len(result["inlier_indices"]), status="solved_pending_physical_validation",
                       transform_convention="T_a_b maps column coordinates b into a",
-                      T_ee_tcp=None, physical_accuracy_verified=False)
+                      physical_accuracy_verified=False)
         write_json(args.output, result)
     print(json.dumps(result, ensure_ascii=False, indent=2, allow_nan=False))
 

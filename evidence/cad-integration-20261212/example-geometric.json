@@ -1,0 +1,198 @@
+{
+  "base_frame": "B_shoulder_height",
+  "ee_frame": "G_body",
+  "tcp_frame": "TCP",
+  "frame_definition": "B_shoulder_height_from_G_body; right_handed; column_vectors; m_rad; STEP_geometric_joint_deltas",
+  "tcp_definition_id": "body_fixed_front_projection_v1",
+  "units": "m_rad",
+  "T_ee_tcp": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.10853574445850342
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      4.334310688136611e-16
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      -0.010207566461047406
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "fk_model_sha256": "743038e4e8b58b94fd7d3e9ad6c338d9a8180d6917dc168209f770d807f19ab4",
+  "model_id": "cad-body-fixed-front-projection-v1",
+  "T_base_ee": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.24598857209483457
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      -0.000780004820062004
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.23681512815263023
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "T_ee_base": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      -0.24598857209483457
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.000780004820062004
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      -0.23681512815263023
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "T_base_tcp": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.354524316553338
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      -0.0007800048200615706
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      0.22660756169158283
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "T_tcp_base": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      -0.354524316553338
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      0.0007800048200615706
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      -0.22660756169158283
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "joint_angles_rad": {
+    "base": 0.0,
+    "shoulder": 0.0,
+    "elbow": 0.0,
+    "wrist": 0.0
+  },
+  "gripper_angle_rad": 0.0,
+  "gripper_spatially_decoupled": true,
+  "input_kind": "geometric_joint_deltas_from_STEP",
+  "model_status": "cad_nominal",
+  "fk_verified": false,
+  "physical_accuracy_verified": false,
+  "hardware_xyz_ready": false,
+  "device_access": false,
+  "source_records": [
+    {
+      "source_path": "D:/arms/outputs/angle_control_20261211/app/cad_tcp.py",
+      "repository": "https://github.com/wangzhe1469420601/codex-git",
+      "source_commit": "4d308a905823e0f7b4fb20301fa2bf04ade68d52",
+      "path": "handeye/vendor/cad_tcp.py",
+      "sha256": "3af45b699558db4bf9edcffe2644f2fef9b0bfcfdd3f4f1d877a6f2869ef34bb"
+    },
+    {
+      "source_path": "D:/arms/outputs/angle_control_20261211/config/tcp_cad_fixed.json",
+      "repository": "https://github.com/wangzhe1469420601/codex-git",
+      "source_commit": "9a69b291047da2064fc163a9797686fdc9952813",
+      "path": "config/tcp_cad_fixed.source.json",
+      "sha256": "37b7fd289968360d9864a67a236bfa6eba5befc3877b3dca35c5c0b1dbe7b8af"
+    }
+  ],
+  "point_base": [
+    0.3,
+    0.1,
+    0.2
+  ],
+  "point_ee": [
+    0.054011427905165416,
+    0.10078000482006201,
+    -0.03681512815263022
+  ],
+  "point_base_from_ee": [
+    0.3,
+    0.1,
+    0.2
+  ],
+  "roundtrip_error_ee": 0.0,
+  "point_tcp": [
+    -0.054524316553338004,
+    0.10078000482006158,
+    -0.02660756169158282
+  ],
+  "point_base_from_tcp": [
+    0.3,
+    0.1,
+    0.2
+  ],
+  "roundtrip_error_tcp": 0.0,
+  "roundtrip_error_units": "m"
+}

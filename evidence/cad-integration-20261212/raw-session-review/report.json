@@ -1,0 +1,222 @@
+{
+  "base_frame": "B_shoulder_height",
+  "ee_frame": "G_body",
+  "tcp_frame": "TCP",
+  "frame_definition": "B_shoulder_height_from_G_body; right_handed; column_vectors; m_rad; STEP_geometric_joint_deltas",
+  "tcp_definition_id": "body_fixed_front_projection_v1",
+  "units": "m_rad",
+  "T_ee_tcp": [
+    [
+      1.0,
+      0.0,
+      0.0,
+      0.10853574445850342
+    ],
+    [
+      0.0,
+      1.0,
+      0.0,
+      4.334310688136611e-16
+    ],
+    [
+      0.0,
+      0.0,
+      1.0,
+      -0.010207566461047406
+    ],
+    [
+      0.0,
+      0.0,
+      0.0,
+      1.0
+    ]
+  ],
+  "fk_model_sha256": "743038e4e8b58b94fd7d3e9ad6c338d9a8180d6917dc168209f770d807f19ab4",
+  "model_id": "cad-body-fixed-front-projection-v1",
+  "created_at": "2026-12-12T15:59:51.297274+08:00",
+  "status": "mapping_unavailable",
+  "sample_count": 0,
+  "fit_count": 0,
+  "heldout_count": 0,
+  "excluded": [
+    {
+      "sample": "sample-000",
+      "reason": {
+        "type": "RuntimeError",
+        "message": "ServiceError: transport_timeout"
+      }
+    },
+    {
+      "sample": "sample-001",
+      "reason": "actual_encoder_mapping_unavailable",
+      "missing_fields": [
+        "wrist_installation_phase_and_zero",
+        "confirmed_actual_encoder_to_CAD_mapping"
+      ],
+      "raw_ticks": [
+        2066,
+        2058,
+        2029,
+        2153,
+        2573,
+        2510
+      ],
+      "source_record": "evidence\\calibration-20261212\\sample-001\\stationary-sample.json",
+      "frame_sha256": "aa4ac66e6fb366f6c2eeafc0d13ba64dbff2a4a0adc7e8b9b6950fb256053180"
+    },
+    {
+      "sample": "sample-002",
+      "reason": "no_stationary_capture"
+    },
+    {
+      "sample": "sample-003",
+      "reason": "actual_encoder_mapping_unavailable",
+      "missing_fields": [
+        "wrist_installation_phase_and_zero",
+        "confirmed_actual_encoder_to_CAD_mapping"
+      ],
+      "raw_ticks": [
+        2066,
+        2058,
+        2029,
+        2153,
+        2603,
+        2510
+      ],
+      "source_record": "evidence\\calibration-20261212\\sample-003\\stationary-sample.json",
+      "frame_sha256": "1207711b863c569febc60b8e771e97c1d0324100aa7147e972fa8ef4d6252c3a"
+    },
+    {
+      "sample": "sample-004",
+      "reason": "actual_encoder_mapping_unavailable",
+      "missing_fields": [
+        "wrist_installation_phase_and_zero",
+        "confirmed_actual_encoder_to_CAD_mapping"
+      ],
+      "raw_ticks": [
+        2090,
+        2058,
+        2029,
+        2153,
+        2603,
+        2510
+      ],
+      "source_record": "evidence\\calibration-20261212\\sample-004\\stationary-sample.json",
+      "frame_sha256": "794061f6c16a287c00d96b0268e06d6cf0db519d097fa1e353be921a1967be60"
+    },
+    {
+      "sample": "sample-005",
+      "reason": "actual_encoder_mapping_unavailable",
+      "missing_fields": [
+        "wrist_installation_phase_and_zero",
+        "confirmed_actual_encoder_to_CAD_mapping"
+      ],
+      "raw_ticks": [
+        2090,
+        2058,
+        2029,
+        2153,
+        2634,
+        2510
+      ],
+      "source_record": "evidence\\calibration-20261212\\sample-005\\stationary-sample.json",
+      "frame_sha256": "e1db26bc63bb5f09f0c21b7995da204e7364bb934fba991c143da851402bef60"
+    },
+    {
+      "sample": "sample-006",
+      "reason": "actual_encoder_mapping_unavailable",
+      "missing_fields": [
+        "wrist_installation_phase_and_zero",
+        "confirmed_actual_encoder_to_CAD_mapping"
+      ],
+      "raw_ticks": [
+        2114,
+        2058,
+        2029,
+        2153,
+        2634,
+        2510
+      ],
+      "source_record": "evidence\\calibration-20261212\\sample-006\\stationary-sample.json",
+      "frame_sha256": "06edb9e47b48a14f2deab8c55df018606c13fc2cb926852d76cc1d6d9ddecb6a"
+    },
+    {
+      "sample": "sample-007",
+      "reason": "actual_encoder_mapping_unavailable",
+      "missing_fields": [
+        "wrist_installation_phase_and_zero",
+        "confirmed_actual_encoder_to_CAD_mapping"
+      ],
+      "raw_ticks": [
+        2114,
+        2059,
+        2029,
+        2190,
+        2634,
+        2510
+      ],
+      "source_record": "evidence\\calibration-20261212\\sample-007\\stationary-sample.json",
+      "frame_sha256": "9682eb7eb48d35d461e43ccd98b8ee9fce7c62ccff6b5f7b9f554f712c898fae"
+    },
+    {
+      "sample": "sample-008",
+      "reason": "actual_encoder_mapping_unavailable",
+      "missing_fields": [
+        "wrist_installation_phase_and_zero",
+        "confirmed_actual_encoder_to_CAD_mapping"
+      ],
+      "raw_ticks": [
+        2114,
+        2059,
+        2029,
+        2190,
+        2663,
+        2510
+      ],
+      "source_record": "evidence\\calibration-20261212\\sample-008\\stationary-sample.json",
+      "frame_sha256": "9b96a2a642bb47b931ced565a8107178736a7480b19551740dbb79744df936d6"
+    },
+    {
+      "sample": "sample-009",
+      "reason": "actual_encoder_mapping_unavailable",
+      "missing_fields": [
+        "wrist_installation_phase_and_zero",
+        "confirmed_actual_encoder_to_CAD_mapping"
+      ],
+      "raw_ticks": [
+        2137,
+        2059,
+        2029,
+        2190,
+        2663,
+        2510
+      ],
+      "source_record": "evidence\\calibration-20261212\\sample-009\\stationary-sample.json",
+      "frame_sha256": "22bdb50525ffa340f94a7f1dc93b52d1d68feccbbc37fde7ec9c1f60d137d1d2"
+    },
+    {
+      "sample": "sample-010",
+      "reason": "no_stationary_capture"
+    }
+  ],
+  "model_sha256": "743038e4e8b58b94fd7d3e9ad6c338d9a8180d6917dc168209f770d807f19ab4",
+  "model_status": "cad_nominal",
+  "sampling_split": "sample numeric suffix divisible by 5 held out, before solving",
+  "angle_invariants": {
+    "pair_count": 0,
+    "max_difference_deg": null,
+    "mean_difference_deg": null,
+    "max_robot_relative_angle_deg": null,
+    "pairs": [],
+    "meaning": "Rotation-angle conjugacy consistency only; no absolute metrology"
+  },
+  "depth_consistency": [],
+  "T_base_cam": null,
+  "physical_accuracy_verified": false,
+  "grasp_ready": false,
+  "blocking_reasons": [
+    "fewer_than_15_fit_poses",
+    "fewer_than_5_independent_heldout_poses",
+    "actual_encoder_mapping_unavailable"
+  ]
+}

@@ -53,6 +53,40 @@ def transform_point(T, p):
     return T[:3, :3] @ p + T[:3, 3]
 
 
+def transform_direction(T, vector):
+    """Rotate a direction/displacement without translation or normalization."""
+    return validate_transform(T)[:3, :3] @ _finite_array(vector, (3,), "vector")
+
+
+def base_ee_tcp_coordinates(T_base_ee, T_ee_tcp, *, point_base=None,
+                            direction_base=None):
+    """Convert exactly one Base point or vector to EE/TCP and back.
+
+    No camera extrinsic is needed. Points and translations use metres;
+    directions retain their original magnitude and units.
+    """
+    if (point_base is None) == (direction_base is None):
+        raise ValueError("Provide exactly one of point_base or direction_base")
+    a, y = validate_transform(T_base_ee), validate_transform(T_ee_tcp)
+    c = validate_transform(a @ y)
+    ai, ci = invert_transform(a), invert_transform(c)
+    result = dict(T_base_ee=a, T_ee_base=ai, T_ee_tcp=y,
+                  T_base_tcp=c, T_tcp_base=ci, units="m_rad")
+    kind = "point" if point_base is not None else "direction"
+    value = _finite_array(point_base if kind == "point" else direction_base,
+                          (3,), kind)
+    apply = transform_point if kind == "point" else transform_direction
+    result[f"{kind}_base"] = value.copy()
+    for frame, forward, reverse in (("ee", a, ai), ("tcp", c, ci)):
+        local = apply(reverse, value)
+        recovered = apply(forward, local)
+        result[f"{kind}_{frame}"] = local
+        result[f"{kind}_base_from_{frame}"] = recovered
+        result[f"roundtrip_error_{frame}"] = float(np.linalg.norm(recovered-value))
+    result["roundtrip_error_units"] = "m" if kind == "point" else "input_vector_units"
+    return result
+
+
 def pixel_to_camera(u, v, depth_m, intrinsics, distortion=None):
     """Back-project a pixel using optical-axis Z depth, not range.
 

@@ -1,0 +1,393 @@
+{
+  "samples": [],
+  "model": {
+    "schema": "handeye-cad-model/1",
+    "model_id": "cad-body-fixed-front-projection-v1",
+    "status": "cad_nominal",
+    "units": "m_rad",
+    "base_frame": "B_shoulder_height",
+    "ee_frame": "G_body",
+    "tcp_frame": "TCP",
+    "frame_definition": "B_shoulder_height_from_G_body; right_handed; column_vectors; m_rad; STEP_geometric_joint_deltas",
+    "tcp_definition_id": "body_fixed_front_projection_v1",
+    "encoder_mapping": null,
+    "encoder_mapping_status": "unavailable_wrist_phase_unknown",
+    "missing_mapping_fields": [
+      "wrist_installation_phase_and_zero",
+      "confirmed_actual_encoder_to_CAD_mapping"
+    ],
+    "fk_verified": false,
+    "physical_accuracy_verified": false,
+    "hardware_xyz_ready": false,
+    "sources": [
+      {
+        "source_path": "D:/arms/outputs/angle_control_20261211/app/cad_tcp.py",
+        "repository": "https://github.com/wangzhe1469420601/codex-git",
+        "source_commit": "4d308a905823e0f7b4fb20301fa2bf04ade68d52",
+        "path": "handeye/vendor/cad_tcp.py",
+        "sha256": "3af45b699558db4bf9edcffe2644f2fef9b0bfcfdd3f4f1d877a6f2869ef34bb"
+      },
+      {
+        "source_path": "D:/arms/outputs/angle_control_20261211/config/tcp_cad_fixed.json",
+        "repository": "https://github.com/wangzhe1469420601/codex-git",
+        "source_commit": "9a69b291047da2064fc163a9797686fdc9952813",
+        "path": "config/tcp_cad_fixed.source.json",
+        "sha256": "37b7fd289968360d9864a67a236bfa6eba5befc3877b3dca35c5c0b1dbe7b8af"
+      }
+    ],
+    "profile_canonical_sha256": "ad210551fb4624769be9c02636c341dcf129e672a3d1945dcb5ece8a7d2b6008",
+    "cad_profile": {
+      "schema": "cad-fixed-tcp/1",
+      "definition_id": "body_fixed_front_projection_v1",
+      "status": "cad_nominal",
+      "hardware_xyz_ready": false,
+      "definition": "Body front fixed-pivot midpoint plus rigid finger front-pivot-to-end length along +G.X, on the central finger plate mid-plane",
+      "selection_authority": "2026-12-12 user requested CAD-derived aperture-independent TCP",
+      "selection_confirmed": true,
+      "selection_confirmation": "2026-12-12 user explicitly accepted this TCP",
+      "replaces_original_home_reference_for_this_profile": true,
+      "is_original_home_tip_midpoint": false,
+      "camera_calibration_required_for_definition": false,
+      "gripper_opening_affects_tcp": false,
+      "units": "mm and degrees",
+      "transform_convention": "p_A = T_A_B @ p_B; column vectors",
+      "base_frame": "B: base rotation axis at shoulder-axis height; +X CAD forward, +Y left, +Z up; not bottom mounting face",
+      "base_origin_C_mm": [
+        21.983438001478472,
+        -38.359754820683776,
+        53.45896963678376
+      ],
+      "T_C_B": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          21.983438001478472
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -38.359754820683776
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          53.45896963678376
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "T_B_C": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          -21.983438001478472
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          38.359754820683776
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -53.45896963678376
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "tool_axes": {
+        "X": "gripper_forward",
+        "Y": "gripper_left",
+        "Z": "gripper_up"
+      },
+      "construction": {
+        "fixed_pivot_midpoint_C_mm": [
+          333.90775455482174,
+          -39.139759640745346,
+          280.0665313283666
+        ],
+        "finger_rigid_forward_offset_mm": 42.599999999994736,
+        "left_right_offsets_mm": [
+          42.59999999999479,
+          42.59999999999468
+        ],
+        "section": "central 1.5 mm finger plate mid-plane"
+      },
+      "tcp_C_mm": [
+        376.5077545548165,
+        -39.139759640745346,
+        280.0665313283666
+      ],
+      "T_G_TCP_fixed": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          108.53574445850342
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          4.334310688136611e-13
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -10.207566461047406
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "T_Wc_TCP_fixed": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          108.53574639143636
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          0.38499517996994115
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          -10.207571230510894
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "T_B_TCP_cad_pose": [
+        [
+          1.0,
+          0.0,
+          0.0,
+          354.524316553338
+        ],
+        [
+          0.0,
+          1.0,
+          0.0,
+          -0.7800048200615706
+        ],
+        [
+          0.0,
+          0.0,
+          1.0,
+          226.60756169158282
+        ],
+        [
+          0,
+          0,
+          0,
+          1
+        ]
+      ],
+      "joint_axes_B": {
+        "base": {
+          "point_mm": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "direction": [
+            0.0,
+            0.0,
+            1.0
+          ]
+        },
+        "shoulder": {
+          "point_mm": [
+            2.4999888026400185e-07,
+            0.0,
+            0.0
+          ],
+          "direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "elbow": {
+          "point_mm": [
+            30.002399517039738,
+            0.0,
+            236.81513292209092
+          ],
+          "direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        },
+        "wrist": {
+          "point_mm": [
+            245.98857016190186,
+            0.0,
+            236.81513292209434
+          ],
+          "direction": [
+            0.0,
+            1.0,
+            0.0
+          ]
+        }
+      },
+      "CAD_pose_joint_deltas_deg": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "encoder_mapping": null,
+      "program_base_relation": "Same shoulder-height base convention algebraically; physical encoder alignment not asserted",
+      "source_files": {
+        "geometry": {
+          "path": "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tcp_calibration_20261211\\geometry\\geometry.json",
+          "sha256": "5c9357e224134152fae02f3de66ac5b6eb195d8f61d5b6a46e87544fc1e3741d"
+        },
+        "arm_axes": {
+          "path": "D:\\arms-worktrees\\tcp-01a26545\\outputs\\tcp_calibration_20261211\\field\\cad-arm-axis-constraints.json",
+          "sha256": "01b567b327709a28f81acbef0aa6b98bde8b26ed15245741db4f3e31ea1d3a9d"
+        }
+      },
+      "verification": {
+        "source_hashes": [
+          {
+            "source": "source_gripper",
+            "path": "D:\\codex\\机械臂\\官方CAD\\微雪-RoArm-M2-Gripper-A-2026-12-11\\Gripper-A_STEP\\Gripper-A_带隔离柱 v1.step",
+            "sha256": "89e8443e44f0c5573b031b82d40d035d120788dc07f26d27c7092d6887c55c62",
+            "matches_previous_extraction": true
+          },
+          {
+            "source": "delivered_assembly",
+            "path": "D:\\codex\\机械臂\\交付CAD\\RoArm-M2-S_Gripper-A_双侧安装_2026-12-11\\RoArm-M2-S_Gripper-A_带基座总装.step",
+            "sha256": "3ccac950c3e1382795687df1a1ed0c72008dfe087417ed1f80f83a38d1ee4aac",
+            "matches_previous_extraction": true
+          },
+          {
+            "source": "delivered_detail",
+            "path": "D:\\codex\\机械臂\\交付CAD\\RoArm-M2-S_Gripper-A_双侧安装_2026-12-11\\RoArm-M2-S_Gripper-A_末端连接详图.step",
+            "sha256": "f0d538018c860c50950f8d73605eab543ac63c0cb844f482877934dc8bf3e8e8",
+            "matches_previous_extraction": true
+          },
+          {
+            "source": "legacy_reader",
+            "path": "D:\\arms-worktrees\\gripper-cad-01a2645c\\outputs\\gripper_cad_20261211\\cad_common.py",
+            "sha256": "b0ad948eb0ec60d2dc17857232a0a08ae481223e7ee876c251c5eb1bbba37469",
+            "matches_previous_extraction": true
+          },
+          {
+            "source": "legacy_build",
+            "path": "D:\\arms-worktrees\\gripper-cad-01a2645c\\outputs\\gripper_cad_20261211\\build_assembly.py",
+            "sha256": "927d88c5a8b6ca0e50bd723b963b30a34eb1ceae341ab60a673b42dc112de576",
+            "matches_previous_extraction": true
+          },
+          {
+            "source": "legacy_report",
+            "path": "D:\\codex\\机械臂\\交付CAD\\RoArm-M2-S_Gripper-A_双侧安装_2026-12-11\\assembly-verification.json",
+            "sha256": "f32504cfd29820c57deb8c1a7c38d7600f4a2619c463d0ec8f19cc08dcfa139c",
+            "matches_previous_extraction": true
+          },
+          {
+            "source": "official_arm",
+            "path": "D:\\codex\\机械臂\\官方CAD\\微雪-RoArm-M2-Gripper-A-2026-12-11\\RoArm-M2-S_STEP\\RoArm-M2-S_STEP\\RoArm-M2-S ASM-TYPE-1(SP) WRIST.step",
+            "sha256": "ad15f71c0a28e397569f39bea0f57abdafd2b024c090b62025232567a854ca44",
+            "matches_previous_extraction": true
+          }
+        ],
+        "source_hashes_match": true,
+        "cad_tip_midpoint_coincidence_mm": 5.65786580075388e-12
+      },
+      "acceptance": {
+        "cad_geometry": "determined_nominal",
+        "physical_dimensions": "not_measured",
+        "encoder_axis_mapping": "pending_physical_acceptance",
+        "tool_motion": "pending_physical_acceptance"
+      }
+    }
+  },
+  "scope": {
+    "firmware": "2.0.0-rc.9-dev.12",
+    "baseline_positions_ticks": [
+      2066,
+      2058,
+      2029,
+      2153,
+      2573,
+      2510
+    ],
+    "absolute_bounds_ticks": [
+      [
+        1953,
+        2179
+      ],
+      [
+        1967,
+        2149
+      ],
+      [
+        1938,
+        2120
+      ],
+      [
+        2040,
+        2266
+      ],
+      [
+        2437,
+        2709
+      ],
+      [
+        2508,
+        2512
+      ]
+    ],
+    "max_step_ticks": 34,
+    "speed_ticks_s": 22,
+    "acceleration_raw": 1,
+    "port": "COM3",
+    "usb_serial": "28304EDC926CEF11B738A3ADC169B110",
+    "camera_serial": "AY6M86300C8",
+    "application_status_url": "http://127.0.0.1:8766/api/status",
+    "service_source": "D:\\arms\\outputs\\full_range_correction_20261211\\motion_precision_candidate\\client\\control\\service.py",
+    "service_source_sha256": "7e13672e872075561caa817ca2ef68ee77d44747d7e2cd2e98cf71a3199b92c6",
+    "board_config": "config/board.json",
+    "user_authorized": true,
+    "authorization": "User requested completing all real and offline tasks, following previously described workspace limits and single-step speed",
+    "automatic_home": false,
+    "automatic_recovery": false,
+    "automatic_retry": false,
+    "gripper_motion": false,
+    "hold_caveat": "Existing begin/fallback hold may use 80 ticks/s and raw acceleration 5; previously disclosed",
+    "base_frame": "model shoulder axis origin; physical mounting offset unmeasured",
+    "robot_model_verified": false
+  }
+}

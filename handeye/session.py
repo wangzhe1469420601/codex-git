@@ -11,7 +11,8 @@ import numpy as np
 
 from .acquisition import stable_feedback
 from .camera import write_json
-from .robot_kinematics import load_model,pose_from_ticks,model_sha256
+from .robot_kinematics import (load_model, pose_from_ticks, model_sha256,
+                               DEFAULT_MODEL_PATH, MissingEncoderMapping, frame_contract)
 from .solver import solve_samples
 from .validation import evaluate_samples,evaluate_depth_consistency
 
@@ -33,15 +34,21 @@ def assemble(root,scope,model):
         timestamp=frame['host_received_monotonic_ns']
         nearest=min(record['robot_rows'],key=lambda r:abs(r['request_end_ns']-timestamp))
         ticks=nearest['state']['positions']
-        pose=pose_from_ticks(ticks,model,servo_ids=nearest['state']['ids'])
+        try:
+            pose=pose_from_ticks(ticks,model,servo_ids=nearest['state']['ids'])
+        except MissingEncoderMapping as exc:
+            excluded.append({'sample':folder.name,'reason':'actual_encoder_mapping_unavailable',
+                             'missing_fields':exc.missing_fields,'raw_ticks':ticks,
+                             'source_record':str(path),'frame_sha256':frame['sha256']})
+            continue
         camera=record['camera']['color']
         sample={k:v for k,v in detection.items() if k!='frame'}
-        sample.update(sample_id=folder.name,T_base_ee=pose['T_base_ee'],camera=camera,
+        sample.update(**frame_contract(model), sample_id=folder.name,T_base_ee=pose['T_base_ee'],camera=camera,
                       raw_ticks=ticks,pose_evidence=pose,frame_sha256=frame['sha256'],
                       frame_host_monotonic_ns=timestamp,robot_host_received_ns=nearest['request_end_ns'],
                       nearest_host_receive_delta_ms=abs(nearest['request_end_ns']-timestamp)/1e6,
                       stationary_interval_host_monotonic_ns=record['stationary_interval_host_monotonic_ns'],
-                      evidence_kind='physical_with_provisional_fk',fk_verified=False,
+                      evidence_kind='physical_with_cad_fk',fk_verified=pose['fk_verified'],
                       dataset_role='heldout' if int(folder.name.split('-')[-1])%5==0 else 'fit')
         samples.append(sample)
         with np.load(file) as arrays:
@@ -67,12 +74,12 @@ def angle_invariants(samples):
             'meaning':'Rotation-angle conjugacy consistency only; no absolute metrology'}
 
 
-def analyze(root,output,scope_path='config/acquisition-scope-20261212.json',model_path='config/robot_kinematics.json'):
+def analyze(root,output,scope_path='config/acquisition-scope-20261212.json',model_path=DEFAULT_MODEL_PATH):
     output=Path(output);output.mkdir(parents=True,exist_ok=False)
     scope=json.loads(Path(scope_path).read_text(encoding='utf-8'));model=load_model(model_path)
     samples,excluded,depth=assemble(root,scope,model)
     fit=[s for s in samples if s['dataset_role']=='fit'];held=[s for s in samples if s['dataset_role']=='heldout']
-    report={'created_at':datetime.now().astimezone().isoformat(),'status':'pending',
+    report={**frame_contract(model),'created_at':datetime.now().astimezone().isoformat(),'status':'pending',
             'sample_count':len(samples),'fit_count':len(fit),'heldout_count':len(held),
             'excluded':excluded,'model_sha256':model_sha256(model),'model_status':model['status'],
             'sampling_split':'sample numeric suffix divisible by 5 held out, before solving',
@@ -82,15 +89,19 @@ def analyze(root,output,scope_path='config/acquisition-scope-20261212.json',mode
     reasons=[]
     if len(fit)<15:reasons.append('fewer_than_15_fit_poses')
     if len(held)<5:reasons.append('fewer_than_5_independent_heldout_poses')
+    if any(s.get('reason')=='actual_encoder_mapping_unavailable' for s in excluded):
+        reasons.append('actual_encoder_mapping_unavailable')
+    if any(s.get('fk_verified') is not True for s in samples):
+        reasons.append('physical_fk_unverified')
     if reasons:
-        report.update(status='insufficient_data',blocking_reasons=reasons)
+        report.update(status='mapping_unavailable' if 'actual_encoder_mapping_unavailable' in reasons else 'insufficient_data',blocking_reasons=reasons)
     else:
         try:
             solution=solve_samples(fit)
             validation=evaluate_samples(held,solution['T_base_cam'],solution['T_ee_target'])
-            solution.update(camera=samples[0]['camera'],depth_scale_m_per_raw_unit=.001,
-                            units='m_rad',quaternion_order='xyzw',resolution=[1280,720],
-                            model=model,T_ee_tcp=None,calibrated_at=report['created_at'],
+            solution.update(**frame_contract(model),camera=samples[0]['camera'],depth_scale_m_per_raw_unit=.001,
+                            quaternion_order='xyzw',resolution=[1280,720],
+                            model=model,calibrated_at=report['created_at'],
                             heldout_validation=validation,physical_accuracy_verified=False,
                             status='model_based_candidate_pending_independent_physical_reference')
             write_json(output/'calibration.candidate.json',solution)
