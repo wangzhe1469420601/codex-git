@@ -1,0 +1,16 @@
+.env*
+.venv/
+.pio/
+__pycache__/
+*.pyc
+.pytest_cache/
+*.log
+*.egg-info/
+build/
+dist/
+local/
+*.exe
+*.bin
+*.elf
+*.map
+

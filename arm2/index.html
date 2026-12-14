@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Arm 2 | 离线示教</title>
+<style>
+*{box-sizing:border-box}
+body{margin:auto;max-width:1024px;font:15px/1.5 system-ui,sans-serif;color:#182b31;background:#f7f9fa;font-variant-numeric:tabular-nums}
+header,section,footer{padding:16px 20px;border-bottom:1px solid #d4dfe2}
+header,.bar,footer{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+header{position:sticky;top:0;background:white;z-index:1}
+h1,h2{margin:0 auto 0 0;font-size:18px}
+h2{font-size:16px}
+small{color:#8a4d00;background:#fff0c9;padding:3px 6px}
+button,input,select{font:inherit;color:inherit;border-radius:5px;border:1px solid #bcccd0;background:white;padding:8px;min-width:0}
+button,select{cursor:pointer}
+button:hover{border-color:#007561}
+button:disabled{opacity:.5;cursor:not-allowed}
+button.on,.run{background:#007561;color:white}
+#stop{background:#b82536;color:white;border:0;min-width:84px;font-weight:bold}
+#error,#fault{color:#ae1929;overflow-wrap:anywhere}
+#feedback{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin:10px 0}
+output{display:block;font:600 19px monospace;color:#006656}
+#ticks{font-family:monospace}
+main{display:grid;grid-template-columns:1fr 1fr}
+main section:first-child{border-right:1px solid #d4dfe2}
+.axis{display:grid;grid-template-columns:30px 1fr 1fr 72px;align-items:center;gap:8px;margin:10px 0}
+.axis button{touch-action:none;user-select:none;font-size:18px;font-weight:600}
+.targets{display:grid;gap:6px;grid-template-columns:repeat(4,minmax(0,1fr));margin:10px 0}
+.targets input{width:100%}
+input[type=range]{accent-color:#007561;width:140px}
+#tick{width:90px}
+@media(max-width:760px){main{display:block}header,section,footer{padding:12px}#feedback{grid-template-columns:repeat(2,1fr)}}
+</style>
+<header>
+  <h1>Arm 2 示教 <small>离线模拟</small></h1>
+  <span id="link">连接中</span>
+  <button id="home" disabled>回 HOME</button>
+  <button id="stop">停止</button>
+</header>
+<section>
+  <div class="bar"><h2>实时反馈</h2><span id="mode"></span><span id="owner"></span><span id="fault"></span></div>
+  <div id="feedback"></div>
+  编码器 / tick　<span id="ticks">--</span>
+  <div role="alert" id="error"></div>
+</section>
+<section class="bar">
+  <label for="speed">全局速度</label>
+  <input id="speed" type="range" min="1" max="100" value="50">
+  <b id="scale">50%</b>
+</section>
+<main>
+  <section id="jog">
+    <div class="bar"><h2>关节</h2>轴速 °/s</div>
+  </section>
+  <section id="tcp">
+    <div class="bar"><h2>TCP</h2>
+      <select id="frame" aria-label="坐标系"><option value="B">基座 B</option><option value="G">工具 G</option></select>
+      轴速 mm/s
+    </div>
+  </section>
+</main>
+<section class="bar">
+  <h2>夹爪</h2><label for="tick">目标 tick</label>
+  <input id="tick" type="number" min="2047" max="3150" required>
+  <button id="grip" class="run" disabled>执行</button>
+</section>
+<footer>
+  <h2>示教记录 · <span id="count">0</span></h2>
+  <button id="record" disabled>记录当前点</button>
+  <button id="save" disabled>导出 JSON</button>
+</footer>
+<script>
+'use strict'
+const $ = id => document.getElementById(id)
+const owner = 'ui-' + crypto.randomUUID()
+const held = new Map(), records = [], bindings = new Map()
+const labels = ['J1','J2','J3','J4','X','Y','Z','俯仰']
+let state, busy = false, stopping = false, timer, selected, sequence = 0
+let initialized = false, owned = false
+labels.forEach((name,i) => {
+  $('feedback').insertAdjacentHTML('beforeend','<div>'+name+' / '+(i>=4 && i<7?'mm':'°')+'<output id="f'+i+'">--</output></div>')
+})
+function targets(cmd) {
+  return [...$(cmd).querySelectorAll('.targets input')]
+}
+function fill(cmd) {
+  const values = cmd==='jog' ? state.q : state.pose
+  targets(cmd).forEach((el,i)=>el.value=values[i])
+}
+for (const cmd of ['jog','tcp']) {
+  const joint = cmd==='jog', names = joint?labels.slice(0,4):labels.slice(4)
+  const keys = joint?['A','Q','S','W','D','E','F','R']:['J','U','K','I','L','O']
+  names.slice(0,joint?4:3).forEach((name,i)=>{
+    const row = document.createElement('div')
+    row.className = 'axis'
+    row.textContent = name
+    const speed = document.createElement('input')
+    Object.assign(speed,{type:'number',min:'0.1',step:'any',value:joint?'5':'10',required:true})
+    speed.setAttribute('aria-label',name+' 轴速')
+    for(const sign of [-1,1]){
+      const b = document.createElement('button'), key = keys[i*2+Number(sign>0)]
+      b.textContent = name + (sign>0?'+':'−')
+      b.title = b.textContent+' ('+key+')'
+      b.disabled = true
+      const item = {cmd,i,sign,speed,b}
+      bindings.set('Key'+key,item)
+      b.onpointerdown = e=>{
+        if(e.button!==0) return
+        e.preventDefault()
+        document.activeElement.blur()
+        b.setPointerCapture(e.pointerId)
+        press(e.pointerId,item)
+      }
+      b.onlostpointercapture = e=>release(e.pointerId)
+      b.oncontextmenu = e=>e.preventDefault()
+      row.append(b)
+    }
+    row.append(speed)
+    $(cmd).append(row)
+  })
+  const move = joint?'movej':'movel'
+  $(cmd).insertAdjacentHTML('beforeend','<div class="targets">'+names.map(name=>
+    '<label>'+name+'<input type="number" step="any" required></label>').join('')+
+    '</div><div class="bar"><button disabled id="read'+cmd+'">读取当前值</button>'+
+    '<button disabled class="run" id="'+move+'">'+(joint?'MoveJ':'MoveL · B')+'</button></div>')
+  $('read'+cmd).onclick = ()=>fill(cmd)
+  $(move).onclick = ()=>{
+    const inputs = targets(cmd)
+    if(inputs.every(el=>el.reportValidity())) send(move,{[joint?'q':'pose']:inputs.map(el=>el.valueAsNumber)})
+  }
+}
+function controls(){
+  const blocked = !state || state.fault || (state.owner && state.owner!==owner) || stopping
+  for(const {b,cmd} of bindings.values()) b.disabled = !!blocked || !!(held.size && selected!==cmd)
+  for(const id of ['grip','home','movej','movel']) $(id).disabled = !!blocked || held.size>0 || busy
+  for(const id of ['record','readjog','readtcp']) $(id).disabled = !state
+  $('frame').disabled = held.size>0
+}
+async function rpc(cmd,data={}){
+  const response = await fetch('/cmd',{method:'POST',keepalive:cmd==='stop',
+    headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(500),
+    body:JSON.stringify({cmd,owner,id:owner+'-'+(++sequence),...data})})
+  const result = await response.json()
+  if(!result.ok) throw Error(result.error || '请求失败')
+  return result.state
+}
+function disconnected(){
+  state = null
+  $('link').textContent = '连接中断'
+  $('ticks').textContent = '--'
+  $('mode').textContent = $('owner').textContent = ''
+  labels.forEach((_,i)=>$('f'+i).textContent='--')
+  controls()
+}
+async function poll(){
+  try {
+    state = await rpc('status')
+    $('link').textContent = '已连接'
+    $('mode').textContent = state.mode
+    $('owner').textContent = state.owner ? (state.owner===owner?'本页控制':'其他控制端') : '空闲'
+    $('fault').textContent = state.fault || ''
+    $('ticks').textContent = state.ticks.join(' / ')
+    state.q.concat(state.pose).forEach((v,i)=>$('f'+i).textContent=v.toFixed(2))
+    if(!initialized){
+      fill('jog')
+      fill('tcp')
+      $('tick').value = state.ticks.at(-1)
+      initialized = true
+    }
+    if(held.size && (state.fault || (state.owner && state.owner!==owner))) halt()
+    controls()
+  } catch {
+    disconnected()
+    if(owned) halt()
+  }
+  setTimeout(poll,35)
+}
+// Only one mutation in flight. A pending stop supersedes every renewal.
+async function send(cmd,data){
+  if(busy || (cmd!=='stop' && (!state || stopping))) return
+  busy = true
+  owned = cmd!=='stop'
+  controls()
+  try {
+    await rpc(cmd,data)
+    if(cmd!=='stop') $('error').textContent = ''
+  } catch(e){
+    $('error').textContent = cmd==='stop'?'未确认停止：'+e.message:e.message
+    if(cmd!=='stop') halt()
+    if(e.name!=='Error') disconnected()
+  } finally {
+    busy = false
+    if(cmd==='stop') stopping = false
+    controls()
+    if(stopping) send('stop')
+  }
+}
+function halt(){
+  clearInterval(timer)
+  for(const {b} of held.values()) b.classList.remove('on')
+  held.clear()
+  stopping = true
+  controls()
+  if(!busy) send('stop')
+}
+function renew(){
+  if(!held.size || busy || stopping) return
+  const v = Array(selected==='jog'?4:3).fill(0)
+  for(const {i,sign,speed} of new Set(held.values())){
+    if(!speed.checkValidity()){halt();speed.reportValidity();return}
+    v[i] += sign*speed.valueAsNumber*$('speed').value/100
+  }
+  send(selected,selected==='tcp'?{v,frame:$('frame').value}:{v})
+}
+function press(key,item){
+  if(item.b.disabled || held.has(key) || (busy && !held.size)) return
+  selected = item.cmd
+  held.set(key,item)
+  item.b.classList.add('on')
+  controls()
+  if(held.size===1) timer = setInterval(renew,80)
+  renew()
+}
+function release(key){
+  const item = held.get(key)
+  if(!item) return
+  held.delete(key)
+  if(![...held.values()].includes(item)) item.b.classList.remove('on')
+  if(held.size) renew()
+  else halt()
+}
+window.onkeydown = e=>{
+  if(e.repeat) return
+  if(e.code==='Escape'){halt();return}
+  if(e.ctrlKey || e.altKey || e.metaKey || e.target.matches?.('input,select')) return
+  if(bindings.has(e.code)) press(e.code,bindings.get(e.code))
+}
+window.onkeyup = e=>release(e.code)
+window.onpointerup = e=>release(e.pointerId)
+window.onpointercancel = e=>{if(held.has(e.pointerId)) halt()}
+window.onblur = window.onpagehide = ()=>{if(owned || held.size) halt()}
+document.onvisibilitychange = ()=>{if(document.hidden) window.onblur()}
+window.onoffline = ()=>{window.onblur();disconnected()}
+$('stop').onclick = ()=>{ $('error').textContent='';halt() }
+$('home').onclick = ()=>send('home')
+$('speed').oninput = ()=>$('scale').textContent=$('speed').value+'%'
+$('grip').onclick = ()=>{if($('tick').reportValidity()) send('grip',{tick:$('tick').valueAsNumber})}
+$('record').onclick = ()=>{
+  records.push({timestamp:new Date().toISOString(),simulation:true,...state})
+  $('count').textContent = records.length
+  $('save').disabled = false
+}
+$('save').onclick = ()=>{
+  const a = document.createElement('a')
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(records,null,2)],{type:'application/json'}))
+  a.download = 'arm2-sim-'+Date.now()+'.json'
+  a.click()
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000)
+}
+poll()
+</script>
+</html>
