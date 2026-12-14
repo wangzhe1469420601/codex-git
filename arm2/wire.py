@@ -36,7 +36,7 @@ class WireSession:
         self.session_id = None
 
     def _call(self, op, **fields):
-        if op not in ("hello", "status", "stop"):
+        if op not in ("hello", "status", "stop", "sim"):
             if not self.session_id:
                 raise WireError("hello_required")
             fields["session_id"] = self.session_id
@@ -50,6 +50,13 @@ class WireSession:
                 raise WireError("sequence_mismatch")
             if reply.get("ok") is not True:
                 raise WireError(reply.get("error") or "rejected")
+            if fields.get("fast") or op == "poll":
+                if (not all(_ints(reply.get(k), 6, 0, 4095) for k in ("p","goal","target"))
+                        or not all(type(reply.get(k)) is bool for k in ("lease","active","fault","verified"))
+                        or not all(type(reply.get(k)) is int for k in ("frame","voltage","id","count"))
+                        or not all(isinstance(reply.get(k),str) for k in ("traj","state","reason"))):
+                    raise WireError("invalid_snapshot")
+                return reply
             if op == "jog":
                 if not _ints(reply.get("p"), 6, 0, 4095):
                     raise WireError("invalid_positions")
@@ -72,6 +79,9 @@ class WireSession:
 
     def hello(self):
         return self._call("hello")
+
+    def fast(self, op, **fields):
+        return self._call(op, fast=True, **fields)
 
     def status(self):
         return self._call("status")

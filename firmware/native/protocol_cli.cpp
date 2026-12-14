@@ -6,7 +6,9 @@
 struct SimHardware:arm::Hardware{
   arm::Cycle cycle=arm::Cycle::Consumed;
   arm::Frame* feedback=nullptr;
+  uint32_t writes=0;
   bool targets(const std::array<int,arm::N>& goals,uint8_t mask,int,int)override{
+    ++writes;
     if(feedback)for(size_t i=0;i<arm::N;++i)if(mask&(1<<i))feedback->samples[i].goal_position=goals[i];
     return true;
   }
@@ -42,10 +44,12 @@ int main(){
         if(sim["goals"][i].is<int>())frame.samples[i].goal_position=sim["goals"][i];
       }
       int count=sim["samples"]|1;count=std::max(1,std::min(200,count));for(int i=0;i<count;++i)tick(sim["step_ms"]|50u);
-      reply["seq"]=request["seq"]|0u;reply["ok"]=true;reply["error"]=nullptr;arm::statusJson(reply["status"].to<JsonObject>(),controller,now);
+      if(request["fast"]|false)protocol.snapshot(reply,request["seq"]|0u,{true,nullptr});
+      else {reply["seq"]=request["seq"]|0u;reply["ok"]=true;reply["error"]=nullptr;arm::statusJson(reply["status"].to<JsonObject>(),controller,now);}
       if(sim["reply_padding"].is<int>()){int size=std::max(0,std::min(8192,sim["reply_padding"].as<int>()));reply["_sim_padding"]=std::string(static_cast<size_t>(size),'x');}
     }else protocol.process(request,reply,now);
     if (!request["_sim"].is<JsonObject>()) fast908(request,reply);
+    if(request["fast"]|false)reply["writes"]=hardware.writes;
     arm::boundTerminalReply(reply);
     serializeJson(reply,std::cout);std::cout<<'\n'<<std::flush;
   }

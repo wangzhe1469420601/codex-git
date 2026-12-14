@@ -28,15 +28,48 @@ def check(stop):
         def advance(n):
             return call("sim", _sim=dict(samples=n, step_ms=20))
 
+        def wait_idle():
+            for _ in range(15):
+                advance(5)
+                snap = call("poll")
+                if not snap["active"]:
+                    assert snap["state"] == "manual" and snap["lease"], snap
+                    assert not snap["fault"]
+                    return snap
+            raise AssertionError("still moving")
+
+        assert call("grip", tick=2480, fast=True)["active"]
+        assert wait_idle()["p"][5] == 2480
+        assert call("home", fast=True)["active"]
+        assert wait_idle()["p"][5] == 2514
+        assert advance(4)["state"] == "manual"
         assert len(call("jog", v=[40, 40, 20, 0])["p"]) == 6
         first = advance(5)["board_compensation"]["requested_targets"]
-        assert first == [2051, 2051, 2045, 2049, 2559, 2514]
+        assert first == [2049, 2049, 2047, 2048, 2559, 2514], first
         call("jog", v=[0, 40, 10, 0])
         second = advance(5)["board_compensation"]["requested_targets"]
-        assert second == [2051, 2055, 2041, 2050, 2559, 2514]
+        assert second == [2050, 2053, 2043, 2049, 2559, 2514], second
         if stop:
             assert call("stop")["state"] == "stopping"
             assert advance(15)["stop_evidence"]["verified"]
+            snap = call("poll")
+            assert snap["verified"] and snap["state"] == "ready"
+            session = call("hello")["session_id"]
+            assert call("begin", confirm=True, workspace_clear=True, fast=True,
+                        physical_stop_ready=True, full_range=True)["lease"]
+            base = snap["p"][0]
+            trace = []
+            baseline = call("poll", fast=True)["writes"]
+            for i in range(50):
+                if i % 4 == 0:
+                    call("jog", v=[40,0,0,0])
+                update = call("sim", fast=True, _sim=dict(step_ms=20))
+                assert update["frame"] == snap["frame"] + i + 1
+                trace.append(update["goal"][0] - base)
+                assert update["writes"] - baseline == trace[-1]
+            expected = [sum(min(40,10*k) for k in range(1,i+2))//50 for i in range(50)]
+            assert trace == expected, trace
+            assert call("stop", fast=True)["state"] == "stopping"
         else:
             assert advance(3)["reason"] == "jog_timeout"
         proc.stdin.close()

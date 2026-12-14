@@ -185,7 +185,11 @@ void setup(){
 void loop(){
   uint32_t now=millis();
   if(arm::elapsed(now,last_power)>=40){last_power=now;int mv=0;bool valid=ina_ready && supply(mv);controller->power(valid,mv,millis());}
-  if(controller->needsFeedback() && arm::elapsed(millis(),last_sample)>=50){auto frame=hardware.sample();last_sample=millis();controller->feedback(frame,last_sample);}
+  if(controller->needsFeedback() && arm::elapsed(millis(),last_sample)>=40){
+    last_sample=millis();
+    auto frame=hardware.sample();
+    controller->feedback(frame,millis());
+  }
   controller->tick(millis());
   if(output_sent<output.size()){
     size_t count=std::min<size_t>(Serial.availableForWrite(),output.size()-output_sent);

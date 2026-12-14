@@ -8,7 +8,7 @@ if __name__ == "__main__":
     state = arm.status()
     if not state["simulation"] or state["mode"] != "idle":
         raise RuntimeError("idle_simulator_required")
-    ack, out = [], []
+    ack, sent, out = [], [], []
     try:
         for i in range(100):
             start = perf_counter()
@@ -18,6 +18,8 @@ if __name__ == "__main__":
             while True:
                 result = arm.result(key)
                 if result["first_output_ms"] is not None:
+                    if "first_sent_ms" in result:
+                        sent.append(result["first_sent_ms"])
                     out.append(result["first_output_ms"])
                     break
                 if perf_counter()-start > .2:
@@ -25,6 +27,8 @@ if __name__ == "__main__":
                 sleep(.002)
     finally:
         arm.stop()
-    for name, values in (("ack_ms",ack),("first_simulated_output_ms",out)):
+    for name, values in (("ack_ms",ack),("first_sent_ms",sent),("first_simulated_output_ms",out)):
+        if not values:
+            continue
         print(name, "n",len(values),"median",median(values),"p95",sorted(values)[94],"max",max(values))
 

@@ -599,7 +599,12 @@ class Controller {
       for(size_t axis=0;axis<4;++axis){
         // Preserve fractional ticks across updates; never accumulate delayed motion.
         int& remainder=trajectory.fraction[axis];
-        remainder+=trajectory.velocity[axis]*int(std::min<uint32_t>(dt,40));
+        auto& speed=trajectory.running_velocity[axis];
+        const int requested=trajectory.velocity[axis];
+        const int next=speed*requested<0?0:requested;
+        speed+=std::clamp(next-speed,-10,10);
+        if(!speed)remainder=0;
+        remainder+=speed*int(std::min<uint32_t>(dt,40));
         const int step=remainder/1000;
         remainder%=1000;
         goal[axis<2?axis:axis+1]+=step;
@@ -825,7 +830,7 @@ class Controller {
       home_feedback.outcome="home_observed";reached=false;
       completed_motion_mask=safe_hold_mask=0x3f;safe_hold_goal=command_target;
       safe_hold_reference=home_result;reached_count=stationary_count;
-      state=State::Ready;reason.clear();return;
+      state=lease?State::Manual:State::Ready;reason.clear();return;
     }
     reached=bad<0;home_feedback.outcome=reached?"reached":"home_settled_offset";
     if(!reached){
@@ -1616,6 +1621,24 @@ public:
     if(trajectory.active)tickTrajectory(now);
   }
   Result begin(const Confirm& c,uint32_t now) {return takeover(c,now);}
+  Result requestedHome(uint32_t now){
+    if(!L0)return {false,"unsupported"};
+    auto pulse=heartbeat(now);
+    if(!pulse.ok)return pulse;
+    if(const char* error=experimentBlock(now))return {false,error};
+    if(const char* error=homeBlock(now,true))return {false,error};
+    for(size_t i=0;i<N;++i)
+      if(HOME[i]<limits[i].low || HOME[i]>limits[i].high)return {false,"home_outside_limits"};
+    home_feedback={};stop_evidence={};reached=false;
+    startFactoryHome(now);
+    home_feedback.startup=false;
+    return current_fault?Result{false,"home_start_failed"}:Result{true,nullptr};
+  }
+  Result grip(int tick,uint32_t now){
+    if(!L0)return {false,"unsupported"};
+    if(const char* error=experimentBlock(now))return {false,error};
+    return moveAxis(4,tick,40,2,now);
+  }
   Result recover(const Confirm& c,uint32_t now) {
     if(state!=State::Fault)return {false,"no_active_fault"};
     return takeover(c,now);
@@ -1773,7 +1796,8 @@ public:
     // A single absolute servo target owns endpoint accuracy. Host telemetry is
     // for observation, never the trigger that replaces this target with a stop.
     last_heartbeat=now;
-    if(!startMotion(goal,mask,speed,acceleration,now,false,false,offset))return {false,motion_start_error};
+    if(!startMotion(goal,mask,speed,acceleration,now,false,false,offset,
+                    L0 && axis==4?"l0_gripper":nullptr))return {false,motion_start_error};
     motion_kind="position";return {true,nullptr};
   }
   Result moveAxisFeedback(int axis,int endpoint,int speed,int acceleration,uint32_t now,bool allow_empty_gripper_closing=false) {

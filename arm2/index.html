@@ -35,6 +35,7 @@ input[type=range]{accent-color:#007561;width:140px}
 <header>
   <h1>Arm 2 示教 <small>离线模拟</small></h1>
   <span id="link">连接中</span>
+  <span id="board"></span>
   <button id="home" disabled>回 HOME</button>
   <button id="stop">停止</button>
 </header>
@@ -68,6 +69,7 @@ input[type=range]{accent-color:#007561;width:140px}
 <footer>
   <h2>示教记录 · <span id="count">0</span></h2>
   <button id="record" disabled>记录当前点</button>
+  <label><input type="checkbox" id="logging">连续记录</label>
   <button id="save" disabled>导出 JSON</button>
 </footer>
 <script>
@@ -77,7 +79,7 @@ const owner = 'ui-' + crypto.randomUUID()
 const held = new Map(), records = [], bindings = new Map()
 const labels = ['J1','J2','J3','J4','X','Y','Z','俯仰']
 let state, busy = false, stopping = false, timer, selected, sequence = 0
-let initialized = false, owned = false
+let initialized = false, owned = false, jogEpoch
 labels.forEach((name,i) => {
   $('feedback').insertAdjacentHTML('beforeend','<div>'+name+' / '+(i>=4 && i<7?'mm':'°')+'<output id="f'+i+'">--</output></div>')
 })
@@ -140,7 +142,7 @@ function controls(){
 async function rpc(cmd,data={}){
   const response = await fetch('/cmd',{method:'POST',keepalive:cmd==='stop',
     headers:{'Content-Type':'application/json'},signal:AbortSignal.timeout(500),
-    body:JSON.stringify({cmd,owner,id:owner+'-'+(++sequence),...data})})
+    body:JSON.stringify({cmd,owner,id:owner+'-'+(++sequence),epoch:state?.epoch,...data})})
   const result = await response.json()
   if(!result.ok) throw Error(result.error || '请求失败')
   return result.state
@@ -156,7 +158,9 @@ function disconnected(){
 async function poll(){
   try {
     state = await rpc('status')
-    $('link').textContent = '已连接'
+    $('link').textContent = state.backend==='native'?'固件模拟已连接':'已连接'
+    $('board').textContent = state.backend==='native'?'dev50 · '+(state.voltage/1000).toFixed(2)+' V':''
+    if($('logging').checked) recordPoint()
     $('mode').textContent = state.mode
     $('owner').textContent = state.owner ? (state.owner===owner?'本页控制':'其他控制端') : '空闲'
     $('fault').textContent = state.fault || ''
@@ -168,7 +172,8 @@ async function poll(){
       $('tick').value = state.ticks.at(-1)
       initialized = true
     }
-    if(held.size && (state.fault || (state.owner && state.owner!==owner))) halt()
+    if(held.size && (state.epoch!==jogEpoch || (state.owner && state.owner!==owner))) clearKeys()
+    if(held.size && state.fault) halt()
     controls()
   } catch {
     disconnected()
@@ -187,22 +192,28 @@ async function send(cmd,data){
     if(cmd!=='stop') $('error').textContent = ''
   } catch(e){
     $('error').textContent = cmd==='stop'?'未确认停止：'+e.message:e.message
-    if(cmd!=='stop') halt()
+    if(['stale_control','busy'].includes(e.message)) clearKeys()
+    else if(cmd!=='stop') halt()
     if(e.name!=='Error') disconnected()
   } finally {
     busy = false
-    if(cmd==='stop') stopping = false
     controls()
-    if(stopping) send('stop')
   }
 }
-function halt(){
+function clearKeys(){
+  owned = false
   clearInterval(timer)
   for(const {b} of held.values()) b.classList.remove('on')
   held.clear()
+}
+async function halt(){
+  clearKeys()
+  if(stopping) return
   stopping = true
   controls()
-  if(!busy) send('stop')
+  try { await rpc('stop') }
+  catch(e){ $('error').textContent='未确认停止：'+e.message; disconnected() }
+  finally { stopping=false; controls() }
 }
 function renew(){
   if(!held.size || busy || stopping) return
@@ -211,11 +222,12 @@ function renew(){
     if(!speed.checkValidity()){halt();speed.reportValidity();return}
     v[i] += sign*speed.valueAsNumber*$('speed').value/100
   }
-  send(selected,selected==='tcp'?{v,frame:$('frame').value}:{v})
+  send(selected,{v,frame:$('frame').value,epoch:jogEpoch})
 }
 function press(key,item){
   if(item.b.disabled || held.has(key) || (busy && !held.size)) return
   selected = item.cmd
+  if(!held.size) jogEpoch = state.epoch
   held.set(key,item)
   item.b.classList.add('on')
   controls()
@@ -246,8 +258,12 @@ $('stop').onclick = ()=>{ $('error').textContent='';halt() }
 $('home').onclick = ()=>send('home')
 $('speed').oninput = ()=>$('scale').textContent=$('speed').value+'%'
 $('grip').onclick = ()=>{if($('tick').reportValidity()) send('grip',{tick:$('tick').valueAsNumber})}
-$('record').onclick = ()=>{
-  records.push({timestamp:new Date().toISOString(),simulation:true,...state})
+$('record').onclick = recordPoint
+function recordPoint(){
+  if(!state) return
+  const {epoch,...sample} = state
+  records.push({timestamp:new Date().toISOString(),...sample})
+  if(records.length>=20000) $('logging').checked=false
   $('count').textContent = records.length
   $('save').disabled = false
 }

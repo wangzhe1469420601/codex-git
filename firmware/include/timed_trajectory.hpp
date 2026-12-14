@@ -14,7 +14,7 @@ struct TrajectoryPoint {
 struct TimedTrajectory {
   bool jog=false;
   uint32_t jog_received=0;
-  std::array<int,4> velocity{},fraction{};
+  std::array<int,4> velocity{},running_velocity{},fraction{};
   bool active=false,final_received=false,written=false,paused_for_stop=false;
   uint32_t id=0,started_ms=0,duration_ms=0,last_point_seq=0;
   uint32_t last_tick_ms=0,last_write_ms=0,endpoint_written_ms=0;

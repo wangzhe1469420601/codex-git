@@ -3,6 +3,7 @@ import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
+from uuid import uuid4
 
 from .control import DT, Simulator
 
@@ -40,27 +41,74 @@ class Handler(BaseHTTPRequestHandler):
             req = json.loads(self.rfile.read(length))
             if not isinstance(req, dict):
                 raise ValueError("object_required")
-            with self.server.lock:
-                result = self.server.controller.command(req)
+            result = self.server.dispatch(req)
             data = dict(ok=True, id=req["id"], **result)
         except (KeyError, TypeError, ValueError, OverflowError, RecursionError) as e:
             data = dict(ok=False, error=str(e))
         self.reply(json.dumps(data, allow_nan=False).encode(), "application/json")
 
 
-def serve(port=8765):
-    with ThreadingHTTPServer(("127.0.0.1",port),Handler) as server:
-        server.controller = Simulator()
-        server.lock = threading.Lock()
+class ControlServer(ThreadingHTTPServer):
+    def __init__(self, port, controller):
+        super().__init__(("127.0.0.1",port), Handler)
+        self.controller = controller
+        self.lock = threading.Lock()
+        self.epoch = uuid4().hex
+        self.expires = None
+
+    def dispatch(self, req):
+        cmd = req.get("cmd")
+        with self.lock:
+            self.expire()
+            if cmd == "stop":
+                self.epoch = uuid4().hex
+                self.expires = None
+            elif cmd not in ("status","result") and req.get("epoch") != self.epoch:
+                raise ValueError("stale_control")
+            result = self.controller.command(req)
+            if cmd in ("jog","tcp"):
+                self.expires = time.monotonic() + .15
+            if cmd == "status":
+                result["state"]["epoch"] = self.epoch
+            return result
+
+    def expire(self):
+        if self.expires and time.monotonic() >= self.expires:
+            self.expires = None
+            self.epoch = uuid4().hex
+            self.controller.step()
+
+    def tick(self):
+        with self.lock:
+            self.controller.step()
+            if self.expires and self.controller.state()["mode"] not in ("jog","tcp"):
+                self.epoch = uuid4().hex
+                self.expires = None
+
+
+def serve(port=8765, native=False):
+    if native:
+        from .native import NativeController
+        controller = NativeController()
+    else:
+        controller = Simulator()
+    with ControlServer(port, controller) as server:
+        done = threading.Event()
         def update():
             deadline = time.perf_counter()
-            while True:
-                with server.lock:
-                    server.controller.step()
+            while not done.is_set():
+                server.tick()
                 deadline = max(deadline+DT,time.perf_counter())
                 time.sleep(max(.001, deadline-time.perf_counter()))
-        threading.Thread(target=update,daemon=True).start()
-        server.serve_forever()
+        worker = threading.Thread(target=update,daemon=True)
+        worker.start()
+        try:
+            server.serve_forever()
+        finally:
+            done.set()
+            worker.join()
+            if native:
+                controller.close()
 
 
 if __name__ == "__main__":

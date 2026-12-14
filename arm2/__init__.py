@@ -7,19 +7,38 @@ class Arm:
     def __init__(self, port=8765):
         self.conn = HTTPConnection("127.0.0.1", port, timeout=1)
         self.owner = uuid4().hex
+        self.epoch = None
 
     def call(self, cmd, **fields):
+        if cmd == "stop":
+            self.epoch = "stopped"
+        if cmd not in ("status","result","stop"):
+            if self.epoch is None:
+                epoch = self.status()["epoch"]
+                if self.epoch is None:
+                    self.epoch = epoch
+            fields["epoch"] = self.epoch
+        conn = HTTPConnection("127.0.0.1",self.conn.port,timeout=1) if cmd=="stop" else self.conn
         packet = dict(cmd=cmd, owner=self.owner, id=uuid4().hex, **fields)
         try:
-            self.conn.request("POST","/cmd",json.dumps(packet,allow_nan=False),
+            conn.request("POST","/cmd",json.dumps(packet,allow_nan=False),
                               {"Content-Type":"application/json"})
-            data = json.loads(self.conn.getresponse().read())
+            data = json.loads(conn.getresponse().read())
         except Exception:
-            self.conn.close()
+            conn.close()
             raise
+        finally:
+            if cmd == "stop":
+                conn.close()
         if not data["ok"]:
             raise ValueError(data["error"])
         return data
+
+    def rearm(self):
+        state = self.status()
+        if state["mode"] != "idle" or state["fault"]:
+            raise ValueError("not_idle")
+        self.epoch = state["epoch"]
 
     def status(self):
         return self.call("status")["state"]

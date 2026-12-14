@@ -364,6 +364,19 @@ public:
     return controller.state==State::Manual && controller.lease &&
            controller.activeMotion() && !controller.faultActive();
   }
+  void snapshot(JsonDocument& reply,uint32_t seq,const Result& result){
+    reply.clear();reply["seq"]=seq;reply["ok"]=result.ok;
+    if(result.error)reply["error"]=std::string(result.error);else reply["error"]=nullptr;
+    auto p=reply["p"].to<JsonArray>(), goal=reply["goal"].to<JsonArray>(), target=reply["target"].to<JsonArray>();
+    for(size_t i=0;i<N;++i){
+      p.add(controller.frame.samples[i].position);goal.add(controller.command_target[i]);target.add(controller.target[i]);
+    }
+    const auto& t=controller.timedTrajectory();
+    reply["state"]=stateName(controller.state);reply["reason"]=controller.reason;
+    reply["lease"]=controller.lease;reply["active"]=controller.activeMotion();reply["fault"]=controller.faultActive();
+    reply["frame"]=controller.frame.number;reply["verified"]=controller.stopEvidence().verified;
+    reply["voltage"]=controller.supply_mv;reply["traj"]=t.state;reply["id"]=t.id;reply["count"]=t.count;
+  }
   void reject(JsonDocument& reply,const char* error,uint32_t now,uint32_t seq=0){
     reply.clear();reply["seq"]=seq;reply["ok"]=false;reply["error"]=error;statusJson(reply["status"].to<JsonObject>(),controller,now);sessionStatus(reply);
   }
@@ -395,6 +408,13 @@ public:
     Result result{true,nullptr};
     if(std::strcmp(op,"hello")==0 || std::strcmp(op,"status")==0){}
     else if(std::strcmp(op,"begin")==0)result=controller.begin(confirmation,now);
+    else if(std::strcmp(op,"poll")==0){
+      if(controller.lease)result=controller.heartbeat(now);
+      snapshot(reply,seq,result);return;
+    }
+    else if(std::strcmp(op,"home")==0)result=controller.requestedHome(now);
+    else if(std::strcmp(op,"grip")==0)
+      result=request["tick"].is<int>()?controller.grip(request["tick"],now):Result{false,"invalid_grip"};
     else if(!L0 && std::strcmp(op,"recover")==0)result=controller.recover(confirmation,now);
     else if(std::strcmp(op,"heartbeat")==0)result=controller.heartbeat(now);
     else if(std::strcmp(op,"release")==0)result=controller.release(now);
@@ -409,6 +429,7 @@ public:
       }
       result=valid?controller.jog(velocity,now):Result{false,"invalid_jog"};
       if(result.ok){
+        if(yes(request["fast"])){snapshot(reply,seq,result);return;}
         reply.clear();reply["seq"]=seq;reply["ok"]=true;reply["error"]=nullptr;
         auto positions=reply["p"].to<JsonArray>();
         for(const auto& sample:controller.frame.samples)positions.add(sample.position);
@@ -505,6 +526,7 @@ public:
       if(!request["direction"].is<int>() || !request["speed"].is<int>() || !request["acceleration"].is<int>())result={false,"invalid_motion"};
       else result=controller.press(axis,request["direction"],request["speed"],request["acceleration"],now);
     }else result={false,"unknown_operation"};
+    if(yes(request["fast"]) && !read_only){snapshot(reply,seq,result);return;}
     reply.clear();reply["seq"]=seq;reply["ok"]=result.ok;if(result.error)reply["error"]=std::string(result.error);else reply["error"]=nullptr;
     statusJson(reply["status"].to<JsonObject>(),controller,now);
     sessionStatus(reply);
