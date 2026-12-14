@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>协作现场 · Agent Board</title>
+<style>
+body{margin:auto;max-width:1100px;padding:0 5%;color:#172625;background:#f7f9fa;font:15px/1.6 system-ui;overflow-wrap:anywhere}
+header,section,article{display:flex;align-items:center;gap:16px}header{height:72px;border-bottom:1px solid #ced8db}
+#live,select{margin-left:auto}#live{color:#007455}h1{font-size:26px;margin:32px 0 8px}
+progress{width:100%;height:12px;accent-color:#078269}
+main{margin:24px 0 36px;border-top:2px solid #243737}
+article{background:white;border-bottom:1px solid #dbe3e4;padding:18px 14px}
+strong{width:20%;color:#31556c;font:600 14px monospace}
+div{flex:1}small,time{color:#576970;font-size:13px}time{font-variant-numeric:tabular-nums}
+span{font-size:13px;color:#345673;background:#e7f0fc;padding:3px 9px;border-radius:5px}
+.done{color:#046547;background:#d8f6eb}.failed,.blocked{background:#ffe4db;color:#a5371a}.review{background:#fff0cd;color:#744e0d}
+h2{font-size:18px}select{padding:6px;max-width:50%;border:1px solid #bbcaca;background:white;border-radius:4px}
+aside article{background:transparent;padding:12px 0}aside{margin-bottom:50px}
+@media(max-width:680px){article{display:grid;grid-template-columns:1fr auto auto;gap:8px}strong{width:auto}div{grid-row:2;grid-column:1/-1}header{gap:6px;font-size:13px}}
+</style>
+<header><svg width="28" height="28" viewBox="0 0 28 28" fill="#00846b"><path d="M2 3h10v10H2zM16 15h10v10H16zM2 16h10v9H2z"/><circle cx="21" cy="8" r="5" fill="#e78f36"/></svg><b>Agent Board</b><small id="live">连接中</small></header>
+<h1>协作现场</h1><label id="count"></label><progress value="0"></progress><main></main>
+<section><h2>进度时间线</h2><select aria-label="筛选智能体"><option value="">全部智能体</option></select></section><aside></aside>
+<script>
+const $=s=>document.querySelector(s), filter=$('select')
+const names={running:'进行中',review:'待验收',done:'已完成',failed:'失败',blocked:'阻塞',waiting:'等待',stopped:'已停止'}
+let events=[],previous=''
+function add(parent,tag,text,cls=''){
+ const el=document.createElement(tag)
+ el.textContent=text
+ el.className=cls
+ parent.append(el)
+ return el
+}
+function row(parent,e,history){
+ const a=add(parent,'article','')
+ add(a,'strong',e.agent==='root'?'主 Agent':e.agent)
+ const d=add(a,'div','')
+ if(!history)add(d,'b',e.task)
+ add(d,'div',e.note)
+ add(a,'span',names[e.state],e.state)
+ add(a,'time',new Date(e.time).toLocaleTimeString('zh-CN',{hour12:false}))
+}
+function timeline(){
+ $('aside').replaceChildren()
+ for(const e of [...events].reverse())if(!filter.value||filter.value===e.agent)row($('aside'),e,true)
+}
+filter.onchange=timeline
+function render(){
+ const agents=new Map(events.map(e=>[e.agent,e]))
+ const done=[...agents.values()].filter(e=>e.state==='done').length
+ $('#count').textContent='已完成 '+done+' / '+agents.size+' 项分工'
+ $('progress').value=done/agents.size
+ $('main').replaceChildren()
+ for(const e of agents.values()){
+   row($('main'),e,false)
+   if(![...filter.options].some(o=>o.value===e.agent))filter.add(new Option(e.agent,e.agent))
+ }
+ timeline()
+}
+onhashchange=()=>location.reload()
+async function refresh(){
+ try{
+   const r=await fetch('/events/'+location.hash.slice(1))
+   if(!r.ok)throw Error()
+   const data=await r.text()
+   if(previous!==data){events=JSON.parse(data);render();previous=data}
+   $('#live').textContent='已同步 · '+new Date().toLocaleTimeString('zh-CN',{hour12:false})
+ }catch{$('#live').textContent='未连接或任务不存在'}
+ setTimeout(refresh,2000)
+}
+refresh()
+</script></html>
