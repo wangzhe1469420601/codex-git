@@ -2,7 +2,7 @@ import { createServer } from 'node:http'
 import { mkdirSync, readFileSync, writeFileSync, renameSync, readdirSync } from 'node:fs'
 import { randomUUID } from 'node:crypto'
 
-const [cmd, run, agent, state, task, note] = process.argv.slice(2)
+const [cmd, run, agent, state, task, note, approach, evidence, next, source] = process.argv.slice(2)
 const root = new URL('./data/', import.meta.url)
 const states = ['waiting','running','blocked','review','done','failed','stopped']
 const valid = id => /^[a-z0-9][a-z0-9_-]{0,79}$/i.test(id || '')
@@ -32,8 +32,8 @@ if (cmd === 'serve') {
   // Publish complete events atomically, even with concurrent reporters.
   const key = time+'-'+randomUUID()
   const tmp = new URL(key+'.tmp',dir)
-  writeFileSync(tmp,JSON.stringify({time,agent,state,task,note}))
+  writeFileSync(tmp,JSON.stringify({time,agent,state,task,note,approach,evidence,next,source}))
   renameSync(tmp,new URL(key+'.json',dir))
 } else {
-  throw Error('Expected serve or post RUN AGENT STATE TASK NOTE')
+  throw Error('Expected serve or post RUN AGENT STATE TASK NOTE [APPROACH EVIDENCE NEXT SOURCE]')
 }

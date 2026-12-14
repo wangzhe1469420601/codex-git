@@ -15,6 +15,10 @@ span{font-size:13px;color:#345673;background:#e7f0fc;padding:3px 9px;border-radi
 h2{font-size:18px}select{padding:6px;max-width:50%;border:1px solid #bbcaca;background:white;border-radius:4px}
 aside article{background:transparent;padding:12px 0}aside{margin-bottom:50px}
 @media(max-width:680px){article{display:grid;grid-template-columns:1fr auto auto;gap:8px}strong{width:auto}div{grid-row:2;grid-column:1/-1}header{gap:6px;font-size:13px}}
+details{margin-top:8px;font-size:14px}
+summary{cursor:pointer;color:#006853;font-weight:600}
+dl{display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:8px 0;padding:10px;border-left:3px solid #419e88;background:#f3f8f7}
+dt{color:#466361}dd{margin:0}
 </style>
 <header><svg width="28" height="28" viewBox="0 0 28 28" fill="#00846b"><path d="M2 3h10v10H2zM16 15h10v10H16zM2 16h10v9H2z"/><circle cx="21" cy="8" r="5" fill="#e78f36"/></svg><b>Agent Board</b><small id="live">连接中</small></header>
 <h1>协作现场</h1><label id="count"></label><progress value="0"></progress><main></main>
@@ -30,12 +34,29 @@ function add(parent,tag,text,cls=''){
  parent.append(el)
  return el
 }
+const expanded=new Set()
 function row(parent,e,history){
  const a=add(parent,'article','')
  add(a,'strong',e.agent==='root'?'主 Agent':e.agent)
  const d=add(a,'div','')
  if(!history)add(d,'b',e.task)
  add(d,'div',e.note)
+ if(e.approach || e.evidence || e.next){
+   const key=history ? e.agent+':'+e.time : e.agent
+   const panel=add(d,'details','')
+   add(panel,'summary','工作思路'+(e.source?' · '+e.source:''))
+   const list=add(panel,'dl','')
+   for(const [title,value] of [['方案',e.approach],['依据',e.evidence],['下一步',e.next]]){
+     add(list,'dt',title)
+     add(list,'dd',value||'未上报')
+   }
+   panel.open=expanded.has(key)
+   panel.ontoggle=()=>{
+     if(!panel.isConnected)return
+     if(panel.open)expanded.add(key)
+     else expanded.delete(key)
+   }
+ }else if(!history)add(d,'small','暂无工作思路摘要')
  add(a,'span',names[e.state],e.state)
  add(a,'time',new Date(e.time).toLocaleTimeString('zh-CN',{hour12:false}))
 }
