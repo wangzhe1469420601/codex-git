@@ -10,6 +10,7 @@
 #include "protocol.hpp"
 #include "fast908.hpp"
 #include "normal_hold_dispatch.hpp"
+#include "serial_pipeline.hpp"
 #include "power_witness.hpp"
 #include "nvs_guard.hpp"
 #include "oled_version.hpp"
@@ -135,11 +136,11 @@ public:
 };
 DisplayTransport display_transport;
 std::unique_ptr<arm::oled::VersionDisplay> version_display;
-std::string input,output;size_t output_sent=0;bool overflow=false;uint32_t input_since=0,last_sample=0,last_power=0;
-void queueReply(JsonDocument& reply){arm::boundTerminalReply(reply);output.clear();serializeJson(reply,output);output.push_back('\n');output_sent=0;}
-void parseLine(){
+arm::SerialPipeline host;
+uint32_t last_sample=0,last_power=0;
+void parseLine(const std::string& input,const char* error,std::string& output){
   JsonDocument request,reply;
-  if(overflow)protocol->reject(reply,"command_too_large",millis());
+  if(error)protocol->reject(reply,error,millis());
   else if(deserializeJson(request,input))protocol->reject(reply,"invalid_json",millis());
   else{
     const char* op=request["op"]|"";
@@ -157,7 +158,8 @@ void parseLine(){
     },[](){return millis();});
   }
   fast908(request,reply);
-  queueReply(reply);input.clear();overflow=false;input_since=0;
+  arm::boundTerminalReply(reply);
+  serializeJson(reply,output);
 }
 }
 void setup(){
@@ -179,7 +181,6 @@ void setup(){
   controller.reset(new arm::Controller(hardware,profile));
   protocol.reset(new arm::Protocol(*controller,(static_cast<uint64_t>(esp_random())<<32)|esp_random()));
   controller->coldPowerWitness(witness==arm::PowerWitness::ColdStart,marker_verified && witness!=arm::PowerWitness::Invalid,millis());
-  input.reserve(1024);output.reserve(8192);
   version_display.reset(new arm::oled::VersionDisplay(arm::VERSION,millis()));
 }
 void loop(){
@@ -190,26 +191,12 @@ void loop(){
     auto frame=hardware.sample();
     controller->feedback(frame,millis());
   }
+  if(host.saturated(Serial))controller->hostBacklog(millis());
   controller->tick(millis());
-  if(output_sent<output.size()){
-    size_t count=std::min<size_t>(Serial.availableForWrite(),output.size()-output_sent);
-    if(count)output_sent+=Serial.write(reinterpret_cast<const uint8_t*>(output.data()+output_sent),count);
-    if(output_sent==output.size()){output.clear();output_sent=0;}
-  }
-  if(output.empty()){
-    // Bounded input work prevents a sender from starving feedback/watchdog.
-    for(int count=0;count<64 && Serial.available();++count){
-      char ch=static_cast<char>(Serial.read());if(!input_since)input_since=millis();
-      if(ch=='\n'){parseLine();break;}
-      if(ch!='\r'){if(input.size()<1024 && !overflow)input.push_back(ch);else overflow=true;}
-    }
-    if(input_since && arm::elapsed(millis(),input_since)>1500){
-      JsonDocument reply;protocol->reject(reply,"command_timeout",millis());queueReply(reply);input.clear();overflow=false;input_since=0;
-    }
-  }
+  host.poll(Serial,millis(),parseLine);
   // Version-only framebuffer is written once, yielding to every pending host
   // transaction. This never shares servo UART traffic and never redraws while
   // a host command/reply is pending. A missing display is not retried.
-  version_display->step(millis(),output.empty() && input.empty() && !Serial.available(),display_transport);
+  version_display->step(millis(),host.idle() && !Serial.available(),display_transport);
   delay(1);
 }

@@ -1,0 +1,98 @@
+"""No port enumeration or physical device access."""
+from pathlib import Path
+import subprocess
+import unittest
+
+from arm2.serial_backend import SerialLink, Observer, DEV53, UNIFIED, WireError
+from arm2.wire import decode_line, encode_line
+
+
+class HarnessPort:
+    def __init__(self, executable, **kwargs):
+        self.exe = executable
+        self.sent = []
+        self.closed = False
+        self.buffer = b""
+        self.corrupt = False
+
+    def open(self):
+        assert self.dtr is self.rts is False
+        self.proc = subprocess.Popen([self.exe],stdin=subprocess.PIPE,stdout=subprocess.PIPE)
+
+    def write(self,data):
+        self.sent.append(decode_line(data)["op"])
+        self.proc.stdin.write(data)
+        self.proc.stdin.flush()
+        return len(data)
+
+    def read_until(self,term,size):
+        if not self.buffer:
+            self.buffer = self.proc.stdout.readline()
+            if self.corrupt:
+                r = decode_line(self.buffer)
+                r["seq"] += 1
+                self.buffer = encode_line(r)
+        part,self.buffer = self.buffer[:101],self.buffer[101:]
+        return part
+
+    def close(self):
+        self.closed = True
+        self.proc.stdin.close()
+        self.proc.wait(timeout=2)
+        self.proc.stdout.close()
+
+
+class TestSerial(unittest.TestCase):
+    def connect(self, exe="reference53.exe", version=DEV53):
+        path = Path("firmware") / exe
+        if not path.is_file():
+            self.skipTest("compile "+exe)
+        def factory(**kw):
+            self.device = HarnessPort(path,**kw)
+            return self.device
+        link = SerialLink("offline",version,factory)
+        self.addCleanup(link.close)
+        return link
+
+    def test_read_only(self):
+        link = self.connect()
+        obs = Observer(link)
+        self.assertTrue(obs.command({"cmd":"status"})["state"]["read_only"])
+        for op in ("stop","home","begin","jog","grip"):
+            with self.assertRaises(ValueError):
+                obs.command({"cmd":op})
+        with self.assertRaisesRegex(WireError,"unsupported"):
+            link.wire.fast("poll")
+        self.assertEqual(self.device.sent,["status"])
+        self.device.corrupt = True
+        obs.next_poll = 0
+        obs.step()
+        self.assertTrue(self.device.closed)
+        with self.assertRaisesRegex(ValueError,"disconnected"):
+            obs.command({"cmd":"status"})
+
+    def test_version(self):
+        with self.assertRaisesRegex(WireError,"identity"):
+            self.connect("unified.exe",DEV53)
+        self.assertTrue(self.device.closed)
+
+    def test_unified(self):
+        link = self.connect("unified.exe",UNIFIED)
+        self.assertIn("jog",link.state["capabilities"])
+
+    def test_reconnect(self):
+        link = self.connect()
+        link.wire.seq = 0
+        self.assertEqual(link.read_status()["mode"], "ready")
+        self.assertEqual(self.device.sent, ["status","status","hello","status"])
+
+    def test_compact(self):
+        link = self.connect()
+        link.acquire(confirm=True, workspace_clear=True, physical_stop_ready=True, full_range=True)
+        w = link.wire
+        w.trajectory_begin(1,link.state["ticks"],40,2,800,300)
+        r = w.heartbeat(compact=True)
+        self.assertIn("status_delta",r)
+        self.assertEqual(r["status"]["firmware"],DEV53)
+        self.assertTrue(r["status"]["trajectory"]["active"])
+        self.assertNotIn("status_delta",w.stop())

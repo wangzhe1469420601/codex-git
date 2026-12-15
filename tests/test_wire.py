@@ -15,7 +15,7 @@ class FakeStream:
     def readline(self, limit):
         req = self.sent[-1]
         status = dict(session_id="session", lease=False, protocol="arm-rebuild/1",
-                      firmware="2.0.0-rc.9-dev.50")
+                      firmware="2.0.0-rc.9-dev.54-arm2")
         data = dict(p=[2047]*6) if req["op"] == "jog" else dict(status=status)
         return encode_line(dict(seq=req["seq"], ok=True, **data) | self.override)[:limit]
 
@@ -48,6 +48,13 @@ class WireTests(unittest.TestCase):
         self.client.stop()
 
     def test_invalid(self):
+        self.stream.override = dict(ok=False,error="terminal_reply_too_large",
+                                    fault_event_id=4,command_may_have_executed=True)
+        with self.assertRaises(WireError) as caught:
+            self.client.status()
+        self.assertTrue(caught.exception.command_may_have_executed)
+        self.assertEqual(caught.exception.fault_event_id,4)
+        self.stream.sent.clear()
         for line in (b"", b"{}", b"[]\n", b"!\n"):
             with self.assertRaises(WireError):
                 decode_line(line)

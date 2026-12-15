@@ -19,7 +19,7 @@ constexpr bool L0=true;
 // Use the paired drive convention, not the old post-calibration readback.
 constexpr std::array<int, N> HOME{{2047,2047,4096-2047,2047,2559,2514}};
 constexpr const char* SAVED_AT = "2026-12-14T23:55:00+08:00";
-constexpr const char* VERSION = "2.0.0-rc.9-dev.50";
+constexpr const char* VERSION = "2.0.0-rc.9-dev.54-arm2";
 #else
 constexpr bool L0=false;
 constexpr std::array<int, N> HOME{{2047,2047,2048,2047,2047,2514}};
@@ -149,6 +149,28 @@ class Controller {
   // joint settled. Encoder residuals never become a new target on takeover.
   std::array<int,N> safe_hold_goal{}, stop_goal{};
   std::array<int,N> safe_hold_reference{},stop_reference{};
+  // Preserve a response witness across small commands and lease changes.
+  struct ResponseAnchor { int drive=0, position=0; };
+  struct AxisResponse {
+    ResponseAnchor positive,negative;
+    int advance(int previous,int position,int candidate){
+      // A turn starts at the previous applied extreme, with feedback sampled
+      // before the new write. Small reversals must not erase net progress.
+      const int sign=candidate>previous?1:-1;
+      auto& along=sign>0?positive:negative;
+      auto& opposite=sign>0?negative:positive;
+      if(sign*(previous-along.drive)<0)along={previous,position};
+      if(sign*(previous-opposite.drive)>0)opposite={previous,position};
+      if(sign*(candidate-along.drive)<=RESPONSE_WINDOW)return RESPONSE_PROGRESS;
+      const int progress=sign*(position-along.position);
+      if(progress>=RESPONSE_PROGRESS)along={candidate,position};
+      return progress;
+    }
+  };
+  std::array<AxisResponse,N> response{};
+  uint8_t pending_response_hold=0;
+  static constexpr int RESPONSE_WINDOW=32, RESPONSE_PROGRESS=8;
+  static constexpr int TRACKING_LIMIT=64;
   uint8_t safe_hold_mask=0, stop_verify_mask=0;
   int motion_speed=40,motion_acceleration=2;
   std::array<FaultEvent,FAULT_EVENT_CAPACITY> fault_events{};
@@ -375,6 +397,38 @@ class Controller {
   void refreshStopResiduals(){
     for(size_t i=0;i<N;++i)stop_evidence.residual_ticks[i]=stop_evidence.positions[i]-stop_evidence.reference_goal[i];
   }
+  bool legalHold(size_t i,int goal) const {
+    const auto& s=frame.samples[i];
+    const auto& p=profile.limits[i];
+    return profile.verified && s.mode==0 && s.eeprom_min>=0 && s.eeprom_max<=4095 &&
+           s.eeprom_min<s.eeprom_max && goal>=s.eeprom_min && goal<=s.eeprom_max &&
+           goal>=p.low && goal<=p.high && goal>=limits[i].low && goal<=limits[i].high;
+  }
+  bool prepareHold(std::array<int,N>& hold,uint8_t& mask,bool timed){
+    // Treat the shoulders as one joint. Keep the verified drive sum and
+    // reject a pair that cannot be held within the position tolerance.
+    bool valid=true;
+    if(L0 && (mask&6)){
+      const int reference=timed?trajectory.initial_drive[1]+trajectory.initial_drive[2]:4096;
+      const int error=hold[1]+hold[2]-reference;
+      const int change=error/2;
+      hold[1]-=change;hold[2]-=error-change;
+      if((mask&6)!=6 || !frame.samples[1].torque || !frame.samples[2].torque ||
+         std::max(std::abs(change),std::abs(error-change))>POSITION_TOLERANCE ||
+         std::abs(reference-4096)>POSITION_TOLERANCE ||
+         !legalHold(1,hold[1]) || !legalHold(2,hold[2])){
+        mask&=~6;valid=false;
+      }else{
+        stop_goal[1]=hold[1];stop_goal[2]=hold[2];
+      }
+    }
+    for(size_t i=0;i<N;++i){
+      if((mask&(1u<<i)) && !legalHold(i,hold[i])){
+        mask&=~(1u<<i);valid=false;
+      }
+    }
+    return valid;
+  }
   void stop(uint32_t now,bool keep,bool cancelled,bool from_fault,bool force_hold=false,bool stalled=false) {
     if(state==State::Fault && !motion_mask && home_result_frame &&
        std::string(home_feedback.outcome)=="home_settled_offset" && stationary && fresh(now))return;
@@ -404,6 +458,7 @@ class Controller {
       }
       if((settled_home&0x06)!=0x06)settled_home&=0xf9;
     }
+    trajectory.wait.finish(now);
     trajectory.stop(from_fault,cancelled);
     terminal_feedback.active=false;terminal_feedback.waiting_acceptance=false;terminal_feedback.quiet_tracking=false;
     if(std::string(terminal_feedback.outcome)=="tracking")terminal_feedback.outcome=from_fault?"fault":"stopped";
@@ -414,12 +469,18 @@ class Controller {
     lease=keep && lease;
     if(state==State::Stopping) { stop_keep_lease=keep && stop_keep_lease; stop_cancel|=cancelled; return; }
     if(!force_hold && !from_fault && !current_fault && !motion_mask && completedPoseStillHeld(now)){
-      stop_evidence.active=false;stop_evidence.verified=true;stop_evidence.mask=completed_motion_mask;
-      stop_evidence.goal=command_target;stop_evidence.reference_goal=target;stop_evidence.requested_at=now;stop_evidence.verified_at=now;
+      // L0 verifies the measured hold reference, not the requested pose.
+      const bool measured_hold=L0 && completed_motion_mask==0x3f;
+      stop_evidence={};stop_evidence.verified=true;stop_evidence.mask=completed_motion_mask;
+      stop_evidence.goal=measured_hold?safe_hold_goal:command_target;
+      stop_evidence.reference_goal=measured_hold?safe_hold_reference:target;
+      stop_evidence.requested_at=now;stop_evidence.verified_at=now;
       stop_evidence.observation_available=have_previous;stop_evidence.observation_fresh=fresh(now);stop_evidence.observation_healthy=true;
       stop_evidence.observed_frame=frame.number;stop_evidence.observed_at=frame.at;
-      stop_evidence.stable_frames=reached_count;stop_evidence.source="completed_target";
-      for(size_t i=0;i<N;++i){stop_evidence.positions[i]=frame.samples[i].position;stop_evidence.residual_ticks[i]=frame.samples[i].position-target[i];}
+      stop_evidence.stable_frames=reached_count;
+      stop_evidence.source=measured_hold?"measured_hold":"completed_target";
+      for(size_t i=0;i<N;++i)stop_evidence.positions[i]=frame.samples[i].position;
+      refreshStopResiduals();
       state=cancelled?State::Cancelled:(lease?State::Manual:State::Ready);return;
     }
     if(!force_hold && stop_hold_latched && motion_mask==0 && stationary &&
@@ -431,6 +492,8 @@ class Controller {
     const bool normal_release=motion_mask && !from_fault && !current_fault;
     const uint8_t release_motion_mask=timed_stop?trajectory.moved_mask:
       (motion_mask?(full_pose_motion?0x3f:motion_mask):0);
+    pending_response_hold=L0 && timed_stop && !from_fault && !current_fault
+        ?release_motion_mask:0;
     const int hold_speed=normal_release?motion_speed:80;
     const int hold_acceleration=normal_release?motion_acceleration:5;
     const uint8_t unobserved_command_mask=frame.number==motion_frame_number?release_motion_mask:0;
@@ -463,26 +526,29 @@ class Controller {
           hold[i]=frame.samples[i].position;
           // Stop commanded axes and any axis whose previous safe target can no
           // longer be trusted. Keep untouched joints' verified targets intact.
-          if((release_motion_mask&bit) || !(retained&bit)){
+          if((release_motion_mask&bit) || !(retained&bit) ||
+             (L0 && (bit&6) && ((release_motion_mask&6) || (retained&6)!=6))){
             if(frame.samples[i].torque || (unobserved_command_mask&bit))hold_mask|=bit;
           }
           if((retained&bit) && !(hold_mask&bit)){stop_goal[i]=safe_hold_goal[i];stop_reference[i]=safe_hold_reference[i];stop_verify_mask|=bit;}
           if(hold_mask&bit){
             stop_reference[i]=hold[i];
-            if(timed_stop && normal_release && (release_motion_mask&bit)){
+            if(timed_stop && (normal_release || L0) && (release_motion_mask&bit)){
               const int drive=hold[i]+trajectory.initial_drive[i]-trajectory.initial_targets[i];
-              if(drive>=limits[i].low && drive<=limits[i].high)hold[i]=drive;
+              hold[i]=drive;
             }
             stop_goal[i]=hold[i];stop_verify_mask|=bit;
           }
         }
         // A position write enables torque on this hardware. Never re-enable
         // a servo confirmed OFF in a post-command frame merely to stop it.
+        const bool valid_hold=prepareHold(hold,hold_mask,timed_stop);
         safe_hold_mask&=static_cast<uint8_t>(~hold_mask);
         stop_evidence.goal=stop_goal;stop_evidence.reference_goal=stop_reference;stop_evidence.mask=stop_verify_mask;
         refreshStopResiduals();
         if(hold_mask){++hold_writes;stop_write_ok=hw.targets(hold,hold_mask,hold_speed,hold_acceleration);}
         else stop_write_ok=true;
+        if(!valid_hold)stop_write_ok=false;
       } else stop_write_ok=false;
     }
     if(!stop_write_ok) {
@@ -544,12 +610,12 @@ class Controller {
   }
   void monitorTrajectory(uint32_t now){
     if(!trajectoryHealthy(now))return;
-    if(!trajectory.written)return;
+    if(!trajectory.written && trajectory.state!=std::string("settling"))return;
     bool arrived=true,new_samples=true;
     for(size_t i=0;i<N;++i){
       const auto& sample=frame.samples[i];
       new_samples=new_samples && static_cast<int32_t>(sample.at-trajectory.last_sample_at[i])>0;
-      if(std::abs(sample.position-target[i])>(i==5?20:64)){
+      if(std::abs(sample.position-target[i])>(i==5?20:TRACKING_LIMIT)){
         fail(i==5?"inactive_axis_drift":"trajectory_tracking_error",static_cast<int>(i),now);return;
       }
       // All feedback in this frame must postdate the most recent target write.
@@ -573,18 +639,67 @@ class Controller {
   }
   bool writeTimedGoal(const std::array<int,N>& goal,int speed,int acceleration,uint32_t now){
     // Apply absolute displacement once to the verified register anchor.
-    target=goal;motion_frame_number=frame.number;
+    auto next_drive=command_target;
+    // Stage every axis together. No response anchor advances during a wait.
+    auto staged=response;
+    auto& wait=trajectory.wait;
+    const uint32_t age=wait.age(now);
+    if(wait.active && age>ResponseWait::limit_ms){
+      fail("stalled",wait.blocked_axis,now);return false;
+    }
+    uint8_t pending=0;
+    int first=-1,first_progress=0;
     uint8_t changed=0;
     for(size_t i=0;i<N;++i){
       const int drive=trajectory.initial_drive[i]+goal[i]-trajectory.initial_targets[i];
-      if(drive!=command_target[i])changed|=uint8_t(1u<<i);
-      command_target[i]=drive;
+      if(drive==command_target[i])continue;
+      // Compare displacement since HOME, excluding the original static offset.
+      const int lag=(drive-HOME[i])-(frame.samples[i].position-home_result[i]);
+      if(L0 && std::abs(lag)>TRACKING_LIMIT){
+        fail("trajectory_tracking_error",static_cast<int>(i),now);return false;
+      }
+      if(L0){
+        const auto& sample=frame.samples[i];
+        const int progress=staged[i].advance(command_target[i],sample.position,drive);
+        if(wait.active && wait.axis==static_cast<int>(i)){
+          wait.latest=progress;
+          // Use the encoder timestamp, not the faster scheduler clock.
+          const uint32_t ms=sample.at-wait.since;
+          if(ms>0 && ms<=ResponseWait::limit_ms){
+            const auto bin=(ms-1)/50;
+            wait.curve[bin]=progress;wait.valid_bins|=1u<<bin;
+          }
+        }
+        if(progress<=0){fail("stalled",static_cast<int>(i),now);return false;}
+        const bool old_sample=wait.active && (wait.mask&(1u<<i)) &&
+            static_cast<int32_t>(sample.at-wait.since)<=0;
+        if(progress<RESPONSE_PROGRESS || old_sample){
+          if(first<0){first=static_cast<int>(i);first_progress=progress;}
+          pending|=1u<<i;
+        }
+      }
+      changed|=uint8_t(1u<<i);
+      next_drive[i]=drive;
     }
+    if(pending){
+      if(!wait.active){
+        wait.active=true;wait.since=now;++wait.count;wait.mask=0;
+        wait.axis=first;wait.initial=wait.latest=first_progress;wait.valid_bins=0;
+      }
+      wait.blocked_axis=first;wait.mask|=pending;
+      if(age>=ResponseWait::limit_ms)fail("stalled",first,now);
+      return false;
+    }
+    wait.finish(now);
     if(!changed)return true;
+    target=goal;command_target=next_drive;motion_frame_number=frame.number;
     trajectory.moved_mask|=changed;
     safe_hold_mask&=~changed;stop_hold_latched=false;
     ++target_writes;
-    if(hw.targets(command_target,changed,speed,acceleration))return true;
+    if(hw.targets(command_target,changed,speed,acceleration)){
+      if(L0)response=staged;
+      trajectory.written=true;trajectory.last_write_ms=now;return true;
+    }
     fail("target_write_failed",-1,now);return false;
   }
   void tickTrajectory(uint32_t now){
@@ -593,6 +708,11 @@ class Controller {
     if(!trajectory.started(now) || trajectory.state==std::string("settling"))return;
     trajectory.state="running";
     if(trajectory.jog){
+      if(trajectory.wait.active){
+        // Recheck exactly one frozen goal. Never integrate the paused interval.
+        writeTimedGoal(trajectory.pending_jog,trajectory.speed,trajectory.acceleration,now);
+        return;
+      }
       const uint32_t dt=elapsed(now,trajectory.last_write_ms);
       if(dt<TRAJECTORY_UPDATE_MS)return;
       auto goal=target;
@@ -617,7 +737,8 @@ class Controller {
           fail("jog_limit",int(i),now);return;
         }
       }
-      trajectory.last_write_ms=now;trajectory.written=true;
+      trajectory.pending_jog=goal;
+      trajectory.last_write_ms=now;
       writeTimedGoal(goal,trajectory.speed,trajectory.acceleration,now);
       return;
     }
@@ -626,7 +747,6 @@ class Controller {
     const bool endpoint=trajectory.final_received && !trajectory.count;
     if(!endpoint && trajectory.written && elapsed(now,trajectory.last_write_ms)<TRAJECTORY_UPDATE_MS)return;
     const auto goal=trajectory.interpolate(t);
-    trajectory.written=true;trajectory.last_write_ms=now;
     if(!writeTimedGoal(goal,trajectory.speed,trajectory.acceleration,now))return;
     if(endpoint){
       trajectory.state="settling";trajectory.endpoint_written_ms=now;trajectory.settled_frames=0;
@@ -830,6 +950,10 @@ class Controller {
       home_feedback.outcome="home_observed";reached=false;
       completed_motion_mask=safe_hold_mask=0x3f;safe_hold_goal=command_target;
       safe_hold_reference=home_result;reached_count=stationary_count;
+      for(size_t i=0;i<N;++i){
+        const ResponseAnchor home{safe_hold_goal[i],home_result[i]};
+        response[i]={home,home};
+      }
       state=lease?State::Manual:State::Ready;reason.clear();return;
     }
     reached=bad<0;home_feedback.outcome=reached?"reached":"home_settled_offset";
@@ -879,7 +1003,11 @@ class Controller {
         fail("reversed",static_cast<int>(i),now);return;
       }
       if(residual+2<best_residual[i]){best_residual[i]=residual;advance_at[i]=now;}
-      if(residual>32 && (elapsed(now,advance_at[i])>500 || quiet)){
+      // Per-axis progress must not depend on a different axis still moving.
+      const int progress=std::abs(HOME[i]-initial[i])-best_residual[i];
+      const bool still=!frame.samples[i].moving && std::abs(frame.samples[i].speed)<=1;
+      if(residual>RESPONSE_WINDOW && (progress<RESPONSE_PROGRESS || !still) &&
+         (quiet || elapsed(now,advance_at[i])>500)){
         fail("stalled",static_cast<int>(i),now);return;
       }
     }
@@ -1308,7 +1436,7 @@ class Controller {
     if(!L0 && std::abs(frame.samples[1].position+frame.samples[2].position-HOME_PAIR_REFERENCE)>POSITION_TOLERANCE)
       return "shoulder_start_outside_8";
     if(!verifiedTakeover())return "trajectory_hold_changed";
-    for(size_t i=0;i<N;++i)
+    if(!L0)for(size_t i=0;i<N;++i)
       if(std::abs(safe_hold_goal[i]-frame.samples[i].position)>32)return "hold_offset_exceeded";
     return nullptr;
   }
@@ -1441,7 +1569,7 @@ public:
         cycle=Cycle::Armed; startup_pending=false;pending_home_acceptance=false;
         current_fault=false;current_fault_recoverable=false;pending_lease=false;lease=false;
         stop_hold_latched=false;stop_write_ok=false;stopping_fault=false;motion_mask=0;
-        safe_hold_mask=0;stop_verify_mask=0;
+        safe_hold_mask=0;stop_verify_mask=0;stop_evidence={};
         state=State::WaitingPower;reason="waiting_stable_power";
       }
       return;
@@ -1460,7 +1588,7 @@ public:
       // Persist consumed before enabling torque or writing a target.
       if(!hw.saveCycle(Cycle::Consumed)) {cycle=Cycle::Invalid;latchFault("persistence_failed",-1,now,false);state=State::Fault;return;}
       cycle=Cycle::Consumed; startup_pending=true; startup_feedback_seen=false; startup_since=now; ++startup_attempts;
-      reached=false;completed_motion_mask=0;home_feedback={};
+      reached=false;completed_motion_mask=0;home_feedback={};stop_evidence={};
       state=State::Checking;reason="startup_feedback";
       deferred_blank_jaw=false;elbow_before_wrist=elbow_before_jaw=-1;
       home_result_frame=0;
@@ -1556,6 +1684,19 @@ public:
         }
         if(stopping_fault || state==State::Fault) {state=State::Fault;lease=false;}
         else {current_fault=false;lease=pending_lease || stop_keep_lease;last_heartbeat=now;state=stop_cancel?State::Cancelled:(lease?State::Manual:State::Ready);reason=stop_cancel?"cancelled":"";}
+        // A brake can replace an unexecuted high/low command. Re-anchor
+        // only the opposite direction after verified physical progress.
+        // The forward witness still catches repeated short no-response steps.
+        if(!current_fault && !stopping_fault){
+          for(size_t i=0;i<N;++i)if((pending_response_hold&stop_verify_mask)&(1u<<i)){
+            const int travel=frame.samples[i].position-trajectory.initial_targets[i];
+            const int drive=stop_goal[i]-trajectory.initial_drive[i];
+            const ResponseAnchor hold{stop_goal[i],frame.samples[i].position};
+            if(travel>=RESPONSE_PROGRESS && drive>0)response[i].negative=hold;
+            if(travel<=-RESPONSE_PROGRESS && drive<0)response[i].positive=hold;
+          }
+        }
+        pending_response_hold=0;
         pending_lease=false;
         stop_evidence.active=false;stop_evidence.verified=true;stop_evidence.verified_at=now;
       }
@@ -1639,6 +1780,10 @@ public:
     if(const char* error=experimentBlock(now))return {false,error};
     return moveAxis(4,tick,40,2,now);
   }
+  void hostBacklog(uint32_t now){
+    // A saturated transport cannot guarantee service of a pending stop.
+    if(trajectory.active)fail("serial_backlog",-1,now);
+  }
   Result recover(const Confirm& c,uint32_t now) {
     if(state!=State::Fault)return {false,"no_active_fault"};
     return takeover(c,now);
@@ -1696,6 +1841,8 @@ public:
       trajectory.jog=true;trajectory.started_ms=trajectory.last_write_ms=now;
     }else if(!trajectory.jog)return {false,"busy"};
     else if(!trajectoryHealthy(now))return {false,"trajectory_unhealthy"};
+    if(trajectory.wait.active && velocity!=trajectory.velocity)
+      return {false,"jog_changed_during_wait"};
     for(size_t i=0;i<4;++i){
       if(velocity[i]*trajectory.velocity[i]<=0)trajectory.fraction[i]=0;
     }

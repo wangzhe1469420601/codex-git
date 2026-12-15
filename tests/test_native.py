@@ -3,7 +3,7 @@ import subprocess
 import unittest
 from arm2.wire import WireSession
 
-EXE = Path("firmware/dev50test.exe")
+EXE = Path("firmware/unified.exe")
 
 
 @unittest.skipUnless(EXE.exists(),"build native protocol harness first")

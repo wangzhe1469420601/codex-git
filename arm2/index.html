@@ -33,7 +33,7 @@ input[type=range]{accent-color:#007561;width:140px}
 @media(max-width:760px){main{display:block}header,section,footer{padding:12px}#feedback{grid-template-columns:repeat(2,1fr)}}
 </style>
 <header>
-  <h1>Arm 2 示教 <small>离线模拟</small></h1>
+  <h1>Arm 2 示教 <small id="source">等待连接</small></h1>
   <span id="link">连接中</span>
   <span id="board"></span>
   <button id="home" disabled>回 HOME</button>
@@ -133,10 +133,11 @@ for (const cmd of ['jog','tcp']) {
   }
 }
 function controls(){
-  const blocked = !state || state.fault || (state.owner && state.owner!==owner) || stopping
+  const blocked = !state || state.read_only || state.fault || (state.owner && state.owner!==owner) || stopping
+  $('stop').disabled = !!state?.read_only
   for(const {b,cmd} of bindings.values()) b.disabled = !!blocked || !!(held.size && selected!==cmd)
   for(const id of ['grip','home','movej','movel']) $(id).disabled = !!blocked || held.size>0 || busy
-  for(const id of ['record','readjog','readtcp']) $(id).disabled = !state
+  for(const id of ['record','readjog','readtcp']) $(id).disabled = !state?.ticks
   $('frame').disabled = held.size>0
 }
 async function rpc(cmd,data={}){
@@ -159,14 +160,16 @@ async function poll(){
   try {
     state = await rpc('status')
     $('link').textContent = state.backend==='native'?'固件模拟已连接':'已连接'
-    $('board').textContent = state.backend==='native'?'dev50 · '+(state.voltage/1000).toFixed(2)+' V':''
+    $('source').textContent = state.read_only?'实机只读 · 名义坐标':'离线模拟'
+    $('board').textContent = state.firmware?state.firmware+' · '+(state.voltage/1000).toFixed(2)+' V':''
     if($('logging').checked) recordPoint()
     $('mode').textContent = state.mode
     $('owner').textContent = state.owner ? (state.owner===owner?'本页控制':'其他控制端') : '空闲'
     $('fault').textContent = state.fault || ''
-    $('ticks').textContent = state.ticks.join(' / ')
-    state.q.concat(state.pose).forEach((v,i)=>$('f'+i).textContent=v.toFixed(2))
-    if(!initialized){
+    $('ticks').textContent = state.ticks?.join(' / ') ?? '--'
+    const values = state.q?.concat(state.pose)
+    labels.forEach((_,i)=>$('f'+i).textContent=values?.[i].toFixed(2) ?? '--')
+    if(!initialized && state.ticks){
       fill('jog')
       fill('tcp')
       $('tick').value = state.ticks.at(-1)
@@ -207,6 +210,7 @@ function clearKeys(){
   held.clear()
 }
 async function halt(){
+  if(state?.read_only) return
   clearKeys()
   if(stopping) return
   stopping = true
@@ -270,7 +274,7 @@ function recordPoint(){
 $('save').onclick = ()=>{
   const a = document.createElement('a')
   a.href = URL.createObjectURL(new Blob([JSON.stringify(records,null,2)],{type:'application/json'}))
-  a.download = 'arm2-sim-'+Date.now()+'.json'
+  a.download = 'arm2-'+(state?.backend??'log')+'-'+Date.now()+'.json'
   a.click()
   setTimeout(()=>URL.revokeObjectURL(a.href),1000)
 }

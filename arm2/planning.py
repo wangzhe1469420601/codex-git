@@ -1,4 +1,4 @@
-"""Plan complete dev50 trajectories before transmitting the first point."""
+"""Plan complete trajectories before transmitting the first point."""
 from math import ceil
 import numpy as np
 from . import kinematics as k
@@ -55,7 +55,7 @@ def plan(ticks, cmd, request, *, drive=None):
     final = target(end)
     distance = max(abs(x-y) for x, y in zip(final, ticks))
     # The maximum derivative of smoothstep is 1.5. Refine nonlinear IK
-    # segments until every rounded (not just ideal) interval fits dev50.
+    # segments until every rounded interval fits the firmware limits.
     n = max(3, ceil(1.5 * distance / MAX_STEP))
     while n * POINT_MS <= 120000:
         points = []

@@ -11,10 +11,25 @@ struct TrajectoryPoint {
   uint32_t point_seq=0,t_ms=0;
   std::array<int,6> targets{};
 };
+struct ResponseWait {
+  static constexpr uint32_t limit_ms=300;
+  bool active=false;
+  uint32_t since=0,total_ms=0,last_ms=0,count=0;
+  uint8_t mask=0,valid_bins=0;
+  int axis=-1,blocked_axis=-1,initial=0,latest=0;
+  std::array<int,6> curve{};
+  uint32_t age(uint32_t now) const {return active?now-since:0;}
+  void finish(uint32_t now){
+    if(!active)return;
+    last_ms=age(now);total_ms+=last_ms;active=false;
+  }
+};
 struct TimedTrajectory {
   bool jog=false;
   uint32_t jog_received=0;
   std::array<int,4> velocity{},running_velocity{},fraction{};
+  std::array<int,6> pending_jog{};
+  ResponseWait wait{};
   bool active=false,final_received=false,written=false,paused_for_stop=false;
   uint32_t id=0,started_ms=0,duration_ms=0,last_point_seq=0;
   uint32_t last_tick_ms=0,last_write_ms=0,endpoint_written_ms=0;
@@ -29,7 +44,7 @@ struct TimedTrajectory {
   TrajectoryPoint anchor{},tail{};
   size_t head=0,count=0;
   bool started(uint32_t now) const {return static_cast<int32_t>(now-started_ms)>=0;}
-  uint32_t time(uint32_t now) const {return started(now)?now-started_ms:0;}
+  uint32_t time(uint32_t now) const {return started(now)?now-started_ms-wait.total_ms-wait.age(now):0;}
   uint32_t remaining(uint32_t now) const {
     if(!active || !last_point_seq)return 0;
     return started(now)?(tail.t_ms>time(now)?tail.t_ms-time(now):0):started_ms-now+tail.t_ms;

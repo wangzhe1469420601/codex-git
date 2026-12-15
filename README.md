@@ -17,11 +17,19 @@ $py = 'D:/arm-rebuild-20261129/.venv/Scripts/python.exe'
 from arm2 import Arm
 arm = Arm()
 print(arm.status())
-key = arm.move_j([1, 0, 0, 45])["id"]
+key = arm.move_j([1, 0, 0, 0])["id"]
 print(arm.result(key))
 ```
 
-## 离线验收 2026-12-15
+## 统一固件离线验收 2026-12-15
+
+先按 [固件说明](docs/firmware.md) 编译 firmware/unified.exe。上面的 --native 使用 dev54-arm2 原生模拟。腕部零位改为 2560 tick，旧示教点必须按原始六路 tick 重算。没有原始读数时请重新标定。模型仍需独立外测。
+
+串口依赖 pyserial。serve --observe PORT 选择 dev53 只读面板，追加 --unified 切换到统一固件。默认不枚举端口、不接管。状态经 115200 波特串口轮询，缓存间隔至少 250 ms，不能用页面刷新率推断实机反馈频率。观察模式禁用所有运动和停止按钮。故障、断连或版本不符时不自动重试运动。SerialLink.acquire 仅供另行批准的底层调用，要求显式确认和有效静止状态，调用方负责独占、心跳和验停。
+
+38 项测试通过，包含两个原生模拟程序。使用 dev53 的 d945b55 源码按固件文档的编译方式生成 firmware/reference53.exe。未提供相应模拟器时测试会跳过。历史状态解析 228 条，包含 5 条故障和 6 条限时观察。见 [肘部复核](docs/evidence.md)。补偿程序的补丁只在临时副本验证。本次未连接设备、清障或刷板。
+
+## 旧版模拟记录 dev50
 
 - 先按固件说明编译原生模拟器。--native 调用本机 C++ 模拟器，不是实物；去掉该选项使用纯 Python 模型。可用 --port 8766 serve --native 指定端口。停止后 SDK 必须在原保持循环结束、状态空闲后显式 arm.rearm()，不得自动重试旧动作。
 - python -m pytest -q：29 项通过，含原生协议、整段轨迹预检、非理想双肩反馈、跨来源停止、故障回归。ESP32 roarm_l0 构建和 native/check_jog.py 通过。原生模拟 1 秒 50 周期，单轴 40 tick/s 含加速时写入 38 次，非实机频率。

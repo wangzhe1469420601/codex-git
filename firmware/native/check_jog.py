@@ -25,6 +25,42 @@ def check(stop):
         call("begin", confirm=True, workspace_clear=True,
              physical_stop_ready=True, full_range=True)
 
+        if stop in ("resume", "stall", "change"):
+            # Six ticks of feedback on a 32-tick move must pause both axes.
+            v = [10, 0, -40, 0]
+            for i in range(60):
+                if i % 4 == 0:
+                    call("jog", v=v)
+                snap = call("sim", fast=True, _sim=dict(
+                    step_ms=20, track_goals=False, positions=[2047,2047,2049,2047-min(6,i//3)]))
+                assert not snap["fault"], snap
+                if call("status")["trajectory"].get("response_wait", {}).get("active"):
+                    break
+            else:
+                raise AssertionError("no partial response wait")
+            assert snap["goal"][3] == 2015, snap
+            if stop == "change":
+                try:
+                    call("jog", v=[10,0,0,0])
+                except AssertionError as exc:
+                    assert str(exc) == "jog_changed_during_wait", exc
+                else:
+                    raise AssertionError("changed direction was accepted")
+                assert call("status")["state"] == "stopping"
+            else:
+                for _ in range(7):
+                    call("jog", v=v)
+                    frozen = call("sim", fast=True, _sim=dict(samples=2, step_ms=20))
+                    assert frozen["writes"] == snap["writes"] and frozen["goal"] == snap["goal"]
+                last = 2039 if stop == "resume" else 2041
+                final = call("sim", fast=True, _sim=dict(step_ms=20, positions=[2047,2047,2049,last]))
+                if stop == "stall":
+                    assert final["reason"] == "stalled", final
+                else:
+                    assert final["goal"][3] == 2014 and final["writes"] == snap["writes"]+1, final
+            proc.stdin.close()
+            return
+
         def advance(n):
             return call("sim", _sim=dict(samples=n, step_ms=20))
 
@@ -79,4 +115,6 @@ def check(stop):
 if __name__ == "__main__":
     check(False)
     check(True)
+    for case in ("resume","stall","change"):
+        check(case)
     print("Jog checks passed")

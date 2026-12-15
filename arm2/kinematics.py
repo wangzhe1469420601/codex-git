@@ -15,6 +15,9 @@ T_SG = np.eye(4)
 T_SG[:3, 3] = [108.535744459, 0.0, -10.207566461]
 T_SG.setflags(write=False)
 DEG_PER_TICK = 360 / 4096
+# Nominal CAD deltas include the wrist's -45 degree mounting phase.
+ZERO_TICKS = (2048, 2048, 2048, 2560)
+SIGNS = (-1, 1, 1, 1)
 
 
 def _vector(values, n):
@@ -37,14 +40,14 @@ def from_ticks(ticks6):
     t = _vector(ticks6, 6)
     if np.any((t < 0) | (t > 4095) | (t != np.floor(t))):
         raise ValueError("expected single-turn integer ticks")
-    return ((t[[0, 1, 3, 4]] - 2048) * [-1, 1, 1, 1] * DEG_PER_TICK).tolist()
+    return ((t[[0, 1, 3, 4]] - ZERO_TICKS) * SIGNS * DEG_PER_TICK).tolist()
 
 
 def to_ticks(q4, grip):
     q = _vector(q4, 4)
     if np.any(abs(q) > 180):
         raise ValueError("outside single-turn range")
-    b, s, e, w = np.rint(2048 + q * [-1, 1, 1, 1] / DEG_PER_TICK).astype(int)
+    b, s, e, w = np.rint(ZERO_TICKS + q * SIGNS / DEG_PER_TICK).astype(int)
     ticks = [b, s, 4096 - s, e, w, grip]
     from_ticks(ticks)
     return list(map(int, ticks))

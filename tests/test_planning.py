@@ -22,9 +22,9 @@ class TestPlanning(unittest.TestCase):
 
     def test_margin_and_unreachable(self):
         with self.assertRaisesRegex(ValueError,"drive_limit"):
-            plan(HOME,"movej",dict(q=[1,0,0,45]),drive=[17,*HOME[1:]])
+            plan(HOME,"movej",dict(q=[1,0,0,0]),drive=[17,*HOME[1:]])
         with self.assertRaisesRegex(ValueError,"target_limit"):
-            plan(HOME,"movej",dict(q=[179,0,0,45]))
+            plan(HOME,"movej",dict(q=[179,0,0,0]))
         with self.assertRaisesRegex(ValueError,"unreachable"):
             plan(HOME,"movel",dict(pose=[900,0,0]))
 

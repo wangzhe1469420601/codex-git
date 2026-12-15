@@ -86,8 +86,13 @@ class ControlServer(ThreadingHTTPServer):
                 self.expires = None
 
 
-def serve(port=8765, native=False):
-    if native:
+def serve(port=8765, native=False, observe=None, unified=False):
+    if native and observe or unified and not observe:
+        raise ValueError("invalid_backend")
+    if observe:
+        from .serial_backend import Observer, SerialLink, DEV53, UNIFIED
+        controller = Observer(SerialLink(observe,UNIFIED if unified else DEV53))
+    elif native:
         from .native import NativeController
         controller = NativeController()
     else:
@@ -107,7 +112,7 @@ def serve(port=8765, native=False):
         finally:
             done.set()
             worker.join()
-            if native:
+            if native or observe:
                 controller.close()
 
 

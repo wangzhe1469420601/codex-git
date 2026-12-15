@@ -12,7 +12,7 @@ class KinematicsTest(unittest.TestCase):
 
     def test_ticks(self):
         q = [90, -45, 45, -90]
-        ticks = [1024, 1536, 2560, 2560, 1024, 2514]
+        ticks = [1024, 1536, 2560, 2560, 1536, 2514]
         self.assertEqual(to_ticks(q, 2514), ticks)
         self.assertEqual(from_ticks(ticks), q)
         self.assertEqual(from_ticks(ticks[:-1] + [1800]), q)
@@ -39,9 +39,9 @@ class KinematicsTest(unittest.TestCase):
     def test_h49(self):
         ticks = [2047, 2047, 2049, 2047, 2559, 2514]
         q = from_ticks(ticks)
-        np.testing.assert_allclose(q, [.087890625, -.087890625, -.087890625, 44.912109375])
+        np.testing.assert_allclose(q, [.087890625, -.087890625, -.087890625, -.087890625])
         pose = fk(q)
-        np.testing.assert_allclose(pose, [315.539254209, -.295974204, 153.880162706, 44.736328125])
+        np.testing.assert_allclose(pose, [354.206600044, -.236659192, 227.815523959, -.263671875])
         self.assertEqual(to_ticks(ik(pose, q), ticks[-1]), ticks)
         np.testing.assert_allclose(free_ik(pose[:3], q), q)
 

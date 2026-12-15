@@ -15,6 +15,17 @@ inline void trajectoryJson(JsonObject object,const TimedTrajectory& t,uint32_t n
   object["buffered_until_ms"]=t.tail.t_ms;object["buffer_remaining_ms"]=t.remaining(now);
   object["final_received"]=t.final_received;object["update_interval_ms"]=TRAJECTORY_UPDATE_MS;
   object["max_update_gap_ms"]=TRAJECTORY_GAP_MS;object["speed"]=t.speed;object["acceleration"]=t.acceleration;
+  if(L0 && t.wait.count){
+    const auto& w=t.wait;
+    auto obs=object["response_wait"].to<JsonObject>();
+    obs["active"]=w.active;obs["axis"]=w.axis;obs["mask"]=w.mask;obs["count"]=w.count;
+    obs["ms"]=w.active?w.age(now):w.last_ms;obs["total_ms"]=w.total_ms+w.age(now);
+    obs["initial"]=w.initial;obs["latest"]=w.latest;
+    auto curve=obs["progress_50ms"].to<JsonArray>();
+    for(size_t i=0;i<w.curve.size();++i){
+      if(w.valid_bins&(1u<<i))curve.add(w.curve[i]);else curve.add(nullptr);
+    }
+  }
   auto initial=object["initial_targets"].to<JsonArray>();for(int tick:t.initial_targets)initial.add(tick);
 }
 inline void sampleJson(JsonObject object,const Sample& s,uint8_t id,bool include_packet=true) {
@@ -166,7 +177,7 @@ inline void statusJson(JsonObject s,Controller& c,uint32_t now) {
     visual["goal_pending"]=window.goal_pending;visual["settled"]=c.visualSettled(now);
   }
   s["powered"]=c.powered;s["supply_mv"]=c.supply_mv;s["stationary"]=c.feedbackValid(now) && c.stationary;s["reached"]=c.feedbackValid(now) && c.reached;
-  s["torque_on"]=c.feedbackValid(now) && c.torqueOn();s["lease"]=c.lease;s["recoverable"]=c.recoverable(now);s["reason"]=c.reason;
+  s["torque_on"]=c.feedbackValid(now) && c.torqueOn();s["lease"]=c.lease;s["recoverable"]=!L0 && c.recoverable(now);s["reason"]=c.reason;
   s["feedback_valid"]=c.feedbackValid(now);s["feedback_age_ms"]=c.feedbackAge(now);
   s["saved_at"]=SAVED_AT;s["home_hash"]=HOME_HASH;s["profile_verified"]=c.profileVerified(now);s["profile_configured"]=c.profileConfigured();
   s["hardware_verified"]=false;s["fault_active"]=c.faultActive();
@@ -195,15 +206,17 @@ inline void statusJson(JsonObject s,Controller& c,uint32_t now) {
   }
   else s["fault"]=nullptr;
   auto capabilities=s["capabilities"].to<JsonArray>();
-  for(auto value:{"saved_absolute_home","six_servo_sync","paired_shoulder","full_endpoint_press","single_hold_stop","explicit_recovery","persistent_power_cycle_guard","feedback_completion","fault_events","absolute_pose_motion","bounded_visual_updates","settled_axis_probe","settled_visual_motion"})capabilities.add(value);
-  if(!L0)capabilities.add("id13_offset_calibration");
-  capabilities.add("absolute_axis_motion");capabilities.add("verified_target_hold");
-  capabilities.add("explicit_shoulder_compensation");
-  capabilities.add("explicit_axis_compensation");
-  capabilities.add("board_measured_compensation");
-  capabilities.add("bounded_terminal_feedback_correction");
-  capabilities.add(L0?"sync_home_once":"factory_home_once");
-  if(L0)capabilities.add("experiment_l0");
+  for(auto value:{"saved_absolute_home","six_servo_sync","paired_shoulder","single_hold_stop",
+                  "persistent_power_cycle_guard","fault_events","verified_target_hold"})capabilities.add(value);
+  if(L0){
+    for(auto value:{"sync_home_once","experiment_l0","trajectory_hold_evidence","jog","poll","home","grip","fast_snapshot"})capabilities.add(value);
+  }else{
+    for(auto value:{"full_endpoint_press","explicit_recovery","feedback_completion","absolute_pose_motion",
+                    "bounded_visual_updates","settled_axis_probe","settled_visual_motion","id13_offset_calibration",
+                    "absolute_axis_motion","explicit_shoulder_compensation","explicit_axis_compensation",
+                    "board_measured_compensation","bounded_terminal_feedback_correction","factory_home_once"})
+      capabilities.add(value);
+  }
   capabilities.add("verified_stop_position");
   capabilities.add("timed_trajectory_v1");
   capabilities.add("fast908_v1");
@@ -334,6 +347,12 @@ inline void boundTerminalReply(JsonDocument& reply){
   packStopEvidenceRows(current);
   packStopEvidenceRows(current["fault"].as<JsonObject>());
   if(measureJson(reply)+1<=maximum_bytes_including_newline)return;
+  // Preserve fault and stop evidence ahead of optional timing telemetry.
+  auto trace=current["trajectory"].as<JsonObject>();
+  if(!trace["response_wait"].isNull()){
+    trace.remove("response_wait");
+    if(measureJson(reply)+1<=maximum_bytes_including_newline)return;
+  }
   const uint32_t seq=reply["seq"]|0u,event_id=status["fault_event_id"]|0u;
   reply.clear();reply["seq"]=seq;reply["ok"]=false;reply["error"]="terminal_reply_too_large";
   reply["command_may_have_executed"]=true;reply["fault_event_id"]=event_id;

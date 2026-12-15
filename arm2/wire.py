@@ -1,9 +1,17 @@
-"""Synchronous dev50 JSON lines over an injected, bounded byte stream."""
+"""Bounded JSON lines with explicit firmware capabilities."""
 import json
+
+DEV53 = "2.0.0-rc.9-dev.53"
+UNIFIED = "2.0.0-rc.9-dev.54-arm2"
 
 
 class WireError(RuntimeError):
-    pass
+    def __init__(self, reason, reply=None):
+        super().__init__(reason)
+        packet = reply or {}
+        self.command_may_have_executed = packet.get("command_may_have_executed")
+        self.fault_event_id = packet.get("fault_event_id")
+        self.status = packet.get("status")
 
 
 def encode_line(message):
@@ -30,18 +38,27 @@ def _ints(values, size, low, high):
 class WireSession:
     """Single caller only. No retries, implicit confirmations or timer threads."""
 
-    def __init__(self, stream):
+    def __init__(self, stream, firmware=UNIFIED):
+        if firmware not in (DEV53, UNIFIED):
+            raise WireError("unsupported_firmware")
+        self.firmware = firmware
+        self.baseline = None
         self.stream = stream
         self.seq = 0
         self.session_id = None
 
     def _call(self, op, **fields):
+        if self.firmware == DEV53 and (fields.get("fast") or op not in (
+                "status","hello","begin","heartbeat","trajectory_begin","trajectory_append","stop","end","cancel")):
+            raise WireError("unsupported_operation")
         if op not in ("hello", "status", "stop", "sim"):
             if not self.session_id:
                 raise WireError("hello_required")
             fields["session_id"] = self.session_id
         self.seq += 1
         raw = encode_line(dict(op=op, seq=self.seq, **fields))
+        if len(raw) > 1024:
+            raise WireError("oversized_command")
         try:
             if self.stream.write(raw) != len(raw):
                 raise WireError("short_write")
@@ -49,7 +66,7 @@ class WireSession:
             if type(reply.get("seq")) is not int or reply["seq"] != self.seq:
                 raise WireError("sequence_mismatch")
             if reply.get("ok") is not True:
-                raise WireError(reply.get("error") or "rejected")
+                raise WireError(reply.get("error") or "rejected", reply)
             if fields.get("fast") or op == "poll":
                 if (not all(_ints(reply.get(k), 6, 0, 4095) for k in ("p","goal","target"))
                         or not all(type(reply.get(k)) is bool for k in ("lease","active","fault","verified"))
@@ -62,18 +79,31 @@ class WireSession:
                     raise WireError("invalid_positions")
                 return reply
             status = reply.get("status")
+            if "status_delta" in reply:
+                delta = reply["status_delta"]
+                if (not fields.get("compact_trajectory") or not self.baseline or status is not None
+                        or not isinstance(delta, dict) or delta.get("fault_active") is not False
+                        or not _ints(delta.get("positions"),6,0,4095)
+                        or not isinstance(delta.get("trajectory"),dict)
+                        or not self.session_id or delta.get("session_id") != self.session_id
+                        or self.baseline.keys() & delta.keys()):
+                    raise WireError("invalid_delta")
+                status = self.baseline | delta
+                reply["status"] = status
             if not isinstance(status, dict) or status.get("protocol") != "arm-rebuild/1" or (
-                    status.get("firmware") != "2.0.0-rc.9-dev.50"):
+                    status.get("firmware") != self.firmware):
                 raise WireError("identity_mismatch")
             sid = status.get("session_id")
             if op == "hello":
                 if not isinstance(sid, str) or not sid or status.get("lease") is not False:
                     raise WireError("no_idle_session")
                 self.session_id = sid
+                self.baseline = {k:status[k] for k in ("protocol","firmware","board","ids","home","home_hash","capabilities") if k in status}
             elif self.session_id and op != "stop" and sid != self.session_id:
                 raise WireError("session_mismatch")
             return reply
         except (WireError, OSError):
+            self.baseline = None
             self.session_id = None
             raise
 
@@ -108,8 +138,8 @@ class WireSession:
             raise ValueError("below_resolution")
         return self.jog(ticks)
 
-    def heartbeat(self):
-        return self._call("heartbeat")
+    def heartbeat(self, *, compact=False):
+        return self._call("heartbeat", **({"compact_trajectory":True} if compact else {}))
 
     def stop(self):
         self.session_id = None

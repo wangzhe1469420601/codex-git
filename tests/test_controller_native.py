@@ -4,7 +4,7 @@ from arm2.native import NativeController
 from arm2.control import HOME
 
 
-@unittest.skipUnless(Path("firmware/dev50test.exe").is_file(), "build native harness")
+@unittest.skipUnless(Path("firmware/unified.exe").is_file(), "build native harness")
 class TestController(unittest.TestCase):
     def setUp(self):
         self.c = NativeController()
@@ -27,7 +27,7 @@ class TestController(unittest.TestCase):
 
     def test_sequence_with_refill(self):
         before = self.c.state()["outputs"]
-        self.send("1","movej",q=[8,0,0,45])
+        self.send("1","movej",q=[8,0,0,0])
         self.finish("1")
         state = self.c.state()
         self.assertGreater(state["outputs"], before)

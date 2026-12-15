@@ -1,4 +1,4 @@
-"""Closed-loop dev50 runner. Only the local C++ test harness is used."""
+"""Closed-loop unified firmware runner. Only the local C++ harness is used."""
 from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import suppress
@@ -13,12 +13,12 @@ import numpy as np
 from . import kinematics as k
 from .control import vector, LIMITS
 from .planning import plan
-from .wire import WireError, WireSession
+from .wire import WireError, WireSession, UNIFIED
 
 
 class NativeController:
     def __init__(self):
-        exe = Path(__file__).resolve().parents[1] / "firmware" / "dev50test.exe"
+        exe = Path(__file__).resolve().parents[1] / "firmware" / "unified.exe"
         self.proc = subprocess.Popen([str(exe)], stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                                      creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
         self.lines = Queue()
@@ -72,7 +72,7 @@ class NativeController:
         s = self.snap
         q = k.from_ticks(s["p"])
         return dict(mode=self.mode, owner=self.owner, active=self.active,
-                    simulation=True, backend="native", outputs=s["writes"],
+                    simulation=True, backend="native", firmware=UNIFIED, outputs=s["writes"],
                     q=q, ticks=s["p"], pose=k.fk(q), q_command=k.from_ticks(s["goal"]),
                     q_target=k.from_ticks(s["target"]), fault=self.fault,
                     frame=s["frame"], voltage=s["voltage"], verified=s["verified"],

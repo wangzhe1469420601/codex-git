@@ -7,7 +7,11 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--port", type=int, default=8765)
     sub = p.add_subparsers(dest="cmd", required=True)
-    sub.add_parser("serve").add_argument("--native",action="store_true")
+    service = sub.add_parser("serve")
+    backend = service.add_mutually_exclusive_group()
+    backend.add_argument("--native",action="store_true")
+    backend.add_argument("--observe",metavar="SERIAL_PORT")
+    service.add_argument("--unified",action="store_true")
     for name in ("status","stop","home","joints","tcp"):
         sub.add_parser(name)
     sub.add_parser("result").add_argument("request_id")

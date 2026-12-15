@@ -1,0 +1,37 @@
+--- a/outputs/continuous_home_1213/runtime/client/arm_absolute_client/protocol.py
++++ b/outputs/continuous_home_1213/runtime/client/arm_absolute_client/protocol.py
+@@ -17,3 +17,4 @@
+ EXPERIMENT_FIRMWARE = "2.0.0-rc.9-dev.53"
+-OBSERVATION_ONLY_VERSIONS = {"2.0.0-rc.9-dev.49", "2.0.0-rc.9-dev.50", "2.0.0-rc.9-dev.51", "2.0.0-rc.9-dev.52", EXPERIMENT_FIRMWARE}
++UNIFIED_FIRMWARE = "2.0.0-rc.9-dev.54-arm2"
++OBSERVATION_ONLY_VERSIONS = {"2.0.0-rc.9-dev.49", "2.0.0-rc.9-dev.50", "2.0.0-rc.9-dev.51", "2.0.0-rc.9-dev.52", EXPERIMENT_FIRMWARE, UNIFIED_FIRMWARE}
+ PAIR_OBSERVATION_VERSIONS = {"2.0.0-rc.9-dev.47"} | OBSERVATION_ONLY_VERSIONS
+@@ -63,2 +64,6 @@
+ }
++L0_REQUIRED = {
++    EXPERIMENT_FIRMWARE: EXPERIMENT_CAPABILITIES,
++    UNIFIED_FIRMWARE: EXPERIMENT_CAPABILITIES | {"jog", "poll", "home", "grip", "fast_snapshot"},
++}
+ TRAJECTORY_STATES = {"idle", "buffering", "running", "settling", "completed", "stopped", "fault"}
+@@ -486,6 +491,6 @@
+     required = SYNC_CAPABILITIES if sync else FACTORY_CAPABILITIES
+-    if status["firmware"] == EXPERIMENT_FIRMWARE:
+-        if capabilities != EXPERIMENT_CAPABILITIES or status["recoverable"]:
++    if status["firmware"] in L0_REQUIRED:
++        required = L0_REQUIRED[status["firmware"]]
++        if capabilities != required or status["recoverable"]:
+             raise ProtocolError("Incompatible L0 capabilities")
+-        required = EXPERIMENT_CAPABILITIES
+     forbidden = FACTORY_CAPABILITIES if sync else {"sync_home_once"}
+@@ -627,3 +632,3 @@
+     _validate_startup_home(status, capabilities)
+-    experiment_l0 = status["firmware"] == EXPERIMENT_FIRMWARE and "experiment_l0" in capabilities
++    experiment_l0 = status["firmware"] in L0_REQUIRED and "experiment_l0" in capabilities
+     # L0 reports measured drive and hold evidence but never applies correction.
+@@ -712,4 +717,4 @@
+     required = REQUIRED_CAPABILITIES
+-    if status.get("firmware") == EXPERIMENT_FIRMWARE:
+-        required = EXPERIMENT_CAPABILITIES
++    if status.get("firmware") in L0_REQUIRED:
++        required = L0_REQUIRED[status["firmware"]]
+     elif status.get("firmware") in SYNC_VERSIONS:

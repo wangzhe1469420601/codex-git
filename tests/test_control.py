@@ -44,7 +44,7 @@ class TestControl(unittest.TestCase):
             self.assertAlmostEqual(a,b)
 
     def test_home(self):
-        self.send("movej",q=[1,2,3,44])
+        self.send("movej",q=[1,2,3,0])
         self.run_steps()
         self.send("home","2")
         self.run_steps()
