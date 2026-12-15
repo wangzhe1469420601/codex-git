@@ -56,6 +56,7 @@ class SerialLink:
             self.device.dtr = self.device.rts = False
             self.device.port = port
             self.device.open()
+            self.device.reset_input_buffer()
             self.read_status()
         except BaseException:
             self.close()
@@ -71,10 +72,13 @@ class SerialLink:
     def readline(self, limit):
         buf = bytearray()
         while len(buf)<limit and monotonic()<self.deadline:
-            buf.extend(self.device.read_until(b"\n",size=limit-len(buf)))
+            size = min(limit-len(buf), max(1, self.device.in_waiting))
+            buf.extend(self.device.read(size))
+            if b"\n" in buf[:-1]:
+                raise WireError("unexpected_multiple_frames")
             if buf.endswith(b"\n"):
                 return bytes(buf)
-        raise WireError("serial_timeout_or_oversize")
+        raise WireError("serial_oversize" if len(buf)>=limit else "serial_timeout")
 
     def read_status(self):
         try:

@@ -25,14 +25,22 @@ class HarnessPort:
         self.proc.stdin.flush()
         return len(data)
 
-    def read_until(self,term,size):
+    @property
+    def in_waiting(self):
+        return len(self.buffer)
+
+    def reset_input_buffer(self):
+        self.buffer = b""
+
+    def read(self,size):
         if not self.buffer:
             self.buffer = self.proc.stdout.readline()
             if self.corrupt:
                 r = decode_line(self.buffer)
                 r["seq"] += 1
                 self.buffer = encode_line(r)
-        part,self.buffer = self.buffer[:101],self.buffer[101:]
+        n=min(101,size)
+        part,self.buffer = self.buffer[:n],self.buffer[n:]
         return part
 
     def close(self):
