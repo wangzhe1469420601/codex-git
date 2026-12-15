@@ -10,7 +10,8 @@ def require(condition, reason):
         raise RuntimeError(reason)
 
 
-def trial(w, log, advance=sleep, *, longer=False):
+def trial(w, log, advance=sleep, *, longer=False, direction=1):
+    require(direction in (-1,1) and (longer or direction==1),"direction")
     def sample(op, **fields):
         t = monotonic()
         s = w.status()["status"] if op=="status" else w.fast(op,**fields)
@@ -52,12 +53,12 @@ def trial(w, log, advance=sleep, *, longer=False):
             now = monotonic()
             if now-started >= (1.78 if longer else .95):
                 break
-            s = sample("jog",v=[16,0,0,0])
+            s = sample("jog",v=[16*direction,0,0,0])
             if s["frame"]!=frame:
                 frame,changed = s["frame"],monotonic()
             require(s["active"] and s["lease"] and not s["fault"] and 11000<s["voltage"]<12600
-                    and s["goal"][1:]==drive[1:] and 0<=s["goal"][0]-drive[0]<=(30 if longer else 17)
-                    and -3<=s["p"][0]-base[0]<=(36 if longer else 25) and monotonic()-changed<.12
+                    and s["goal"][1:]==drive[1:] and 0<=direction*(s["goal"][0]-drive[0])<=(30 if longer else 17)
+                    and -3<=direction*(s["p"][0]-base[0])<=(36 if longer else 25) and monotonic()-changed<.12
                     and max(abs(x-y) for x,y in zip(s["p"][1:],base[1:]))<=3,"jog_guard")
             require(monotonic()-now<.10,"late_response")
             advance(max(0,.06-(monotonic()-now)))

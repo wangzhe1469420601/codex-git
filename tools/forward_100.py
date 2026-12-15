@@ -8,7 +8,7 @@ from arm2.planning import plan
 from tools.j1_trial import RUN, SerialLink, UNIFIED, require
 
 
-def trial(w, out, advance=sleep):
+def trial(w, out, advance=sleep, *, increment=None):
     def call(op, **fields):
         start = monotonic()
         s = w.status()["status"] if op=="status" else w.fast(op,**fields)
@@ -23,16 +23,29 @@ def trial(w, out, advance=sleep):
                 and s["feedback_valid"] and s["stationary"] and s["torque_on"]
                 and all(s["torques"]) and not s["gripper_contact_pending"]
                 and not s["experiment_block"] and 11000<s["supply_mv"]<12600
-                and s["home_feedback"]["outcome"]=="home_observed","preflight")
+                and ((s["home_feedback"] or {}).get("outcome")=="home_observed"
+                     if increment is None else (s["last_auto_home"] or {}).get("frame",0)>0),
+                "preflight")
+        if increment is not None:
+            stop = s["stop_evidence"]
+            require(stop and stop["verified"] and stop["mask"]==63,"unverified_hold")
+            current = stop["goal"]
+        else:
+            current = s["board_compensation"]["command_targets"]
         if not i:
             base = s["positions"]
-            drive = s["board_compensation"]["command_targets"]
-        require(s["positions"]==base and s["board_compensation"]["command_targets"]==drive,"unstable")
-    require(max(abs(a-b) for a,b in zip(base,s["last_auto_home"]["positions"]))<=4,"home_changed")
+            drive = current
+        require(s["positions"]==base and current==drive,"unstable")
     ident = s["last_trajectory_id"]+1
-    goal = fk(from_ticks(base))
-    goal[0] += 100
-    pts = plan(base,"movel",dict(pose=goal),drive=drive)
+    if increment is None:
+        require(max(abs(a-b) for a,b in zip(base,s["last_auto_home"]["positions"]))<=4,"home_changed")
+        goal = fk(from_ticks(base))
+        goal[0] += 100
+        pts = plan(base,"movel",dict(pose=goal),drive=drive)
+    else:
+        goal = increment(base,drive)
+        pts = plan(base,"movej",dict(q=from_ticks(goal)),drive=drive)
+        require(pts[-1]["targets"]==goal,"endpoint")
     last = pts[-1]
     require(0<last["t_ms"]<30000 and all(p["targets"][5]==base[5] for p in pts),"plan")
     print("planned",base,goal,last,flush=True)
@@ -46,6 +59,8 @@ def trial(w, out, advance=sleep):
         start = changed = monotonic()
         s = call("trajectory_begin",trajectory_id=ident,start_ticks=base,speed=40,
                  acceleration=2,duration_ms=last["t_ms"]+200,start_delay_ms=1000)
+        if increment is not None:
+            require(s["p"]==s["target"]==base and s["goal"]==drive,"anchor_changed")
         frame = s["frame"]
         sent = 0
         while True:
@@ -65,6 +80,7 @@ def trial(w, out, advance=sleep):
             advance(.015)
             s = call("poll")
         require(sent==len(pts) and s["traj"]=="completed" and s["target"]==last["targets"],"incomplete")
+        terminal_drive = s["goal"]
     except Exception as exc:
         failure = exc
         print("interrupted",repr(exc))
@@ -80,12 +96,38 @@ def trial(w, out, advance=sleep):
             s = call("poll")
             if not s["lease"] and s["verified"]:
                 break
-    for _ in range(3):
+    stable_since = None
+    previous = None
+    for _ in range(24 if increment is not None else 3):
         s = call("status")
-        require(s["stationary"] and not s["lease"] and s["stop_evidence"]["verified"],"stop_unverified")
+        require(not s["lease"] and s["feedback_valid"] and s["stop_evidence"]
+                and s["stop_evidence"]["verified"] and s["stop_evidence"]["mask"]==63,"stop_unverified")
+        if increment is None:
+            require(s["stationary"],"stop_unverified")
+            continue
+        require(s["state"]=="ready" and not s["fault_active"],"not_ready")
+        if not s["stationary"] or previous != s["positions"]:
+            stable_since = None
+        previous = s["positions"]
+        if s["stationary"]:
+            sample = s["samples"][0]
+            now = sample["at_ms"] if isinstance(sample,dict) else sample[3]
+            if stable_since is None:
+                stable_since = now
+            if now-stable_since >= 3000:
+                break
+    else:
+        require(increment is None,"stationary_timeout")
     print("stopped",s["state"],s["reason"],s["positions"],fk(from_ticks(s["positions"])))
     if failure:
         raise failure
+    if increment is not None:
+        requested = [y-x for y,x in zip(goal,base)]
+        observed = [y-x for y,x in zip(terminal_drive,drive)]
+        actual = [y-x for y,x in zip(s["positions"],base)]
+        print("requested", requested, "hold_delta", observed, "actual", actual)
+        require(all(0 <= u <= d if d>=0 else d <= u <= 0
+                    for d,u in zip(requested,observed)), "outside_command_scope")
     require(s["state"]=="ready" and not s["fault_active"],"not_ready")
 
 
