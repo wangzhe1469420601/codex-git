@@ -20,6 +20,7 @@ def main():
         choices=("sim", "native", "observe"),
         help="选择后台类型，默认使用 Python 离线模拟器",
     )
+    service.add_argument("--port", dest="service_port", type=int, help="后台监听端口")
     service.add_argument("--unified", action="store_true", help="观察统一固件")
     for name in ("status","stop","home","joints","tcp"):
         sub.add_parser(name)
@@ -44,6 +45,9 @@ def main():
     if cmd == "serve":
         from .service import serve
         backend = args.pop("backend")
+        service_port = args.pop("service_port")
+        if service_port is not None:
+            args["port"] = service_port
         if backend == "native":
             args["native"] = True
         elif backend == "observe":

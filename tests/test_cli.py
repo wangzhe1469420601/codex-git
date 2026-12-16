@@ -30,6 +30,14 @@ class FakeArm:
 
 
 class TestCli(unittest.TestCase):
+    def test_serve_accepts_port_after_subcommand(self):
+        with patch.object(cli, "Arm"), \
+             patch.object(cli, "time"), \
+             patch.object(sys, "argv", ["arm", "serve", "--backend", "sim", "--port", "18765"]), \
+             patch("arm2.service.serve") as serve:
+            cli.main()
+        serve.assert_called_once_with(port=18765, native=False, observe=None, unified=False)
+
     def test_duration_jog_renews_and_stops(self):
         fake = FakeArm(8765)
         output = io.StringIO()
