@@ -246,7 +246,7 @@ class Controller {
       if(s.position<low || s.position>high) return "absolute_limit";
     }
     const auto& main=frame.samples[1]; const auto& follower=frame.samples[2];
-    if(main.valid && follower.valid && elapsed(now,main.at)<=FRESH_MS && elapsed(now,follower.at)<=FRESH_MS &&
+    if(!L0 && main.valid && follower.valid && elapsed(now,main.at)<=FRESH_MS && elapsed(now,follower.at)<=FRESH_MS &&
        std::abs(main.position+follower.position-4096)>PAIR_TOLERANCE) {bad=1;return "shoulder_divergence";}
     bad=-1;return nullptr;
   }
@@ -288,7 +288,7 @@ class Controller {
       if(require_torque && !s.torque) return "torque_lost";
     }
     bad=1;
-    if(std::abs(frame.samples[1].position+frame.samples[2].position-4096)>PAIR_TOLERANCE) return "shoulder_divergence";
+    if(!L0 && std::abs(frame.samples[1].position+frame.samples[2].position-4096)>PAIR_TOLERANCE) return "shoulder_divergence";
     bad=-1; return nullptr;
   }
   static uint64_t faultCauseBit(const std::string& reason){
@@ -362,7 +362,7 @@ class Controller {
       if(!sample.torque)observe("torque_lost",axis);
     }
     const auto& main=frame.samples[1];const auto& follower=frame.samples[2];
-    if(main.valid && follower.valid && elapsed(now,main.at)<=FRESH_MS && elapsed(now,follower.at)<=FRESH_MS &&
+    if(!L0 && main.valid && follower.valid && elapsed(now,main.at)<=FRESH_MS && elapsed(now,follower.at)<=FRESH_MS &&
        std::abs(main.position+follower.position-4096)>PAIR_TOLERANCE)observe("shoulder_divergence",1);
   }
   bool recoverableReason(const std::string& r) const {
@@ -409,13 +409,13 @@ class Controller {
     // reject a pair that cannot be held within the position tolerance.
     bool valid=true;
     if(L0 && (mask&6)){
-      const int reference=timed?trajectory.initial_drive[1]+trajectory.initial_drive[2]:4096;
+      const int reference=timed?trajectory.initial_drive[1]+trajectory.initial_drive[2]:(L0 ? frame.samples[1].position+frame.samples[2].position : 4096);
       const int error=hold[1]+hold[2]-reference;
       const int change=error/2;
       hold[1]-=change;hold[2]-=error-change;
       if((mask&6)!=6 || !frame.samples[1].torque || !frame.samples[2].torque ||
          std::max(std::abs(change),std::abs(error-change))>POSITION_TOLERANCE ||
-         std::abs(reference-4096)>POSITION_TOLERANCE ||
+         (!L0 && std::abs(reference-4096)>POSITION_TOLERANCE) ||
          !legalHold(1,hold[1]) || !legalHold(2,hold[2])){
         mask&=~6;valid=false;
       }else{
@@ -799,7 +799,8 @@ class Controller {
         }
       }
     }
-    if(!home && (write_mask&0x06) && (command[1]+command[2]!=4096 ||
+    const int shoulder_pair=L0 ? safe_hold_goal[1]+safe_hold_goal[2] : 4096;
+    if(!home && (write_mask&0x06) && (command[1]+command[2]!=shoulder_pair ||
        command[1]<shoulder_goal.low || command[1]>shoulder_goal.high)){
       motion_start_error="compensation_outside_limits";return false;
     }
@@ -1444,6 +1445,12 @@ class Controller {
     return nullptr;
   }
   const char* shoulderEntry() const {
+    if(L0){
+      const int reference=safe_hold_goal[1]+safe_hold_goal[2];
+      if(std::abs(frame.samples[1].position+frame.samples[2].position-reference)>PAIR_TOLERANCE)
+        return "shoulder_divergence";
+      return nullptr;
+    }
     if(std::abs(frame.samples[1].position+frame.samples[2].position-4096)>POSITION_TOLERANCE)
       return "shoulder_start_outside_8";
     if((unchangedHoldMask()&6)!=6)return "shoulder_hold_unverified";
@@ -1878,7 +1885,8 @@ public:
       const int pair=point.targets[1]+point.targets[2];
       const int origin_pair=trajectory.initial_targets[1]+trajectory.initial_targets[2];
       const int drive_pair=trajectory.initial_drive[1]+trajectory.initial_drive[2]+pair-origin_pair;
-      if(std::abs(drive_pair-4096)>POSITION_TOLERANCE)return {false,"trajectory_drive_pair"};
+      const int pair_reference=L0 ? trajectory.initial_drive[1]+trajectory.initial_drive[2] : 4096;
+      if(std::abs(drive_pair-pair_reference)>POSITION_TOLERANCE)return {false,"trajectory_drive_pair"};
       if((pair!=origin_pair && (L0 || pair!=4096)) ||
          (previous.point_seq && pair!=previous.targets[1]+previous.targets[2]))
         return {false,"trajectory_shoulder_pair"};
@@ -1916,7 +1924,7 @@ public:
     int bad;if(const char* error=health(now,true,bad))return {false,error};
     if(!stationary)return {false,"stationary_unverified"};
     for(size_t i=0;i<N;++i)if(goal[i]<limits[i].low || goal[i]>limits[i].high)return {false,"pose_outside_limits"};
-    if(goal[2]!=4096-goal[1])return {false,"invalid_shoulder_pair"};
+    if(!L0 && goal[2]!=4096-goal[1])return {false,"invalid_shoulder_pair"};
     if(gripper_contact_pending && goal[5]>frame.samples[5].position)return {false,"gripper_contact_pending"};
     uint8_t mask=0;
     for(size_t i=0;i<N;++i)if(std::abs(goal[i]-frame.samples[i].position)>POSITION_TOLERANCE)mask|=static_cast<uint8_t>(1<<i);
@@ -1943,7 +1951,7 @@ public:
       return {false,"gripper_contact_pending"};
     if(axis==1){
       if(endpoint<shoulder_goal.low || endpoint>shoulder_goal.high)return {false,"target_outside_limits"};
-      goal[2]=4096-endpoint;mask|=0x04;
+      const int pair_reference=L0 ? safe_hold_goal[1]+safe_hold_goal[2] : 4096; goal[2]=pair_reference-endpoint;mask|=0x04;
     }
     // A single absolute servo target owns endpoint accuracy. Host telemetry is
     // for observation, never the trigger that replaces this target with a stop.
@@ -1965,7 +1973,7 @@ public:
     if(endpoint<limits[index].low || endpoint>limits[index].high)return {false,"target_outside_limits"};
     if(index==5 && endpoint>frame.samples[5].position && gripper_contact_pending)return {false,"gripper_contact_pending"};
     goal[index]=endpoint;
-    if(axis==1){if(endpoint<shoulder_goal.low || endpoint>shoulder_goal.high)return {false,"target_outside_limits"};goal[2]=4096-endpoint;mask|=0x04;}
+    if(axis==1){if(endpoint<shoulder_goal.low || endpoint>shoulder_goal.high)return {false,"target_outside_limits"};const int pair_reference=L0 ? safe_hold_goal[1]+safe_hold_goal[2] : 4096; goal[2]=pair_reference-endpoint;mask|=0x04;}
     const bool closing=index==5 && endpoint>frame.samples[5].position;
     const bool trim_enabled=!closing || allow_empty_gripper_closing;
     if(trim_enabled && !terminalParameters(mask))return {false,"terminal_parameters_unverified"};
@@ -1995,7 +2003,7 @@ public:
     goal[index]=endpoint;
     if(axis==1){
       if(endpoint<shoulder_goal.low || endpoint>shoulder_goal.high)return {false,"probe_outside_limits"};
-      goal[2]=4096-endpoint;mask|=1<<2;
+      const int pair_reference=L0 ? safe_hold_goal[1]+safe_hold_goal[2] : 4096; goal[2]=pair_reference-endpoint;mask|=1<<2;
     }
     for(size_t i=0;i<N;++i)if((mask&(1<<i)) && std::abs(goal[i]-frame.samples[i].position)>64)
       return {false,"probe_outside_local_range"};
@@ -2039,7 +2047,7 @@ public:
     if(visual.frame_seq && static_cast<int32_t>(observed_after-visual.observed_after)<0)return {false,"visual_observation_reordered"};
     if(visual.goal_pending)return {false,"visual_goal_unverified"};
     int bad;if(const char* error=health(now,true,bad)){fail(error,bad,now);return {false,error};}
-    if(goal[2]!=4096-goal[1])return {false,"invalid_shoulder_pair"};
+    if(!L0 && goal[2]!=4096-goal[1])return {false,"invalid_shoulder_pair"};
     if(!visual.has_goal)if(const char* error=shoulderEntry())return {false,error};
     auto signs=visual.signs;auto reversals=visual.reversals;auto best=visual.best_positions;
     for(size_t i=0;i<N;++i){
