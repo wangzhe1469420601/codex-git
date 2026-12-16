@@ -19,6 +19,8 @@ TOOLS = [
     ("arm_cartesian_move", "执行基底 B 坐标直线运动", {"target_mm": {"type": "array"}, "pitch_deg": {"type": "number"}}),
     ("arm_gripper", "设置夹爪目标 tick", {"tick": {"type": "integer"}}),
     ("arm_stop", "停止真实机械臂", {}),
+    ("teach_record", "记录当前真实示教点", {"stage": {"type": "string"}, "label": {"type": "string"}}),
+    ("teach_list", "读取示教点列表", {}),
 ]
 
 
@@ -49,6 +51,8 @@ def handle(request, arm):
         elif name == "arm_cartesian_move": result = arm.cartesian_move(args["target_mm"], args.get("pitch_deg", 0.0))
         elif name == "arm_gripper": result = arm.grip(args["tick"])
         elif name == "arm_stop": result = arm.stop()
+        elif name == "teach_record": result = arm.teach_record(args["stage"], args.get("label"), args.get("source_text"))
+        elif name == "teach_list": result = arm.teach_list()
         else: return response(request_id, error={"code": -32602, "message": "unknown_tool"})
         return response(request_id, {"content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False)}]})
     except (KeyError, TypeError, ValueError, OSError) as exc:
