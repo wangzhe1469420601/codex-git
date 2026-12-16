@@ -128,6 +128,10 @@ class TeachingStore:
             "gripper_tick": int(ticks[5]),
             "coordinate_source": "nominal_cad_model",
             "hardware_position_verified": bool(state.get("hardware_position_verified", False)),
+            "compensation_table_id": state.get("compensation_table_id") or state.get("board_compensation", {}).get("table_id"),
+            "compensation_rule_id": state.get("compensation_rule_id") or state.get("board_compensation", {}).get("matched_rule_ids"),
+            "compensation_before": state.get("compensation_before"),
+            "compensation_after": state.get("compensation_after") or state.get("board_compensation", {}).get("applied_offsets"),
             "source_text": source_text,
             "raw_state": state,
         }

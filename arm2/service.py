@@ -114,8 +114,17 @@ class ControlServer(ThreadingHTTPServer):
                 state = self.controller.command({"cmd": "status"})["state"]
                 target = [a + b for a, b in zip(state["pose"][:3], action["delta_mm"])]
                 command, action = "cartesian_move", {"target_mm": target, "pitch_deg": action["pitch_deg"]}
+            elif kind == "teach_point":
+                records = [r for r in self.teaching.load() if r.get("stage") == action["stage"]]
+                if not records:
+                    raise ValueError("teach_point_not_found")
+                point = records[-1]
+                command, action = "cartesian_move", {
+                    "target_mm": point["position_b_mm"],
+                    "pitch_deg": point.get("pitch_deg", 0.0),
+                }
             else:
-                raise ValueError("teach_point_execution_requires_recorded_target")
+                raise ValueError("unsupported_action")
             result = self.dispatch({"cmd": command, "owner": req.get("owner"),
                                     "id": req.get("id", uuid4().hex),
                                     "epoch": req.get("epoch"), **action})

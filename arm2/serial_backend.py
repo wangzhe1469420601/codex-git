@@ -1,5 +1,5 @@
 """Explicit serial connections for read-only observation and approved manual control."""
-from time import monotonic
+from time import monotonic, sleep
 
 from .control import HOME
 from .kinematics import fk, from_ticks
@@ -43,6 +43,7 @@ def inspect_status(s):
                 fault=(s.get("reason") or "board_fault") if s["fault_active"] else None,
                 frame=s.get("feedback_number"),board_time_ms=s.get("board_time_ms"),
                 response_wait=trajectory.get("response_wait"),
+                trajectory=trajectory,
                 **{k:s.get(k) for k in ("stationary","lease","feedback_valid","feedback_age_ms",
                                         "torque_on","powered","fault_event_id","last_auto_home")})
 
@@ -284,7 +285,16 @@ class ManualController:
                 self._trajectory_id, batch,
                 final=offset + 8 >= len(points),
             )
-        return result
+        deadline = monotonic() + min(120.0, points[-1]["t_ms"] / 1000 + 5.0)
+        while monotonic() < deadline:
+            state = self.link.read_status()
+            trajectory = state.get("trajectory") or {}
+            if state.get("fault_active") or state.get("fault"):
+                raise WireError(state.get("fault") or "trajectory_fault")
+            if trajectory.get("state") == "completed" or trajectory.get("outcome") == "completed":
+                return result
+            sleep(0.05)
+        raise WireError("trajectory_timeout")
 
     @staticmethod
     def _rates_to_ticks(rates):

@@ -17,10 +17,12 @@ TOOLS = [
     ("arm_command", "解析并执行中文运动指令", {"text": {"type": "string"}}),
     ("arm_joint_move", "执行四关节绝对角度运动", {"q": {"type": "array"}}),
     ("arm_cartesian_move", "执行基底 B 坐标直线运动", {"target_mm": {"type": "array"}, "pitch_deg": {"type": "number"}}),
+    ("arm_cartesian_jog", "执行基底 B 坐标连续移动", {"v": {"type": "array"}}),
     ("arm_gripper", "设置夹爪目标 tick", {"tick": {"type": "integer"}}),
     ("arm_stop", "停止真实机械臂", {}),
     ("teach_record", "记录当前真实示教点", {"stage": {"type": "string"}, "label": {"type": "string"}}),
     ("teach_list", "读取示教点列表", {}),
+    ("teach_export", "导出示教点 JSONL 数据", {}),
 ]
 
 
@@ -49,10 +51,12 @@ def handle(request, arm):
         elif name == "arm_command": result = arm.command(args["text"])
         elif name == "arm_joint_move": result = arm.joint_move(args["q"])
         elif name == "arm_cartesian_move": result = arm.cartesian_move(args["target_mm"], args.get("pitch_deg", 0.0))
+        elif name == "arm_cartesian_jog": result = arm.jog_tcp(*args["v"], frame="B")
         elif name == "arm_gripper": result = arm.grip(args["tick"])
         elif name == "arm_stop": result = arm.stop()
         elif name == "teach_record": result = arm.teach_record(args["stage"], args.get("label"), args.get("source_text"))
         elif name == "teach_list": result = arm.teach_list()
+        elif name == "teach_export": result = arm.teach_list()
         else: return response(request_id, error={"code": -32602, "message": "unknown_tool"})
         return response(request_id, {"content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False)}]})
     except (KeyError, TypeError, ValueError, OSError) as exc:
