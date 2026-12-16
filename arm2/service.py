@@ -6,6 +6,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from .control import DT
+from .motion_api import parse_natural_language
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -30,7 +31,7 @@ class Handler(BaseHTTPRequestHandler):
 
     def do_POST(self):
         host = "127.0.0.1:" + str(self.server.server_port)
-        if (self.path != "/cmd" or self.headers.get("Host") != host or
+        if (self.path not in ("/cmd", "/command") or self.headers.get("Host") != host or
                 self.headers.get("Origin", "http://"+host) != "http://"+host or
                 self.headers.get_content_type() != "application/json"):
             return self.send_error(403)
@@ -41,8 +42,11 @@ class Handler(BaseHTTPRequestHandler):
             req = json.loads(self.rfile.read(length))
             if not isinstance(req, dict):
                 raise ValueError("object_required")
-            result = self.server.dispatch(req)
-            data = dict(ok=True, id=req["id"], **result)
+            if self.path == "/command":
+                result = self.server.dispatch_natural(req)
+            else:
+                result = self.server.dispatch(req)
+            data = dict(ok=True, id=req.get("id", uuid4().hex), **result)
         except (KeyError, TypeError, ValueError, OverflowError, RecursionError) as e:
             data = dict(ok=False, error=str(e))
         self.reply(json.dumps(data, allow_nan=False).encode(), "application/json")
@@ -59,6 +63,8 @@ class ControlServer(ThreadingHTTPServer):
 
     def dispatch(self, req):
         cmd = req.get("cmd")
+        if cmd == "command":
+            return self.dispatch_natural(req)
         with self.lock:
             self.expire()
             if cmd == "stop":
@@ -74,6 +80,37 @@ class ControlServer(ThreadingHTTPServer):
                 result["state"]["epoch"] = self.epoch
             return result
 
+    def dispatch_natural(self, req):
+        text = req.get("text") or req.get("command")
+        parsed = parse_natural_language(text)
+        result = None
+        for action in parsed["actions"]:
+            kind = action["type"]
+            if kind == "stop":
+                command = "stop"
+            elif kind == "gripper":
+                command = "grip"
+                state = self.controller.command({"cmd": "status"})["state"]
+                current = int(state["ticks"][-1])
+                action = {"tick": 3150 if action["mode"] == "close" else 2047}
+            elif kind == "joint_relative":
+                state = self.controller.command({"cmd": "status"})["state"]
+                q = list(state["q"])
+                q[{"base": 0, "shoulder": 1, "elbow": 2, "wrist": 3}[action["joint"]]] += action["delta_deg"]
+                command, action = "joint_move", {"q": q}
+            elif kind == "cartesian_absolute":
+                command, action = "cartesian_move", {"target_mm": action["target_mm"], "pitch_deg": action["pitch_deg"]}
+            elif kind == "cartesian_relative":
+                state = self.controller.command({"cmd": "status"})["state"]
+                target = [a + b for a, b in zip(state["pose"][:3], action["delta_mm"])]
+                command, action = "cartesian_move", {"target_mm": target, "pitch_deg": action["pitch_deg"]}
+            else:
+                raise ValueError("teach_point_execution_requires_recorded_target")
+            result = self.dispatch({"cmd": command, "owner": req.get("owner"),
+                                    "id": req.get("id", uuid4().hex),
+                                    "epoch": req.get("epoch"), **action})
+        return {"parsed": parsed, **(result or {})}
+
     def expire(self):
         if self.expires and time.monotonic() >= self.expires:
             self.expires = None
@@ -87,7 +124,9 @@ class ControlServer(ThreadingHTTPServer):
     def tick(self):
         with self.lock:
             self.controller.step()
-            if self.expires and self.controller.state()["mode"] not in ("jog","tcp"):
+            state_method = getattr(self.controller, "_state", None)
+            current = state_method() if state_method else self.controller.state
+            if self.expires and current["mode"] not in ("jog", "tcp"):
                 self.epoch = uuid4().hex
                 self.expires = None
 

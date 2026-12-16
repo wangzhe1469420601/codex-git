@@ -5,6 +5,8 @@ from .control import HOME
 from .kinematics import fk, from_ticks
 from .wire import DEV53, UNIFIED, WireSession, WireError, _ints
 from . import kinematics
+from .motion_api import plan_cartesian
+from .planning import plan as plan_joint_trajectory
 
 HOME_HASH = "3fc8a9083d6c37e651913ce77e956618355bc97fdb3b34265ee23fa42b2267cf"
 
@@ -168,6 +170,9 @@ class ManualController:
         self.manual_control = True
         self.owner = None
         self.failure = None
+        self._jog_vector = None
+        self._jog_last_sent = 0.0
+        self._trajectory_id = 0
         self.state()
 
     def state(self):
@@ -182,6 +187,10 @@ class ManualController:
     def step(self):
         if not self.failure:
             try:
+                now = monotonic()
+                if self._jog_vector is not None and now - self._jog_last_sent >= 0.08:
+                    self.link.wire.jog(self._jog_vector)
+                    self._jog_last_sent = now
                 self.link.read_status()
             except (OSError, WireError):
                 self.failure = "serial_disconnected"
@@ -193,6 +202,7 @@ class ManualController:
         try:
             self.link.wire.stop()
             self.owner = None
+            self._jog_vector = None
             self.link.read_status()
         except (OSError, WireError):
             self.failure = "serial_disconnected"
@@ -206,27 +216,87 @@ class ManualController:
         if cmd == "stop":
             self.link.wire.stop()
             self.owner = None
+            self._jog_vector = None
             return dict(event="stopped", state=self._state())
-        if cmd not in ("jog", "tcp", "grip", "home"):
+        if cmd not in ("jog", "tcp", "grip", "home", "joint_move", "cartesian_move", "movej", "movel"):
             raise ValueError("serial_manual_command_unavailable")
         owner = request.get("owner")
         if self.owner and owner != self.owner:
             raise ValueError("busy")
         self.owner = owner
         if cmd == "jog":
-            result = self.link.wire.jog_degrees(request.get("v"))
+            vector = self._rates_to_ticks(request.get("v"))
+            result = self.link.wire.jog(vector)
+            self._jog_vector = vector
+            self._jog_last_sent = monotonic()
         elif cmd == "tcp":
             rates = request.get("v")
             frame = request.get("frame", "B")
             if frame not in ("B", "G"):
                 raise ValueError("invalid_frame")
             q = self.link.state["q"]
-            result = self.link.wire.jog_degrees(kinematics.velocity(q, rates, frame))
+            vector = self._rates_to_ticks(kinematics.velocity(q, rates, frame))
+            result = self.link.wire.jog(vector)
+            self._jog_vector = vector
+            self._jog_last_sent = monotonic()
         elif cmd == "grip":
+            self._jog_vector = None
             result = self.link.wire.grip(request.get("tick"))
-        else:
+        elif cmd == "home":
+            self._jog_vector = None
             result = self.link.wire.home()
+        elif cmd in ("joint_move", "movej"):
+            self._jog_vector = None
+            points = plan_joint_trajectory(
+                self.link.state["ticks"], "movej", {"q": request.get("q")},
+            )
+            result = self._execute_trajectory(points, self.link.state["ticks"])
+        else:
+            self._jog_vector = None
+            target = request.get("target_mm", request.get("pose"))
+            if not isinstance(target, (list, tuple)) or len(target) not in (3, 4):
+                raise ValueError("invalid_cartesian_target")
+            pitch = float(target[3]) if len(target) == 4 else float(request.get("pitch_deg", 0.0))
+            cp = plan_cartesian(
+                self.link.state["q"], target[:3], pitch,
+                spacing_mm=float(request.get("spacing_mm", 5.0)),
+            )
+            current = self.link.state["ticks"]
+            points = [
+                {"point_seq": i, "t_ms": i * 80,
+                 "targets": kinematics.to_ticks(point_q, current[5])}
+                for i, point_q in enumerate(cp.points_q, 1)
+            ]
+            result = self._execute_trajectory(points, current)
         return dict(event="accepted", board=result, state=self._state())
+
+    def _execute_trajectory(self, points, current):
+        if not points:
+            raise ValueError("empty_trajectory")
+        self._trajectory_id = (self._trajectory_id + 1) & 0xffffffff or 1
+        result = self.link.wire.trajectory_begin(
+            self._trajectory_id, current, speed=40, acceleration=2,
+            duration_ms=int(points[-1]["t_ms"] + 300), start_delay_ms=300,
+        )
+        for offset in range(0, len(points), 8):
+            batch = points[offset:offset + 8]
+            result = self.link.wire.trajectory_append(
+                self._trajectory_id, batch,
+                final=offset + 8 >= len(points),
+            )
+        return result
+
+    @staticmethod
+    def _rates_to_ticks(rates):
+        from .kinematics import DEG_PER_TICK, _vector
+        values = _vector(rates, 4)
+        if max(abs(values)) > 40 * DEG_PER_TICK:
+            raise ValueError("firmware_rate_limit")
+        ticks = [round(float(v) * sign / DEG_PER_TICK)
+                 for v, sign in zip(values, (-1, 1, 1, 1))]
+        if any(values) and not any(ticks):
+            raise ValueError("below_resolution")
+        return ticks
 
     def _state(self):
         state = self.link.state.copy()
