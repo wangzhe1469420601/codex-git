@@ -181,7 +181,9 @@ void setup(){
   controller.reset(new arm::Controller(hardware,profile));
   protocol.reset(new arm::Protocol(*controller,(static_cast<uint64_t>(esp_random())<<32)|esp_random()));
   controller->coldPowerWitness(witness==arm::PowerWitness::ColdStart,marker_verified && witness!=arm::PowerWitness::Invalid,millis());
-  version_display.reset(new arm::oled::VersionDisplay(arm::VERSION,millis()));
+  // Keep the wire protocol identity unchanged while using a short OLED label.
+  // The 128x32 panel cannot show the full dev54-arm2 identity reliably.
+  version_display.reset(new arm::oled::VersionDisplay("dev55",millis()));
 }
 void loop(){
   uint32_t now=millis();
