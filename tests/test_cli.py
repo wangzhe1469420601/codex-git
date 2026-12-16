@@ -36,7 +36,27 @@ class TestCli(unittest.TestCase):
              patch.object(sys, "argv", ["arm", "serve", "--backend", "sim", "--port", "18765"]), \
              patch("arm2.service.serve") as serve:
             cli.main()
-        serve.assert_called_once_with(port=18765, native=False, observe=None, unified=False)
+        serve.assert_called_once_with(
+            port=18765, native=False, observe=None, manual=None, unified=False,
+            confirm=False, workspace_clear=False, physical_stop_ready=False,
+            full_range=False,
+        )
+
+    def test_manual_backend_passes_explicit_confirmations(self):
+        with patch.object(cli, "Arm"), \
+             patch.object(cli, "time"), \
+             patch.object(sys, "argv", [
+                 "arm", "serve", "--backend", "manual", "--manual", "COM7",
+                 "--confirm", "--workspace-clear", "--physical-stop-ready",
+                 "--full-range",
+             ]), \
+             patch("arm2.service.serve") as serve:
+            cli.main()
+        serve.assert_called_once_with(
+            port=8765, native=False, observe=None, manual="COM7", unified=True,
+            confirm=True, workspace_clear=True, physical_stop_ready=True,
+            full_range=True,
+        )
 
     def test_duration_jog_renews_and_stops(self):
         fake = FakeArm(8765)

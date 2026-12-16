@@ -165,6 +165,7 @@ class ManualController:
         link.acquire(confirm=confirm, workspace_clear=workspace_clear,
                      physical_stop_ready=physical_stop_ready, full_range=full_range)
         self.link = link
+        self.manual_control = True
         self.owner = None
         self.failure = None
         self.state()
@@ -184,6 +185,17 @@ class ManualController:
                 self.link.read_status()
             except (OSError, WireError):
                 self.failure = "serial_disconnected"
+
+    def expire(self):
+        """Stop an expired browser/CLI lease before accepting a new owner."""
+        if self.failure:
+            return
+        try:
+            self.link.wire.stop()
+            self.owner = None
+            self.link.read_status()
+        except (OSError, WireError):
+            self.failure = "serial_disconnected"
 
     def command(self, request):
         if self.failure:

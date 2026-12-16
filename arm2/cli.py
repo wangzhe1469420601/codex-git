@@ -15,13 +15,18 @@ def main():
     backend = service.add_mutually_exclusive_group()
     backend.add_argument("--native", action="store_true", help="使用原生离线模拟器")
     backend.add_argument("--observe", metavar="SERIAL_PORT", help="只读观察串口")
+    backend.add_argument("--manual", metavar="SERIAL_PORT", help="连接统一固件并启用实机手动控制")
     backend.add_argument(
         "--backend",
-        choices=("sim", "native", "observe"),
+        choices=("sim", "native", "observe", "manual"),
         help="选择后台类型，默认使用 Python 离线模拟器",
     )
     service.add_argument("--port", dest="service_port", type=int, help="后台监听端口")
     service.add_argument("--unified", action="store_true", help="观察统一固件")
+    service.add_argument("--confirm", action="store_true", help="确认允许实机控制")
+    service.add_argument("--workspace-clear", action="store_true", help="确认工作空间已清空")
+    service.add_argument("--physical-stop-ready", action="store_true", help="确认物理停止装置可用")
+    service.add_argument("--full-range", action="store_true", help="确认本次动作范围已核对")
     for name in ("status","stop","home","joints","tcp"):
         sub.add_parser(name)
     sub.add_parser("result").add_argument("request_id")
@@ -53,9 +58,13 @@ def main():
         elif backend == "observe":
             if not args.get("observe"):
                 p.error("--backend observe 需要同时提供 --observe SERIAL_PORT")
+        elif backend == "manual":
+            if not args.get("manual"):
+                p.error("--backend manual 需要同时提供 --manual SERIAL_PORT")
+            args["unified"] = True
         elif backend == "sim":
-            if args.get("observe") or args.get("native"):
-                p.error("--backend sim 不能与 --native 或 --observe 同时使用")
+            if args.get("observe") or args.get("native") or args.get("manual"):
+                p.error("--backend sim 不能与其他串口或原生后台参数同时使用")
         return serve(**args)
     arm = Arm(args.pop("port"))
     try:

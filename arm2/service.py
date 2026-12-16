@@ -52,6 +52,7 @@ class ControlServer(ThreadingHTTPServer):
     def __init__(self, port, controller):
         super().__init__(("127.0.0.1",port), Handler)
         self.controller = controller
+        self.manual = bool(getattr(controller, "manual_control", False))
         self.lock = threading.Lock()
         self.epoch = uuid4().hex
         self.expires = None
@@ -63,7 +64,8 @@ class ControlServer(ThreadingHTTPServer):
             if cmd == "stop":
                 self.epoch = uuid4().hex
                 self.expires = None
-            elif cmd not in ("status","result") and req.get("epoch") != self.epoch:
+            elif (not self.manual and cmd not in ("status","result")
+                  and req.get("epoch") != self.epoch):
                 raise ValueError("stale_control")
             result = self.controller.command(req)
             if cmd in ("jog","tcp"):
@@ -76,7 +78,11 @@ class ControlServer(ThreadingHTTPServer):
         if self.expires and time.monotonic() >= self.expires:
             self.expires = None
             self.epoch = uuid4().hex
-            self.controller.step()
+            expire = getattr(self.controller, "expire", None)
+            if expire:
+                expire()
+            else:
+                self.controller.step()
 
     def tick(self):
         with self.lock:
@@ -86,10 +92,22 @@ class ControlServer(ThreadingHTTPServer):
                 self.expires = None
 
 
-def serve(port=8765, native=False, observe=None, unified=False):
-    if native and observe or unified and not observe:
+def serve(port=8765, native=False, observe=None, manual=None, unified=False,
+          confirm=False, workspace_clear=False, physical_stop_ready=False,
+          full_range=False):
+    if sum(bool(x) for x in (native, observe, manual)) > 1:
         raise ValueError("invalid_backend")
-    if observe:
+    if unified and not (observe or manual):
+        raise ValueError("invalid_backend")
+    if manual:
+        from .serial_backend import ManualController, SerialLink, UNIFIED
+        controller = ManualController(
+            SerialLink(manual, UNIFIED), confirm=confirm,
+            workspace_clear=workspace_clear,
+            physical_stop_ready=physical_stop_ready,
+            full_range=full_range,
+        )
+    elif observe:
         from .serial_backend import Observer, SerialLink, DEV53, UNIFIED
         controller = Observer(SerialLink(observe,UNIFIED if unified else DEV53))
     elif native:
@@ -112,7 +130,7 @@ def serve(port=8765, native=False, observe=None, unified=False):
         finally:
             done.set()
             worker.join()
-            if native or observe:
+            if native or observe or manual:
                 controller.close()
 
 
