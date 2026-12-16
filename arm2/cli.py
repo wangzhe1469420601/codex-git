@@ -15,7 +15,7 @@ def main():
     backend = service.add_mutually_exclusive_group()
     backend.add_argument("--native", action="store_true", help="使用原生离线模拟器")
     backend.add_argument("--observe", metavar="SERIAL_PORT", help="只读观察串口")
-    backend.add_argument("--manual", metavar="SERIAL_PORT", help="连接统一固件并启用实机手动控制")
+    service.add_argument("--manual", metavar="SERIAL_PORT", help="连接统一固件并启用实机手动控制")
     backend.add_argument(
         "--backend",
         choices=("sim", "native", "observe", "manual"),
