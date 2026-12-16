@@ -5,7 +5,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from uuid import uuid4
 
-from .control import DT, Simulator
+from .control import DT
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -92,12 +92,10 @@ class ControlServer(ThreadingHTTPServer):
                 self.expires = None
 
 
-def serve(port=8765, native=False, observe=None, manual=None, unified=False,
+def serve(port=8765, observe=None, manual=None, unified=False,
           confirm=False, workspace_clear=False, physical_stop_ready=False,
           full_range=False):
-    if sum(bool(x) for x in (native, observe, manual)) > 1:
-        raise ValueError("invalid_backend")
-    if unified and not (observe or manual):
+    if sum(bool(x) for x in (observe, manual)) != 1:
         raise ValueError("invalid_backend")
     if manual:
         from .serial_backend import ManualController, SerialLink, UNIFIED
@@ -110,11 +108,8 @@ def serve(port=8765, native=False, observe=None, manual=None, unified=False,
     elif observe:
         from .serial_backend import Observer, SerialLink, DEV53, UNIFIED
         controller = Observer(SerialLink(observe,UNIFIED if unified else DEV53))
-    elif native:
-        from .native import NativeController
-        controller = NativeController()
     else:
-        controller = Simulator()
+        raise ValueError("invalid_backend")
     with ControlServer(port, controller) as server:
         done = threading.Event()
         def update():
@@ -130,7 +125,7 @@ def serve(port=8765, native=False, observe=None, manual=None, unified=False,
         finally:
             done.set()
             worker.join()
-            if native or observe or manual:
+            if observe or manual:
                 controller.close()
 
 

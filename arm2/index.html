@@ -147,8 +147,8 @@ function disconnected(){
 async function poll(){
   try {
     state = await rpc('status')
-    $('link').textContent = state.backend==='native'?'固件模拟已连接':'已连接'
-    $('source').textContent = state.read_only?'实机只读 · 名义坐标':'离线模拟'
+    $('link').textContent = state.read_only?'已连接 · 只读':'已连接 · 手动控制'
+    $('source').textContent = state.read_only?'实机只读 · 名义坐标':'实机手动 · 名义坐标'
     $('board').textContent = state.firmware?state.firmware+' · '+(state.voltage/1000).toFixed(2)+' V':''
     if($('logging').checked) recordPoint()
     $('mode').textContent = state.mode

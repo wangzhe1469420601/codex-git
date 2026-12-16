@@ -1,7 +1,8 @@
 import threading
 import unittest
 from arm2 import Arm
-from arm2.service import ControlServer, Simulator
+from arm2.control import Simulator
+from arm2.service import ControlServer
 
 
 class TestStop(unittest.TestCase):

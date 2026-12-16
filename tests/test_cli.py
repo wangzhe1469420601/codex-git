@@ -33,11 +33,11 @@ class TestCli(unittest.TestCase):
     def test_serve_accepts_port_after_subcommand(self):
         with patch.object(cli, "Arm"), \
              patch.object(cli, "time"), \
-             patch.object(sys, "argv", ["arm", "serve", "--backend", "sim", "--port", "18765"]), \
+             patch.object(sys, "argv", ["arm", "serve", "--backend", "observe", "--observe", "COM7", "--port", "18765"]), \
              patch("arm2.service.serve") as serve:
             cli.main()
         serve.assert_called_once_with(
-            port=18765, native=False, observe=None, manual=None, unified=False,
+            port=18765, observe="COM7", manual=None, unified=False,
             confirm=False, workspace_clear=False, physical_stop_ready=False,
             full_range=False,
         )
@@ -53,7 +53,7 @@ class TestCli(unittest.TestCase):
              patch("arm2.service.serve") as serve:
             cli.main()
         serve.assert_called_once_with(
-            port=8765, native=False, observe=None, manual="COM7", unified=True,
+            port=8765, observe=None, manual="COM7", unified=True,
             confirm=True, workspace_clear=True, physical_stop_ready=True,
             full_range=True,
         )
