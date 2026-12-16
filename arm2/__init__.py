@@ -87,3 +87,7 @@ class Arm:
     def teach_list(self):
         return self.call("teach_list")
 
+    def teach_export(self):
+        """Return the append-only teaching records and JSONL export text."""
+        return self.call("teach_export")
+

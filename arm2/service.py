@@ -75,6 +75,11 @@ class ControlServer(ThreadingHTTPServer):
                 return {"event": "recorded", "item": item}
         if cmd == "teach_list":
             return {"records": self.teaching.load()}
+        if cmd == "teach_export":
+            records = self.teaching.load()
+            payload = "".join(json.dumps(item, ensure_ascii=False, allow_nan=False) + "\n"
+                               for item in records)
+            return {"records": records, "jsonl": payload}
         with self.lock:
             self.expire()
             if cmd == "stop":

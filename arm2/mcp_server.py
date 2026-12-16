@@ -56,7 +56,7 @@ def handle(request, arm):
         elif name == "arm_stop": result = arm.stop()
         elif name == "teach_record": result = arm.teach_record(args["stage"], args.get("label"), args.get("source_text"))
         elif name == "teach_list": result = arm.teach_list()
-        elif name == "teach_export": result = arm.teach_list()
+        elif name == "teach_export": result = arm.teach_export()
         else: return response(request_id, error={"code": -32602, "message": "unknown_tool"})
         return response(request_id, {"content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False)}]})
     except (KeyError, TypeError, ValueError, OSError) as exc:
