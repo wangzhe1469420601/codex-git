@@ -118,12 +118,14 @@ class SerialLink:
         """Low-level SDK only. No automatic reconnect, lease or motion."""
         if not all(v is True for v in (confirm, workspace_clear, physical_stop_ready, full_range)):
             raise ValueError("confirmation_required")
-        s = self.read_status()
+        # Use the hello snapshot as the hold reference for begin. Reading a
+        # separate status frame first can observe servo settling between
+        # frames, which dev54-arm2 correctly rejects as trajectory_hold_changed.
+        hello = self.wire.hello()
+        s = inspect_status(hello["status"])
         if (s["mode"]!="ready" or s["fault"] or s["lease"] or not s["powered"]
                 or not s["feedback_valid"] or not s["stationary"] or not s["torque_on"]):
             raise WireError("not_ready")
-        hello = self.wire.hello()
-        inspect_status(hello["status"])
         return self.wire.begin(confirm=confirm, workspace_clear=workspace_clear,
                                physical_stop_ready=physical_stop_ready, full_range=full_range)
 
