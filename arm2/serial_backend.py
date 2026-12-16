@@ -118,6 +118,27 @@ class SerialLink:
         """Low-level SDK only. No automatic reconnect, lease or motion."""
         if not all(v is True for v in (confirm, workspace_clear, physical_stop_ready, full_range)):
             raise ValueError("confirmation_required")
+        # Wait for the startup hold to settle before taking the begin snapshot.
+        # The board may report stationary while its verified hold is still
+        # correcting a few encoder ticks after power-up.
+        previous = None
+        stable = 0
+        deadline = monotonic() + 3.0
+        while monotonic() < deadline:
+            current = self.read_status()
+            positions = tuple(current["ticks"] or ())
+            if current["mode"] != "ready" or current["fault"]:
+                raise WireError("not_ready")
+            if positions and positions == previous:
+                stable += 1
+                if stable >= 3:
+                    break
+            else:
+                previous = positions
+                stable = 0
+            sleep(0.05)
+        if stable < 3:
+            raise WireError("startup_hold_unstable")
         # Use the hello snapshot as the hold reference for begin. Reading a
         # separate status frame first can observe servo settling between
         # frames, which dev54-arm2 correctly rejects as trajectory_hold_changed.
