@@ -138,6 +138,14 @@ class WireSession:
             raise ValueError("below_resolution")
         return self.jog(ticks)
 
+    def grip(self, tick):
+        if type(tick) is not int or not 2047 <= tick <= 3150:
+            raise ValueError("invalid_grip")
+        return self._call("grip", tick=tick)
+
+    def home(self):
+        return self._call("home")
+
     def heartbeat(self, *, compact=False):
         return self._call("heartbeat", **({"compact_trajectory":True} if compact else {}))
 

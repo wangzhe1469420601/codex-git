@@ -1,9 +1,10 @@
-"""Explicit serial connections. Observation never acquires a motion lease."""
+"""Explicit serial connections for read-only observation and approved manual control."""
 from time import monotonic
 
 from .control import HOME
 from .kinematics import fk, from_ticks
 from .wire import DEV53, UNIFIED, WireSession, WireError, _ints
+from . import kinematics
 
 HOME_HASH = "3fc8a9083d6c37e651913ce77e956618355bc97fdb3b34265ee23fa42b2267cf"
 
@@ -42,6 +43,15 @@ def inspect_status(s):
                 response_wait=trajectory.get("response_wait"),
                 **{k:s.get(k) for k in ("stationary","lease","feedback_valid","feedback_age_ms",
                                         "torque_on","powered","fault_event_id","last_auto_home")})
+
+
+def _control_state(status, owner=None):
+    """Convert a board status to the service state shape used by the web UI."""
+    state = inspect_status(status)
+    state["read_only"] = False
+    state["owner"] = owner
+    state["epoch"] = None
+    return state
 
 
 class SerialLink:
@@ -138,3 +148,84 @@ class Observer:
 
     def close(self):
         self.link.close()
+
+
+class ManualController:
+    """Unified-firmware manual controller with an explicit startup lease.
+
+    This controller is intentionally separate from ``Observer``. The caller must
+    pass all four physical-safety confirmations before the serial lease is
+    acquired. It supports the low-level manual actions that the board exposes
+    directly. MoveJ and MoveL remain unavailable until a timed trajectory layer
+    is added.
+    """
+    def __init__(self, link, *, confirm, workspace_clear, physical_stop_ready, full_range):
+        if link.wire.firmware != UNIFIED:
+            raise WireError("manual_control_requires_unified")
+        link.acquire(confirm=confirm, workspace_clear=workspace_clear,
+                     physical_stop_ready=physical_stop_ready, full_range=full_range)
+        self.link = link
+        self.owner = None
+        self.failure = None
+        self.state()
+
+    def state(self):
+        if self.failure:
+            raise ValueError(self.failure)
+        try:
+            return self.link.read_status()
+        except (OSError, WireError):
+            self.failure = "serial_disconnected"
+            raise ValueError(self.failure)
+
+    def step(self):
+        if not self.failure:
+            try:
+                self.link.read_status()
+            except (OSError, WireError):
+                self.failure = "serial_disconnected"
+
+    def command(self, request):
+        if self.failure:
+            raise ValueError(self.failure)
+        cmd = request.get("cmd")
+        if cmd == "status":
+            return dict(state=self._state())
+        if cmd == "stop":
+            self.link.wire.stop()
+            self.owner = None
+            return dict(event="stopped", state=self._state())
+        if cmd not in ("jog", "tcp", "grip", "home"):
+            raise ValueError("serial_manual_command_unavailable")
+        owner = request.get("owner")
+        if self.owner and owner != self.owner:
+            raise ValueError("busy")
+        self.owner = owner
+        if cmd == "jog":
+            result = self.link.wire.jog_degrees(request.get("v"))
+        elif cmd == "tcp":
+            rates = request.get("v")
+            frame = request.get("frame", "B")
+            if frame not in ("B", "G"):
+                raise ValueError("invalid_frame")
+            q = self.link.state["q"]
+            result = self.link.wire.jog_degrees(kinematics.velocity(q, rates, frame))
+        elif cmd == "grip":
+            result = self.link.wire.grip(request.get("tick"))
+        else:
+            result = self.link.wire.home()
+        return dict(event="accepted", board=result, state=self._state())
+
+    def _state(self):
+        state = self.link.state.copy()
+        state["read_only"] = False
+        state["owner"] = self.owner
+        state["epoch"] = None
+        return state
+
+    def close(self):
+        try:
+            if self.link.wire.session_id:
+                self.link.wire.stop()
+        finally:
+            self.link.close()
