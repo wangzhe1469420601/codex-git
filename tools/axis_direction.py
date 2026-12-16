@@ -7,7 +7,9 @@ from tools.j1_trial import require, RUN, SerialLink, UNIFIED
 SIGNS = {"J2":[0,1,-1,0,0,0], "J3":[0,0,0,-1,0,0], "J4":[0,0,0,0,1,0]}
 
 
-def trial(w, axis, log, advance=sleep):
+def trial(w, axis, log, advance=sleep, *, short_shoulder=False):
+    if short_shoulder:
+        require(axis == "J2" and SIGNS[axis][1] == 1, "positive_shoulder_only")
     signs = SIGNS[axis]
     velocity = [16*signs[i] for i in (0,1,3,4)]
 
@@ -49,9 +51,9 @@ def trial(w, axis, log, advance=sleep):
             advance(.04)
         started = changed = monotonic()
         frame = s["frame"]
-        for _ in range(30):
+        for _ in range(8 if short_shoulder else 30):
             now = monotonic()
-            if now-started>=1.78:
+            if now-started >= (.48 if short_shoulder else 1.78):
                 break
             s = call("jog",v=velocity)
             if frame != s["frame"]:
@@ -80,7 +82,7 @@ def trial(w, axis, log, advance=sleep):
         if s["verified"] and not s["lease"]:
             break
     require(s["verified"] and not s["lease"] and not s["fault"],"stop_unverified")
-    for _ in range(4):
+    for _ in range(10 if short_shoulder else 4):
         s = stable()
     print(axis,base,s["positions"],s["stop_evidence"]["verified"])
     if failure:
