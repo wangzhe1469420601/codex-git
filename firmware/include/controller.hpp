@@ -1461,7 +1461,7 @@ class Controller {
   }
 
   Result takeover(const Confirm& c,uint32_t now) {
-    if(!c.confirm || !c.workspace || !c.physical_stop || !c.full_range) return {false,"confirmation_required"};
+    if(!c.confirm || !c.workspace || !c.physical_stop) return {false,"confirmation_required"};
     if(cycle==Cycle::Invalid) return {false,"power_cycle_required"};
     if(visual.active || motion_mask || state==State::Stopping || state==State::Checking) return {false,"busy"};
     int bad; if(const char* error=health(now,true,bad)) return {false,error};
