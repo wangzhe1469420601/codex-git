@@ -177,6 +177,7 @@ class ManualController:
         self.failure = None
         self._jog_vector = None
         self._jog_last_sent = 0.0
+        self._heartbeat_last_sent = monotonic()
         self._trajectory_id = 0
         self.state()
 
@@ -196,6 +197,9 @@ class ManualController:
                 if self._jog_vector is not None and now - self._jog_last_sent >= 0.08:
                     self.link.wire.jog(self._jog_vector)
                     self._jog_last_sent = now
+                if now - self._heartbeat_last_sent >= 0.1:
+                    self.link.wire.heartbeat(compact=True)
+                    self._heartbeat_last_sent = now
                 self.link.read_status()
             except (OSError, WireError):
                 self.failure = "serial_disconnected"
@@ -234,6 +238,7 @@ class ManualController:
             result = self._send_jog(vector) if self.link.wire.firmware == DEV53 else self.link.wire.jog(vector)
             self._jog_vector = vector
             self._jog_last_sent = monotonic()
+            self._heartbeat_last_sent = self._jog_last_sent
         elif cmd == "tcp":
             rates = request.get("v")
             frame = request.get("frame", "B")
@@ -244,6 +249,7 @@ class ManualController:
             result = self._send_jog(vector) if self.link.wire.firmware == DEV53 else self.link.wire.jog(vector)
             self._jog_vector = vector
             self._jog_last_sent = monotonic()
+            self._heartbeat_last_sent = self._jog_last_sent
         elif cmd == "grip":
             if self.link.wire.firmware == DEV53:
                 raise ValueError("gripper_control_requires_dev54")
