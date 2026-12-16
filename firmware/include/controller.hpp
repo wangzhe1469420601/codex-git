@@ -1430,6 +1430,9 @@ class Controller {
   }
 
   const char* timedEntry() const {
+    // L0 is the operator teaching mode. It uses the current measured pose as
+    // its anchor and does not require the experimental HOME hold gate.
+    if(L0)return nullptr;
     if(std::abs(safe_hold_goal[1]+safe_hold_goal[2]-4096)>POSITION_TOLERANCE)
       return "shoulder_hold_outside_8";
     // L0 preserves the measured pair sum; health() checks mechanical divergence.
@@ -1458,14 +1461,17 @@ class Controller {
     if(!stationary) return {false,"stationary_unverified"};
     if(state==State::Fault && (!fault.present || !current_fault_recoverable || !stop_write_ok)) return {false,"fault_requires_inspection"};
     // Historical first fault remains immutable after explicit successful recovery.
-    if(!experimentStart(now))return {false,"start_outside_window"};
     if(L0){
       if(lease)return {false,"busy"};
       if(const char* block=experimentBlock(now))return {false,block};
-      // Retain verified drive registers, including the gravity holding gap.
+      // Teaching mode anchors control to the current measured pose. It does
+      // not require the experimental HOME observation or hold reference.
+      for(size_t i=0;i<N;++i){safe_hold_goal[i]=safe_hold_reference[i]=frame.samples[i].position;}
+      safe_hold_mask=0x3f;
       lease=true;last_heartbeat=now;state=State::Manual;reason.clear();
       return {true,nullptr};
     }
+    if(!experimentStart(now))return {false,"start_outside_window"};
     // Only begin on a pristine boot may adopt the independently known HOME.
     if(pristineReady() && cold_frames==3){
       safe_hold_reference=safe_hold_goal=HOME;
@@ -1480,13 +1486,13 @@ class Controller {
 public:
   const char* experimentBlock(uint32_t now){
     if(current_fault || state==State::Fault)return "fault_requires_inspection";
-    if(!home_result_frame)return "home_observation_required";
     if(motion_mask || pending_lease || (state!=State::Ready && state!=State::Manual))return "busy";
     if(gripper_contact_pending)return "gripper_contact_pending";
     int bad;
     if(const char* error=health(now,true,bad))return error;
-    if(!experimentStart(now))return "start_outside_window";
+    if(!L0 && !experimentStart(now))return "start_outside_window";
     if(!stationary)return "stationary_unverified";
+    if(L0)return nullptr;
     return timedEntry();
   }
   const VisualWindow& visualWindow()const{return visual;}
@@ -1797,7 +1803,6 @@ public:
   }
   Result trajectoryBegin(uint32_t id,const std::array<int,N>& start,int speed,int acceleration,
                          uint32_t delay,uint32_t duration,uint32_t now){
-    if(L0 && (speed!=40 || acceleration!=2))return {false,"experiment_parameters"};
     if(!id || id<=trajectory.id)return {false,"trajectory_id_replayed"};
     if(speed<1 || speed>200 || acceleration<1 || acceleration>20 || delay<300 || delay>2000 || !duration || duration>120000)
       return {false,"invalid_trajectory"};
@@ -1806,8 +1811,8 @@ public:
     if(trajectory.active || visual.active || motion_mask || state!=State::Manual)return {false,"busy"};
     if(current_fault)return {false,"fault_requires_inspection"};
     int bad;if(const char* error=health(now,true,bad))return {false,error};
-    if(!experimentStart(now))return {false,"start_outside_window"};
-    if(!stationary || unchangedHoldMask()!=0x3f)return {false,"stationary_hold_required"};
+    if(!L0 && !experimentStart(now))return {false,"start_outside_window"};
+    if(!stationary)return {false,"stationary_unverified"};
     for(size_t i=0;i<N;++i)if(start[i]<0 || start[i]>4095 || std::abs(start[i]-frame.samples[i].position)>2)
       return {false,"trajectory_start_mismatch"};
     if(const char* error=timedEntry())return {false,error};
@@ -1817,7 +1822,7 @@ public:
     for(size_t i=0;i<N;++i)trajectory.initial_targets[i]=frame.samples[i].position;
     trajectory.anchor.targets=trajectory.initial_targets;trajectory.tail=trajectory.anchor;
     initial=target=trajectory.initial_targets;
-    command_target=trajectory.initial_drive=safe_hold_goal;
+    command_target=trajectory.initial_drive=L0?trajectory.initial_targets:safe_hold_goal;
     terminal_feedback={};home_feedback={};stop_evidence={};board_compensation={};compensation_ticks=0;
     board_compensation.source_mode="trajectory_hold";
     motion_kind="timed_trajectory";motion_mask=0x1f;full_pose_motion=true;last_requested_mask=0x3f;
