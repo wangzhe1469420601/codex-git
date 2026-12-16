@@ -4,7 +4,7 @@
 
 ## 本机模拟
 
-在项目根目录使用带 NumPy 的 Python 3.10+。此电脑已有 D:/arm-rebuild-20261129/.venv/Scripts/python.exe。默认解释器没有 NumPy。无需安装 CLI 即可运行：
+在项目根目录使用带 NumPy 的 Python 3.10+。此电脑已有 D:/arm-rebuild-20261129/.venv/Scripts/python.exe。默认解释器没有 NumPy。一个后台同时提供浏览器手动控制和命令行调用：
 
 ```powershell
 $py = 'D:/arm-rebuild-20261129/.venv/Scripts/python.exe'
@@ -12,6 +12,34 @@ $py = 'D:/arm-rebuild-20261129/.venv/Scripts/python.exe'
 ```
 
 打开 http://127.0.0.1:8765/ 。另一个终端运行 python -m arm2.cli status 或使用下列 SDK。控制服务只驱动模拟器，不打开任何串口。使用同一个 Arm 实例复用连接；单次 CLI 有额外解释器启动时间。状态为最新快照，最近 512 个运动请求可查；accepted 不是完成。模拟 Jog 须在 150 ms 内续发，建议每 80 ms 更新同一实例，全松开直接 stop。四轴单位为度及度/秒，TCP 为毫米及毫米/秒，俯仰角为度，夹爪为 tick。没有 HOME 相对角。
+
+### 统一后台入口
+
+`serve` 支持三种后台。`sim` 是 Python 离线模型，`native` 是统一固件原生模拟器，`observe` 连接串口后只读观察真实设备。默认是 `sim`。
+
+```powershell
+# 浏览器手动控制和 CLI 共用 Python 模拟后台
+& $py -m arm2.cli serve --backend sim --port 8765
+
+# 浏览器手动控制和 CLI 共用原生模拟后台
+& $py -m arm2.cli serve --backend native --port 8765
+
+# 只读观察真实设备，网页中的运动按钮会被禁用
+& $py -m arm2.cli serve --backend observe --observe COM7 --port 8765
+```
+
+CLI 调用和网页使用同一套控制租约、停止和状态接口。持续 Jog 会自动续发，并在结束时发送停止请求：
+
+```powershell
+& $py -m arm2.cli status
+& $py -m arm2.cli jog 1 0 0 0 --duration 2 --interval 0.08
+& $py -m arm2.cli jog-tcp 0 0 5 --frame B --duration 1
+& $py -m arm2.cli movej 0 10 -20 10
+& $py -m arm2.cli grip 2600
+& $py -m arm2.cli stop
+```
+
+`jog` 和 `jog-tcp` 不带 `--duration` 时只发送一次请求，适合由其他程序自行续发。真实串口后台保持只读，不能通过 CLI 或网页发送运动命令。
 
 ```python
 from arm2 import Arm
