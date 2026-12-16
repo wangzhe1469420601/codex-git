@@ -14,7 +14,8 @@ def test_pair_and_bounds():
         endpoint(11,100,home,[2147]+home[1:])
 
 
-def test_stopped_increment():
+@pytest.mark.parametrize("alert_at", [None, 2, 4, 6])
+def test_stopped_increment(alert_at):
     c = NativeController()
     try:
         w = c.wire
@@ -25,14 +26,28 @@ def test_stopped_increment():
         for _ in range(10):
             step(.05)
         class Clock:
+            count = 0
+
             def status(self):
                 for _ in range(6):
                     step(.05)
-                return w.status()
+                reply = w.status()
+                self.count += 1
+                # The native simulator has zero-filled raw temperature bytes.
+                samples = reply["status"]["samples"]
+                samples[1]["raw"][7] = 41
+                samples[2]["raw"][7] = 87 if self.count == alert_at else 36
+                return reply
             def __getattr__(self,key):
                 return getattr(w,key)
-        trial(Clock(),StringIO(),step,increment=lambda b,d:endpoint(11,40,b,d))
+        def run():
+            trial(Clock(),StringIO(),step,increment=lambda b,d:endpoint(11,40,b,d))
+        if alert_at:
+            with pytest.raises(RuntimeError, match="shoulder_temperature"):
+                run()
+        else:
+            run()
         s = w.status()["status"]
-        assert s["positions"][0]==2087 and not s["lease"]
+        assert s["positions"][0]==(2047 if alert_at in (2,4) else 2087) and not s["lease"]
     finally:
         c.close()

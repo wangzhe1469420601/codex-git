@@ -8,17 +8,34 @@ from arm2.planning import plan
 from tools.j1_trial import RUN, SerialLink, UNIFIED, require
 
 
+def check_shoulder_temperature(status):
+    """P6 observation threshold for complete frames, not a servo rating."""
+    for i in (1, 2):
+        sample = status["samples"][i]
+        require(sample["id"] == 11+i and sample["valid"]
+                and 0 < sample["raw"][7] < 65, "shoulder_temperature")
+
+
 def trial(w, out, advance=sleep, *, increment=None):
+    temperature_alert = False
+
     def call(op, **fields):
+        nonlocal temperature_alert
         start = monotonic()
         s = w.status()["status"] if op=="status" else w.fast(op,**fields)
         clean = {k:v for k,v in s.items() if k not in ("session_id","token")}
         out.write(json.dumps(dict(op=op,start=start,end=monotonic(),data=clean))+"\n")
         out.flush()
+        if increment is not None and op == "status":
+            try:
+                check_shoulder_temperature(s)
+            except (IndexError, KeyError, TypeError, RuntimeError):
+                temperature_alert = True
         return s
 
     for i in range(3):
         s = call("status")
+        require(not temperature_alert, "shoulder_temperature")
         require(s["state"]=="ready" and not s["fault_active"] and not s["lease"]
                 and s["feedback_valid"] and s["stationary"] and s["torque_on"]
                 and all(s["torques"]) and not s["gripper_contact_pending"]
@@ -54,6 +71,7 @@ def trial(w, out, advance=sleep, *, increment=None):
     try:
         call("begin",confirm=True,workspace_clear=True,physical_stop_ready=True,full_range=True)
         s = call("status")
+        require(not temperature_alert, "shoulder_temperature")
         require(s["lease"] and not s["fault_active"] and s["stationary"]
                 and s["positions"]==base and s["verified_drive"]==drive,"takeover")
         start = changed = monotonic()
@@ -121,6 +139,7 @@ def trial(w, out, advance=sleep, *, increment=None):
     print("stopped",s["state"],s["reason"],s["positions"],fk(from_ticks(s["positions"])))
     if failure:
         raise failure
+    require(not temperature_alert, "shoulder_temperature")
     if increment is not None:
         requested = [y-x for y,x in zip(goal,base)]
         observed = [y-x for y,x in zip(terminal_drive,drive)]
