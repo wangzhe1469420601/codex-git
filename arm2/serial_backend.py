@@ -150,6 +150,9 @@ class Observer:
             raise ValueError(self.failure)
         return dict(state=self.link.state.copy())
 
+    def _state(self):
+        return self.link.state
+
     def close(self):
         self.link.close()
 
@@ -164,8 +167,8 @@ class ManualController:
     is added.
     """
     def __init__(self, link, *, confirm, workspace_clear, physical_stop_ready, full_range):
-        if link.wire.firmware != UNIFIED:
-            raise WireError("manual_control_requires_unified")
+        if link.wire.firmware not in (DEV53, UNIFIED):
+            raise WireError("manual_control_requires_supported_firmware")
         link.acquire(confirm=confirm, workspace_clear=workspace_clear,
                      physical_stop_ready=physical_stop_ready, full_range=full_range)
         self.link = link
@@ -228,7 +231,7 @@ class ManualController:
         self.owner = owner
         if cmd == "jog":
             vector = self._rates_to_ticks(request.get("v"))
-            result = self.link.wire.jog(vector)
+            result = self._send_jog(vector) if self.link.wire.firmware == DEV53 else self.link.wire.jog(vector)
             self._jog_vector = vector
             self._jog_last_sent = monotonic()
         elif cmd == "tcp":
@@ -238,13 +241,17 @@ class ManualController:
                 raise ValueError("invalid_frame")
             q = self.link.state["q"]
             vector = self._rates_to_ticks(kinematics.velocity(q, rates, frame))
-            result = self.link.wire.jog(vector)
+            result = self._send_jog(vector) if self.link.wire.firmware == DEV53 else self.link.wire.jog(vector)
             self._jog_vector = vector
             self._jog_last_sent = monotonic()
         elif cmd == "grip":
+            if self.link.wire.firmware == DEV53:
+                raise ValueError("gripper_control_requires_dev54")
             self._jog_vector = None
             result = self.link.wire.grip(request.get("tick"))
         elif cmd == "home":
+            if self.link.wire.firmware == DEV53:
+                raise ValueError("home_control_requires_dev54")
             self._jog_vector = None
             result = self.link.wire.home()
         elif cmd in ("joint_move", "movej"):
