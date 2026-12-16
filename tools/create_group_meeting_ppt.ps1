@@ -6,7 +6,8 @@ if(Test-Path $out){Remove-Item $out -Force}
 $ppt=New-Object -ComObject PowerPoint.Application
 $ppt.Visible=$true
 $pres=$ppt.Presentations.Add()
-$pres.PageSetup.SlideSize=16
+$pres.PageSetup.SlideWidth=13.333*72
+$pres.PageSetup.SlideHeight=7.5*72
 $W=13.333; $H=7.5
 $navy=[System.Drawing.ColorTranslator]::ToOle([System.Drawing.Color]::FromArgb(18,31,52))
 $blue=[System.Drawing.ColorTranslator]::ToOle([System.Drawing.Color]::FromArgb(42,117,189))
@@ -17,9 +18,9 @@ $light=[System.Drawing.ColorTranslator]::ToOle([System.Drawing.Color]::FromArgb(
 $white=[System.Drawing.ColorTranslator]::ToOle([System.Drawing.Color]::White)
 $red=[System.Drawing.ColorTranslator]::ToOle([System.Drawing.Color]::FromArgb(197,72,72))
 $font='Aptos'
-function AddText($s,$txt,$x,$y,$w,$h,$size=20,$color=$ink,$bold=$false,$align=1){$sh=$s.Shapes.AddTextbox(1,$x,$y,$w,$h);$sh.TextFrame2.TextRange.Text=$txt;$sh.TextFrame2.TextRange.Font.Name=$font;$sh.TextFrame2.TextRange.Font.Size=$size;$sh.TextFrame2.TextRange.Font.Fill.ForeColor.RGB=$color;$sh.TextFrame2.TextRange.Font.Bold=$bold;$sh.TextFrame2.VerticalAnchor=1;$sh.TextFrame2.TextRange.ParagraphFormat.Alignment=$align;$sh.TextFrame2.MarginLeft=0;$sh.TextFrame2.MarginRight=0;$sh.TextFrame2.MarginTop=0;$sh.TextFrame2.MarginBottom=0;return $sh}
-function AddRect($s,$x,$y,$w,$h,$fill,$radius=$false,$line=0){$type=if($radius){5}else{1};$sh=$s.Shapes.AddShape($type,$x,$y,$w,$h);$sh.Fill.ForeColor.RGB=$fill;$sh.Line.Visible=$line;return $sh}
-function AddLine($s,$x1,$y1,$x2,$y2,$color=$blue,$weight=1.5){$l=$s.Shapes.AddLine($x1,$y1,$x2,$y2);$l.Line.ForeColor.RGB=$color;$l.Line.Weight=$weight;return $l}
+function AddText($s,$txt,$x,$y,$w,$h,$size=20,$color=$ink,$bold=$false,$align=1){$sh=$s.Shapes.AddTextbox(1,$x*72,$y*72,$w*72,$h*72);$sh.TextFrame2.TextRange.Text=$txt;$sh.TextFrame2.TextRange.Font.Name=$font;$sh.TextFrame2.TextRange.Font.Size=$size;$sh.TextFrame2.TextRange.Font.Fill.ForeColor.RGB=$color;$sh.TextFrame2.TextRange.Font.Bold=$bold;$sh.TextFrame2.VerticalAnchor=1;$sh.TextFrame2.TextRange.ParagraphFormat.Alignment=$align;$sh.TextFrame2.MarginLeft=0;$sh.TextFrame2.MarginRight=0;$sh.TextFrame2.MarginTop=0;$sh.TextFrame2.MarginBottom=0;return $sh}
+function AddRect($s,$x,$y,$w,$h,$fill,$radius=$false,$line=0){$type=if($radius){5}else{1};$sh=$s.Shapes.AddShape($type,$x*72,$y*72,$w*72,$h*72);$sh.Fill.ForeColor.RGB=$fill;$sh.Line.Visible=$line;return $sh}
+function AddLine($s,$x1,$y1,$x2,$y2,$color=$blue,$weight=1.5){$l=$s.Shapes.AddLine($x1*72,$y1*72,$x2*72,$y2*72);$l.Line.ForeColor.RGB=$color;$l.Line.Weight=$weight;return $l}
 function Base($s,$title,$section='实验进展'){$s.Background.Fill.ForeColor.RGB=$white;AddRect $s 0 0 $W 0.12 $blue;AddText $s $section 0.55 0.34 2.0 0.25 10 $blue $true 1;AddText $s $title 0.55 0.65 12.1 0.48 25 $ink $true 1;AddLine $s 0.55 1.25 12.78 1.25 $light 1;AddText $s 'RoArm-M2｜阶段性实验汇报' 0.55 7.15 4.0 0.18 8 $muted $false 1}
 function Footer($s,$n){AddText $s ('{0:D2}' -f $n) 12.25 7.13 0.5 0.2 9 $muted $false 3}
 function Bullet($s,$txt,$x,$y,$w,$size=17,$color=$ink){AddText $s ('•  '+$txt) $x $y $w 0.42 $size $color $false 1}
