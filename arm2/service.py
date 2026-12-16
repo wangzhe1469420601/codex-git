@@ -6,7 +6,7 @@ from pathlib import Path
 from uuid import uuid4
 
 from .control import DT
-from .motion_api import parse_natural_language
+from .motion_api import TeachingStore, parse_natural_language
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -56,6 +56,7 @@ class ControlServer(ThreadingHTTPServer):
     def __init__(self, port, controller):
         super().__init__(("127.0.0.1",port), Handler)
         self.controller = controller
+        self.teaching = TeachingStore(Path("local") / "teaching.jsonl")
         self.manual = bool(getattr(controller, "manual_control", False))
         self.lock = threading.Lock()
         self.epoch = uuid4().hex
@@ -65,6 +66,15 @@ class ControlServer(ThreadingHTTPServer):
         cmd = req.get("cmd")
         if cmd == "command":
             return self.dispatch_natural(req)
+        if cmd == "teach_record":
+            with self.lock:
+                state = self.controller.command({"cmd": "status"})["state"]
+                item = self.teaching.append(req.get("stage", "S"), state,
+                                            label=req.get("label"),
+                                            source_text=req.get("source_text"))
+                return {"event": "recorded", "item": item}
+        if cmd == "teach_list":
+            return {"records": self.teaching.load()}
         with self.lock:
             self.expire()
             if cmd == "stop":

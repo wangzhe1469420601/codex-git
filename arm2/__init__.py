@@ -76,3 +76,14 @@ class Arm:
     def cartesian_move(self, target_mm, pitch_deg=0.0):
         return self.call("cartesian_move", target_mm=target_mm, pitch_deg=pitch_deg)
 
+    def teach_record(self, stage, label=None, source_text=None):
+        fields = {"stage": stage}
+        if label is not None:
+            fields["label"] = label
+        if source_text is not None:
+            fields["source_text"] = source_text
+        return self.call("teach_record", **fields)
+
+    def teach_list(self):
+        return self.call("teach_list")
+
