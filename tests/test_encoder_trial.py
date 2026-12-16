@@ -1,4 +1,5 @@
 from io import StringIO
+import json
 import pytest
 from arm2.native import NativeController
 from tools.encoder_trial import endpoint, trial
@@ -37,14 +38,22 @@ def test_stopped_increment(alert_at):
                 samples = reply["status"]["samples"]
                 samples[1]["raw"][7] = 41
                 samples[2]["raw"][7] = 87 if self.count == alert_at else 36
+                samples[3]["raw"][7] = 42
                 return reply
             def __getattr__(self,key):
                 return getattr(w,key)
+        log = StringIO()
         def run():
-            trial(Clock(),StringIO(),step,increment=lambda b,d:endpoint(11,40,b,d))
+            trial(Clock(),log,step,increment=lambda b,d:endpoint(11,40,b,d))
         if alert_at:
             with pytest.raises(RuntimeError, match="shoulder_temperature"):
                 run()
+            rows = list(map(json.loads, log.getvalue().splitlines()))
+            review = rows[-1]["data"]["temperature_review"]
+            assert review["result"] == "isolated_reading"
+            assert review["frames"] == 6
+            assert sum(r["op"]=="trajectory_begin" for r in rows) == int(alert_at==6)
+            assert all(r["op"]=="status" for r in rows[-6:])
         else:
             run()
         s = w.status()["status"]

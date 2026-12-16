@@ -6,6 +6,7 @@ from time import monotonic, sleep
 from arm2.kinematics import fk, from_ticks
 from arm2.planning import plan
 from tools.j1_trial import RUN, SerialLink, UNIFIED, require
+from tools.temperature_review import RECHECKS, TemperatureReview
 
 
 def check_shoulder_temperature(status):
@@ -17,25 +18,34 @@ def check_shoulder_temperature(status):
 
 
 def trial(w, out, advance=sleep, *, increment=None):
-    temperature_alert = False
+    review = TemperatureReview()
 
-    def call(op, **fields):
-        nonlocal temperature_alert
+    def call(op, *, recheck=False, **fields):
         start = monotonic()
         s = w.status()["status"] if op=="status" else w.fast(op,**fields)
         clean = {k:v for k,v in s.items() if k not in ("session_id","token")}
+        if increment is not None and op == "status":
+            if recheck:
+                clean["temperature_review"] = review.recheck(s)
+            else:
+                review.observe(s)
         out.write(json.dumps(dict(op=op,start=start,end=monotonic(),data=clean))+"\n")
         out.flush()
-        if increment is not None and op == "status":
-            try:
-                check_shoulder_temperature(s)
-            except (IndexError, KeyError, TypeError, RuntimeError):
-                temperature_alert = True
-        return s
+        return clean if recheck else s
+
+    def pause_if_triggered():
+        if review.trigger is None:
+            return
+        for _ in range(RECHECKS):
+            advance(.2)
+            report = call("status", recheck=True)["temperature_review"]
+            if report["result"] != "sampling":
+                break
+        raise RuntimeError("shoulder_temperature: " + report["result"])
 
     for i in range(3):
         s = call("status")
-        require(not temperature_alert, "shoulder_temperature")
+        pause_if_triggered()
         require(s["state"]=="ready" and not s["fault_active"] and not s["lease"]
                 and s["feedback_valid"] and s["stationary"] and s["torque_on"]
                 and all(s["torques"]) and not s["gripper_contact_pending"]
@@ -71,7 +81,7 @@ def trial(w, out, advance=sleep, *, increment=None):
     try:
         call("begin",confirm=True,workspace_clear=True,physical_stop_ready=True,full_range=True)
         s = call("status")
-        require(not temperature_alert, "shoulder_temperature")
+        require(review.trigger is None, "shoulder_temperature")
         require(s["lease"] and not s["fault_active"] and s["stationary"]
                 and s["positions"]==base and s["verified_drive"]==drive,"takeover")
         start = changed = monotonic()
@@ -137,9 +147,14 @@ def trial(w, out, advance=sleep, *, increment=None):
     else:
         require(increment is None,"stationary_timeout")
     print("stopped",s["state"],s["reason"],s["positions"],fk(from_ticks(s["positions"])))
+    try:
+        pause_if_triggered()
+    except Exception as diagnostic:
+        if failure and str(failure) != "shoulder_temperature":
+            raise failure from diagnostic
+        raise
     if failure:
         raise failure
-    require(not temperature_alert, "shoulder_temperature")
     if increment is not None:
         requested = [y-x for y,x in zip(goal,base)]
         observed = [y-x for y,x in zip(terminal_drive,drive)]
