@@ -100,9 +100,10 @@ class SerialLink:
             except WireError as exc:
                 if str(exc) != "sequence_replayed":
                     raise
-                prior = inspect_status(exc.status)
-                if (prior["firmware"] != self.wire.firmware or prior["lease"]
-                        or prior["mode"] not in ("ready","waiting_power","fault")):
+                prior = exc.status or {}
+                if (prior.get("firmware") != self.wire.firmware
+                        or prior.get("lease") is True
+                        or prior.get("state") not in ("ready", "waiting_power", "fault")):
                     raise
                 # Only idle hello can reset the board sequence. Never replay a write.
                 self.wire.hello()
