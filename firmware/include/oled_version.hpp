@@ -1,4 +1,5 @@
 #pragma once
+#include <algorithm>
 #include <array>
 #include <cstddef>
 #include <cstdint>
@@ -74,9 +75,16 @@ class VersionDisplay {
   }
 public:
   VersionDisplay(const char* version,uint32_t now):started(now),last_transfer(now){
-    if(!version || !*version || std::strlen(version)>21){bad=true;return;}
+    // The full dev54-arm2 identity is 22 characters and does not fit one
+    // 128-pixel line at the 5x7 font width. Keep the protocol identity exact
+    // while rendering it over two lines so the display can initialize.
+    if(!version || !*version || std::strlen(version)>32){bad=true;return;}
     text("ARM CONTROL",0,0,1);
-    text(version,0,16,1);
+    constexpr size_t first_line=11;
+    char line[33]{};
+    std::strncpy(line,version,first_line);
+    text(line,0,8,1);
+    text(version+std::min(first_line,std::strlen(version)),0,20,1);
   }
   bool complete()const{return done;}
   bool failed()const{return bad;}
