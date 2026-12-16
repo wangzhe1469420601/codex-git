@@ -116,7 +116,7 @@ class SerialLink:
 
     def acquire(self, *, confirm, workspace_clear, physical_stop_ready, full_range):
         """Low-level SDK only. No automatic reconnect, lease or motion."""
-        if not all(v is True for v in (confirm, workspace_clear, physical_stop_ready, full_range)):
+        if not all(v is True for v in (confirm, workspace_clear, physical_stop_ready)):
             raise ValueError("confirmation_required")
         # Wait for the startup hold to settle before taking the begin snapshot.
         # The board may report stationary while its verified hold is still

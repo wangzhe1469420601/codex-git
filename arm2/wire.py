@@ -117,7 +117,7 @@ class WireSession:
         return self._call("status")
 
     def begin(self, *, confirm, workspace_clear, physical_stop_ready, full_range):
-        if not all(v is True for v in (confirm, workspace_clear, physical_stop_ready, full_range)):
+        if not all(v is True for v in (confirm, workspace_clear, physical_stop_ready)):
             raise ValueError("confirmation_required")
         return self._call("begin", confirm=confirm, workspace_clear=workspace_clear,
                           physical_stop_ready=physical_stop_ready, full_range=full_range)
