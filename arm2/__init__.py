@@ -67,3 +67,12 @@ class Arm:
     def grip(self,tick):
         return self.call("grip",tick=tick)
 
+    def command(self, text):
+        return self.call("command", text=text)
+
+    def joint_move(self, q):
+        return self.call("joint_move", q=q)
+
+    def cartesian_move(self, target_mm, pitch_deg=0.0):
+        return self.call("cartesian_move", target_mm=target_mm, pitch_deg=pitch_deg)
+
