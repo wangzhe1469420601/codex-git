@@ -9,21 +9,21 @@ $pres=$ppt.Presentations.Add()
 $pres.PageSetup.SlideWidth=13.333*72
 $pres.PageSetup.SlideHeight=7.5*72
 $W=13.333; $H=7.5
-$navy=[System.Drawing.ColorTranslator]::ToOle([System.Drawing.Color]::FromArgb(24,22,20))
-$blue=[System.Drawing.ColorTranslator]::ToOle([System.Drawing.Color]::FromArgb(224,122,79))
-$cyan=[System.Drawing.ColorTranslator]::ToOle([System.Drawing.Color]::FromArgb(247,181,135))
-$ink=[System.Drawing.ColorTranslator]::ToOle([System.Drawing.Color]::FromArgb(245,239,230))
-$muted=[System.Drawing.ColorTranslator]::ToOle([System.Drawing.Color]::FromArgb(170,160,150))
-$light=[System.Drawing.ColorTranslator]::ToOle([System.Drawing.Color]::FromArgb(47,43,39))
-$white=[System.Drawing.ColorTranslator]::ToOle([System.Drawing.Color]::FromArgb(245,239,230))
-$red=[System.Drawing.ColorTranslator]::ToOle([System.Drawing.Color]::FromArgb(197,72,72))
+$navy=[System.Drawing.ColorTranslator]::ToOle([System.Drawing.Color]::FromArgb(229,105,54))
+$blue=[System.Drawing.ColorTranslator]::ToOle([System.Drawing.Color]::FromArgb(213,87,43))
+$cyan=[System.Drawing.ColorTranslator]::ToOle([System.Drawing.Color]::FromArgb(255,190,151))
+$ink=[System.Drawing.ColorTranslator]::ToOle([System.Drawing.Color]::FromArgb(42,38,35))
+$muted=[System.Drawing.ColorTranslator]::ToOle([System.Drawing.Color]::FromArgb(119,111,104))
+$light=[System.Drawing.ColorTranslator]::ToOle([System.Drawing.Color]::FromArgb(250,238,230))
+$white=[System.Drawing.ColorTranslator]::ToOle([System.Drawing.Color]::White)
+$red=[System.Drawing.ColorTranslator]::ToOle([System.Drawing.Color]::FromArgb(190,66,48))
 $font='Aptos'
 function AddText($s,$txt,$x,$y,$w,$h,$size=20,$color=$ink,$bold=$false,$align=1){$sh=$s.Shapes.AddTextbox(1,$x*72,$y*72,$w*72,$h*72);$sh.TextFrame2.TextRange.Text=$txt;$sh.TextFrame2.TextRange.Font.Name=$font;$sh.TextFrame2.TextRange.Font.Size=$size;$sh.TextFrame2.TextRange.Font.Fill.ForeColor.RGB=$color;$sh.TextFrame2.TextRange.Font.Bold=$bold;$sh.TextFrame2.VerticalAnchor=1;$sh.TextFrame2.TextRange.ParagraphFormat.Alignment=$align;$sh.TextFrame2.MarginLeft=0;$sh.TextFrame2.MarginRight=0;$sh.TextFrame2.MarginTop=0;$sh.TextFrame2.MarginBottom=0;return $sh}
 function AddRect($s,$x,$y,$w,$h,$fill,$radius=$false,$line=0){$type=if($radius){5}else{1};$sh=$s.Shapes.AddShape($type,$x*72,$y*72,$w*72,$h*72);$sh.Fill.ForeColor.RGB=$fill;$sh.Line.Visible=$line;return $sh}
 function AddLine($s,$x1,$y1,$x2,$y2,$color=$blue,$weight=1.5){$l=$s.Shapes.AddLine($x1*72,$y1*72,$x2*72,$y2*72);$l.Line.ForeColor.RGB=$color;$l.Line.Weight=$weight;return $l}
 function AddPicture($s,$path,$x,$y,$w,$h){$sh=$s.Shapes.AddPicture($path,$false,$true,$x*72,$y*72,$w*72,$h*72);return $sh}
 function AddFormula($s,$txt,$x,$y,$w,$h,$size,$subRanges){return AddText $s $txt $x $y $w $h $size $ink $true 1}
-function Base($s,$title,$section='实验进展'){$s.Background.Fill.ForeColor.RGB=$navy;AddRect $s 0 0 $W $H $navy;AddText $s ('> '+$section) 0.68 0.38 2.7 0.25 10 $blue $true 1;AddText $s $title 0.68 0.7 12.0 0.52 27 $ink $true 1;AddLine $s 0.68 1.32 12.65 1.32 $light 1;AddText $s 'roarm-m2 / experiment-log' 0.68 7.15 4.0 0.18 8 $muted $false 1}
+function Base($s,$title,$section='实验进展'){$s.Background.Fill.ForeColor.RGB=$white;AddRect $s 0 0 $W $H $white;AddText $s ('> '+$section) 0.68 0.38 2.7 0.25 10 $blue $true 1;AddText $s $title 0.68 0.7 12.0 0.52 27 $ink $true 1;AddLine $s 0.68 1.32 12.65 1.32 $light 1;AddText $s 'roarm-m2 / experiment-log' 0.68 7.15 4.0 0.18 8 $muted $false 1}
 function Footer($s,$n){AddText $s ('{0:D2}' -f $n) 12.25 7.13 0.5 0.2 9 $muted $false 3}
 function Bullet($s,$txt,$x,$y,$w,$size=17,$color=$ink){AddText $s ('•  '+$txt) $x $y $w 0.42 $size $color $false 1}
 function AddNote($s,$txt){try{$s.NotesPage.Shapes.Placeholders.Item(2).TextFrame.TextRange.Text=$txt}catch{}}
