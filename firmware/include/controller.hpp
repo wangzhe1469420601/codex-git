@@ -655,7 +655,7 @@ class Controller {
       if(drive==command_target[i])continue;
       // Compare displacement since HOME, excluding the original static offset.
       const int lag=(drive-HOME[i])-(frame.samples[i].position-home_result[i]);
-      if(L0 && std::abs(lag)>TRACKING_LIMIT){
+      if(!L0 && std::abs(lag)>TRACKING_LIMIT){
         fail("trajectory_tracking_error",static_cast<int>(i),now);return false;
       }
       if(L0){
@@ -1475,6 +1475,25 @@ class Controller {
       // not require the experimental HOME observation or hold reference.
       for(size_t i=0;i<N;++i){safe_hold_goal[i]=safe_hold_reference[i]=frame.samples[i].position;}
       safe_hold_mask=0x3f;
+      // Establish a measured teaching hold before the first Jog. Startup
+      // synchronization can leave small goal/encoder residuals. If those old
+      // goals remain active, untouched joints drift while the operator moves
+      // the base and the trajectory monitor reports a false tracking fault.
+      if(!hw.targets(safe_hold_goal,0x3f,40,2)){
+        latchFault("target_write_failed",-1,now,false);state=State::Fault;reason="target_write_failed";
+        return {false,"target_write_failed"};
+      }
+      ++hold_writes;
+      // Teaching mode may be entered after a reset that did not qualify as a
+      // full power cycle. Anchor tracking diagnostics to this measured pose so
+      // the previous HOME result cannot create a false multi-thousand-tick
+      // tracking error on the first Jog.
+      home_result_frame=frame.number;
+      for(size_t i=0;i<N;++i){
+        home_result[i]=frame.samples[i].position;
+        response[i]={{frame.samples[i].goal_position,frame.samples[i].position},
+                     {frame.samples[i].goal_position,frame.samples[i].position}};
+      }
       lease=true;last_heartbeat=now;state=State::Manual;reason.clear();
       return {true,nullptr};
     }
@@ -1829,7 +1848,13 @@ public:
     for(size_t i=0;i<N;++i)trajectory.initial_targets[i]=frame.samples[i].position;
     trajectory.anchor.targets=trajectory.initial_targets;trajectory.tail=trajectory.anchor;
     initial=target=trajectory.initial_targets;
-    command_target=trajectory.initial_drive=L0?trajectory.initial_targets:safe_hold_goal;
+    // L0 takeover writes a measured teaching hold before granting the lease.
+    // Use that accepted hold as the trajectory drive anchor. Reading the old
+    // HOME goal from the first post-takeover feedback frame would manufacture
+    // a trajectory_hold_changed fault.
+    for(size_t i=0;i<N;++i)
+      trajectory.initial_drive[i]=safe_hold_goal[i];
+    command_target=trajectory.initial_drive;
     terminal_feedback={};home_feedback={};stop_evidence={};board_compensation={};compensation_ticks=0;
     board_compensation.source_mode="trajectory_hold";
     motion_kind="timed_trajectory";motion_mask=0x1f;full_pose_motion=true;last_requested_mask=0x3f;

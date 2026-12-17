@@ -8,6 +8,7 @@ from uuid import uuid4
 
 from .control import DT
 from .motion_api import TeachingStore, parse_natural_language
+from .serial_backend import HTTP_JOG_GRACE
 
 
 class SingleInstanceLock:
@@ -72,7 +73,8 @@ class Handler(BaseHTTPRequestHandler):
             else:
                 result = self.server.dispatch(req)
             data = dict(ok=True, id=req.get("id", uuid4().hex), **result)
-        except (KeyError, TypeError, ValueError, OverflowError, RecursionError) as e:
+        except (KeyError, TypeError, ValueError, OverflowError, RecursionError,
+                RuntimeError, OSError) as e:
             data = dict(ok=False, error=str(e))
         self.reply(json.dumps(data, allow_nan=False).encode(), "application/json")
 
@@ -107,16 +109,27 @@ class ControlServer(ThreadingHTTPServer):
             return {"records": records, "jsonl": payload}
         with self.lock:
             self.expire()
-            if cmd == "stop":
-                self.epoch = uuid4().hex
-                self.expires = None
-            elif (not self.manual and cmd not in ("status","result")
+            if self.manual and cmd == "release" and req.get("epoch") != self.epoch:
+                raise ValueError("stale_control")
+            if self.manual and cmd not in ("status", "status_fast", "stop", "release"):
+                if req.get("epoch") != self.epoch:
+                    raise ValueError("stale_control")
+            elif (not self.manual and cmd not in ("status", "result", "stop")
                   and req.get("epoch") != self.epoch):
                 raise ValueError("stale_control")
             result = self.controller.command(req)
+            if cmd in ("stop", "release"):
+                self.epoch = uuid4().hex
+                self.expires = None
             if cmd in ("jog","tcp"):
-                self.expires = time.monotonic() + .15
-            if cmd == "status":
+                self.expires = time.monotonic() + HTTP_JOG_GRACE
+            # Every response that carries a state must include the current
+            # control epoch. ManualController deliberately keeps the epoch out
+            # of its hardware state cache, so adding it only to status replies
+            # made the first Jog response overwrite the browser's epoch with
+            # None. The next hold-repeat request was then rejected as
+            # ``stale_control`` and continuous buttons stopped after one tick.
+            if isinstance(result.get("state"), dict):
                 result["state"]["epoch"] = self.epoch
             return result
 
@@ -173,6 +186,13 @@ class ControlServer(ThreadingHTTPServer):
     def tick(self):
         with self.lock:
             self.controller.step()
+            # The serial worker renews the firmware lease independently of
+            # HTTP response latency. Keep the HTTP expiry aligned with the
+            # latest Jog request while the controller still has one active.
+            if getattr(self.controller, "_jog_vector", None) is not None:
+                self.expires = time.monotonic() + HTTP_JOG_GRACE
+            elif self.manual:
+                self.expires = None
 
 
 def serve(port=8765, observe=None, manual=None, unified=False,

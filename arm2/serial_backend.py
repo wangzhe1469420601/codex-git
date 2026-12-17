@@ -9,6 +9,10 @@ from .motion_api import plan_cartesian
 from .planning import plan as plan_joint_trajectory
 
 HOME_HASH = "3fc8a9083d6c37e651913ce77e956618355bc97fdb3b34265ee23fa42b2267cf"
+# The firmware itself has the 150 ms Jog watchdog. The worker uses this same
+# interval to release when the browser stops producing requests.
+JOG_REQUEST_TIMEOUT = .15
+HTTP_JOG_GRACE = .5
 
 
 def inspect_status(s):
@@ -114,6 +118,43 @@ class SerialLink:
             self.close()
             raise
 
+    def apply_fast_snapshot(self, snapshot):
+        """Merge the small unified-firmware poll snapshot into cached state.
+
+        A full status frame contains raw servo diagnostics and takes roughly
+        half a second at 115200 baud. The firmware's ``poll`` response is
+        designed for the lease and Jog loop, so it must be used between full
+        status reads.
+        """
+        if not isinstance(snapshot, dict) or not _ints(snapshot.get("p"), 6, 0, 4095):
+            raise WireError("invalid_snapshot")
+        prior = self.state.copy()
+        ticks = list(snapshot["p"])
+        q = from_ticks(ticks)
+        trajectory = dict(prior.get("trajectory") or {})
+        trajectory.update({
+            "id": snapshot["id"],
+            "active": snapshot["active"],
+            "state": snapshot["traj"],
+            "queued": snapshot["count"],
+            "outcome": "fault" if snapshot["fault"] else trajectory.get("outcome", "tracking"),
+        })
+        prior.update(
+            ticks=ticks,
+            q=q,
+            pose=fk(q),
+            mode=snapshot["state"],
+            fault=snapshot["reason"] if snapshot["fault"] else None,
+            lease=snapshot["lease"],
+            trajectory=trajectory,
+            board_time_ms=prior.get("board_time_ms"),
+            feedback_number=snapshot["frame"],
+            voltage=snapshot["voltage"],
+            feedback_valid=True,
+        )
+        self.state = prior
+        return self.state
+
     def acquire(self, *, confirm, workspace_clear, physical_stop_ready, full_range):
         """Low-level SDK only. No automatic reconnect, lease or motion."""
         if not all(v is True for v in (confirm, workspace_clear, physical_stop_ready)):
@@ -147,8 +188,16 @@ class SerialLink:
         if (s["mode"]!="ready" or s["fault"] or s["lease"] or not s["powered"]
                 or not s["feedback_valid"] or not s["stationary"] or not s["torque_on"]):
             raise WireError("not_ready")
-        return self.wire.begin(confirm=confirm, workspace_clear=workspace_clear,
-                               physical_stop_ready=physical_stop_ready, full_range=full_range)
+        reply = self.wire.begin(confirm=confirm, workspace_clear=workspace_clear,
+                                physical_stop_ready=physical_stop_ready, full_range=full_range)
+        # ``begin`` already carries a complete post-takeover status frame.
+        # Re-reading status before the service worker starts can consume most
+        # of the 900 ms firmware lease on a 115200 baud link and cause an
+        # immediate lease_timeout during startup.
+        status = reply.get("status") if isinstance(reply, dict) else None
+        if isinstance(status, dict):
+            self.state = inspect_status(status)
+        return reply
 
 
 class Observer:
@@ -200,9 +249,13 @@ class ManualController:
         self.failure = None
         self._jog_vector = None
         self._jog_last_sent = 0.0
+        self._jog_requested_at = 0.0
         self._heartbeat_last_sent = monotonic()
         self._trajectory_id = 0
-        self.state()
+        # SerialLink.acquire() installed the post-begin status above. Avoid a
+        # second full status transaction before the lease worker is running.
+        if not isinstance(self.link.state, dict):
+            self.state()
 
     def state(self):
         if self.failure:
@@ -213,19 +266,68 @@ class ManualController:
             self.failure = "serial_disconnected"
             raise ValueError(self.failure)
 
+    def _fast_state(self):
+        """Return the latest worker snapshot without touching the serial link."""
+        state = self.link.state
+        state["read_only"] = False
+        state["owner"] = self.owner
+        state["epoch"] = None
+        return state.copy()
+
+    def _apply_jog_reply(self, reply):
+        """Update cached feedback from a jog acknowledgement without a full read."""
+        if not isinstance(reply, dict) or not _ints(reply.get("p"), 6, 0, 4095):
+            raise WireError("invalid_jog")
+        ticks = list(reply["p"])
+        q = from_ticks(ticks)
+        self.link.state.update(
+            ticks=ticks,
+            q=q,
+            pose=fk(q),
+            mode="manual",
+            fault=None,
+            lease=True,
+            feedback_valid=True,
+        )
+        return self._state()
+
     def step(self):
         if not self.failure:
             try:
                 now = monotonic()
-                if self._jog_vector is not None and now - self._jog_last_sent >= 0.08:
-                    self.link.wire.jog(self._jog_vector)
-                    self._jog_last_sent = now
-                if now - self._heartbeat_last_sent >= 0.1:
-                    self.link.wire.heartbeat(compact=True)
-                    self._heartbeat_last_sent = now
-                self.link.read_status()
-            except (OSError, WireError):
+                if self._jog_vector is not None and now - self._jog_requested_at > JOG_REQUEST_TIMEOUT:
+                    self.link.wire.release()
+                    self._jog_vector = None
+                    self.owner = None
+                if self._jog_vector is not None:
+                    # Each browser Jog request refreshes the firmware lease.
+                    # Do not queue a competing poll transaction while a button
+                    # is held. This keeps the HTTP Jog acknowledgements below
+                    # the firmware's 150 ms watchdog window.
+                    return
+                # ``poll`` both renews the firmware lease and returns a small
+                # snapshot. A complete status response is too large for the
+                # 150 ms Jog watchdog and must stay on explicit status reads.
+                snapshot = self.link.wire.fast("poll")
+                self.link.apply_fast_snapshot(snapshot)
+                self._heartbeat_last_sent = now
+            except OSError:
                 self.failure = "serial_disconnected"
+            except WireError as exc:
+                # A valid firmware rejection carries a real board reason. It
+                # must remain visible instead of being reported as a cable
+                # disconnect. Transport and protocol failures still close the
+                # controller through the generic disconnected state.
+                reason = str(exc)
+                if reason in {"serial_timeout", "serial_oversize", "short_write",
+                              "incomplete_or_oversized_reply", "invalid_json",
+                              "sequence_mismatch", "invalid_reply", "invalid_snapshot"}:
+                    self.failure = "serial_disconnected"
+                else:
+                    try:
+                        self.link.read_status()
+                    except (OSError, WireError):
+                        self.failure = "board_fault:" + reason
 
     def expire(self):
         """Stop an expired browser/CLI lease before accepting a new owner."""
@@ -233,6 +335,11 @@ class ManualController:
             return
         try:
             self.link.wire.stop()
+            # The HTTP lease expiry has no request object. The previous code
+            # referenced a stale local named ``request`` here, which raised a
+            # NameError after the board had already been stopped. That killed
+            # the service update loop and made the next held-button request
+            # look like a connection interruption.
             self.owner = None
             self._jog_vector = None
             self.link.read_status()
@@ -245,11 +352,21 @@ class ManualController:
         cmd = request.get("cmd")
         if cmd == "status":
             return dict(state=self._state())
+        if cmd == "status_fast":
+            return dict(state=self._fast_state())
         if cmd == "stop":
             self.link.wire.stop()
             self.owner = None
             self._jog_vector = None
             return dict(event="stopped", state=self._state())
+        if cmd == "release":
+            # A button release is a normal controlled stop. Keep the board
+            # lease and session so the operator can press another Jog button
+            # immediately. ``stop`` remains the hard stop path.
+            self.link.wire.release()
+            self.owner = None
+            self._jog_vector = None
+            return dict(event="released", state=self._state())
         if cmd not in ("jog", "tcp", "grip", "home", "joint_move", "cartesian_move", "movej", "movel"):
             raise ValueError("serial_manual_command_unavailable")
         owner = request.get("owner")
@@ -261,6 +378,7 @@ class ManualController:
             result = self.link.wire.jog(vector)
             self._jog_vector = vector
             self._jog_last_sent = monotonic()
+            self._jog_requested_at = self._jog_last_sent
             self._heartbeat_last_sent = self._jog_last_sent
         elif cmd == "tcp":
             rates = request.get("v")
@@ -272,6 +390,7 @@ class ManualController:
             result = self.link.wire.jog(vector)
             self._jog_vector = vector
             self._jog_last_sent = monotonic()
+            self._jog_requested_at = self._jog_last_sent
             self._heartbeat_last_sent = self._jog_last_sent
         elif cmd == "grip":
             self._jog_vector = None
@@ -302,7 +421,16 @@ class ManualController:
                 for i, point_q in enumerate(cp.points_q, 1)
             ]
             result = self._execute_trajectory(points, current)
-        return dict(event="accepted", board=result, state=self._state())
+        if cmd in ("jog", "tcp"):
+            # A full status frame is around 483 ms on this 115200 baud link.
+            # Returning it after every Jog acknowledgement starves the worker
+            # thread and trips the firmware's 150 ms Jog watchdog. The worker
+            # continues renewing the lease with ``poll`` and the acknowledgement
+            # already contains the current encoder positions.
+            state = self._apply_jog_reply(result)
+        else:
+            state = self._state()
+        return dict(event="accepted", board=result, state=state)
 
     def _execute_trajectory(self, points, current):
         if not points:

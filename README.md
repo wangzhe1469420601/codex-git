@@ -7,9 +7,7 @@
 在项目根目录使用带 NumPy 的 Python 3.10+。此电脑已有 D:/arm-rebuild-20261129/.venv/Scripts/python.exe。默认解释器没有 NumPy。一个后台同时提供浏览器手动控制和命令行调用：
 
 ```powershell
-$py = 'D:/arm-rebuild-20261129/.venv/Scripts/python.exe'
-& $py -m arm2.cli serve --backend manual --manual COM3 --port 8765 `
-  --confirm --workspace-clear --physical-stop-ready --full-range
+& .\tools\start_manual.ps1 -SerialPort COM3 -ServicePort 8765
 ```
 
 打开 http://127.0.0.1:8765/ 。另一个终端运行 `python -m arm2.cli --port 8765 status` 或使用下列 SDK。后台连接真实 RoArm-M2，不提供离线模拟入口。四轴单位为度及度/秒，TCP 为毫米及毫米/秒，俯仰角为度，夹爪为 tick。没有 HOME 相对角。
@@ -64,12 +62,24 @@ key = arm.move_j([1, 0, 0, 0])["id"]
 print(arm.result(key))
 ```
 
-## 统一固件离线验收 2026-12-15
+## 固件和实机验证
 
 实机手动控制要求设备已经刷入 `dev54-arm2`。腕部零位改为 2560 tick，旧示教点必须按原始六路 tick 重算。没有原始读数时请重新标定。
 
 串口依赖 pyserial。serve --observe PORT 选择 dev53 只读面板，追加 --unified 切换到统一固件。默认不枚举端口、不接管。状态经 115200 波特串口轮询，缓存间隔至少 250 ms，不能用页面刷新率推断实机反馈频率。观察模式禁用所有运动和停止按钮。故障、断连或版本不符时不自动重试运动。SerialLink.acquire 仅供另行批准的底层调用，要求显式确认和有效静止状态，调用方负责独占、心跳和验停。
 
-38 项测试通过，包含两个原生模拟程序。使用 dev53 的 d945b55 源码按固件文档的编译方式生成 firmware/reference53.exe。未提供相应模拟器时测试会跳过。历史状态解析 228 条，包含 5 条故障和 6 条限时观察。见 [肘部复核](docs/evidence.md)。补偿程序的补丁只在临时副本验证。本次未连接设备、清障或刷板。
+94 项自动测试通过，包含协议、服务租约、连续 Jog、运动学和固件标签检查。固件 roarm_l0 已通过 PlatformIO 编译。2026-12-17 在真实 COM3、`2.0.0-rc.9-dev.54-arm2` 上完成连续底座 Jog 验证，12 次续发全部成功，单次响应约 24–60 ms，释放后停稳且无故障。
 
 
+
+### Windows 单进程启动
+
+Windows venv 的 `python.exe` 是重定向启动器，任务管理器可能因此显示两个相同命令行的 Python 进程。它们实际是一个服务的父子进程。要让控制链路只出现一个真实后台进程，使用项目脚本启动
+
+```powershell
+& .\tools\start_manual.ps1 -SerialPort COM3 -ServicePort 8765
+```
+
+脚本读取 venv 的 `pyvenv.cfg`，直接启动基础 Python，并把 venv 的依赖加入 `PYTHONPATH`。后台仍通过 `127.0.0.1:8766` 的独占锁阻止第二个真实控制服务打开串口。第二个启动请求会返回 `control_service_already_running`，不会再尝试接管 COM3。
+
+连续控制使用固件专用短 `poll` 快照续租，完整诊断状态只在明确读取时使用。

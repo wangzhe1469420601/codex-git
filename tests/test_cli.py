@@ -1,8 +1,10 @@
 import io
+import json
 import sys
 import unittest
 from contextlib import redirect_stdout
 from unittest.mock import patch
+from arm2 import Arm
 
 from arm2 import cli
 
@@ -79,6 +81,41 @@ class TestCli(unittest.TestCase):
             cli.main()
         self.assertEqual(fake.calls[0][0], "tcp")
         self.assertEqual(fake.calls[0][1], {"v": [1.0, 2.0, 3.0], "frame": "G"})
+
+    def test_arm_tracks_epoch_returned_by_control_response(self):
+        class Response:
+            def __init__(self, payload):
+                self.payload = payload
+
+            def read(self):
+                return json.dumps(self.payload).encode()
+
+        class Connection:
+            def __init__(self, host, port, timeout):
+                self.port = port
+                self.requests = []
+                self.responses = [
+                    {"ok": True, "state": {"epoch": "e1", "mode": "manual"}},
+                    {"ok": True, "state": {"epoch": "e2", "mode": "manual"}},
+                    {"ok": True, "state": {"epoch": "e3", "mode": "manual"}},
+                ]
+
+            def request(self, method, path, body, headers):
+                self.requests.append(json.loads(body))
+
+            def getresponse(self):
+                return Response(self.responses.pop(0))
+
+            def close(self):
+                pass
+
+        with patch("arm2.HTTPConnection", Connection):
+            arm = Arm()
+            arm.jog(1, 0, 0, 0)
+            arm.jog(1, 0, 0, 0)
+            self.assertEqual(arm.conn.requests[0]["cmd"], "status")
+            self.assertEqual(arm.conn.requests[1]["epoch"], "e1")
+            self.assertEqual(arm.conn.requests[2]["epoch"], "e2")
 
 
 if __name__ == "__main__":

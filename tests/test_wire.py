@@ -63,6 +63,13 @@ class WireTests(unittest.TestCase):
                 self.client.jog(v)
         self.assertFalse(self.stream.sent)
 
+    def test_board_rejection_keeps_session(self):
+        self.client.hello()
+        self.stream.override = {"ok": False, "error": "no_lease"}
+        with self.assertRaisesRegex(WireError, "no_lease"):
+            self.client.status()
+        self.assertEqual(self.client.session_id, "session")
+
     def test_trajectory(self):
         self.client.hello()
         self.client.trajectory_begin(1, [2047]*6, 40, 2, 100)

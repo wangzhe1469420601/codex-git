@@ -3,7 +3,7 @@ from pathlib import Path
 import subprocess
 import unittest
 
-from arm2.serial_backend import SerialLink, Observer, DEV53, UNIFIED, WireError
+from arm2.serial_backend import ManualController, SerialLink, Observer, DEV53, UNIFIED, WireError
 from arm2.wire import decode_line, encode_line
 
 
@@ -51,6 +51,62 @@ class HarnessPort:
 
 
 class TestSerial(unittest.TestCase):
+    def test_expire_stops_without_request_object(self):
+        class Wire:
+            def __init__(self):
+                self.stopped = False
+
+            def stop(self):
+                self.stopped = True
+
+        class Link:
+            def __init__(self):
+                self.wire = Wire()
+                self.reads = 0
+
+            def read_status(self):
+                self.reads += 1
+
+        controller = object.__new__(ManualController)
+        controller.failure = None
+        controller.owner = "ui"
+        controller._jog_vector = [1, 0, 0, 0]
+        controller.link = Link()
+        controller.expire()
+        self.assertTrue(controller.link.wire.stopped)
+        self.assertIsNone(controller.owner)
+        self.assertIsNone(controller._jog_vector)
+        self.assertEqual(controller.link.reads, 1)
+
+    def test_fast_snapshot_updates_cached_pose(self):
+        link = object.__new__(SerialLink)
+        link.state = {
+            "trajectory": {"outcome": "tracking"},
+            "read_only": False,
+            "firmware": UNIFIED,
+            "fault": None,
+        }
+        state = link.apply_fast_snapshot({
+            "p": [2050, 2051, 2045, 2055, 2560, 2510],
+            "goal": [2050] * 6,
+            "target": [2050] * 6,
+            "state": "manual",
+            "reason": "",
+            "lease": True,
+            "active": True,
+            "fault": False,
+            "frame": 8,
+            "verified": False,
+            "voltage": 12100,
+            "traj": "running",
+            "id": 3,
+            "count": 0,
+        })
+        self.assertEqual(state["mode"], "manual")
+        self.assertTrue(state["lease"])
+        self.assertEqual(state["ticks"], [2050, 2051, 2045, 2055, 2560, 2510])
+        self.assertEqual(state["trajectory"]["id"], 3)
+
     def connect(self, exe="reference53.exe", version=DEV53):
         path = Path("firmware") / exe
         if not path.is_file():

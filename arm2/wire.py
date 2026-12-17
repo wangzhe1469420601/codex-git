@@ -59,6 +59,7 @@ class WireSession:
         raw = encode_line(dict(op=op, seq=self.seq, **fields))
         if len(raw) > 1024:
             raise WireError("oversized_command")
+        reply = None
         try:
             if self.stream.write(raw) != len(raw):
                 raise WireError("short_write")
@@ -102,9 +103,14 @@ class WireSession:
             elif self.session_id and op != "stop" and sid != self.session_id:
                 raise WireError("session_mismatch")
             return reply
-        except (WireError, OSError):
-            self.baseline = None
-            self.session_id = None
+        except (WireError, OSError) as exc:
+            # A valid board reply with ``ok: false`` is a command rejection,
+            # not a broken serial link. Keep the session so the caller can
+            # report the actual firmware error and issue a stop or status.
+            board_rejection = (isinstance(reply, dict) and reply.get("ok") is False)
+            if not board_rejection:
+                self.baseline = None
+                self.session_id = None
             raise
 
     def hello(self):
@@ -152,6 +158,10 @@ class WireSession:
     def stop(self):
         self.session_id = None
         return self._call("stop")
+
+    def release(self):
+        """Stop motion while retaining the current manual lease."""
+        return self._call("release")
 
     def trajectory_begin(self, trajectory_id, start_ticks, speed, acceleration,
                          duration_ms, start_delay_ms=1000):

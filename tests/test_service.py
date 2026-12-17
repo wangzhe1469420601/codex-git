@@ -27,3 +27,38 @@ class TestStop(unittest.TestCase):
                 b.conn.close()
                 server.shutdown()
 
+
+class FakeManualController:
+    manual_control = True
+
+    def __init__(self):
+        self.calls = []
+
+    def command(self, request):
+        self.calls.append(request)
+        return {"event": "accepted", "state": {"mode": "manual", "epoch": None}}
+
+    def step(self):
+        pass
+
+
+class TestManualEpoch(unittest.TestCase):
+    def test_jog_response_keeps_epoch_for_hold_repeat(self):
+        controller = FakeManualController()
+        with ControlServer(0, controller) as server:
+            first = server.dispatch({"cmd": "jog", "owner": "ui", "epoch": server.epoch,
+                                      "v": [2, 0, 0, 0]})
+            self.assertEqual(first["state"]["epoch"], server.epoch)
+            second = server.dispatch({"cmd": "jog", "owner": "ui", "epoch": first["state"]["epoch"],
+                                       "v": [2, 0, 0, 0]})
+            self.assertEqual(second["state"]["epoch"], server.epoch)
+            self.assertEqual(len(controller.calls), 2)
+
+    def test_release_rotates_epoch_and_returns_new_value(self):
+        controller = FakeManualController()
+        with ControlServer(0, controller) as server:
+            old = server.epoch
+            result = server.dispatch({"cmd": "release", "owner": "ui", "epoch": old})
+            self.assertNotEqual(server.epoch, old)
+            self.assertEqual(result["state"]["epoch"], server.epoch)
+

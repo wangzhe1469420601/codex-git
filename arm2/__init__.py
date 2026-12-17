@@ -32,6 +32,12 @@ class Arm:
                 conn.close()
         if not data["ok"]:
             raise ValueError(data["error"])
+        returned_state = data.get("state")
+        if isinstance(returned_state, dict) and returned_state.get("epoch"):
+            # Jog, release and stop all rotate or carry the HTTP control
+            # epoch. Keep CLI duration loops aligned with the same session
+            # semantics as the browser hold controls.
+            self.epoch = returned_state["epoch"]
         return data
 
     def rearm(self):
@@ -51,6 +57,10 @@ class Arm:
 
     def stop(self):
         return self.call("stop")
+
+    def release(self):
+        """Stop the current Jog while retaining this manual lease."""
+        return self.call("release")
 
     def jog(self, j1=0, j2=0, j3=0, j4=0):
         return self.call("jog",v=[j1,j2,j3,j4])
