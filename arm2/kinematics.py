@@ -213,3 +213,36 @@ def jog_rates(q, rates, frame="B"):
     if error >= .2 * np.linalg.norm(target):
         raise ValueError("below_resolution")
     return best.tolist()
+
+
+def track_base_jog(origin, q, velocity_b, nominal_ticks):
+    """Reduce only axes contributing to cross-track error, in wire tick/s.
+
+    Use the measured position, never elapsed time or accumulated missed steps.
+    The thresholds are provisional for manual teaching, not accuracy claims.
+    """
+    direction = _vector(velocity_b, 3)
+    direction /= max(abs(direction))
+    direction /= np.linalg.norm(direction)
+    delta = np.array(fk(q)) - origin
+    along = float(direction @ delta[:3])
+    error = delta[:3] - along * direction
+    lateral = float(np.linalg.norm(error))
+    pitch = float(delta[3])
+    info = dict(along_mm=along, lateral_mm=lateral, pitch_deg=pitch,
+                delta_mm=delta[:3].tolist(), reduced=False)
+    if lateral >= 2.5 or abs(pitch) >= .6 or along <= -1.5:
+        return None, info
+    if lateral <= 1.:
+        return nominal_ticks, info
+    # Leave a dead band for encoder quantization. Start each calculation
+    # from the nominal solution, not from a previously reduced command.
+    jac = jacobian(q)[:3] * (np.array(SIGNS) * DEG_PER_TICK)
+    worsening = (error @ jac) * nominal_ticks > 0
+    factor = 1. - .75 * (lateral - 1.) / 1.5
+    adjusted = np.array(nominal_ticks)
+    adjusted[worsening] = np.trunc(adjusted[worsening] * factor).astype(int)
+    if direction @ jac @ adjusted <= 0:
+        return None, info
+    info["reduced"] = bool(np.any(worsening))
+    return adjusted.tolist(), info

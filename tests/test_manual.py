@@ -256,3 +256,62 @@ def test_stop_interrupts_rearm_before_begin(rig, monkeypatch):
     stopper.join(1)
     assert not stopper.is_alive()
     assert [op for _, op, _ in wire.calls] == ["stop", "stop"]
+
+
+def test_x_minus_recorded_lag_slows_elbow_and_releases_on_divergence(rig):
+    # COM3 trajectory 8. Only recorded observations are replayed here.
+    clock, server, wire, send = rig
+    wire.reply["p"] = [2051, 2074, 2033, 2077, 2562, 2509]
+    server.tick()
+    epoch = send("tcp", v=[-4, 0, 0])["state"]["epoch"]
+    assert wire.calls[-1][2]["v"] == [0, -11, 13, -2]
+    wire.reply["p"] = [2051, 2074, 2033, 2081, 2562, 2509]
+    clock.now += .055
+    server.tick()
+    send("tcp", v=[-4, 0, 0])
+    wire.reply["p"] = [2051, 2074, 2034, 2083, 2562, 2509]
+    clock.now += .055
+    server.tick()
+    vector = [data["v"] for _, op, data in wire.calls if op == "jog"][-1]
+    assert vector[:2] == [0, -11] and vector[3] == -2
+    assert 0 < vector[2] < 13
+    assert [op for _, op, _ in wire.calls].count("release") == 1
+    state = send("status_fast")["state"]
+    assert state["last_error"] == "tcp_tracking_error"
+    assert state["tcp_tracking"]["lateral_mm"] == pytest.approx(2.97, abs=.01)
+    assert not state["active"] and state["lease"] and state["verified"]
+    with pytest.raises(ValueError, match="stale_control"):
+        send("tcp", epoch=epoch, v=[-4, 0, 0])
+
+
+def test_tracking_ignores_forward_distance_and_checks_pitch(rig):
+    clock, server, wire, send = rig
+    send("tcp", v=[-4, 0, 0])
+    # A wrist change alone tilts the gripper with little lateral travel.
+    wire.reply["p"] = [*TICKS[:4], TICKS[4]+8, TICKS[5]]
+    clock.now += .055
+    server.tick()
+    assert send("status_fast")["state"]["last_error"] == "tcp_tracking_error"
+    assert wire.calls[-1][1] == "release"
+
+
+def test_speed_change_preserves_line_tracking(rig):
+    clock, server, wire, send = rig
+    send("tcp", v=[-4, 0, 0])
+    wire.reply["p"] = [*TICKS[:3], TICKS[3]+4, *TICKS[4:]]
+    clock.now += .055
+    server.tick()
+    tracking = send("tcp", v=[-5, 0, 0])["state"]["tcp_tracking"]
+    assert tracking["lateral_mm"] > 1.8 and tracking["reduced"]
+
+
+def test_start_in_standby_does_not_write_hold_or_take_lease(rig):
+    clock, server, wire, send = rig
+    link = server.controller.link
+    link.state.update(mode="ready", lease=False, active=False)
+    controller = ManualController(link, confirm=True, workspace_clear=True,
+                                  physical_stop_ready=True, full_range=True, standby=True)
+    controller.step()
+    assert not link.state["lease"] and link.state["mode"] == "ready"
+    assert [op for _, op, _ in wire.calls] == ["status"]
+    assert controller.command(dict(cmd="rearm"))["state"]["lease"]

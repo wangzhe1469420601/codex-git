@@ -54,7 +54,9 @@ class Arm:
             raise ValueError(state["fault"])
         if state["mode"] == "ready":
             return self.call("rearm", epoch=state["epoch"])
-        if state["mode"] != "idle":
+        released = (state["mode"] == "manual" and state["lease"] and state["feedback_valid"]
+                    and state["verified"] and not state["active"] and not state["owner"])
+        if state["mode"] != "idle" and not released:
             raise ValueError("not_idle")
         self.epoch = state["epoch"]
         return {"event": "armed", "state": state}

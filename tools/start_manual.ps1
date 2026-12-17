@@ -1,6 +1,7 @@
 param(
     [string]$SerialPort = "COM3",
     [int]$ServicePort = 8765,
+    [switch]$Standby,
     [string]$VenvPath = "D:\arm-rebuild-20261129\.venv"
 )
 
@@ -25,6 +26,8 @@ if (-not (Test-Path -LiteralPath $python) -or -not (Test-Path -LiteralPath $site
 # with the same command line. Use the base interpreter with the venv packages
 # on PYTHONPATH so one manual backend owns the serial chain.
 $env:PYTHONPATH = "$sitePackages;$project"
+$options = @()
+if ($Standby) { $options += "--standby" }
 & $python -m arm2.cli serve `
     --backend manual `
     --manual $SerialPort `
@@ -32,5 +35,5 @@ $env:PYTHONPATH = "$sitePackages;$project"
     --confirm `
     --workspace-clear `
     --physical-stop-ready `
-    --full-range
+    --full-range @options
 exit $LASTEXITCODE

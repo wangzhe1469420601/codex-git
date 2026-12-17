@@ -47,6 +47,8 @@ def main():
     )
     service.add_argument("--observe", metavar="SERIAL_PORT", help="只读观察串口")
     service.add_argument("--manual", metavar="SERIAL_PORT", help="连接统一固件并启用实机手动控制")
+    service.add_argument("--standby", action="store_true", default=argparse.SUPPRESS,
+                         help="启动后只读取状态，等待点击重新接管")
     service.add_argument(
         "--backend",
         choices=("observe", "manual"),

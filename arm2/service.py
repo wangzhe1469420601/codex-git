@@ -214,7 +214,7 @@ class ControlServer(ThreadingHTTPServer):
 
 def serve(port=8765, observe=None, manual=None, unified=False,
           confirm=False, workspace_clear=False, physical_stop_ready=False,
-          full_range=False):
+          full_range=False, standby=False):
     if sum(bool(x) for x in (observe, manual)) != 1:
         raise ValueError("invalid_backend")
     singleton = SingleInstanceLock().acquire()
@@ -227,6 +227,7 @@ def serve(port=8765, observe=None, manual=None, unified=False,
                 workspace_clear=workspace_clear,
                 physical_stop_ready=physical_stop_ready,
                 full_range=full_range,
+                standby=standby,
             )
         elif observe:
             from .serial_backend import Observer, SerialLink, DEV53, UNIFIED

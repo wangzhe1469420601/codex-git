@@ -141,6 +141,8 @@ class SerialLink:
         valid = fresh and snapshot["state"] in ("manual", "ready", "stopping", "homing")
         prior.update(
             ticks=ticks,
+            goal_ticks=list(snapshot["goal"]),
+            target_ticks=list(snapshot["target"]),
             q=q,
             pose=fk(q),
             mode=snapshot["state"],
@@ -247,7 +249,8 @@ class ManualController:
 
     manual_control = True
 
-    def __init__(self, link, *, confirm, workspace_clear, physical_stop_ready, full_range):
+    def __init__(self, link, *, confirm, workspace_clear, physical_stop_ready, full_range,
+                 standby=False):
         if link.wire.firmware != UNIFIED:
             raise WireError("manual_control_requires_unified")
         if not all(v is True for v in (confirm, workspace_clear, physical_stop_ready)):
@@ -257,12 +260,13 @@ class ManualController:
         self.link = link
         self.failure = self.last_error = None
         self.stop_requested = None
+        self.tcp_tracking = None
         self._clear_motion()
         self.last_jog_gap_ms = self.peak_jog_gap_ms = 0
         self._last_poll = 0.
         self._last_jog = None
         self._trajectory_id = 0
-        if link.state["mode"] == "ready" and not link.state["fault"]:
+        if not standby and link.state["mode"] == "ready" and not link.state["fault"]:
             self._acquire()
         elif link.state["lease"]:
             raise WireError("busy")
@@ -277,6 +281,8 @@ class ManualController:
     def _clear_motion(self):
         self.owner = None
         self._jog = None
+        self._line_start = None
+        self._next_jog = None
         self._pending = []
         self._moving_to_target = False
         self._last_jog = None
@@ -287,6 +293,7 @@ class ManualController:
 
     def _state(self):
         state = dict(self.link.state, read_only=False, owner=self.owner,
+                     tcp_tracking=self.tcp_tracking,
                      last_error=self.last_error, last_jog_gap_ms=self.last_jog_gap_ms,
                      peak_jog_gap_ms=self.peak_jog_gap_ms)
         if self.failure:
@@ -373,6 +380,17 @@ class ManualController:
             raise ValueError(snapshot["reason"] or "unexpected_stop")
         return snapshot
 
+    def _prepare_next_jog(self):
+        state = self.link.state
+        if not state["feedback_valid"]:
+            raise ValueError("feedback_lost")
+        self._next_jog = self._vector(self._jog)
+        if self._line_start is not None:
+            self._next_jog, self.tcp_tracking = kinematics.track_base_jog(
+                self._line_start, state["q"], self._jog[1], self._next_jog)
+            if self._next_jog is None:
+                raise ValueError("tcp_tracking_error")
+
     def _begin_move(self, cmd, request):
         ticks = self.link.state["ticks"]
         if cmd in ("joint_move", "movej"):
@@ -407,9 +425,11 @@ class ManualController:
         state = self.link.state
         if self.jogging:
             if now - self._last_jog >= JOG_PERIOD:
-                self._send_jog(self._vector(self._jog))
-                if self.jogging and not self.link.state["feedback_valid"]:
-                    raise ValueError("feedback_lost")
+                self._send_jog(self._next_jog)
+                if self.jogging:
+                    # Evaluate the reply immediately so a divergent line is
+                    # released without waiting for another browser request.
+                    self._prepare_next_jog()
             return
         # No lease is renewed in fault or after a hard stop. Use the full
         # idle status to see a power cycle, without taking control on startup.
@@ -496,14 +516,32 @@ class ManualController:
                 raise ValueError("invalid_frame")
             rates = kinematics._vector(request.get("v"), 4 if cmd == "jog" else 3)
             intent = (cmd, rates.tolist(), frame)
-            vector = self._vector(intent)
             if self.jogging:
-                # Only update intent. No serial I/O or queued history on a repeat.
-                self._jog = intent
+                # A renewal must not re-anchor the line or reset its error.
+                if intent != self._jog:
+                    if cmd == "tcp" and frame == "B":
+                        previous = self._jog[1]
+                        scale = max(abs(rates))
+                        old_scale = max(map(abs, previous))
+                        if not scale:
+                            raise ValueError("below_resolution")
+                        if self._line_start is None or any(
+                                abs(a/scale - b/old_scale) > 1e-8 for a, b in zip(rates, previous)):
+                            self._line_start = state["pose"]
+                    else:
+                        self._line_start = None
+                        self.tcp_tracking = None
+                    self._jog = intent
+                    self._prepare_next_jog()
                 return dict(event="renewed", state=self._state())
+            vector = self._vector(intent)
             self.last_jog_gap_ms = self.peak_jog_gap_ms = 0
+            self.tcp_tracking = None
             result = self._send_jog(vector)
             self._jog = intent
+            self._line_start = state["pose"] if cmd == "tcp" and frame == "B" else None
+            self.owner = owner
+            self._prepare_next_jog()
         elif cmd == "grip":
             tick = request.get("tick")
             if type(tick) is not int or not 2047 <= tick <= 3150:
@@ -515,6 +553,8 @@ class ManualController:
             result = self._begin_move(cmd, request)
         else:
             raise ValueError("serial_manual_command_unavailable")
+        if cmd != "tcp":
+            self.tcp_tracking = None
         self.owner = owner if result["active"] else None
         if self.owner and not self.link.state["feedback_valid"]:
             self._fail(ValueError("feedback_lost"))

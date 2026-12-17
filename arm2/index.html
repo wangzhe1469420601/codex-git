@@ -128,6 +128,7 @@ section:last-child { border: none }
     </section>
     <section>
       <div class="row split"><h2>基底 B 坐标控制</h2><small>俯仰 <output id="pitch">—</output></small></div>
+      <small id="tracking" hidden></small>
       <div class="axis hint"><span>当前 mm</span><span>按住移动</span><span>松开停止</span><span style="text-align:right">目标 mm</span></div>
       <div>
         <div class="axis">
@@ -240,6 +241,7 @@ const messages = {
   jog_input_expired: '按住信号中断，已请求停止。确认停稳后可重新按住。',
   jog_dispatch_late: '串口点动续发延迟，已请求停止。请查看验停状态。',
   jog_changed_during_wait: '主板等待舵机响应时速度发生变化。请检查停稳状态及控制权。',
+  tcp_tracking_error: '沿指定方向的直线或俯仰偏差过大，已请求停止。请检查肩部和肘部响应。',
   start_changed: '规划期间关节位置变化，未启动轨迹。请停稳后重新读取坐标。',
   feedback_lost: '编码器反馈未更新，请检查主板与舵机连接。',
   stop_requested: '接管或运动已被急停打断。',
@@ -304,6 +306,11 @@ function display(s) {
   const degrees = value => Number.isFinite(value) ? value.toFixed(2) + '°' : '—';
   for (let i = 0; i < 4; i++) $('r'+i).textContent = valid ? degrees(s.q?.[i]) : '—';
   $('pitch').textContent = degrees(pose?.[3]);
+  const tracking = s?.tcp_tracking;
+  $('tracking').hidden = !tracking;
+  $('tracking').textContent = tracking ?
+    (s.active ? '当前' : '末次点动采样') + ' · 偏离直线 ' + tracking.lateral_mm.toFixed(2) +
+    ' mm · 俯仰变化 ' + degrees(tracking.pitch_deg) + (tracking.reduced && s.active ? ' · 正在减速' : '') : '';
   for (const [i, id] of axes.entries()) {
     $('r'+id).textContent = Number.isFinite(pose?.[i]) ? pose[i].toFixed(2) : '—';
   }

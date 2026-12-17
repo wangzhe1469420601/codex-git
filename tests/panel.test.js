@@ -236,3 +236,18 @@ test('hard stop is independent of a pending release or move response', async () 
     assert.equal(vm.runInContext('state.epoch',env),'e3');
     assert.equal(back.disabled,true);
 });
+
+test('tracking errors show the measured offset and end the press', async () => {
+    const {get, back, requests, reply, tick} = await load();
+    back.onpointerdown(pointer);
+    await reply(1, {active:true, tcp_tracking:{lateral_mm:1.978, pitch_deg:.351, reduced:true}});
+    assert.match(get('tracking').textContent, /1\.98 mm/);
+    assert.match(get('tracking').textContent, /减速/);
+    tick();
+    await reply(2, {last_error:'tcp_tracking_error', epoch:'e2',
+        tcp_tracking:{lateral_mm:2.966, pitch_deg:.527, reduced:false}});
+    assert.match(get('fault').textContent, /偏差/);
+    assert.equal(requests.at(-1).cmd, 'release');
+    tick();
+    assert.equal(requests.filter(r => r.cmd === 'tcp').length, 2);
+});

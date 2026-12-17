@@ -29,6 +29,25 @@ class FakeArm:
 
 
 class TestCli(unittest.TestCase):
+    def test_explicit_rearm_after_automatic_release(self):
+        arm = Arm()
+        arm.epoch = "old"
+        idle = dict(mode="manual", fault=None, epoch="new", verified=True,
+                    lease=True, feedback_valid=True, owner=None, active=False)
+        with patch.object(arm, "status", return_value=idle):
+            self.assertEqual(arm.rearm()["event"], "armed")
+            self.assertEqual(arm.epoch, "new")
+            idle["owner"] = "other"
+            with self.assertRaisesRegex(ValueError, "not_idle"):
+                arm.rearm()
+
+    def test_standby_only_when_requested(self):
+        with patch.object(sys, "argv", ["arm", "serve", "--backend", "manual",
+                                       "--manual", "COM7", "--standby"]), \
+             patch("arm2.service.serve") as serve:
+            cli.main()
+        self.assertTrue(serve.call_args.kwargs["standby"])
+
     def test_serve_accepts_port_after_subcommand(self):
         with patch.object(cli, "Arm"), \
              patch.object(cli, "time"), \
