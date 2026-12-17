@@ -9,6 +9,7 @@ class WireError(RuntimeError):
     def __init__(self, reason, reply=None):
         super().__init__(reason)
         packet = reply or {}
+        self.rejected = packet.get("ok") is False
         self.command_may_have_executed = packet.get("command_may_have_executed")
         self.fault_event_id = packet.get("fault_event_id")
         self.status = packet.get("status")
@@ -104,11 +105,9 @@ class WireSession:
                 raise WireError("session_mismatch")
             return reply
         except (WireError, OSError) as exc:
-            # A valid board reply with ``ok: false`` is a command rejection,
-            # not a broken serial link. Keep the session so the caller can
-            # report the actual firmware error and issue a stop or status.
-            board_rejection = (isinstance(reply, dict) and reply.get("ok") is False)
-            if not board_rejection:
+            # Only a matching, explicit rejection can preserve the session.
+            if not (isinstance(exc, WireError) and exc.rejected
+                    and not exc.command_may_have_executed):
                 self.baseline = None
                 self.session_id = None
             raise

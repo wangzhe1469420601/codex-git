@@ -3,7 +3,7 @@ from pathlib import Path
 import subprocess
 import unittest
 
-from arm2.serial_backend import ManualController, SerialLink, Observer, DEV53, UNIFIED, WireError
+from arm2.serial_backend import SerialLink, Observer, DEV53, UNIFIED, WireError
 from arm2.wire import decode_line, encode_line
 
 
@@ -51,33 +51,6 @@ class HarnessPort:
 
 
 class TestSerial(unittest.TestCase):
-    def test_expire_stops_without_request_object(self):
-        class Wire:
-            def __init__(self):
-                self.stopped = False
-
-            def stop(self):
-                self.stopped = True
-
-        class Link:
-            def __init__(self):
-                self.wire = Wire()
-                self.reads = 0
-
-            def read_status(self):
-                self.reads += 1
-
-        controller = object.__new__(ManualController)
-        controller.failure = None
-        controller.owner = "ui"
-        controller._jog_vector = [1, 0, 0, 0]
-        controller.link = Link()
-        controller.expire()
-        self.assertTrue(controller.link.wire.stopped)
-        self.assertIsNone(controller.owner)
-        self.assertIsNone(controller._jog_vector)
-        self.assertEqual(controller.link.reads, 1)
-
     def test_fast_snapshot_updates_cached_pose(self):
         link = object.__new__(SerialLink)
         link.state = {

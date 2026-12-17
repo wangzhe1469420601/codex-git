@@ -70,6 +70,13 @@ class WireTests(unittest.TestCase):
             self.client.status()
         self.assertEqual(self.client.session_id, "session")
 
+    def test_unmatched_rejection_revokes_session(self):
+        self.client.hello()
+        self.stream.override = {"seq": 1, "ok": False, "error": "no_lease"}
+        with self.assertRaisesRegex(WireError, "sequence_mismatch"):
+            self.client.fast("poll")
+        self.assertIsNone(self.client.session_id)
+
     def test_trajectory(self):
         self.client.hello()
         self.client.trajectory_begin(1, [2047]*6, 40, 2, 100)

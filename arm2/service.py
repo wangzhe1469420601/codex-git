@@ -86,6 +86,9 @@ class ControlServer(ThreadingHTTPServer):
         self.teaching = TeachingStore(Path("local") / "teaching.jsonl")
         self.manual = bool(getattr(controller, "manual_control", False))
         self.lock = threading.Lock()
+        self.stop_requested = threading.Event()
+        if self.manual:
+            controller.stop_requested = self.stop_requested
         self.epoch = uuid4().hex
         self.expires = None
 
@@ -96,10 +99,12 @@ class ControlServer(ThreadingHTTPServer):
         if cmd == "teach_record":
             with self.lock:
                 state = self.controller.command({"cmd": "status"})["state"]
-                item = self.teaching.append(req.get("stage", "S"), state,
-                                            label=req.get("label"),
-                                            source_text=req.get("source_text"))
-                return {"event": "recorded", "item": item}
+                if self.manual and (not state["feedback_valid"] or state["fault"]):
+                    raise ValueError("feedback_required")
+            item = self.teaching.append(req.get("stage", "S"), state,
+                                        label=req.get("label"),
+                                        source_text=req.get("source_text"))
+            return {"event": "recorded", "item": item}
         if cmd == "teach_list":
             return {"records": self.teaching.load()}
         if cmd == "teach_export":
@@ -107,28 +112,41 @@ class ControlServer(ThreadingHTTPServer):
             payload = "".join(json.dumps(item, ensure_ascii=False, allow_nan=False) + "\n"
                                for item in records)
             return {"records": records, "jsonl": payload}
+        received = time.monotonic()
+        if cmd == "stop":
+            # Wake an acquisition that is waiting for stable samples. Only
+            # the lock holder may touch the serial link.
+            self.stop_requested.set()
         with self.lock:
-            self.expire()
-            if self.manual and cmd == "release" and req.get("epoch") != self.epoch:
+            if cmd == "stop":
+                self.stop_requested.clear()
+            else:
+                if self.stop_requested.is_set() and cmd not in ("status", "status_fast"):
+                    raise ValueError("stop_requested")
+                self.expire()
+            if cmd not in ("status", "status_fast", "result", "stop") and req.get("epoch") != self.epoch:
                 raise ValueError("stale_control")
-            if self.manual and cmd not in ("status", "status_fast", "stop", "release"):
-                if req.get("epoch") != self.epoch:
-                    raise ValueError("stale_control")
-            elif (not self.manual and cmd not in ("status", "result", "stop")
-                  and req.get("epoch") != self.epoch):
+            if cmd in ("jog", "tcp") and time.monotonic() >= received + HTTP_JOG_GRACE:
                 raise ValueError("stale_control")
-            result = self.controller.command(req)
+            if cmd == "release" and self.manual:
+                owner = getattr(self.controller, "owner", None)
+                if owner and owner != req.get("owner"):
+                    raise ValueError("busy")
             if cmd in ("stop", "release"):
-                self.epoch = uuid4().hex
-                self.expires = None
-            if cmd in ("jog","tcp"):
-                self.expires = time.monotonic() + HTTP_JOG_GRACE
-            # Every response that carries a state must include the current
-            # control epoch. ManualController deliberately keeps the epoch out
-            # of its hardware state cache, so adding it only to status replies
-            # made the first Jog response overwrite the browser's epoch with
-            # None. The next hold-repeat request was then rejected as
-            # ``stale_control`` and continuous buttons stopped after one tick.
+                # Even a release that arrives BEFORE pointer-down, or loses
+                # its ACK, must retire the previous gesture permanently.
+                self._invalidate()
+            try:
+                result = self.controller.command(req)
+            except (RuntimeError, OSError, ValueError):
+                if (self.manual and cmd in ("jog", "tcp")
+                        and not getattr(self.controller, "owner", None)):
+                    self._invalidate()
+                raise
+            if cmd == "rearm":
+                self._invalidate()
+            if cmd in ("jog", "tcp"):
+                self.expires = received + (HTTP_JOG_GRACE if self.manual else .15)
             if isinstance(result.get("state"), dict):
                 result["state"]["epoch"] = self.epoch
             return result
@@ -143,18 +161,16 @@ class ControlServer(ThreadingHTTPServer):
                 command = "stop"
             elif kind == "gripper":
                 command = "grip"
-                state = self.controller.command({"cmd": "status"})["state"]
-                current = int(state["ticks"][-1])
                 action = {"tick": 3150 if action["mode"] == "close" else 2047}
             elif kind == "joint_relative":
-                state = self.controller.command({"cmd": "status"})["state"]
+                state = self.dispatch({"cmd": "status"})["state"]
                 q = list(state["q"])
                 q[{"base": 0, "shoulder": 1, "elbow": 2, "wrist": 3}[action["joint"]]] += action["delta_deg"]
                 command, action = "joint_move", {"q": q}
             elif kind == "cartesian_absolute":
                 command, action = "cartesian_move", {"target_mm": action["target_mm"], "pitch_deg": action["pitch_deg"]}
             elif kind == "cartesian_relative":
-                state = self.controller.command({"cmd": "status"})["state"]
+                state = self.dispatch({"cmd": "status"})["state"]
                 target = [a + b for a, b in zip(state["pose"][:3], action["delta_mm"])]
                 command, action = "cartesian_move", {"target_mm": target, "pitch_deg": action["pitch_deg"]}
             elif kind == "teach_point":
@@ -173,26 +189,27 @@ class ControlServer(ThreadingHTTPServer):
                                     "epoch": req.get("epoch"), **action})
         return {"parsed": parsed, **(result or {})}
 
+    def _invalidate(self):
+        self.expires = None
+        self.epoch = uuid4().hex
+
     def expire(self):
-        if self.expires and time.monotonic() >= self.expires:
-            self.expires = None
-            self.epoch = uuid4().hex
-            expire = getattr(self.controller, "expire", None)
-            if expire:
-                expire()
+        if self.expires is not None and time.monotonic() >= self.expires:
+            self._invalidate()
+            if self.manual:
+                self.controller.expire()
             else:
                 self.controller.step()
+            return True
+        return False
 
     def tick(self):
         with self.lock:
+            if self.stop_requested.is_set() or self.expire():
+                return
             self.controller.step()
-            # The serial worker renews the firmware lease independently of
-            # HTTP response latency. Keep the HTTP expiry aligned with the
-            # latest Jog request while the controller still has one active.
-            if getattr(self.controller, "_jog_vector", None) is not None:
-                self.expires = time.monotonic() + HTTP_JOG_GRACE
-            elif self.manual:
-                self.expires = None
+            if self.manual and self.expires and not getattr(self.controller, "jogging", False):
+                self._invalidate()
 
 
 def serve(port=8765, observe=None, manual=None, unified=False,
