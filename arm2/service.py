@@ -173,11 +173,6 @@ class ControlServer(ThreadingHTTPServer):
     def tick(self):
         with self.lock:
             self.controller.step()
-            state_method = getattr(self.controller, "_state", None)
-            current = state_method() if state_method else self.controller.state
-            if self.expires and current["mode"] not in ("jog", "tcp"):
-                self.epoch = uuid4().hex
-                self.expires = None
 
 
 def serve(port=8765, observe=None, manual=None, unified=False,
