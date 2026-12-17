@@ -1,4 +1,5 @@
 import json
+import socket
 import threading
 import time
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
@@ -7,6 +8,30 @@ from uuid import uuid4
 
 from .control import DT
 from .motion_api import TeachingStore, parse_natural_language
+
+
+class SingleInstanceLock:
+    """Process-wide lock that prevents two serial control services."""
+    def __init__(self, port=8766):
+        self.port = port
+        self.socket = None
+
+    def acquire(self):
+        sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM)
+        sock.setsockopt(socket.SOL_SOCKET, socket.SO_REUSEADDR, 0)
+        try:
+            sock.bind(("127.0.0.1", self.port))
+            sock.listen(1)
+        except OSError as exc:
+            sock.close()
+            raise RuntimeError("control_service_already_running") from exc
+        self.socket = sock
+        return self
+
+    def close(self):
+        if self.socket is not None:
+            self.socket.close()
+            self.socket = None
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -160,20 +185,27 @@ def serve(port=8765, observe=None, manual=None, unified=False,
           full_range=False):
     if sum(bool(x) for x in (observe, manual)) != 1:
         raise ValueError("invalid_backend")
-    if manual:
-        from .serial_backend import ManualController, SerialLink, UNIFIED
-        controller = ManualController(
-            SerialLink(manual, UNIFIED), confirm=confirm,
-            workspace_clear=workspace_clear,
-            physical_stop_ready=physical_stop_ready,
-            full_range=full_range,
-        )
-    elif observe:
-        from .serial_backend import Observer, SerialLink, DEV53, UNIFIED
-        controller = Observer(SerialLink(observe,UNIFIED if unified else DEV53))
-    else:
-        raise ValueError("invalid_backend")
-    with ControlServer(port, controller) as server:
+    singleton = SingleInstanceLock().acquire()
+    controller = None
+    try:
+        if manual:
+            from .serial_backend import ManualController, SerialLink, UNIFIED
+            controller = ManualController(
+                SerialLink(manual, UNIFIED), confirm=confirm,
+                workspace_clear=workspace_clear,
+                physical_stop_ready=physical_stop_ready,
+                full_range=full_range,
+            )
+        elif observe:
+            from .serial_backend import Observer, SerialLink, DEV53, UNIFIED
+            controller = Observer(SerialLink(observe,UNIFIED if unified else DEV53))
+        else:
+            raise ValueError("invalid_backend")
+    except Exception:
+        singleton.close()
+        raise
+    try:
+      with ControlServer(port, controller) as server:
         done = threading.Event()
         def update():
             deadline = time.perf_counter()
@@ -188,8 +220,9 @@ def serve(port=8765, observe=None, manual=None, unified=False,
         finally:
             done.set()
             worker.join()
-            if observe or manual:
-                controller.close()
+            controller.close()
+    finally:
+        singleton.close()
 
 
 if __name__ == "__main__":
