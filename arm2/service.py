@@ -93,6 +93,22 @@ class ControlServer(ThreadingHTTPServer):
             controller.stop_requested = self.stop_requested
         self.epoch = uuid4().hex
         self.expires = None
+        # Only publish immutable intent and completed feedback here. The
+        # serial lock may be held for an entire command/reply exchange.
+        self._hold_lock = threading.RLock()
+        self._hold_key = self._hold_state = None
+        self._releasing = False
+
+    def _renew(self, key, received):
+        with self._hold_lock:
+            now = time.monotonic()
+            if self._releasing:
+                raise ValueError("stale_control")
+            if (key != self._hold_key or self._hold_state is None or self.stop_requested.is_set()
+                    or now >= self.expires or now >= received + HTTP_JOG_GRACE):
+                return None
+            self.expires = max(self.expires, received + HTTP_JOG_GRACE)
+            return dict(event="renewed", state=self._hold_state.copy())
 
     def dispatch(self, req):
         cmd = req.get("cmd")
@@ -115,10 +131,23 @@ class ControlServer(ThreadingHTTPServer):
                                for item in records)
             return {"records": records, "jsonl": payload}
         received = time.monotonic()
+        key = None
+        if self.manual and cmd in ("jog", "tcp") and isinstance(req.get("v"), (list, tuple)):
+            key = (req.get("epoch"), req.get("owner"), cmd, req.get("frame", "B"),
+                   tuple((type(v), v) for v in req["v"]))
+            renewed = self._renew(key, received)
+            if renewed is not None:
+                return renewed
         if cmd == "stop":
             # Wake an acquisition that is waiting for stable samples. Only
             # the lock holder may touch the serial link.
             self.stop_requested.set()
+        elif cmd == "release" and self.manual:
+            # Fence this owner's pending repeats before waiting for a serial
+            # transaction. A different page cannot cancel the active hold.
+            with self._hold_lock:
+                if self._hold_key and (req.get("epoch"), req.get("owner")) == self._hold_key[:2]:
+                    self._releasing = True
         with self.lock:
             if cmd == "stop":
                 self.stop_requested.clear()
@@ -129,6 +158,8 @@ class ControlServer(ThreadingHTTPServer):
             if cmd not in ("status", "status_fast", "result", "stop") and req.get("epoch") != self.epoch:
                 raise ValueError("stale_control")
             if cmd in ("jog", "tcp") and time.monotonic() >= received + HTTP_JOG_GRACE:
+                raise ValueError("stale_control")
+            if cmd in ("jog", "tcp") and self._releasing:
                 raise ValueError("stale_control")
             if cmd == "release" and self.manual:
                 owner = getattr(self.controller, "owner", None)
@@ -149,14 +180,18 @@ class ControlServer(ThreadingHTTPServer):
                 raise
             if cmd == "rearm":
                 self._invalidate()
+            if isinstance(result.get("state"), dict):
+                result["state"]["epoch"] = self.epoch
             if cmd in ("jog", "tcp"):
                 # HTTP threads can acquire the serial lock out of arrival
                 # order. A delayed repeat cannot shorten the newer hold or
                 # extend it by the time spent waiting for the serial port.
                 deadline = received + (HTTP_JOG_GRACE if self.manual else .15)
-                self.expires = max(deadline, self.expires or 0.)
-            if isinstance(result.get("state"), dict):
-                result["state"]["epoch"] = self.epoch
+                with self._hold_lock:
+                    self.expires = max(deadline, self.expires or 0.)
+                    if key is not None and getattr(self.controller, "jogging", False):
+                        self._hold_key = key
+                        self._hold_state = result["state"].copy()
             return result
 
     def dispatch_natural(self, req):
@@ -198,26 +233,35 @@ class ControlServer(ThreadingHTTPServer):
         return {"parsed": parsed, **(result or {})}
 
     def _invalidate(self):
-        self.expires = None
-        self.epoch = uuid4().hex
+        with self._hold_lock:
+            self.expires = None
+            self._hold_key = self._hold_state = None
+            self._releasing = False
+            self.epoch = uuid4().hex
 
     def expire(self):
-        if self.expires is not None and time.monotonic() >= self.expires:
+        with self._hold_lock:
+            if self.expires is None or time.monotonic() < self.expires:
+                return False
             self._invalidate()
-            if self.manual:
-                self.controller.expire()
-            else:
-                self.controller.step()
-            return True
-        return False
+        if self.manual:
+            self.controller.expire()
+        else:
+            self.controller.step()
+        return True
 
     def tick(self):
         with self.lock:
-            if self.stop_requested.is_set() or self.expire():
+            if self.stop_requested.is_set() or self._releasing or self.expire():
                 return
             self.controller.step()
-            if self.manual and self.expires and not getattr(self.controller, "jogging", False):
-                self._invalidate()
+            if self.manual and self.expires:
+                if not getattr(self.controller, "jogging", False):
+                    self._invalidate()
+                else:
+                    state = self.controller.command({"cmd": "status_fast"})["state"]
+                    with self._hold_lock:
+                        self._hold_state = dict(state, epoch=self.epoch)
 
 
 def serve(port=8765, observe=None, manual=None, unified=False,

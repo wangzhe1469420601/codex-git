@@ -101,7 +101,7 @@ def test_late_request_cannot_revive_stalled_worker(rig):
 
 def test_reordered_hold_cannot_shorten_newer_deadline(rig, monkeypatch):
     clock, server, wire, send = rig
-    send("jog", v=[2, 0, 0, 0])
+    send("jog", v=[1, 0, 0, 0])
     clock.now = 10.035
     # First renewal is waiting behind serial I/O. The later one wins the lock.
     from contextlib import contextmanager
@@ -120,6 +120,65 @@ def test_reordered_hold_cannot_shorten_newer_deadline(rig, monkeypatch):
     clock.now = 10.211
     server.tick()
     assert [op for _, op, _ in wire.calls] == ["jog", "release"]
+
+
+def test_identical_renewal_does_not_wait_for_serial_io(rig, monkeypatch):
+    from threading import Thread, Event
+    clock, server, wire, send = rig
+    args = dict(v=[2, 0, 0, 0])
+    send("jog", **args)
+    snapshot = wire.fast
+    entered, resume, replied = Event(), Event(), Event()
+    def stalled(op, **kw):
+        entered.set()
+        resume.wait(2)
+        return snapshot(op, **kw)
+    monkeypatch.setattr(wire, "fast", stalled)
+    clock.now = 10.09
+    worker = Thread(target=server.tick)
+    worker.start()
+    assert entered.wait(1)
+    clock.now = 10.118
+    results = []
+    def renew():
+        results.append(send("jog", **args))
+        replied.set()
+    browser = Thread(target=renew)
+    browser.start()
+    try:
+        assert replied.wait(.5), "renewal blocked on serial transaction"
+        assert results[0]["event"] == "renewed"
+        assert server.expires == pytest.approx(10.258)
+    finally:
+        clock.now = 10.146
+        resume.set()
+        worker.join(1)
+        browser.join(1)
+    assert send("status_fast")["state"]["active"]
+    assert send("release")["state"]["verified"]
+    assert [op for _, op, _ in wire.calls] == ["jog", "jog", "release"]
+
+
+def test_release_fences_renewals_before_acquiring_serial_lock(rig, monkeypatch):
+    from contextlib import contextmanager
+    clock, server, wire, send = rig
+    epoch = send("jog", v=[1, 0, 0, 0])["state"]["epoch"]
+    original = server.lock
+
+    @contextmanager
+    def wait_for_serial():
+        monkeypatch.setattr(server, "lock", original)
+        clock.now += .065
+        with pytest.raises(ValueError, match="stale_control"):
+            send("jog", v=[1, 0, 0, 0], epoch=epoch)
+        server.tick()
+        yield
+
+    monkeypatch.setattr(server, "lock", wait_for_serial())
+    assert send("release")["state"]["verified"]
+    assert [op for _, op, _ in wire.calls] == ["jog", "release"]
+    assert server.epoch != epoch
+    assert send("jog", v=[1, 0, 0, 0])["state"]["active"]
 
 
 def test_long_tcp_hold_and_repeat_after_release(rig):
