@@ -315,3 +315,59 @@ def test_start_in_standby_does_not_write_hold_or_take_lease(rig):
     assert not link.state["lease"] and link.state["mode"] == "ready"
     assert [op for _, op, _ in wire.calls] == ["status"]
     assert controller.command(dict(cmd="rearm"))["state"]["lease"]
+
+
+def test_usb_reconnect_never_replays_motion_or_auto_acquires(rig):
+    clock, server, wire, send = rig
+    link = server.controller.link
+    link.port = "COM_TEST"
+    epoch = send("tcp", v=[-4, 0, 0])["state"]["epoch"]
+    server.controller._fail(OSError("WriteFile failed"))
+    state = send("status_fast")["state"]
+    assert state["mode"] == "disconnected" and state["can_reconnect"]
+    assert state["ticks"] is state["lease"] is state["active"] is None
+    assert state["serial_port"] == "COM_TEST"
+    def reopen():
+        wire.calls.append((clock.now, "status", {}))
+        link.state.update(mode="ready", active=False, lease=False, feedback_valid=True)
+        return link.state
+    link.reopen = reopen
+    link.acquire = lambda **kw: pytest.fail("unrequested takeover")
+    fresh = send("reconnect", port="other")["state"]
+    assert fresh["mode"] == "ready" and fresh["epoch"] != epoch
+    assert fresh["owner"] is None and not fresh["can_reconnect"]
+    assert fresh["last_error"] is None and not fresh["lease"]
+    for cmd in ("jog", "tcp", "release", "rearm"):
+        with pytest.raises(ValueError, match="stale_control"):
+            send(cmd, epoch=epoch)
+    with pytest.raises(ValueError, match="already_connected"):
+        send("reconnect")
+    for i in range(3):
+        clock.now += 1.1
+        server.tick()
+    assert all(op == "status" for _, op, _ in wire.calls[1:])
+
+
+def test_reconnect_failed_then_busy_then_unpowered(rig):
+    clock, server, wire, send = rig
+    c = server.controller
+    c._fail(OSError("lost"))
+    c.link.close = lambda: wire.calls.append((clock.now, "close", {}))
+    def missing():
+        raise OSError("port_missing")
+    c.link.reopen = missing
+    with pytest.raises(OSError, match="port_missing"):
+        send("reconnect")
+    assert send("status_fast")["state"]["can_reconnect"]
+    c.link.reopen = lambda: c.link.state
+    with pytest.raises(WireError, match="busy"):
+        send("reconnect")
+    c.link.state.update(lease=False, active=False, mode="waiting_power", powered=False)
+    state = send("reconnect")["state"]
+    assert state["mode"] == "waiting_power" and not state["lease"]
+    c.link.state.update(lease=True, mode="manual")
+    c.link.read_status = lambda: c.link.state
+    clock.now += 1.2
+    server.tick()
+    assert send("status_fast")["state"]["mode"] == "disconnected"
+    assert set(op for _, op, _ in wire.calls) == {"close"}

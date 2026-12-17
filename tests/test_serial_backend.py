@@ -3,7 +3,7 @@ from pathlib import Path
 import subprocess
 import unittest
 
-from arm2.serial_backend import SerialLink, Observer, DEV53, UNIFIED, WireError
+from arm2.serial_backend import SerialLink, Observer, ManualController, DEV53, UNIFIED, WireError
 from arm2.wire import decode_line, encode_line
 
 
@@ -51,6 +51,32 @@ class HarnessPort:
 
 
 class TestSerial(unittest.TestCase):
+    def test_standby_missing_usb_then_reopen_the_same_port(self):
+        path = Path("firmware/unified.exe")
+        if not path.is_file():
+            self.skipTest("compile unified.exe")
+        attempts = []
+        class PlugPort(HarnessPort):
+            is_open = False
+            def open(self):
+                attempts.append(self.port)
+                if len(attempts) == 1:
+                    raise OSError("device_missing")
+                super().open()
+                self.is_open = True
+
+        link = SerialLink("fixture", UNIFIED, lambda **kw: PlugPort(path, **kw),
+                          allow_disconnected=True)
+        self.addCleanup(link.close)
+        controller = ManualController(link, confirm=True, workspace_clear=True,
+                                      physical_stop_ready=True, full_range=True, standby=True)
+        self.assertTrue(controller.command({"cmd":"status"})["state"]["can_reconnect"])
+        state = controller.command({"cmd":"reconnect", "port":"wrong"})["state"]
+        self.assertEqual(attempts, ["fixture", "fixture"])
+        self.assertEqual(link.device.sent, ["status"])
+        self.assertFalse(state["lease"])
+        self.assertEqual(state["mode"], "ready")
+
     def test_fast_snapshot_updates_cached_pose(self):
         link = object.__new__(SerialLink)
         link.state = {

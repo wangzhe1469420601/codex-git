@@ -56,24 +56,42 @@ def inspect_status(s):
 
 class SerialLink:
     """One transaction at a time. A failed exchange closes the link."""
-    def __init__(self, port, firmware=DEV53, factory=None):
+    def __init__(self, port, firmware=DEV53, factory=None, *, allow_disconnected=False):
         if factory is None:
             from serial import Serial
             factory = Serial
-        self.wire = WireSession(self,firmware)
-        self.device = factory(port=None,baudrate=115200,timeout=.025,write_timeout=.25)
+        self.port, self.firmware, self.factory = port, firmware, factory
+        self.device = None
+        self.state = {}
+        self.open_error = None
+        try:
+            self.reopen()
+        except (OSError, WireError) as exc:
+            if not allow_disconnected:
+                raise
+            self.open_error = str(exc)
+
+    def reopen(self):
+        """Replace a stale USB handle on the configured port, without taking control."""
+        if self.device is not None:
+            self.close()
+        self.wire = WireSession(self, self.firmware)
+        self.device = self.factory(port=None,baudrate=115200,timeout=.025,write_timeout=.25)
         try:
             self.device.dtr = self.device.rts = False
-            self.device.port = port
+            self.device.port = self.port
             self.device.open()
             self.device.reset_input_buffer()
-            self.read_status()
+            state = self.read_status()
+            self.open_error = None
+            return state
         except BaseException:
             self.close()
             raise
 
     def close(self):
-        self.device.close()
+        if self.device is not None and getattr(self.device, "is_open", True):
+            self.device.close()
 
     def write(self, data):
         self.deadline = monotonic()+1.
@@ -266,13 +284,18 @@ class ManualController:
         self._last_poll = 0.
         self._last_jog = None
         self._trajectory_id = 0
-        if not standby and link.state["mode"] == "ready" and not link.state["fault"]:
-            self._acquire()
+        self._owns_lease = False
+        if getattr(link, "open_error", None):
+            self.failure = "serial_disconnected:" + link.open_error
         elif link.state["lease"]:
+            link.close()
             raise WireError("busy")
+        elif not standby and link.state["mode"] == "ready" and not link.state["fault"]:
+            self._acquire()
 
     def _acquire(self):
         self.link.acquire(**self.confirmations, stop_requested=self.stop_requested)
+        self._owns_lease = True
         # begin already supplied a full status. Start the heartbeat immediately.
         self.link.frame_seen = monotonic()
         self._last_poll = 0.
@@ -293,18 +316,50 @@ class ManualController:
 
     def _state(self):
         state = dict(self.link.state, read_only=False, owner=self.owner,
+                     serial_port=getattr(self.link, "port", None), can_reconnect=bool(self.failure),
                      tcp_tracking=self.tcp_tracking,
                      last_error=self.last_error, last_jog_gap_ms=self.last_jog_gap_ms,
                      peak_jog_gap_ms=self.peak_jog_gap_ms)
         if self.failure:
-            state.update(mode="disconnected", fault=self.failure, feedback_valid=False,
-                         stationary=None, verified=False, lease=False, active=None)
+            state = dict(mode="disconnected", fault=self.failure, feedback_valid=False,
+                         stationary=None, verified=False, lease=None, active=None,
+                         ticks=None, q=None, pose=None, owner=None, read_only=False,
+                         backend="serial", serial_port=state["serial_port"],
+                         can_reconnect=True, last_error=self.last_error)
         return state
+
+    def _check_standby(self):
+        state = self.link.state
+        if state["lease"] or state["mode"] == "manual" or state.get("active"):
+            self.link.close()
+            raise WireError("busy")
+
+    def _reconnect(self):
+        if not self.failure:
+            raise ValueError("already_connected")
+        self._clear_motion()
+        self._owns_lease = False
+        self.tcp_tracking = None
+        try:
+            self.link.reopen()
+            self._check_standby()
+        except (OSError, WireError) as exc:
+            self.last_error = str(exc)
+            if not self.failure.startswith("stop_unconfirmed:"):
+                self.failure = "serial_disconnected:" + str(exc)
+            raise
+        self.failure = self.last_error = None
+        self.last_jog_gap_ms = self.peak_jog_gap_ms = 0
+        self._last_poll = monotonic()
+        self._trajectory_id = 0
+        return dict(event="reconnected", state=self._state())
 
     def _fast(self, op, **fields):
         started = monotonic()
         reply = self.link.wire.fast(op, **fields)
         self.link.apply_fast_snapshot(reply)
+        if not reply["lease"]:
+            self._owns_lease = False
         if op == "poll":
             self._last_poll = started
         return reply
@@ -433,9 +488,10 @@ class ManualController:
             return
         # No lease is renewed in fault or after a hard stop. Use the full
         # idle status to see a power cycle, without taking control on startup.
-        if not state["lease"] and state["mode"] != "stopping":
+        if not self._owns_lease:
             if now - self._last_poll >= 1.0:
                 self.link.read_status()
+                self._check_standby()
                 self._last_poll = now
             return
         queued = (state.get("trajectory") or {}).get("queued", 0)
@@ -470,6 +526,8 @@ class ManualController:
         cmd = request.get("cmd")
         if cmd in ("status", "status_fast"):
             return dict(state=self._state())
+        if cmd == "reconnect":
+            return self._reconnect()
         if self.failure and cmd != "stop":
             raise ValueError(self.failure)
         try:
@@ -501,7 +559,7 @@ class ManualController:
                 raise ValueError("not_ready")
             self._acquire()
             return dict(event="armed", state=self._state())
-        if state["mode"] != "manual" or not state["lease"]:
+        if state["mode"] != "manual" or not state["lease"] or not self._owns_lease:
             raise ValueError("busy" if state["mode"] == "stopping" else "no_lease")
         if not state["feedback_valid"]:
             raise ValueError("feedback_lost")
@@ -564,7 +622,7 @@ class ManualController:
 
     def close(self):
         try:
-            if self.link.state.get("lease") and not self.failure:
+            if self._owns_lease and self.link.state.get("lease") and not self.failure:
                 self._end(hard=True)
         finally:
             self.link.close()

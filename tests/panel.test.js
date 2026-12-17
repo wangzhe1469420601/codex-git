@@ -15,7 +15,8 @@ const baseline = {
 const flush = () => new Promise(resolve => setImmediate(resolve));
 const pointer = { pointerId: 1, button: 0, isPrimary: true, preventDefault() {} };
 
-async function load() {
+async function load({initial={}, initialError=null, legacy=false,
+                     location={hostname:'127.0.0.1', port:'8765', protocol:'http:'}}={}) {
     const nodes = {}, buttons = [], requests = [], intervals = new Set(), timeouts = [];
     const context = new Proxy({}, { get: (t, key) => t[key] ?? (() => {}) });
     const element = () => ({
@@ -43,9 +44,11 @@ async function load() {
             Object.keys(b.dataset).some(key => selector.includes('[data-' + key + ']')))
     };
     const env = vm.createContext({
-        document, window: element(), crypto, AbortSignal, devicePixelRatio: 1,
+        document, window: element(), location, crypto, AbortController,
+        AbortSignal:legacy ? {} : AbortSignal, devicePixelRatio: 1,
         requestAnimationFrame: fn => fn(), onresize: null,
-        setTimeout: fn => timeouts.push(fn),
+        setTimeout(fn) { timeouts.push(fn); return fn; },
+        clearTimeout(fn) { if (timeouts.includes(fn)) timeouts.splice(timeouts.indexOf(fn),1); },
         setInterval(fn) { intervals.add(fn); return fn; },
         clearInterval: fn => intervals.delete(fn),
         fetch(_, options) {
@@ -60,7 +63,8 @@ async function load() {
         requests.at(index).reply(error ? {ok: false, error} : {ok: true, state: {...baseline, ...state}});
         await flush();
     }
-    await reply(0);
+    if (requests.length) await reply(0, initial, initialError);
+    else await flush();
     return { get, env, requests, reply, intervals, buttons, tick: () => intervals.forEach(fn => fn()),
         poll: () => timeouts.shift()(), back: buttons.find(b => b.dataset.tcp === '0' && b.dataset.d === '-1') };
 }
@@ -250,4 +254,118 @@ test('tracking errors show the measured offset and end the press', async () => {
     assert.equal(requests.at(-1).cmd, 'release');
     tick();
     assert.equal(requests.filter(r => r.cmd === 'tcp').length, 2);
+});
+
+test('first failed status explains the service address and retry only reads status', async () => {
+    const {get, requests, reply, back} = await load({initialError:'HTTP 503'});
+    assert.match(get('link').textContent, /后台/);
+    assert.match(get('fault').textContent, /127\.0\.0\.1:8765/);
+    assert.match(get('log').textContent, /HTTP 503/);
+    assert.equal(get('reconnect').disabled, true);
+    assert.equal(back.disabled, true);
+    get('retry').onclick();
+    assert.deepEqual(requests.map(r => r.cmd), ['status_fast', 'status_fast']);
+    await reply(-1, {mode:'ready', lease:false});
+    assert.equal(get('rearm').disabled, false);
+    assert.equal(back.disabled, true);
+});
+
+test('serial loss clears cached pose and reconnect never sends rearm or movement', async () => {
+    const {get, requests, reply, poll, back} = await load();
+    poll();
+    await reply(1, {mode:'disconnected', fault:'serial_disconnected:serial_timeout',
+        lease:null, can_reconnect:true, serial_port:'COM17', verified:true, tcp_tracking:{lateral_mm:3, pitch_deg:1}});
+    assert.match(get('link').textContent, /串口/);
+    assert.match(get('fault').textContent, /COM17/);
+    assert.equal(get('ticks').textContent, '—');
+    assert.equal(get('pitch').textContent, '—');
+    assert.equal(get('tracking').hidden, true);
+    assert.equal(get('readb').disabled, true);
+    assert.equal(get('rearm').disabled, true);
+    assert.equal(get('reconnect').disabled, false);
+    get('reconnect').onclick();
+    get('reconnect').onclick();
+    assert.equal(get('reconnect').disabled, true);
+    assert.equal(requests.at(-1).epoch, 'e1');
+    await reply(-1, {mode:'ready', lease:false, epoch:'e2'});
+    assert.deepEqual(requests.map(r => r.cmd), ['status_fast','status_fast','reconnect']);
+    assert.equal(get('rearm').disabled, false);
+    assert.equal(back.disabled, true);
+});
+
+test('reconnect requires an explicit server capability and cannot override a fault', async () => {
+    for (const initial of [{mode:'disconnected'}, {mode:'fault', fault:'jog_timeout', can_reconnect:true}]) {
+        const {get, requests} = await load({initial});
+        assert.equal(get('reconnect').disabled, true);
+        get('reconnect').onclick();
+        assert.equal(requests.length, 1);
+    }
+});
+
+test('failed reconnect reads the new epoch before allowing a second attempt', async () => {
+    const offline = {mode:'disconnected', fault:'serial_disconnected:serial_timeout',
+        lease:null, can_reconnect:true, serial_port:'COM17'};
+    const {get,requests,reply} = await load({initial:offline});
+    get('reconnect').onclick();
+    await reply(1, {}, 'port_missing');
+    assert.equal(requests.at(-1).cmd,'status_fast');
+    assert.equal(get('reconnect').disabled,true);
+    await reply(2, {...offline,epoch:'e2'});
+    get('reconnect').onclick();
+    assert.equal(requests.at(-1).epoch,'e2');
+    assert.equal(requests.at(-1).cmd,'reconnect');
+});
+
+test('legacy webviews can read status without AbortSignal.timeout', async () => {
+    const {get, requests, poll} = await load({legacy:true});
+    assert.equal(get('link').textContent, '实机手动控制');
+    poll();
+    assert.equal(requests.length, 2);
+});
+
+test('a failed stop without a cached state never claims a verified stop', async () => {
+    const {get, requests, reply, poll} = await load({initialError:'HTTP 503'});
+    get('stop').onclick();
+    assert.equal(requests.at(-1).cmd, 'stop');
+    await reply(-1, {}, 'HTTP 503');
+    assert.match(get('fault').textContent, /未能确认停止/);
+    assert.equal(get('retry').disabled, false);
+    poll();
+    await reply(-1, {mode:'ready', lease:false, verified:false});
+    assert.match(get('fault').textContent, /未能确认停止/);
+    poll();
+    await reply(-1, {mode:'ready', lease:false, verified:true});
+    assert.equal(get('fault').hidden, true);
+});
+
+test('serial loss during a hold cancels the timer before allowing explicit reconnect', async () => {
+    const {get, requests, back, tick, reply, poll} = await load();
+    back.onpointerdown(pointer);
+    poll();
+    await reply(2, {mode:'disconnected', fault:'serial_disconnected:serial_timeout',
+        lease:null, can_reconnect:true, serial_port:'COM17'});
+    assert.equal(get('reconnect').disabled,true);
+    assert.equal(requests.at(-1).cmd,'release');
+    await reply(3, {}, 'serial_timeout');
+    await reply(1, {active:true});
+    tick();
+    assert.equal(get('reconnect').disabled,false);
+    assert.equal(back.disabled,true);
+    assert.equal(get('ticks').textContent,'—');
+    assert.equal(requests.length,4);
+});
+
+test('localhost uses the same-origin service and gets the standby controls', async () => {
+    const {get,requests} = await load({location:{protocol:'http:',hostname:'localhost',port:'8765'},
+        initial:{mode:'ready',lease:false}});
+    assert.deepEqual(requests.map(r => r.cmd), ['status_fast']);
+    assert.equal(get('rearm').disabled,false);
+});
+
+test('a local file or mismatched origin gives the service URL without sending commands', async () => {
+    for (const location of [{protocol:'file:', hostname:''}, {protocol:'http:', hostname:'example.org', port:'8765'}]) {
+        const {get, requests} = await load({location});
+        assert.equal(requests.length, 0);
+        assert.match(get('fault').textContent,/http:\/\/127\.0\.0\.1:8765/);
+    }
 });

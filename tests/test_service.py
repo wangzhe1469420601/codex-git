@@ -1,4 +1,5 @@
 import threading
+from http.client import HTTPConnection
 import unittest
 from arm2 import Arm
 from arm2.control import Simulator
@@ -43,6 +44,29 @@ class FakeManualController:
 
 
 class TestManualEpoch(unittest.TestCase):
+    def test_same_origin_loopback_aliases_only(self):
+        with ControlServer(0, FakeManualController()) as server:
+            threading.Thread(target=server.serve_forever, daemon=True).start()
+            port = server.server_port
+            try:
+                for host, origin, expected in (
+                    ("127.0.0.1", "127.0.0.1", 200), ("localhost", "localhost", 200),
+                    ("localhost", "example.com", 403), ("example.com", "example.com", 403),
+                    ("127.0.0.1", "localhost", 403),
+                ):
+                    conn = HTTPConnection("127.0.0.1", port, timeout=2)
+                    try:
+                        conn.request("POST", "/cmd", '{"cmd":"status_fast"}', {
+                            "Content-Type": "application/json", "Host": f"{host}:{port}",
+                            "Origin": f"http://{origin}:{port}"})
+                        response = conn.getresponse()
+                        response.read()
+                        self.assertEqual(response.status, expected)
+                    finally:
+                        conn.close()
+            finally:
+                server.shutdown()
+
     def test_jog_response_keeps_epoch_for_hold_repeat(self):
         controller = FakeManualController()
         with ControlServer(0, controller) as server:

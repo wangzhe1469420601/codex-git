@@ -56,8 +56,10 @@ class Handler(BaseHTTPRequestHandler):
         self.reply(Path(__file__).with_name("index.html").read_bytes(), "text/html; charset=utf-8")
 
     def do_POST(self):
-        host = "127.0.0.1:" + str(self.server.server_port)
-        if (self.path not in ("/cmd", "/command") or self.headers.get("Host") != host or
+        port = self.server.server_port
+        host = self.headers.get("Host")
+        if (self.path not in ("/cmd", "/command") or
+                host not in (f"127.0.0.1:{port}", f"localhost:{port}") or
                 self.headers.get("Origin", "http://"+host) != "http://"+host or
                 self.headers.get_content_type() != "application/json"):
             return self.send_error(403)
@@ -135,6 +137,8 @@ class ControlServer(ThreadingHTTPServer):
             if cmd in ("stop", "release"):
                 # Even a release that arrives BEFORE pointer-down, or loses
                 # its ACK, must retire the previous gesture permanently.
+                self._invalidate()
+            if cmd == "reconnect" and self.manual and getattr(self.controller, "failure", None):
                 self._invalidate()
             try:
                 result = self.controller.command(req)
@@ -223,7 +227,7 @@ def serve(port=8765, observe=None, manual=None, unified=False,
         if manual:
             from .serial_backend import ManualController, SerialLink, UNIFIED
             controller = ManualController(
-                SerialLink(manual, UNIFIED), confirm=confirm,
+                SerialLink(manual, UNIFIED, allow_disconnected=standby), confirm=confirm,
                 workspace_clear=workspace_clear,
                 physical_stop_ready=physical_stop_ready,
                 full_range=full_range,

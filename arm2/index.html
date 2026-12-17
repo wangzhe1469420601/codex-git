@@ -97,7 +97,7 @@ section:last-child { border: none }
   section { padding: 9px }
   h1 { font-size: 15px }
   .headerbar { gap: 6px; padding: 7px }
-  #rearm { order: 4; margin-left: auto }
+  #rearm,#reconnect,#retry { order: 4; margin-left: auto }
   #link { font-size: 12px }
   .axis { grid-template-columns: 1.1fr 1fr 1fr 1fr; gap: 4px; font-size: 13px }
   .axis input { padding: 5px 3px }
@@ -113,6 +113,8 @@ section:last-child { border: none }
   <div class="headerbar row">
     <h1>RoArm M2</h1><span class="subtitle">抓取示教工作台</span>
     <span id="link">连接中</span>
+    <button id="retry" hidden disabled>刷新状态</button>
+    <button id="reconnect" hidden disabled>重连串口</button>
     <button id="rearm" hidden disabled>重新接管</button>
     <button id="stop">急停</button>
   </div>
@@ -208,13 +210,16 @@ section:last-child { border: none }
 <script>
 'use strict';
 const $ = id => document.getElementById(id);
-const owner = 'studio-' + crypto.randomUUID();
+const localPage = location.protocol === 'http:' && ['127.0.0.1','localhost'].includes(location.hostname);
+const address = 'http://127.0.0.1:' + (location.port || '8765') + '/';
+const owner = 'studio-' + (crypto.randomUUID?.() || crypto.getRandomValues(new Uint32Array(4)).join('-'));
 const axes = ['x', 'y', 'z'];
 const jointIds = ['j0', 'j1', 'j2', 'j3'];
 const names = ['底座', '肩部', '肘部', '腕部'];
 const stages = {S:'起始位', A:'预接近位', D:'对准位', C:'夹紧位', H:'保持位', L:'抬升位', E:'结束位'};
 const records = [], trail = [];
 let state = null, held = null, busy = false, sequence = 0, generation = 0;
+let pollTimer, polling = false, stopWarning = '';
 
 for (const [i, name] of names.entries()) {
   const row = document.createElement('div');
@@ -274,28 +279,50 @@ function refresh() {
   for (const b of holdButtons) b.disabled = !enabled && b !== held?.button;
   for (const id of actions) $(id).disabled = !enabled;
   for (const b of document.querySelectorAll('button[data-stage]')) b.disabled = !enabled;
-  $('stop').disabled = !!state?.read_only;
+  $('stop').disabled = !localPage || !!state?.read_only;
   $('speed').disabled = !!held;
   const rearm = state && !state.read_only && !state.fault && state.mode === 'ready' && !state.lease;
   $('rearm').hidden = !rearm;
   $('rearm').disabled = !rearm || busy || !!held || activeMotion(state) || !state?.feedback_valid;
+  const offline = state?.mode === 'disconnected';
+  const reconnect = offline && state.can_reconnect === true && !state.read_only;
+  $('reconnect').hidden = !reconnect;
+  $('reconnect').disabled = !reconnect || busy || !!held || !state.epoch;
+  $('retry').hidden = !localPage || !!(state && !offline);
+  $('retry').disabled = $('retry').hidden || busy || polling || !!held;
   $('readb').disabled = !state?.feedback_valid || !state?.pose;
   $('readj').disabled = !state?.feedback_valid || !state?.q;
 }
-function display(s) {
+function display(s, failure = '') {
   const previous = state;
+  const offline = s?.mode === 'disconnected';
+  // A transport failure can leave the last good snapshot in the backend.
+  // Hide the pose, trace and stop evidence until feedback is available again.
+  if (offline) s = {mode:s.mode, epoch:s.epoch, can_reconnect:s.can_reconnect, serial_port:s.serial_port,
+    read_only:s.read_only, fault:s.fault, last_error:s.last_error, feedback_valid:false};
   state = s;
   const fault = s?.fault || s?.last_error;
-  $('fault').hidden = !fault;
-  $('fault').textContent = fault ? describe(fault) : '';
-  if (fault && fault !== (previous?.fault || previous?.last_error)) log(describe(fault));
-  const text = !s ? '状态不可用' : s.mode === 'disconnected' ? '通信异常' : s.fault ? '主板故障' : s.read_only ? '只读连接' :
+  let message = fault ? describe(fault) : '';
+  if (offline) {
+    if (s.serial_port) message = s.serial_port + '  ' + message;
+    message += s.can_reconnect && !s.read_only ? ' 请检查 USB 线和主板供电，再点击“重连串口”。重连后需手动接管。'
+      : ' 请检查串口连接和主板供电，然后刷新状态。';
+  } else if (!s) {
+    message = localPage ? '未能读取后台状态。请确认 ' + address + ' 可访问后刷新状态。' + failure
+      : '当前页面地址不正确。请打开 ' + address;
+  }
+  if (s?.verified && s.feedback_valid && !activeMotion(s)) stopWarning = '';
+  if (stopWarning) message = stopWarning + ' ' + message;
+  if (message && message !== $('fault').textContent) log(message);
+  $('fault').hidden = !message;
+  $('fault').textContent = message;
+  const text = !s ? '后台状态读取失败' : offline ? '串口已断开' : s.fault ? '主板故障' : s.read_only ? '只读连接' :
     s.mode === 'stopping' ? '正在停稳' : s.mode === 'waiting_power' ? '等待上电' :
     manual(s) ? (s.active ? '运动中' : '实机手动控制') : '等待接管';
   $('link').textContent = text;
-  $('link').className = !s || s.fault ? 'bad' : manual(s) ? 'good' : '';
+  $('link').className = !s || offline || s.fault ? 'bad' : manual(s) ? 'good' : '';
   $('mode').textContent = s?.mode || '—';
-  $('owner').textContent = !s ? '—' : !s.lease ? '未接管' : !s.owner ? '控制权空闲' :
+  $('owner').textContent = !s || offline ? '—' : !s.lease ? '未接管' : !s.owner ? '控制权空闲' :
     s.owner === owner ? '本页控制' : '其他客户端控制';
   $('firmware').textContent = s?.firmware || '—';
   $('trajectory').textContent = s?.verified ? '已验停' : activeMotion(s) ? '运动中' : s?.trajectory?.state || '';
@@ -325,39 +352,57 @@ function display(s) {
 }
 
 async function rpc(cmd, data = {}, epoch = state?.epoch) {
-  const response = await fetch('/cmd', {
-    method: 'POST', headers: {'Content-Type':'application/json'},
-    keepalive: cmd === 'release' || cmd === 'stop',
-    signal: AbortSignal.timeout(cmd === 'rearm' ? 8000 : cmd === 'status_fast' ? 800 : 1600),
-    body: JSON.stringify({cmd, owner, id:owner + '-' + (++sequence), epoch, ...data})
-  });
-  if (!response.ok) throw Error('HTTP ' + response.status);
-  const result = await response.json();
-  if (!result.ok) throw Error(result.error || '请求失败');
-  return result;
+  if (!localPage) throw Error('请打开 ' + address);
+  const timeout = cmd === 'rearm' ? 8000 : cmd === 'reconnect' ? 6000 :
+    cmd === 'status_fast' && !held && !activeMotion(state) ? 3000 : 1600;
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
+  try {
+    const response = await fetch('/cmd', {
+      method: 'POST', headers: {'Content-Type':'application/json'},
+      keepalive: cmd === 'release' || cmd === 'stop',
+      signal: controller.signal,
+      body: JSON.stringify({cmd, owner, id:owner + '-' + (++sequence), epoch, ...data})
+    });
+    if (!response.ok) throw Error('HTTP ' + response.status);
+    const result = await response.json();
+    if (!result.ok) throw Error(result.error || '请求失败');
+    if (cmd !== 'teach_record' && typeof result.state?.mode !== 'string') throw Error('缺少设备状态');
+    return result;
+  } catch (e) {
+    if (controller.signal.aborted) throw Error('请求超时');
+    throw e;
+  } finally {
+    clearTimeout(timer);
+  }
 }
 
 async function poll() {
+  if (!localPage) return display(null);
+  if (polling) return;
+  clearTimeout(pollTimer);
+  polling = true;
+  $('retry').disabled = true;
   const current = generation;
   try {
     const result = await rpc('status_fast');
     if (current === generation && !busy) display(result.state);
   } catch (e) {
-    if (current === generation && !busy) {
-      if (state) log('状态读取失败 ' + e.message);
-      display(null);
-    }
+    if (current === generation && !busy) display(null, e.message);
   } finally {
-    setTimeout(poll, 100);
+    polling = false;
+    refresh();
+    pollTimer = setTimeout(poll, state && state.mode !== 'disconnected' ? 100 : 1000);
   }
 }
 
 // Each start/stop invalidates pending polls. A release may overtake a Jog
 // acknowledgement or gripper step. Never apply a stale response to a new hold.
 async function send(cmd, data = {}, epoch = state?.epoch) {
-  if (cmd !== 'stop' && cmd !== 'release' && cmd !== 'rearm' && !available()) return;
+  if (!['stop','release','rearm','reconnect'].includes(cmd) && !available()) return;
   const current = ++generation;
   busy = true;
+  let refreshSession = false;
   refresh();
   try {
     const result = await rpc(cmd, data, epoch);
@@ -367,14 +412,24 @@ async function send(cmd, data = {}, epoch = state?.epoch) {
   } catch (e) {
     if (current !== generation) return;
     log(cmd + '  ' + describe(e.message));
+    if (cmd === 'reconnect') {
+      // Failed opens retire the old epoch too. Only retry a read automatically.
+      display({...state, epoch:null});
+      refreshSession = true;
+    }
     if (cmd === 'stop' || cmd === 'release') {
-      if (state?.epoch === epoch && !state.fault) display(null);
+      if (cmd === 'stop' || !state || state.epoch === epoch) {
+        stopWarning = '未能确认停止，请立即检查现场，必要时断电。';
+        if (state?.fault) display({...state, verified:false});
+        else display(null, e.message);
+      }
     }
   } finally {
     if (current === generation) {
       ++generation;
       busy = false;
       refresh();
+      if (refreshSession) poll();
     }
   }
 }
@@ -456,6 +511,8 @@ window.addEventListener('blur', release);
 window.addEventListener('pagehide', release);
 document.addEventListener('visibilitychange', () => { if (document.hidden) release(); });
 $('stop').onclick = () => { clearHold(); send('stop'); };
+$('retry').onclick = () => { if (!$('retry').disabled) poll(); };
+$('reconnect').onclick = () => { if (!$('reconnect').disabled) send('reconnect'); };
 $('rearm').onclick = () => { if (!$('rearm').disabled) send('rearm'); };
 $('home').onclick = () => send('home');
 $('speed').oninput = e => $('speedv').textContent = e.target.value + '%';
