@@ -12,39 +12,52 @@ class Arm:
     def call(self, cmd, **fields):
         if cmd == "stop":
             self.epoch = "stopped"
-        if cmd not in ("status","result","stop"):
-            if self.epoch is None:
-                epoch = self.status()["epoch"]
+        if cmd not in ("status", "status_fast", "result", "stop"):
+            if cmd != "rearm" and self.epoch == "stopped":
+                raise ValueError("stale_control")
+            if "epoch" not in fields:
                 if self.epoch is None:
-                    self.epoch = epoch
-            fields["epoch"] = self.epoch
-        conn = HTTPConnection("127.0.0.1",self.conn.port,timeout=1) if cmd=="stop" else self.conn
+                    self.status()
+                fields["epoch"] = self.epoch
+        conn = self.conn
+        if cmd in ("release", "stop", "rearm"):
+            # Reacquiring a stationary board needs several full status reads.
+            # Keep the independent emergency stop connection short-lived.
+            timeout = 10 if cmd == "rearm" else 1
+            conn = HTTPConnection("127.0.0.1", self.conn.port, timeout=timeout)
         packet = dict(cmd=cmd, owner=self.owner, id=uuid4().hex, **fields)
         try:
             conn.request("POST","/cmd",json.dumps(packet,allow_nan=False),
                               {"Content-Type":"application/json"})
             data = json.loads(conn.getresponse().read())
-        except Exception:
-            conn.close()
+        except BaseException:
+            if conn is self.conn:
+                conn.close()
             raise
         finally:
-            if cmd == "stop":
+            if conn is not self.conn:
                 conn.close()
         if not data["ok"]:
             raise ValueError(data["error"])
         returned_state = data.get("state")
         if isinstance(returned_state, dict) and returned_state.get("epoch"):
-            # Jog, release and stop all rotate or carry the HTTP control
-            # epoch. Keep CLI duration loops aligned with the same session
-            # semantics as the browser hold controls.
-            self.epoch = returned_state["epoch"]
+            # Reading status must not revive an old gesture after a stop.
+            if cmd == "rearm" or self.epoch is None or (
+                    cmd not in ("status", "status_fast", "result", "stop")
+                    and fields.get("epoch") == self.epoch):
+                self.epoch = returned_state["epoch"]
         return data
 
     def rearm(self):
         state = self.status()
-        if state["mode"] != "idle" or state["fault"]:
+        if state["fault"]:
+            raise ValueError(state["fault"])
+        if state["mode"] == "ready":
+            return self.call("rearm", epoch=state["epoch"])
+        if state["mode"] != "idle":
             raise ValueError("not_idle")
         self.epoch = state["epoch"]
+        return {"event": "armed", "state": state}
 
     def status(self):
         return self.call("status")["state"]

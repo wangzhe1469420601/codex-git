@@ -2,33 +2,30 @@ import io
 import json
 import sys
 import unittest
-from contextlib import redirect_stdout
-from unittest.mock import patch
-from arm2 import Arm
+from contextlib import redirect_stderr, redirect_stdout
+from unittest.mock import MagicMock, patch
 
-from arm2 import cli
+from arm2 import Arm, cli
 
 
 class FakeArm:
     def __init__(self, port):
         self.port = port
         self.calls = []
+        self.now = 0.
+        self.delay = .025
 
     def status(self):
         self.calls.append(("status",))
         return {"epoch": "e", "q": [0, 0, 0, 0], "pose": [1, 2, 3, 4]}
 
-    def jog(self, *v):
-        self.calls.append(("jog", v))
-        return {"event": "accepted"}
-
-    def stop(self):
-        self.calls.append(("stop",))
-        return {"event": "stopped"}
+    def sleep(self, seconds):
+        self.now += seconds
 
     def call(self, cmd, **fields):
-        self.calls.append((cmd, fields))
-        return {"event": "accepted"}
+        self.calls.append((cmd, fields, self.now))
+        self.now += self.delay
+        return {"event": "accepted", "state": {"epoch": "e"}}
 
 
 class TestCli(unittest.TestCase):
@@ -60,17 +57,72 @@ class TestCli(unittest.TestCase):
             full_range=True,
         )
 
-    def test_duration_jog_renews_and_stops(self):
+    def test_duration_jog_counts_round_trip_and_releases(self):
         fake = FakeArm(8765)
         output = io.StringIO()
         with patch.object(cli, "Arm", return_value=fake), \
-             patch.object(cli.time, "sleep", return_value=None), \
-             patch.object(cli.time, "monotonic", side_effect=[0, 0, 0.1, 0.2, 0.3, 0.4]), \
-             patch.object(sys, "argv", ["arm", "jog", "1", "0", "0", "0", "--duration", "0.25"]), \
+             patch.object(cli.time, "sleep", side_effect=fake.sleep), \
+             patch.object(cli.time, "monotonic", side_effect=lambda: fake.now), \
+             patch.object(sys, "argv", ["arm", "jog", "1", "0", "0", "0", "--duration", "0.11"]), \
              redirect_stdout(output):
             cli.main()
-        self.assertEqual([x[0] for x in fake.calls], ["jog", "jog", "jog", "stop"])
+        self.assertEqual([x[0] for x in fake.calls], ["status", "jog", "jog", "jog", "release"])
+        for call, expected in zip(fake.calls[1:], (0, .04, .08, .11)):
+            self.assertAlmostEqual(call[2], expected)
+            self.assertEqual(call[1]["epoch"], "e")
         self.assertIn('"sent": 3', output.getvalue())
+        self.assertEqual(json.loads(output.getvalue())["duration_s"], .11)
+
+    def test_interrupt_releases_on_independent_connection(self):
+        with patch("arm2.HTTPConnection") as create:
+            primary, secondary = MagicMock(), MagicMock()
+            primary.port = 8765
+            create.side_effect = [primary, secondary]
+            primary.getresponse.return_value.read.side_effect = [
+                b'{"ok":true,"state":{"epoch":"e"}}', KeyboardInterrupt()
+            ]
+            secondary.getresponse.return_value.read.return_value = b'{"ok":true}'
+            with self.assertRaises(KeyboardInterrupt):
+                cli._hold(Arm(), "jog", {"v": [1, 0, 0, 0]}, 1., .04)
+            primary.close.assert_called_once()
+            request = json.loads(secondary.request.call_args.args[2])
+            self.assertEqual((request["cmd"], request["epoch"]), ("release", "e"))
+
+    def test_tcp_duration_cannot_adopt_replacement_epoch(self):
+        fake = FakeArm(8765)
+        with patch.object(cli, "Arm", return_value=fake), \
+             patch.object(fake, "call", side_effect=[
+                 {"state": {"epoch": "e"}}, {"state": {"epoch": "other"}}, {}
+             ]) as call, \
+             patch.object(cli.time, "sleep", side_effect=fake.sleep), \
+             patch.object(cli.time, "monotonic", side_effect=lambda: fake.now), \
+             patch.object(sys, "argv", ["arm", "jog-tcp", "-12", "0", "0", "--duration", "1"]), \
+             redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
+            cli.main()
+        self.assertIn("stale_control", err.getvalue())
+        self.assertEqual([c.args[0] for c in call.call_args_list], ["tcp", "tcp", "release"])
+        self.assertTrue(all(c.kwargs["epoch"] == "e" for c in call.call_args_list))
+        self.assertEqual(call.call_args_list[0].kwargs["frame"], "B")
+
+    def test_request_error_still_releases_without_retry(self):
+        fake = FakeArm(8765)
+        with patch.object(cli, "Arm", return_value=fake), \
+             patch.object(fake, "call", side_effect=[TimeoutError("request_timeout"), {}]) as call, \
+             patch.object(sys, "argv", ["arm", "jog", "1", "0", "0", "0", "--duration", "1"]), \
+             redirect_stderr(io.StringIO()) as err, self.assertRaises(SystemExit):
+            cli.main()
+        self.assertEqual([c.args[0] for c in call.call_args_list], ["jog", "release"])
+        self.assertIn("request_timeout", err.getvalue())
+
+    def test_invalid_duration_and_interval_never_send_motion(self):
+        for args in (["--duration", "nan"], ["--duration", "-1"],
+                     ["--duration", ".1", "--interval", ".11"]):
+            fake = FakeArm(8765)
+            with patch.object(cli, "Arm", return_value=fake), \
+                 patch.object(sys, "argv", ["arm", "jog-tcp", "1", "0", "0", *args]), \
+                 redirect_stderr(io.StringIO()), self.assertRaises(SystemExit):
+                cli.main()
+            self.assertFalse(fake.calls)
 
     def test_single_tcp_uses_shared_backend_command(self):
         fake = FakeArm(8765)
@@ -116,6 +168,27 @@ class TestCli(unittest.TestCase):
             self.assertEqual(arm.conn.requests[0]["cmd"], "status")
             self.assertEqual(arm.conn.requests[1]["epoch"], "e1")
             self.assertEqual(arm.conn.requests[2]["epoch"], "e2")
+
+    def test_stop_and_status_cannot_rearm_and_rearm_has_separate_timeout(self):
+        with patch("arm2.HTTPConnection") as conn:
+            arm = Arm()
+            endpoint = conn.return_value
+            endpoint.port = 8765
+            endpoint.getresponse.return_value.read.side_effect = [
+                json.dumps(dict(ok=True, state={"epoch": e, "mode": m, "fault": None})).encode()
+                for e, m in (("e1", "stopping"), ("e2", "ready"),
+                             ("e2", "ready"), ("e3", "manual"))
+            ]
+            arm.stop()
+            arm.status()
+            with self.assertRaisesRegex(ValueError, "stale_control"):
+                arm.jog(1)
+            arm.rearm()
+            self.assertEqual(arm.epoch, "e3")
+            self.assertGreater(conn.call_args.kwargs["timeout"], 6)
+            payloads = [json.loads(c.args[2]) for c in endpoint.request.call_args_list]
+            self.assertEqual([p["cmd"] for p in payloads], ["stop", "status", "status", "rearm"])
+            self.assertEqual(payloads[-1]["epoch"], "e2")
 
 
 if __name__ == "__main__":
