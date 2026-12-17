@@ -1,7 +1,8 @@
 """Nominal CAD model. Angles in degrees, distances in mm; no device I/O."""
 
 from cmath import exp, phase
-from math import acos, cos, degrees, pi, radians, sin, sqrt
+from itertools import product
+from math import acos, ceil, cos, degrees, floor, pi, radians, sin, sqrt
 
 import numpy as np
 
@@ -179,3 +180,36 @@ def velocity(q4, xyz3, frame):
     damping = 0.01  # mm/deg
     rates = np.linalg.solve(j.T @ j + damping**2 * (basis.T @ basis), j.T @ target)
     return (basis @ rates).tolist()
+
+
+def jog_rates(q, rates, frame="B"):
+    """Pitch-preserving TCP jog in degrees/s, quantized for dev54-arm2."""
+    v = _vector(rates, 3)
+    magnitude = max(abs(v))
+    if not magnitude:
+        raise ValueError("below_resolution")
+    direction = rotation(q, frame) @ (v / magnitude)
+    joint = np.array(velocity(q, direction, "B"))
+    j = jacobian(q)[:3]
+    # Near a singularity the damped solution may discard the requested axis.
+    # Check the continuous solution before scaling or rounding can mask this.
+    if np.linalg.norm(j @ joint - direction) > .05 * np.linalg.norm(direction):
+        raise ValueError("unreachable_direction")
+    scale = min(magnitude, 40 * DEG_PER_TICK / max(abs(joint)))
+    target = direction * scale
+    ticks = joint * scale / DEG_PER_TICK
+
+    # Check at most eight adjacent integer combinations. Derive the wrist
+    # from the other two pitch axes to prevent a one-tick/s pitch drift.
+    candidates = []
+    for b, s, e in product(*[(floor(t), ceil(t)) for t in ticks[:3]]):
+        candidate = np.array([b, s, e, -s-e])
+        if max(abs(candidate)) <= 40:
+            angular = candidate * DEG_PER_TICK
+            candidates.append((np.linalg.norm(j @ angular - target), angular))
+    error, best = min(candidates, key=lambda item: item[0])
+    # A slow translation may quantize to a diagonal or zero. The velocity
+    # error bound limits the angular error to at most asin(0.2) (~11.5 deg).
+    if error >= .2 * np.linalg.norm(target):
+        raise ValueError("below_resolution")
+    return best.tolist()

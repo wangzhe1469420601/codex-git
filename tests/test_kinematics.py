@@ -2,6 +2,7 @@ import unittest
 
 import numpy as np
 
+from arm2 import kinematics as k
 from arm2.kinematics import T_BS, T_SG, fk, free_ik, from_ticks, ik, jacobian, rotation, to_ticks, velocity
 
 
@@ -35,6 +36,51 @@ class KinematicsTest(unittest.TestCase):
             np.testing.assert_allclose(rotation(q, frame)[:, 0], expected, atol=1e-12)
             v = velocity(q, [1, 0, 0], frame)
             np.testing.assert_allclose(jacobian(q) @ v, [*expected, 0], atol=.001)
+
+    def test_base_jog_six_directions_at_reported_pose(self):
+        q = from_ticks([2123, 2109, 1998, 2064, 2566, 2509])
+        raw = velocity(q, [-12, 0, 0], "B")
+        self.assertGreater(raw[2] / k.DEG_PER_TICK, 40)
+        for speed in (12, 12 * 100 / 35):
+            for direction in np.vstack((np.eye(3), -np.eye(3))):
+                requested = direction * speed
+                raw = np.array(velocity(q, requested, "B"))
+                scale = max(1, max(abs(raw)) / (40 * k.DEG_PER_TICK))
+                rates = k.jog_rates(q, requested)
+                ticks = np.array(rates) / k.DEG_PER_TICK
+                np.testing.assert_array_equal(ticks, np.rint(ticks))
+                self.assertLessEqual(max(abs(ticks)), 40)
+                self.assertEqual(sum(ticks[1:]), 0)
+                np.testing.assert_allclose(jacobian(q) @ rates,
+                                           [*(requested / scale), 0], atol=.3)
+
+    def test_jog_rotates_local_translation_and_preserves_pitch(self):
+        q = [90, 0, 0, 90]
+        rates = k.jog_rates(q, [12, 0, 0], "G")
+        np.testing.assert_allclose(jacobian(q) @ rates, [0, 0, -12, 0], atol=.3)
+
+    def test_negative_x_consecutive_jog_steps_in_cad_model(self):
+        q = np.array(from_ticks([2123, 2109, 1998, 2064, 2566, 2509]))
+        initial = previous = fk(q)
+        for _ in range(100):
+            q += .05 * np.array(k.jog_rates(q, [-12, 0, 0]))
+            current = fk(q)
+            self.assertLess(current[0], previous[0])
+            np.testing.assert_allclose(current[1:3], initial[1:3], atol=.3)
+            self.assertAlmostEqual(current[3], initial[3])
+            previous = current
+        self.assertAlmostEqual(current[0] - initial[0], -60, delta=1)
+
+    def test_jog_avoids_unreachable_and_unrepresentable_motion(self):
+        q = [0, 0, -np.degrees(np.angle(k.UPPER)), 0]
+        with self.assertRaisesRegex(ValueError, "unreachable_direction"):
+            k.jog_rates(q, [0, 0, 12])
+        for speed in (0, .001):
+            with self.assertRaisesRegex(ValueError, "below_resolution"):
+                k.jog_rates([0] * 4, [speed, 0, 0])
+        for v in ([True, 0, 0], [np.inf, 0, 0], [1, 2], [1, 0, 0, 0]):
+            with self.assertRaises(ValueError):
+                k.jog_rates([0] * 4, v)
 
     def test_h49(self):
         ticks = [2047, 2047, 2049, 2047, 2559, 2514]
