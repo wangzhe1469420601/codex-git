@@ -26,7 +26,7 @@ struct ResponseWait {
 };
 struct TimedTrajectory {
   bool jog=false;
-  uint32_t jog_received=0;
+  uint32_t jog_received=0,jog_update_ms=0;
   std::array<int,4> velocity{},running_velocity{},fraction{};
   std::array<int,6> pending_jog{};
   ResponseWait wait{};
@@ -48,6 +48,22 @@ struct TimedTrajectory {
   uint32_t remaining(uint32_t now) const {
     if(!active || !last_point_seq)return 0;
     return started(now)?(tail.t_ms>time(now)?tail.t_ms-time(now):0):started_ms-now+tail.t_ms;
+  }
+  bool jogUpdateDue(uint32_t now) const {
+    const uint32_t dt=now-jog_update_ms;
+    if(dt>=TRAJECTORY_UPDATE_MS)return true;
+    // Only a steady single axis can cross a tick between 20 ms updates.
+    // Do not shorten a ramp step, split a coordinated move, or issue a
+    // second hardware write within one normal update interval.
+    if(!dt || now-last_write_ms<TRAJECTORY_UPDATE_MS || velocity!=running_velocity)return false;
+    bool due=false;
+    for(size_t i=0;i<velocity.size();++i)if(velocity[i]){
+      if(due)return false;
+      const int phase=fraction[i]+velocity[i]*int(dt);
+      if(phase>-1000 && phase<1000)return false;
+      due=true;
+    }
+    return due;
   }
   const TrajectoryPoint& front() const {return queue[head];}
   void push(const TrajectoryPoint& point){queue[(head+count)%TRAJECTORY_CAPACITY]=point;++count;tail=point;last_point_seq=point.point_seq;}

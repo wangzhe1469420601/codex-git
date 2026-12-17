@@ -710,11 +710,13 @@ class Controller {
     if(trajectory.jog){
       if(trajectory.wait.active){
         // Recheck exactly one frozen goal. Never integrate the paused interval.
+        trajectory.jog_update_ms=now;
         writeTimedGoal(trajectory.pending_jog,trajectory.speed,trajectory.acceleration,now);
         return;
       }
-      const uint32_t dt=elapsed(now,trajectory.last_write_ms);
-      if(dt<TRAJECTORY_UPDATE_MS)return;
+      if(!trajectory.jogUpdateDue(now))return;
+      const uint32_t dt=elapsed(now,trajectory.jog_update_ms);
+      trajectory.jog_update_ms=now;
       auto goal=target;
       for(size_t axis=0;axis<4;++axis){
         // Preserve fractional ticks across updates; never accumulate delayed motion.
@@ -738,7 +740,6 @@ class Controller {
         }
       }
       trajectory.pending_jog=goal;
-      trajectory.last_write_ms=now;
       writeTimedGoal(goal,trajectory.speed,trajectory.acceleration,now);
       return;
     }
@@ -1875,7 +1876,7 @@ public:
       for(size_t i=0;i<N;++i)start[i]=frame.samples[i].position;
       auto result=trajectoryBegin(trajectory.id+1,start,40,2,300,120000,now);
       if(!result.ok)return result;
-      trajectory.jog=true;trajectory.started_ms=trajectory.last_write_ms=now;
+      trajectory.jog=true;trajectory.started_ms=trajectory.jog_update_ms=now;
     }else if(!trajectory.jog)return {false,"busy"};
     else if(!trajectoryHealthy(now))return {false,"trajectory_unhealthy"};
     if(trajectory.wait.active && velocity!=trajectory.velocity)
