@@ -1,0 +1,238 @@
+// Exercise the shipped inline script with an isolated DOM and HTTP recorder.
+// No browser, socket, service, USB or motor access.
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const vm = require('node:vm');
+const path = require('node:path');
+const html = fs.readFileSync(path.resolve(__dirname, '../arm2/index.html'), 'utf8');
+const source = html.match(/<script>([\s\S]+?)<\/script>/)[1];
+const baseline = {
+    mode: 'manual', epoch: 'e1', read_only: false, lease: true, feedback_valid: true,
+    active: false, fault: null, q: [0, 0, 0, 0], pose: [354.52, -.78, 226.61, 0],
+    ticks: [2048, 2048, 2048, 2048, 2560, 2514]
+};
+const flush = () => new Promise(resolve => setImmediate(resolve));
+const pointer = { pointerId: 1, button: 0, isPrimary: true, preventDefault() {} };
+
+async function load() {
+    const nodes = {}, buttons = [], requests = [], intervals = new Set(), timeouts = [];
+    const context = new Proxy({}, { get: (t, key) => t[key] ?? (() => {}) });
+    const element = () => ({
+        dataset: {}, textContent: '', value: '', style: {},
+        classList: {add() {}, remove() {}, toggle() {}},
+        append() {}, setAttribute() {}, setPointerCapture() {},
+        addEventListener(event, fn) { this['on' + event] = fn; },
+        getContext: () => context, clientWidth: 420, clientHeight: 300
+    });
+    const get = id => nodes[id] ??= element();
+    function buttonsIn(markup) {
+        for (const [tag] of markup.matchAll(/<button\b[^>]*>/g)) {
+            const id = tag.match(/\bid="([^"]+)"/)?.[1];
+            const button = id ? get(id) : element();
+            for (const [, key, value] of tag.matchAll(/data-(\w+)="([^"]+)"/g)) button.dataset[key] = value;
+            buttons.push(button);
+        }
+    }
+    buttonsIn(html.split('<script>')[0]);
+    get('joints').append = row => buttonsIn(row.innerHTML);
+    get('speed').value = '35';
+    const document = {
+        ...element(), getElementById: get, createElement: element,
+        querySelectorAll: selector => buttons.filter(b =>
+            Object.keys(b.dataset).some(key => selector.includes('[data-' + key + ']')))
+    };
+    const env = vm.createContext({
+        document, window: element(), crypto, AbortSignal, devicePixelRatio: 1,
+        requestAnimationFrame: fn => fn(), onresize: null,
+        setTimeout: fn => timeouts.push(fn),
+        setInterval(fn) { intervals.add(fn); return fn; },
+        clearInterval: fn => intervals.delete(fn),
+        fetch(_, options) {
+            return new Promise(resolve => {
+                const packet = JSON.parse(options.body);
+                requests.push({...packet, reply(payload) { resolve({ok: true, json: () => payload}); }});
+            });
+        }
+    });
+    vm.runInContext(source, env);
+    async function reply(index, state = {}, error = null) {
+        requests.at(index).reply(error ? {ok: false, error} : {ok: true, state: {...baseline, ...state}});
+        await flush();
+    }
+    await reply(0);
+    return { get, env, requests, reply, intervals, buttons, tick: () => intervals.forEach(fn => fn()),
+        poll: () => timeouts.shift()(), back: buttons.find(b => b.dataset.tcp === '0' && b.dataset.d === '-1') };
+}
+
+test('feedback never edits the target and missing coordinates cannot move the arm', async () => {
+    const {get, poll, requests, reply} = await load();
+    get('x').value = '322.5';
+    poll();
+    await reply(-1, {pose: [355, 0, 200, 7.29]});
+    assert.equal(get('x').value, '322.5');
+    get('y').value = '';
+    get('movel').onclick();
+    assert.equal(requests.length, 2);
+});
+
+test('cancel releases once even during an unanswered Jog and ignores late replies', async () => {
+    const {back, requests, reply, tick, intervals, env} = await load();
+    back.onpointerdown(pointer);
+    tick();
+    assert.equal(requests.length, 2);
+    assert.deepEqual(requests[1].v, [-12, 0, 0]);
+    assert.equal(requests[1].frame, 'B');
+    back.onpointercancel(pointer);
+    back.onlostpointercapture(pointer);
+    assert.equal(intervals.size, 0);
+    assert.equal(requests.length, 3);
+    assert.equal(requests[2].cmd, 'release');
+    await reply(2, {epoch:'e2'});
+    await reply(1, {active:true});
+    assert.equal(vm.runInContext('state.epoch', env), 'e2');
+});
+
+test('an expired epoch in a poll never restarts a held direction', async () => {
+    const {back, requests, reply, tick, poll} = await load();
+    back.onpointerdown(pointer);
+    await reply(1, {active: true});
+    assert.equal(back.disabled, false);
+    poll();
+    await reply(2, {epoch: 'e2'});
+    tick();
+    assert.equal(requests.at(-1).cmd, 'release');
+    assert.equal(requests.at(-1).epoch, 'e1');
+    assert.equal(requests.filter(r => r.cmd === 'tcp').length, 1);
+});
+
+test('Jog failure stops renewals, retains the fault and still allows stop', async () => {
+    const {back, requests, reply, tick, get} = await load();
+    back.onpointerdown(pointer);
+    await reply(1, {}, 'jog_timeout');
+    tick();
+    assert.equal(requests.at(-1).cmd, 'release');
+    await reply(-1, {mode: 'fault', lease: false, fault: 'jog_timeout'});
+    assert.match(get('fault').textContent, /jog_timeout/);
+    assert.equal(back.disabled, true);
+    get('stop').onclick();
+    assert.equal(requests.at(-1).cmd, 'stop');
+});
+
+test('six directions generate the intended B vector and stop on window blur', async () => {
+    const {env, requests, reply, buttons, tick} = await load();
+    const directions = buttons.filter(b => b.dataset.tcp != null);
+    assert.equal(directions.length, 6);
+    for (const [i, button] of directions.entries()) {
+        const v = [0, 0, 0];
+        v[Math.floor(i/2)] = i % 2 ? 12 : -12;
+        button.onpointerdown(pointer);
+        for (let j=0; j<8; j++) {
+            assert.deepEqual(requests.at(-1).v, v);
+            assert.equal(requests.at(-1).frame, 'B');
+            assert.equal(requests.at(-1).epoch, 'e'+(i+1));
+            await reply(-1, {active:true, epoch:'e'+(i+1)});
+            if (j < 7) tick();
+        }
+        env.window.onblur();
+        tick();
+        assert.equal(requests.at(-1).cmd, 'release');
+        await reply(-1, {epoch:'e'+(i+2)});
+    }
+});
+
+test('the CAD endpoint matches the screenshot pose and missing feedback clears the trail', async () => {
+    const {env, poll, reply} = await load();
+    const endpoint = vm.runInContext('armPoints([-6.591796875,5.361328125,1.40625,0.52734375]).at(-1)',env);
+    const expected = [370.28633016902876,-43.575062452228494,183.61709892668773];
+    for (let i=0; i<3; i++) assert.ok(Math.abs(endpoint[i]-expected[i]) < 1e-8);
+    poll();
+    await reply(-1, {pose:null, q:null, feedback_valid:false});
+    assert.equal(vm.runInContext('trail.length', env), 0);
+});
+
+test('gripper step waits for completion and can always be released', async () => {
+    const {get, requests, reply, tick, poll} = await load();
+    get('open').onpointerdown(pointer);
+    assert.equal(requests[1].tick, 2496);
+    await reply(1, {active:true});
+    tick();
+    assert.equal(requests.length, 2);
+    poll();
+    await reply(2, {active:false, ticks:[2048,2048,2048,2048,2560,2496]});
+    tick();
+    assert.equal(requests[3].tick, 2478);
+    get('open').onpointerup(pointer);
+    assert.equal(requests.at(-1).cmd, 'release');
+});
+
+test('only an explicit press can rearm a healthy idle device', async () => {
+    const {get, back, requests, reply, poll} = await load();
+    poll();
+    await reply(1, {mode:'ready', lease:false});
+    assert.equal(back.disabled, true);
+    assert.equal(requests.length, 2);
+    assert.equal(get('rearm').disabled, false);
+    get('rearm').onclick();
+    assert.equal(requests.at(-1).cmd, 'rearm');
+    await reply(-1, {epoch:'e2'});
+    assert.equal(back.disabled, false);
+    poll();
+    await reply(-1, {mode:'fault', lease:false, fault:'jog_timeout'});
+    assert.equal(get('rearm').disabled, true);
+    assert.equal(back.disabled, true);
+});
+
+test('MoveL defaults to horizontal and supports preserving the measured pitch', async () => {
+    const {get, requests, reply, poll} = await load();
+    const pose = [365, -40, 193, 7.295];
+    poll();
+    await reply(-1, {pose});
+    get('readb').onclick();
+    get('movel').onclick();
+    assert.deepEqual(requests.at(-1).pose, [365, -40, 193, 0]);
+    await reply(-1, {pose});
+    get('pitchMode').value = 'hold';
+    get('movel').onclick();
+    assert.deepEqual(requests.at(-1).pose, pose);
+});
+
+test('stale polls and a cancelled base hold cannot undo the new session', async () => {
+    const {get, requests, reply, poll, env, buttons, tick} = await load();
+    const base = buttons.find(b => b.dataset.k === 'j0' && b.dataset.d === '1');
+    get('speed').value = '100';
+    base.onpointerdown(pointer);
+    assert.deepEqual(requests[1].v, [3.51, 0, 0, 0]);
+    await reply(1, {active:true});
+    poll();
+    base.onpointercancel(pointer);
+    await reply(3, {epoch:'e2'});
+    await reply(2, {active:true});
+    tick();
+    assert.equal(requests.length, 4);
+    assert.equal(vm.runInContext('state.epoch',env),'e2');
+});
+
+test('a lost status reply cancels the hold, even if Jog is still in flight', async () => {
+    const {requests, reply, poll, back, tick} = await load();
+    back.onpointerdown(pointer);
+    poll();
+    await reply(2, {}, 'serial_timeout');
+    assert.equal(requests.at(-1).cmd, 'release');
+    assert.equal(requests.at(-1).epoch, 'e1');
+    tick();
+    assert.equal(requests.length, 4);
+});
+
+test('hard stop is independent of a pending release or move response', async () => {
+    const {requests, reply, get, env, back} = await load();
+    back.onpointerdown(pointer);
+    back.onpointerup(pointer);
+    get('stop').onclick();
+    assert.deepEqual(requests.map(r => r.cmd), ['status_fast','tcp','release','stop']);
+    await reply(3, {epoch:'e3', mode:'ready', lease:false});
+    await reply(2, {epoch:'e2'});
+    await reply(1, {active:true});
+    assert.equal(vm.runInContext('state.epoch',env),'e3');
+    assert.equal(back.disabled,true);
+});
