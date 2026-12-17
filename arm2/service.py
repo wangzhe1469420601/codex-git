@@ -150,7 +150,11 @@ class ControlServer(ThreadingHTTPServer):
             if cmd == "rearm":
                 self._invalidate()
             if cmd in ("jog", "tcp"):
-                self.expires = received + (HTTP_JOG_GRACE if self.manual else .15)
+                # HTTP threads can acquire the serial lock out of arrival
+                # order. A delayed repeat cannot shorten the newer hold or
+                # extend it by the time spent waiting for the serial port.
+                deadline = received + (HTTP_JOG_GRACE if self.manual else .15)
+                self.expires = max(deadline, self.expires or 0.)
             if isinstance(result.get("state"), dict):
                 result["state"]["epoch"] = self.epoch
             return result

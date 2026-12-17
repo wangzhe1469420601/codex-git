@@ -18,6 +18,7 @@ const pointer = { pointerId: 1, button: 0, isPrimary: true, preventDefault() {} 
 async function load({initial={}, initialError=null, legacy=false,
                      location={hostname:'127.0.0.1', port:'8765', protocol:'http:'}}={}) {
     const nodes = {}, buttons = [], requests = [], intervals = new Set(), timeouts = [];
+    const clock = {ms:0, period:0};
     const context = new Proxy({}, { get: (t, key) => t[key] ?? (() => {}) });
     const element = () => ({
         dataset: {}, textContent: '', value: '', style: {},
@@ -44,17 +45,17 @@ async function load({initial={}, initialError=null, legacy=false,
             Object.keys(b.dataset).some(key => selector.includes('[data-' + key + ']')))
     };
     const env = vm.createContext({
-        document, window: element(), location, crypto, AbortController,
+        document, window: element(), location, crypto, AbortController, performance:{now:()=>clock.ms},
         AbortSignal:legacy ? {} : AbortSignal, devicePixelRatio: 1,
         requestAnimationFrame: fn => fn(), onresize: null,
         setTimeout(fn) { timeouts.push(fn); return fn; },
         clearTimeout(fn) { if (timeouts.includes(fn)) timeouts.splice(timeouts.indexOf(fn),1); },
-        setInterval(fn) { intervals.add(fn); return fn; },
+        setInterval(fn, period) { clock.period=period; intervals.add(fn); return fn; },
         clearInterval: fn => intervals.delete(fn),
         fetch(_, options) {
             return new Promise(resolve => {
                 const packet = JSON.parse(options.body);
-                requests.push({...packet, reply(payload) { resolve({ok: true, json: () => payload}); }});
+                requests.push({...packet, ms:clock.ms, reply(payload) { resolve({ok: true, json: () => payload}); }});
             });
         }
     });
@@ -65,7 +66,7 @@ async function load({initial={}, initialError=null, legacy=false,
     }
     if (requests.length) await reply(0, initial, initialError);
     else await flush();
-    return { get, env, requests, reply, intervals, buttons, tick: () => intervals.forEach(fn => fn()),
+    return { get, env, requests, reply, intervals, buttons, clock, tick: () => intervals.forEach(fn => fn()),
         poll: () => timeouts.shift()(), back: buttons.find(b => b.dataset.tcp === '0' && b.dataset.d === '-1') };
 }
 
@@ -80,19 +81,84 @@ test('feedback never edits the target and missing coordinates cannot move the ar
     assert.equal(requests.length, 2);
 });
 
-test('cancel releases once even during an unanswered Jog and ignores late replies', async () => {
+test('slow replies cannot starve an unchanged joint hold or build an unbounded queue', async () => {
+    const {requests,reply,clock,buttons,tick} = await load();
+    const base = buttons.find(b => b.dataset.k === 'j0' && b.dataset.d === '1');
+    base.onpointerdown(pointer);
+    let next = 1;
+    for (clock.ms=1; clock.ms<=3000; clock.ms++) {
+        while (next < requests.length && requests[next].ms + 130 <= clock.ms) {
+            await reply(next++, {active:true});
+        }
+        if (clock.ms % clock.period === 0) tick();
+        assert.ok(requests.length-next <= 2);
+    }
+    const jogs = requests.slice(1);
+    assert.ok(jogs.every(r=>r.cmd==='jog' && r.epoch==='e1' && r.owner===jogs[0].owner &&
+        JSON.stringify(r.v)===JSON.stringify([2,0,0,0])));
+    const maxGap = Math.max(...jogs.slice(1).map((r,i)=>r.ms-jogs[i].ms));
+    assert.equal(maxGap,105);
+    base.onpointerup(pointer);
+    assert.equal(requests.at(-1).cmd, 'release');
+});
+
+test('joint hold reports distinct goal and encoder plateaus from fresh board frames', async () => {
+    const {get, requests, reply, clock, buttons, tick} = await load();
+    const joint = buttons.find(b=>b.dataset.k==='j2' && b.dataset.d==='1');
+    joint.onpointerdown(pointer);
+    for (let i=0; i<7; i++) {
+        clock.ms = 35*i;
+        if (i) tick();
+        await reply(-1,{active:true, frame:50+i, peak_jog_gap_ms:63,
+            goal_ticks:[2048,2048,2048,2048+Math.floor(i/2),2560,2514],
+            ticks:[2048,2048,2048,i===6?2051:2048,2560,2514]});
+    }
+    joint.onpointerup(pointer);
+    assert.equal(requests.at(-1).cmd, 'release');
+    assert.match(get('log').textContent,/肘部.*目标未变 35 ms.*反馈未变 175 ms/);
+});
+
+test('a failed older renewal ends a press even if the newer one succeeded', async () => {
+    const {back, requests, reply, tick} = await load();
+    back.onpointerdown(pointer);
+    tick();
+    await reply(2, {active:true,frame:15});
+    await reply(1, {}, 'serial_timeout');
+    tick();
+    assert.deepEqual(requests.map(r=>r.cmd),['status_fast','tcp','tcp','release']);
+});
+
+test('out-of-order renewals cannot regress feedback or reinstate an expired press', async () => {
+    const {back, requests, reply, tick, env} = await load();
+    back.onpointerdown(pointer);
+    tick();
+    assert.equal(requests.length, 3);
+    await reply(2, {active:true, frame:22});
+    await reply(1, {active:true, frame:21});
+    assert.equal(vm.runInContext('state.frame',env),22);
+    tick(); tick();
+    await reply(4, {epoch:'e2',last_error:'jog_input_expired'});
+    await reply(3, {active:true,frame:23});
+    tick();
+    assert.deepEqual(requests.map(r=>r.cmd), ['status_fast','tcp','tcp','tcp','tcp','release']);
+    assert.equal(vm.runInContext('state.epoch',env),'e2');
+});
+
+test('cancel releases once even during unanswered Jog requests and ignores late replies', async () => {
     const {back, requests, reply, tick, intervals, env} = await load();
     back.onpointerdown(pointer);
     tick();
-    assert.equal(requests.length, 2);
+    tick();
+    assert.equal(requests.length, 3);
     assert.deepEqual(requests[1].v, [-12, 0, 0]);
     assert.equal(requests[1].frame, 'B');
     back.onpointercancel(pointer);
     back.onlostpointercapture(pointer);
     assert.equal(intervals.size, 0);
-    assert.equal(requests.length, 3);
-    assert.equal(requests[2].cmd, 'release');
-    await reply(2, {epoch:'e2'});
+    assert.equal(requests.length, 4);
+    assert.equal(requests[3].cmd, 'release');
+    await reply(3, {epoch:'e2'});
+    await reply(2, {active:true});
     await reply(1, {active:true});
     assert.equal(vm.runInContext('state.epoch', env), 'e2');
 });

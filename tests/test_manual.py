@@ -99,6 +99,29 @@ def test_late_request_cannot_revive_stalled_worker(rig):
     assert [c[1] for c in wire.calls] == ["jog", "release"]
 
 
+def test_reordered_hold_cannot_shorten_newer_deadline(rig, monkeypatch):
+    clock, server, wire, send = rig
+    send("jog", v=[2, 0, 0, 0])
+    clock.now = 10.035
+    # First renewal is waiting behind serial I/O. The later one wins the lock.
+    from contextlib import contextmanager
+    original = server.lock
+    @contextmanager
+    def delayed():
+        monkeypatch.setattr(server, "lock", original)
+        clock.now = 10.070
+        send("jog", v=[2, 0, 0, 0])
+        yield
+    monkeypatch.setattr(server, "lock", delayed())
+    send("jog", v=[2, 0, 0, 0])
+    assert server.expires == pytest.approx(10.210)
+    # Neither repeated packet may write a second serial command on arrival.
+    assert [op for _, op, _ in wire.calls] == ["jog"]
+    clock.now = 10.211
+    server.tick()
+    assert [op for _, op, _ in wire.calls] == ["jog", "release"]
+
+
 def test_long_tcp_hold_and_repeat_after_release(rig):
     clock, server, wire, send = rig
     epoch = server.epoch

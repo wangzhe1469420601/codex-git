@@ -434,10 +434,37 @@ async function send(cmd, data = {}, epoch = state?.epoch) {
   }
 }
 
+// Elapsed browser time between distinct feedback frames with the same
+// register value. These are sampled plateaus, not servo timestamps.
+function observeJoint(press, s) {
+  if (press.cmd !== 'jog' || !s.active || !s.feedback_valid || !Number.isInteger(s.frame) ||
+      s.frame === press.lastFrame || s.epoch !== press.epoch) return;
+  press.lastFrame = s.frame;
+  const index = [0,1,3,4][press.axis];
+  const now = performance.now();
+  for (const key of ['goal_ticks','ticks']) {
+    const value = s[key]?.[index];
+    if (!Number.isInteger(value)) continue;
+    const sample = press[key] ??= {value, since:now, longest:0};
+    if (sample.value !== value) {
+      sample.value = value;
+      sample.since = now;
+    }
+    sample.longest = Math.max(sample.longest, now - sample.since);
+  }
+}
+
 function clearHold() {
   if (!held) return;
   clearInterval(held.timer);
   held.button.classList.remove('held');
+  if (held.cmd !== 'grip') {
+    const ms = value => value == null ? '—' : Math.round(value) + ' ms';
+    const joint = held.cmd === 'jog' ? names[held.axis] + ' · 采样中最长目标未变 ' +
+      ms(held.goal_ticks?.longest) + ' · 反馈未变 ' + ms(held.ticks?.longest) + '\n' : '';
+    log(joint + '本次点动 · 最长发包间隔 ' + ms(held.maxGap) + ' · 最慢回执 ' +
+        ms(held.maxReply) + ' · 后台点动最长间隔 ' + ms(held.boardGap));
+  }
   held = null;
 }
 
@@ -454,8 +481,9 @@ function heldCommand(button) {
   if (k) {
     const v = [0,0,0,0];
     const rate = speed <= 35 ? speed * 2 / 35 : 2 + 1.51 * (speed - 35) / 65;
-    v[Number(k.slice(1))] = Number(d) * rate;
-    return {cmd:'jog', data:{v}};
+    const axis = Number(k.slice(1));
+    v[axis] = Number(d) * rate;
+    return {cmd:'jog', data:{v}, axis};
   }
   if (tcp != null) {
     const v = [0,0,0];
@@ -466,8 +494,11 @@ function heldCommand(button) {
 }
 
 async function renew(press) {
-  if (press !== held || press.pending) return;
+  if (press !== held) return;
   if (document.hidden || !manual(state) || state.epoch !== press.epoch) return release();
+  // A second identical velocity message can renew the same hold while its
+  // previous ACK is in transit. Never queue more or overlap gripper steps.
+  if (press.pending >= (press.cmd === 'grip' ? 1 : 2)) return;
   let {cmd, data} = press;
   if (cmd === 'grip') {
     if (activeMotion(state)) return;
@@ -477,18 +508,31 @@ async function renew(press) {
     if (n === tick) return release();
     data = {tick};
   }
-  press.pending = true;
+  const sentAt = performance.now();
+  if (press.lastSent != null) press.maxGap = Math.max(press.maxGap || 0, sentAt - press.lastSent);
+  press.lastSent = sentAt;
+  const order = ++press.sent;
+  press.pending++;
   try {
     const result = await rpc(cmd, data, press.epoch);
     if (press !== held) return;
+    press.maxReply = Math.max(press.maxReply || 0, performance.now()-sentAt);
+    const s = result.state;
+    if (s.peak_jog_gap_ms > 0) press.boardGap = Math.max(press.boardGap || 0, s.peak_jog_gap_ms);
+    // Never paint an older success over fresh feedback. Faults, lost
+    // control and a retired epoch must still interrupt the gesture.
+    if (manual(s) && !s.last_error && s.epoch === press.epoch && (!s.owner || s.owner === owner) &&
+        (order < press.applied || (s.frame != null && state?.frame != null && s.frame < state.frame))) return;
+    press.applied = order;
+    observeJoint(press, s);
     ++generation;
-    display(result.state);
+    display(s);
   } catch (e) {
     if (press !== held) return;
     log(cmd + '  ' + describe(e.message));
     release();
   } finally {
-    press.pending = false;
+    press.pending--;
   }
 }
 
@@ -498,10 +542,11 @@ for (const button of holdButtons) {
     event.preventDefault();
     button.setPointerCapture(event.pointerId);
     ++generation;
-    const press = held = {button, pointer:event.pointerId, epoch:state.epoch, ...heldCommand(button)};
+    const press = held = {button, pointer:event.pointerId, epoch:state.epoch,
+                          pending:0, sent:0, applied:0, ...heldCommand(button)};
     button.classList.add('held');
     refresh();
-    press.timer = setInterval(() => renew(press), press.cmd === 'grip' ? 100 : 40);
+    press.timer = setInterval(() => renew(press), press.cmd === 'grip' ? 100 : 35);
     renew(press);
   };
   button.onpointerup = button.onpointercancel = button.onlostpointercapture = release;
