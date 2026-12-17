@@ -41,13 +41,16 @@ def inspect_status(s):
     trajectory = s.get("trajectory") or {}
     if not isinstance(trajectory,dict):
         raise WireError("invalid_trajectory")
+    home = s.get("home_feedback")
+    startup_home = (s["state"] == "homing" and not s["lease"] and isinstance(home, dict)
+                    and home.get("startup") is True and home.get("active") is True)
     return dict(backend="serial",simulation=False,read_only=True,firmware=version,
                 capabilities=caps,voltage=s["supply_mv"],mode=s["state"],owner=None,
                 ticks=ticks,q=q,pose=fk(q) if valid else None,nominal=True,
                 fault=(s.get("reason") or "board_fault") if s["fault_active"] else None,
                 frame=s.get("feedback_number"),board_time_ms=s.get("board_time_ms"),
                 response_wait=trajectory.get("response_wait"),
-                active=s.get("phase") == "moving", trajectory=trajectory,
+                active=s.get("phase") == "moving", trajectory=trajectory, startup_home=startup_home,
                 verified=bool((s.get("stop_evidence") or {}).get("verified")),
                 last_trajectory_id=s.get("last_trajectory_id", 0),
                 **{k:s.get(k) for k in ("stationary","lease","feedback_valid","feedback_age_ms",
@@ -330,7 +333,10 @@ class ManualController:
 
     def _check_standby(self):
         state = self.link.state
-        if state["lease"] or state["mode"] == "manual" or state.get("active"):
+        # The board starts HOME itself after power returns. Keep observing
+        # that unleased phase without acquiring control or renewing a lease.
+        auto_home = state["mode"] == "homing" and state.get("startup_home")
+        if state["lease"] or state["mode"] == "manual" or (state.get("active") and not auto_home):
             self.link.close()
             raise WireError("busy")
 

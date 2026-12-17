@@ -318,6 +318,7 @@ function display(s, failure = '') {
   $('fault').textContent = message;
   const text = !s ? '后台状态读取失败' : offline ? '串口已断开' : s.fault ? '主板故障' : s.read_only ? '只读连接' :
     s.mode === 'stopping' ? '正在停稳' : s.mode === 'waiting_power' ? '等待上电' :
+    s.mode === 'checking' ? '上电自检中' : s.mode === 'homing' ? (s.startup_home ? '上电自动回位中' : '回位中') :
     manual(s) ? (s.active ? '运动中' : '实机手动控制') : '等待接管';
   $('link').textContent = text;
   $('link').className = !s || offline || s.fault ? 'bad' : manual(s) ? 'good' : '';

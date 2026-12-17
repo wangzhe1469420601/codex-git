@@ -399,6 +399,29 @@ def test_start_in_standby_does_not_write_hold_or_take_lease(rig):
     assert controller.command(dict(cmd="rearm"))["state"]["lease"]
 
 
+def test_standby_observes_unleased_startup_home_until_ready(rig):
+    clock, server, wire, send = rig
+    link = server.controller.link
+    link.state.update(mode="waiting_power", lease=False, active=False)
+    link.close = lambda: wire.calls.append((clock.now, "close", {}))
+    c = ManualController(link, confirm=True, workspace_clear=True,
+                         physical_stop_ready=True, full_range=True, standby=True)
+    for mode in ("checking", "homing", "homing", "ready"):
+        clock.now += 1.1
+        link.state.update(mode=mode, active=mode=="homing", startup_home=mode=="homing")
+        c.step()
+        assert c.command({"cmd":"status_fast"})["state"]["mode"] == mode
+        if mode != "ready":
+            with pytest.raises(ValueError, match="not_ready"):
+                c.command({"cmd":"rearm"})
+    assert [op for _, op, _ in wire.calls] == ["status"]*4
+    assert not link.state["lease"]
+    link.state.update(mode="homing", active=True, startup_home=False)
+    clock.now += 1.1
+    c.step()
+    assert c.command({"cmd":"status"})["state"]["mode"] == "disconnected"
+
+
 def test_usb_reconnect_never_replays_motion_or_auto_acquires(rig):
     clock, server, wire, send = rig
     link = server.controller.link

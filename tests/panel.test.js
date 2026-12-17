@@ -236,6 +236,19 @@ test('gripper step waits for completion and can always be released', async () =>
     assert.equal(requests.at(-1).cmd, 'release');
 });
 
+test('automatic startup home displays progress without taking control', async () => {
+    const {get, requests, reply, poll, back} = await load({initial:{mode:'checking',lease:false}});
+    assert.match(get('link').textContent,/自检/);
+    poll();
+    await reply(-1,{mode:'homing', lease:false, startup_home:true, active:true});
+    assert.match(get('link').textContent,/自动回位/);
+    assert.ok(back.disabled && get('rearm').disabled && !get('stop').disabled);
+    poll();
+    await reply(-1,{mode:'ready',lease:false});
+    assert.equal(get('rearm').disabled,false);
+    assert.ok(requests.every(r=>r.cmd==='status_fast'));
+});
+
 test('only an explicit press can rearm a healthy idle device', async () => {
     const {get, back, requests, reply, poll} = await load();
     poll();
